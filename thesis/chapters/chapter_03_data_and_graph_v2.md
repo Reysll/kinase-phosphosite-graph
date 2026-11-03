@@ -182,11 +182,14 @@ the project convention, `PROTEIN:GENESYMBOL` for proteins and
 `SITE:GENESYMBOL-RESIDUEPOSITION` for sites, so `SITE:SQSTM1-T269` denotes
 threonine 269 of SQSTM1.
 
-Keeping the PhosphoSitePlus sites was a decision rather than a reading of the
-instruction that prompted the rebuild. Taken literally, that instruction
-restricts the nodes to liver-detected sites, which is the strict variant. The
-departure is recorded here because it is a departure. [TODO: confirm the union
-node set with the advisor.]
+Keeping the PhosphoSitePlus sites is a design decision and is recorded as
+one. Taken literally, the instruction that prompted the rebuild restricts the
+nodes to liver-detected sites, which is the strict variant. The union variant
+departs from that reading, and the reason is the label count above: the stated
+problem was that the context-free graph was missing nodes, so the gap is
+closed by adding to the smaller graph rather than by cutting the larger one,
+which keeps all 14,596 labels instead of 923. The strict variant is built and
+retained so the alternative can be inspected rather than argued about.
 
 ## 3.4 Edge Construction
 
@@ -244,14 +247,25 @@ rather than there.
 First, the threshold is a percentile of the pooled distribution and takes no
 account of how many channels each correlation rests on. A correlation of 0.9
 computed from six channels competes on the same scale as one computed from
-eighteen, and no significance control is applied anywhere. On the earlier
-graph, the sample count behind a stored edge was distributed with a mode at the
-minimum of six, 15.5% of edges, 45.6% at seven to eleven, 30.9% at twelve to
-seventeen and 8.0% at the full eighteen. Mean absolute correlation is flat
-across those buckets, so the filter does not preferentially admit low-count
-pairs, but it does treat them as equally trustworthy.
+eighteen, and no significance control is applied anywhere. Measured over all
+3,507,117 stored correlation edges of this build, the sample count behind an
+edge has its mode at the minimum of six.
 
-<!-- source: thesis/STATE.md, advisor direction item 5 -->
+| Channels in common | Edges | Share | Mean absolute r |
+|---|---|---|---|
+| 6 | 575,318 | 16.4% | 0.868 |
+| 7 to 11 | 1,482,199 | 42.3% | |
+| 12 to 17 | 1,116,641 | 31.8% | |
+| 18 | 332,959 | 9.5% | 0.898 |
+
+Mean absolute correlation varies only between 0.857 and 0.898 across the whole
+range, so the filter does not preferentially admit low-count pairs, which was
+a concern raised earlier in the project and is not supported. What it does do
+is treat a correlation from six observations as equally trustworthy as one
+from eighteen. Figure 3.2 gives the full distribution.
+
+<!-- source: thesis/figures/fig_3_2_ncommon_counts.csv, fig_3_2_ncommon_meanr.csv,
+     computed from outputs/rebuild_union_edges.csv.gz -->
 
 Second, expanding multi-site peptides assigns one measurement to several sites,
 which forces those sites to correlate perfectly for a reason that is about the
@@ -533,21 +547,22 @@ in both builds.
 Figures to be produced for this chapter.
 
 **Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and
-phosphosite, with the seven relations drawn as labelled edges, the two
-co-phosphorylation relations distinguished by colour, and the `phosphorylates`
-relation marked as the prediction target. Source: Table 3.4.
+phosphosite, with the relations drawn as labelled edges, co-phosphorylation
+distinguished as the only difference between the two graphs, and
+`phosphorylates` marked as the prediction target. Source:
+`thesis/figures/fig_3_1_schema.png`, drawn from Table 3.4.
 
 **Figure 3.2.** Distribution of the number of channels in common behind each
 stored co-phosphorylation edge, as a histogram over six to eighteen, with the
 mean absolute correlation per bucket overlaid on a second axis. The point of
 the figure is that the mean is flat while the mass sits at the low end. Source:
-`thesis/STATE.md` advisor direction item 5. [TODO: recompute this distribution
-on the rebuilt graph; the figures quoted in Section 3.4.1 are from the earlier
-build.]
+`thesis/figures/fig_3_2_ncommon.png`, computed from the rebuilt edge file.
 
 **Figure 3.3.** Component-size distribution of the three embedding graphs of
 Section 3.8.2, on log axes, showing the giant component and the small
-remainder. Source: `graph_protein_audit_rebuild.txt` section 4.
+remainder. Source: `thesis/figures/fig_3_3_components.png` and its CSV,
+recomputed from the edge file; the component counts agree with
+`graph_protein_audit_rebuild.txt` section 4 at 70, 21 and 24.
 
 Tables 3.1 to 3.6 are given in place above.
 
