@@ -341,11 +341,19 @@ def _cophosphorylation_edges(
     return edges, dropped
 
 
+_IS_META = re.compile(r"^outputs/rebuild_[A-Za-z0-9_]+_meta\.json$")
+
+
 def _git_commit() -> str:
     """The commit this build ran at, so a graph file can be traced to its code.
 
     Marked dirty when the working tree has uncommitted changes, because then
     the hash alone does not identify what produced the file.
+
+    The meta files are excluded from that test. A build writes its own meta,
+    and the meta files are tracked, so a build dirties the working tree as a
+    side effect of running and every subsequent build would report dirty from
+    an otherwise clean checkout.
     """
     try:
         head = subprocess.run(
@@ -360,9 +368,14 @@ def _git_commit() -> str:
             text=True,
             timeout=20,
         )
-        if status.returncode == 0 and status.stdout.strip():
-            return f"{commit}-dirty"
-        return commit
+        if status.returncode != 0:
+            return commit
+        dirty = [
+            line
+            for line in status.stdout.splitlines()
+            if line.strip() and not _IS_META.match(line[3:].split(" -> ")[-1].strip('"'))
+        ]
+        return f"{commit}-dirty" if dirty else commit
     except Exception:
         return "unknown"
 
