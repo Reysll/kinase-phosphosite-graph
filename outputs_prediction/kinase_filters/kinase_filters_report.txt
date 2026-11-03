@@ -1,0 +1,43 @@
+Test 2: candidate-kinase filters, both options
+================================================================
+
+candidate kinases (all human kinases in PhosphoSitePlus): 435
+
+FILTER A, her wording: present in the protein expression data
+  unfiltered sheet (444 proteins)      : 21 of 435  (4.8%)
+  after min_identified=6             : 2 of 435  (0.5%)
+
+FILTER B, alternative: the kinase is itself phospho-detected
+  after min_identified=6             : 108 of 435  (24.8%)
+
+in BOTH A (unfiltered) and B            : 3
+
+Filter A as written leaves too few kinases to rank: the whole
+ProteinExpression sheet is 444 proteins, and only 96 of its rows pass
+the 6-sample identification filter, which is also why protein
+co-expression edges were disabled in this project long ago. Applying it
+would reduce the candidate set below the point where a ranking is
+meaningful. Filter B keeps a usable set and still excludes kinases with
+no evidence of being present in liver tissue.
+
+Neither filter has been applied to any run. Both lists are written so
+the choice can be made deliberately.
+
+FILTER A members (21):
+  CAMK2A, CHEK2, ENPP3, ERBB2, GSK3A, LIMK2, MAP3K7, MAPK8, MASTL, MYO3A, NEK6, NTRK3, PIK3C2A, PIK3CB, PLK1, RIPK2, SGK3, SMG1, TAOK2, TTK, ULK3
+
+FILTER A after the identification filter (2):
+  SMG1, TTK
+
+FILTER B members (108):
+  AAK1, ABL1, ABL2, ALPK3, BAZ1B, BCR, BMP2K, BRAF, BRD4, CAMK2B
+  CAMK2D, CAMK2G, CAMKK2, CDC42BPA, CDC42BPB, CDK11B, CDK12, CDK13, CDK14, CDK18
+  CDK2, CDK7, CHUK, CIT, CSNK1D, DAPK2, DCLK1, DYRK1B, EEF2K, EGFR
+  EIF2AK4, EPHA2, GAK, GRK2, GSK3A, GTF2F1, HSPA5, LATS1, LYN, MAP2K2
+  MAP3K11, MAP3K2, MAP3K20, MAP3K4, MAP3K7, MAP3K8, MAP4K4, MAPK1, MAPK11, MAPK3
+  MAPK6, MARK2, MAST3, MAST4, MINK1, MTOR, MYLK, NEK1, NEK9, NME1
+  PAK1, PAK2, PAK4, PCK1, PDGFRB, PFKFB3, PGK1, PIK3C2A, PIK3R1, PKM
+  PKN1, PKN2, PRKAA1, PRKAA2, PRKAB1, PRKACA, PRKAG2, PRKCA, PRKCD, PRKCE
+  PRKCI, PRKD1, PRKD2, PRKDC, PRPF4B, PTK2B, RAF1, ROCK1, ROCK2, RPS6KA1
+  RPS6KA3, SGK2, SIK2, SIK3, SLK, SRC, SRPK1, SRPK2, STK26, STK3
+  STK39, TAOK3, TLK1, TNIK, TNK1, ULK1, WNK1, WNK2
