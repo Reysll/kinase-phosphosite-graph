@@ -460,7 +460,7 @@ reinstated the error, and the correction was applied there as well. At the
 level of phosphatase, substrate and site, **all 62 of its rows were already
 present** in the original 938, so it contributes no new pairs. The builder diff
 confirms this: 500 edges before and 500 after, with exactly four changes, all
-of them the reversal.
+of them the swapped row.
 
 **The expansion.** The builder previously dropped any row naming more than one
 dephosphosite, which is the same treatment the liver multi-site peptides used
