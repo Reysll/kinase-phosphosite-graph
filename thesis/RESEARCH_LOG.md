@@ -891,3 +891,48 @@ be followed by a symbol normalisation pass, not done on its own.
 
 The file was not modified. The inspected copy is at
 `C:\Users\chavy\AppData\Local\Temp\claude\c--Users-chavy-OneDrive-python-Kinase-Substrate-HGN\982c14ed-38ee-4e8f-8c51-559d76a04643\stringdb\9606.protein.info.v12.5.txt.gz`.
+
+### Item 3: DEPOD multi-site rows are expanded, matching the liver peptides
+
+`--expand-ppase-multisite`, default on. A DEPOD row naming several
+dephosphosites now becomes one `dephosphorylates` edge per site, which is how
+the liver multi-site peptides have always been treated. `--no-expand-ppase-multisite`
+restores the old behaviour of dropping the row.
+
+DEPOD writes these cells plainly, `Ser-339, Ser-340`, so the parse is
+unambiguous. 189 cells carry more than one site: 113 with two, 40 with three,
+16 with four, one with five, 11 with ten, three with eleven, three with
+fifteen and two with twenty.
+
+| | before | after |
+|---|---|---|
+| rows kept | 358 | 547 |
+| rows expanded | 0 | 189 |
+| site observations emitted | 358 | 1,000 |
+| `dephosphorylates` edges | 329 | **946** |
+| `has_site` edges | 171 | 418 |
+| distinct dephosphosites | 171 | 418 |
+| distinct substrate proteins | 148 | 200 |
+| **phosphatases with at least one edge** | **64** | **81** |
+
+81 of the 114 phosphatases DEPOD names now carry an edge, against 64 before.
+The phosphatase side of the graph was the thinnest part of it, 329 edges
+against 14,596 kinase-site labels, so recovering 617 edges and 17 phosphatases
+is a larger proportional gain than the raw numbers suggest.
+
+**The old 202 bucket was two things.** `rows_dropped_multi_site` counted 202,
+but only 189 of those rows are multi-site. The old test returned False both for
+"more than one site token" and for "no site token at all", so 13 rows with an
+unparseable or non-text site cell were being reported as multi-site. Those 13
+now appear under `rows_dropped_site_parse`, where they belong. No row changed
+fate, only its label in the log.
+
+**Rows with no dephosphosite: 440.** Count only, as asked. They are rows where
+the phosphatase, substrate or dephosphosite cell is empty.
+
+This is not in any built graph file yet. The union rebuild that confirmed the
+pathway-edge reproducibility was started before this change, deliberately, so
+that it stayed comparable to the earlier build. The graph needs one more union
+rebuild to pick the expansion up, and the `dephosphorylates` count in
+`rebuild_union_meta.json` will go from 329 to its restricted-to-declared-nodes
+equivalent of 946 when it does.

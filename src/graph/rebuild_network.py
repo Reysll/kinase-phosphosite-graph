@@ -381,6 +381,7 @@ def run(
     ptmcode_path: str,
     node_set: str = "union",
     include_ptmcode2: bool = False,
+    expand_ppase_multisite: bool = True,
     phospho_sheet: str = "Phosphorylation",
     min_identified: int = 6,
     min_common: int = 6,
@@ -395,7 +396,9 @@ def run(
     print(f"STEP 1  base graph from RAW data (node-set={node_set})")
     print("=" * 72)
     k_nodes, k_edges = build_kinase_substrate_graph(kinase_substrate_path)
-    p_nodes, p_edges = build_ppase_substrate_graph(ppase_path)
+    p_nodes, p_edges = build_ppase_substrate_graph(
+        ppase_path, expand_multisite=expand_ppase_multisite
+    )
     edges_df = pd.concat([k_edges, p_edges], ignore_index=True).drop_duplicates(
         subset=["source", "target", "relation"]
     )
@@ -531,6 +534,7 @@ def run(
     return {
         "node_set": node_set,
         "include_ptmcode2": include_ptmcode2,
+        "expand_ppase_multisite": expand_ppase_multisite,
         "nodes": len(nodes_df),
         "sites": len(site_ids),
         "proteins": len(protein_ids),
@@ -567,6 +571,12 @@ def main() -> None:
     )
     ap.add_argument("--node-set", choices=("union", "strict"), default="union")
     ap.add_argument("--include-ptmcode2", action="store_true")
+    ap.add_argument(
+        "--expand-ppase-multisite",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="a DEPOD row naming several dephosphosites becomes one edge per site",
+    )
     ap.add_argument("--out-nodes", type=Path, default=None)
     ap.add_argument("--out-edges", type=Path, default=None)
     ap.add_argument("--percentile", type=float, default=80.0)
@@ -594,6 +604,7 @@ def main() -> None:
         ptmcode_path=PTMCODE_FILE,
         node_set=args.node_set,
         include_ptmcode2=args.include_ptmcode2,
+        expand_ppase_multisite=args.expand_ppase_multisite,
         percentile=args.percentile,
     )
 
