@@ -1,0 +1,6 @@
+gene,in_protein_expression,protein_rows,protein_rows_measured,strict_filter,phospho_rows,phospho_rows_measured,phospho_detected
+CDKL5,False,0,0,False,0,0,False
+MAPK12,False,0,0,False,0,0,False
+MAPK13,False,0,0,False,0,0,False
+CDK1,False,0,0,False,0,0,False
+SQSTM1,False,0,0,False,51,38,True
