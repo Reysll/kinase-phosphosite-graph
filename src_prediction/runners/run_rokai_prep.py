@@ -1,106 +1,169 @@
-"""Prepare the input table for Test 1, kinase activity inference with RoKAI.
+"""Convert the liver data into RokaiXplorer's input format (Test 1).
 
-Dr. Ayati asked for RoKAI Explorer run locally in R on the phosphorylation and
-expression data. This module does the Python half: it turns the liver
-phosphoproteomics sheet into the per-site quantification table RoKAI consumes,
-and maps gene symbols onto the UniProt accessions RoKAI identifies sites by.
+Dr. Ayati asked for RokaiXplorer, github.com/serhan-yilmaz/RokaiXplorer, run
+locally in R. Its tutorial specifies three CSV inputs:
 
-RoKAI identifies a site as (UniProt accession, residue, position). The liver
-sheet carries gene symbols only, so the accession has to come from elsewhere.
-PhosphoSitePlus is used as the mapping source because it already pairs every
-substrate gene with its accession (SUB_GENE / SUB_ACC_ID) and every kinase gene
-with its own (GENE / KIN_ACC_ID), and it is a source the project already has.
-Coverage is reported rather than assumed, since liver-only proteins absent from
-PhosphoSitePlus cannot be mapped this way.
+  phosphoproteomics   columns: Protein, Position, then one column per sample.
+                      Protein is the UniProt ID. Position is the position of
+                      the phosphosite on the protein. Values are per-sample
+                      intensities.
+  protein expression  columns: Protein, then one column per sample. Optional.
+  sample metadata     first column holds the name of the group specifier, then
+                      one column per sample. The first row is "Group" and
+                      carries the Case/Control status. Further rows are
+                      optional extra groupings.
 
-Multi-site peptides are expanded, matching src/graph/rebuild_network.py, so the
-site population here is the same one the graphs use.
+So it wants per-sample INTENSITIES and does the differential analysis itself.
+It does not want fold changes.
 
+Two things found in the data that matter here:
+
+  1. Both sheets already carry UniProt accessions, "Protein Accession" in the
+     Phosphorylation sheet and "Accession" in ProteinExpression, and 100% of
+     them match the UniProt accession pattern. No gene-symbol mapping is
+     needed and coverage is essentially complete.
+
+  2. The two sheets do NOT share sample labels. Phosphorylation uses fractions
+     F1 to F48 and ProteinExpression uses F26 to F61, overlapping in only 4
+     labels per group, which is coincidence rather than correspondence. The
+     two assays therefore cannot be paired sample by sample from the file
+     alone, so each gets its own metadata file and the combined phospho plus
+     expression mode needs the correspondence from whoever generated the data.
+
+Run:
     .venv312/Scripts/python -m src_prediction.runners.run_rokai_prep
 
-Writes outputs_prediction/rokai/
-    rokai_input.csv       Protein, Position, Residue, Quantification, Gene
-    rokai_unmapped.csv    sites whose gene has no accession, for inspection
-    rokai_prep_summary.txt
+Writes scripts/rokai/data/
+    phospho.csv            Protein, Position, <36 sample columns>
+    phospho_metadata.csv   Group row, Case/Control per phospho sample
+    protein.csv            Protein, <36 sample columns>
+    protein_metadata.csv   Group row, Case/Control per protein sample
+    site_residues.csv      Protein, Position, Residue, Gene  (traceability)
+    mapping_report.txt
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
-from src.core.config import KINASE_SUBSTRATE_FILE
 from src.graph.liver_network import PHOSPHO_SITE_RE
-from src_prediction.core.config import PRED_OUTPUTS_DIR
 from src_prediction.core.io_utils import write_text
 
 LIVER_XLSX = Path("data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx")
-OUT_DIR = PRED_OUTPUTS_DIR / "rokai"
-MIN_IDENTIFIED = 6
+OUT_DIR = Path("scripts/rokai/data")
+
+# a UniProt accession, either the 6-character or the 10-character form
+_UNIPROT_RE = re.compile(
+    r"^[OPQ][0-9][A-Z0-9]{3}[0-9]$|^[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}$"
+)
+_FRACTION_RE = re.compile(r"F(\d+)")
 
 
-def gene_to_uniprot(psp_path: str) -> dict[str, str]:
-    """Gene symbol -> UniProt accession, from both sides of PhosphoSitePlus."""
-    df = pd.read_csv(psp_path, sep="\t")
-    df.columns = [c.strip() for c in df.columns]
-    human = df.loc[df["KIN_ORGANISM"].astype(str).str.strip().str.lower() == "human"]
-    out: dict[str, str] = {}
-    for gene_col, acc_col, org_col in (
-        ("SUB_GENE", "SUB_ACC_ID", "SUB_ORGANISM"),
-        ("GENE", "KIN_ACC_ID", "KIN_ORGANISM"),
-    ):
-        sub = df.loc[df[org_col].astype(str).str.strip().str.lower() == "human"]
-        for g, a in zip(sub[gene_col], sub[acc_col]):
-            g = str(g).strip().upper()
-            a = str(a).strip()
-            if not g or g == "NAN" or not a or a == "nan":
-                continue
-            # keep the first accession seen; isoform suffixes stripped
-            out.setdefault(g, a.split("-")[0])
-    _ = human
-    return out
+def _clean_accession(value) -> str:
+    """First accession of a cell, isoform suffix stripped, if it is UniProt."""
+    if value is None:
+        return ""
+    v = str(value).strip()
+    if not v or v.lower() == "nan":
+        return ""
+    v = v.split(";")[0].split("-")[0].strip()
+    return v if _UNIPROT_RE.match(v) else ""
 
 
-def site_log2_fc(xlsx: Path, min_identified: int = MIN_IDENTIFIED) -> pd.DataFrame:
-    """Per-site log2(mean tumour / mean control), multi-site peptides expanded."""
+def _sample_columns(columns) -> tuple[list[str], list[str]]:
+    ctrl = [c for c in columns if "Control" in str(c)]
+    tumour = [c for c in columns if "Sample" in str(c)]
+    return ctrl, tumour
+
+
+def _pretty(col: str, group: str, i: int) -> str:
+    """Readable, stable sample name that keeps the original fraction id."""
+    m = _FRACTION_RE.search(str(col))
+    frac = m.group(1) if m else str(i)
+    return f"{group}_F{frac}"
+
+
+def _metadata_frame(ctrl_names: list[str], tumour_names: list[str]) -> pd.DataFrame:
+    """RokaiXplorer metadata: first column is the specifier name, first row Group."""
+    row = {"RowName": "Group"}
+    for n in ctrl_names:
+        row[n] = "Control"
+    for n in tumour_names:
+        row[n] = "Case"
+    return pd.DataFrame([row])
+
+
+def build_phospho(xlsx: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     df = pd.read_excel(xlsx, sheet_name="Phosphorylation", header=1)
-    ctrl = [c for c in df.columns if "Control" in str(c)]
-    samp = [c for c in df.columns if "Sample" in str(c)]
-    if not ctrl or not samp:
-        raise ValueError("could not find Control/Sample columns")
+    ctrl, tumour = _sample_columns(df.columns)
+    ctrl_names = [_pretty(c, "Control", i) for i, c in enumerate(ctrl)]
+    tumour_names = [_pretty(c, "Case", i) for i, c in enumerate(tumour)]
 
-    cm = df[ctrl].apply(pd.to_numeric, errors="coerce")
-    sm = df[samp].apply(pd.to_numeric, errors="coerce")
-    enough = (cm.notna().sum(axis=1) >= 1) & (sm.notna().sum(axis=1) >= min_identified)
-
-    c_mean = cm.mean(axis=1, skipna=True)
-    s_mean = sm.mean(axis=1, skipna=True)
-    valid = enough & (c_mean > 0) & (s_mean > 0)
+    vals = df[ctrl + tumour].apply(pd.to_numeric, errors="coerce")
+    vals.columns = ctrl_names + tumour_names
 
     rows = []
-    for i, (gene_raw, mod) in enumerate(
-        zip(df["Gene Symbol"], df["Modifications in Master Proteins"])
-    ):
-        if not valid.iloc[i]:
+    residues = []
+    stats = {"rows": len(df), "no_accession": 0, "no_site": 0, "expanded": 0}
+    for i in range(len(df)):
+        acc = _clean_accession(df["Protein Accession"].iloc[i])
+        if not acc:
+            stats["no_accession"] += 1
             continue
-        g = str(gene_raw).strip().upper()
-        if not g or g == "NAN":
+        hits = PHOSPHO_SITE_RE.findall(str(df["Modifications in Master Proteins"].iloc[i]))
+        if not hits:
+            stats["no_site"] += 1
             continue
-        lfc = float(np.log2(s_mean.iloc[i] / c_mean.iloc[i]))
-        for res, pos in PHOSPHO_SITE_RE.findall(str(mod)):
-            rows.append((g, res.upper(), int(pos), lfc))
+        if len(hits) > 1:
+            stats["expanded"] += 1
+        gene = str(df["Gene Symbol"].iloc[i]).strip()
+        for res, pos in hits:
+            rows.append((acc, int(pos), *vals.iloc[i].tolist()))
+            residues.append((acc, int(pos), res.upper(), gene))
 
-    out = pd.DataFrame(rows, columns=["Gene", "Residue", "Position", "Quantification"])
-    # a site seen in several peptides is averaged, as the graph builder does
-    return (
-        out.groupby(["Gene", "Residue", "Position"], as_index=False)["Quantification"]
-        .mean()
-        .sort_values(["Gene", "Position"])
-        .reset_index(drop=True)
+    phospho = pd.DataFrame(rows, columns=["Protein", "Position", *vals.columns])
+    # a site seen in several peptides is averaged, matching the graph builder
+    before = len(phospho)
+    phospho = phospho.groupby(["Protein", "Position"], as_index=False).mean()
+    stats["rows_emitted"] = before
+    stats["sites"] = len(phospho)
+    stats["collapsed"] = before - len(phospho)
+
+    residues_df = (
+        pd.DataFrame(residues, columns=["Protein", "Position", "Residue", "Gene"])
+        .drop_duplicates()
+        .sort_values(["Protein", "Position"])
     )
+    meta = _metadata_frame(ctrl_names, tumour_names)
+    return phospho, meta, residues_df, stats
+
+
+def build_protein(xlsx: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    df = pd.read_excel(xlsx, sheet_name="ProteinExpression", header=1)
+    ctrl, tumour = _sample_columns(df.columns)
+    ctrl_names = [_pretty(c, "Control", i) for i, c in enumerate(ctrl)]
+    tumour_names = [_pretty(c, "Case", i) for i, c in enumerate(tumour)]
+
+    vals = df[ctrl + tumour].apply(pd.to_numeric, errors="coerce")
+    vals.columns = ctrl_names + tumour_names
+
+    acc = df["Accession"].map(_clean_accession)
+    keep = acc != ""
+    out = pd.concat([acc.loc[keep].rename("Protein"), vals.loc[keep]], axis=1)
+    before = len(out)
+    out = out.groupby("Protein", as_index=False).mean()
+    stats = {
+        "rows": len(df),
+        "no_accession": int((~keep).sum()),
+        "rows_emitted": before,
+        "proteins": len(out),
+    }
+    meta = _metadata_frame(ctrl_names, tumour_names)
+    return out, meta, stats
 
 
 def main() -> None:
@@ -108,59 +171,73 @@ def main() -> None:
     ap.add_argument("--xlsx", type=Path, default=LIVER_XLSX)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     args = ap.parse_args()
-
-    print("=== building per-site log2 fold change ===")
-    sites = site_log2_fc(args.xlsx)
-    print(f"  sites with usable quantification: {len(sites):,}")
-
-    print("=== mapping gene symbols to UniProt via PhosphoSitePlus ===")
-    mapping = gene_to_uniprot(KINASE_SUBSTRATE_FILE)
-    print(f"  genes with an accession: {len(mapping):,}")
-
-    sites["Protein"] = sites["Gene"].map(mapping)
-    mapped = sites.loc[sites["Protein"].notna()].copy()
-    unmapped = sites.loc[sites["Protein"].isna()].copy()
-
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    mapped[["Protein", "Position", "Residue", "Quantification", "Gene"]].to_csv(
-        args.out_dir / "rokai_input.csv", index=False
-    )
-    unmapped[["Gene", "Residue", "Position", "Quantification"]].to_csv(
-        args.out_dir / "rokai_unmapped.csv", index=False
-    )
 
-    n_genes = sites["Gene"].nunique()
-    n_genes_mapped = mapped["Gene"].nunique()
+    print("=== phosphoproteomics ===")
+    phospho, ph_meta, residues, ph_stats = build_phospho(args.xlsx)
+    print(f"  sites: {ph_stats['sites']:,}")
+    phospho.to_csv(args.out_dir / "phospho.csv", index=False)
+    ph_meta.to_csv(args.out_dir / "phospho_metadata.csv", index=False)
+    residues.to_csv(args.out_dir / "site_residues.csv", index=False)
+
+    print("=== protein expression ===")
+    protein, pr_meta, pr_stats = build_protein(args.xlsx)
+    print(f"  proteins: {pr_stats['proteins']:,}")
+    protein.to_csv(args.out_dir / "protein.csv", index=False)
+    pr_meta.to_csv(args.out_dir / "protein_metadata.csv", index=False)
+
+    ph_frac = {m.group(1) for c in phospho.columns for m in [_FRACTION_RE.search(c)] if m}
+    pr_frac = {m.group(1) for c in protein.columns for m in [_FRACTION_RE.search(c)] if m}
+
     lines = [
-        "RoKAI input preparation (Test 1)",
-        "=" * 60,
+        "RokaiXplorer input preparation (Test 1)",
+        "=" * 68,
         "",
-        f"sites with usable log2 fold change : {len(sites):,}",
-        f"  mapped to a UniProt accession    : {len(mapped):,} ({len(mapped) / max(len(sites), 1):.1%})",
-        f"  unmapped                         : {len(unmapped):,}",
+        "IDENTIFIERS",
+        "  RokaiXplorer identifies a phosphosite by (UniProt accession, position).",
+        "  Both liver sheets already carry accessions, so no gene-symbol mapping",
+        "  is involved and coverage is essentially complete:",
+        f"    phospho rows                      : {ph_stats['rows']:,}",
+        f"      rejected, no UniProt accession  : {ph_stats['no_accession']:,}",
+        f"      rejected, no parseable site     : {ph_stats['no_site']:,}",
+        f"      site rows emitted               : {ph_stats['rows_emitted']:,}",
+        f"      distinct sites after averaging  : {ph_stats['sites']:,}",
+        f"        (collapsed duplicates: {ph_stats['collapsed']:,})",
+        f"    protein rows                      : {pr_stats['rows']:,}",
+        f"      rejected, no UniProt accession  : {pr_stats['no_accession']:,}",
+        f"      distinct proteins               : {pr_stats['proteins']:,}",
         "",
-        f"distinct genes                     : {n_genes:,}",
-        f"  mapped                           : {n_genes_mapped:,} ({n_genes_mapped / max(n_genes, 1):.1%})",
+        "  An earlier version of this script mapped gene symbols onto accessions",
+        "  through PhosphoSitePlus and reported only 48.4% coverage. That was an",
+        "  artifact of the detour; the accessions were in the file all along.",
         "",
-        "Quantification is log2(mean tumour / mean control) per site, with",
-        "multi-site peptides expanded and a site seen in several peptides averaged.",
-        "Sites need at least one control and "
-        f"{MIN_IDENTIFIED} tumour measurements, and strictly positive means.",
+        "MULTI-SITE PEPTIDES",
+        f"  {ph_stats['expanded']:,} peptide rows carry more than one phosphosite. Each site gets",
+        "  that peptide's intensities, so such sites share one measurement. This",
+        "  matches how the graphs are built, but it means RokaiXplorer cannot",
+        "  distinguish those sites from one another.",
         "",
-        "The accession mapping comes from PhosphoSitePlus, so a liver-detected",
-        "protein that PhosphoSitePlus does not mention cannot be mapped. Those",
-        "sites are listed in rokai_unmapped.csv. If RoKAI needs them, the",
-        "mapping has to come from a UniProt ID-mapping file instead, which the",
-        "project does not currently hold.",
+        "SAMPLE CORRESPONDENCE: UNRESOLVED",
+        f"  phospho fractions : {len(ph_frac)} labels, {min(ph_frac, key=int)} to {max(ph_frac, key=int)}",
+        f"  protein fractions : {len(pr_frac)} labels, {min(pr_frac, key=int)} to {max(pr_frac, key=int)}",
+        f"  shared labels     : {len(ph_frac & pr_frac)}",
+        "  The two assays use different fraction numbering, so a phospho sample",
+        "  cannot be matched to a protein sample from the file alone. Each input",
+        "  therefore has its own metadata file. Running RokaiXplorer with both",
+        "  phospho and expression data together needs the sample correspondence",
+        "  from whoever produced the dataset. Until then, use phospho.csv with",
+        "  phospho_metadata.csv alone.",
         "",
-        "NOT YET VERIFIED: RoKAI's exact expected column names. This writes",
-        "Protein/Position/Residue/Quantification, which matches the published",
-        "RoKAI site format, but the column header spelling should be checked",
-        "against the installed package's own documentation before the R step",
-        "is run, since the package could not be installed in this session.",
+        "FILES WRITTEN",
+        "  phospho.csv           Protein, Position, 18 Control_* and 18 Case_* columns",
+        "  phospho_metadata.csv  Group row, Control/Case per phospho sample",
+        "  protein.csv           Protein, 18 Control_* and 18 Case_* columns",
+        "  protein_metadata.csv  Group row, Control/Case per protein sample",
+        "  site_residues.csv     Protein, Position, Residue, Gene (not an input;",
+        "                        kept because RokaiXplorer takes position only)",
     ]
     text = "\n".join(lines)
-    write_text(text, args.out_dir / "rokai_prep_summary.txt")
+    write_text(text, args.out_dir / "mapping_report.txt")
     print()
     print(text)
 

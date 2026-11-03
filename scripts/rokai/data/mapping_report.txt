@@ -1,0 +1,45 @@
+RokaiXplorer input preparation (Test 1)
+====================================================================
+
+IDENTIFIERS
+  RokaiXplorer identifies a phosphosite by (UniProt accession, position).
+  Both liver sheets already carry accessions, so no gene-symbol mapping
+  is involved and coverage is essentially complete:
+    phospho rows                      : 6,571
+      rejected, no UniProt accession  : 0
+      rejected, no parseable site     : 3
+      site rows emitted               : 8,149
+      distinct sites after averaging  : 5,157
+        (collapsed duplicates: 2,992)
+    protein rows                      : 444
+      rejected, no UniProt accession  : 0
+      distinct proteins               : 444
+
+  An earlier version of this script mapped gene symbols onto accessions
+  through PhosphoSitePlus and reported only 48.4% coverage. That was an
+  artifact of the detour; the accessions were in the file all along.
+
+MULTI-SITE PEPTIDES
+  1,319 peptide rows carry more than one phosphosite. Each site gets
+  that peptide's intensities, so such sites share one measurement. This
+  matches how the graphs are built, but it means RokaiXplorer cannot
+  distinguish those sites from one another.
+
+SAMPLE CORRESPONDENCE: UNRESOLVED
+  phospho fractions : 36 labels, 1 to 48
+  protein fractions : 36 labels, 26 to 61
+  shared labels     : 12
+  The two assays use different fraction numbering, so a phospho sample
+  cannot be matched to a protein sample from the file alone. Each input
+  therefore has its own metadata file. Running RokaiXplorer with both
+  phospho and expression data together needs the sample correspondence
+  from whoever produced the dataset. Until then, use phospho.csv with
+  phospho_metadata.csv alone.
+
+FILES WRITTEN
+  phospho.csv           Protein, Position, 18 Control_* and 18 Case_* columns
+  phospho_metadata.csv  Group row, Control/Case per phospho sample
+  protein.csv           Protein, 18 Control_* and 18 Case_* columns
+  protein_metadata.csv  Group row, Control/Case per protein sample
+  site_residues.csv     Protein, Position, Residue, Gene (not an input;
+                        kept because RokaiXplorer takes position only)
