@@ -80,6 +80,8 @@ All commands run from the **project root**:
 | **Spotlight plot: necroptosis cluster delta scatter** | `.venv312/Scripts/python -m src_prediction.analysis.build_spotlight_plot` |
 | KS-test volcano plots (4 combos: 2 pairs × spectral/node2vec) | `.venv312/Scripts/python -m src_prediction.analysis.build_ks_volcano` |
 | KSEA vs LOO rank scatter (hub-bias disconnect figure) | `.venv312/Scripts/python -m src_prediction.analysis.build_ksea_scatter` |
+| **Test 3: candidate selection and advisor shortlist** | `.venv312/Scripts/python -m thesis.analysis.test3_candidates` |
+| Test 3: null z test and empirical p (reference only) | `.venv312/Scripts/python -m thesis.analysis.test3_null_fdr` |
 | **Cluster: setup environment (run once on login node)** | `bash scripts/cluster/setup_env.sh` |
 | **Cluster: submit full pipeline (LOO + inference + analysis)** | `bash scripts/cluster/submit_all.sh` |
 
@@ -332,6 +334,47 @@ KS-test pair she finds more informative now that both exist; (3) is the
 IRAK4/RIPK1/RIPK3/TRPM7/MLKL necroptosis/innate-immune cluster worth pursuing
 as a candidate finding, or is it itself another hub-bias artifact specific
 to the spectral embedding.
+
+## Test 3: regenerating the candidate list and the shortlist
+
+`thesis/analysis/test3_candidates.py` reads from files and holds no state, so
+it is the thing to rerun whenever an input changes. It never starts a run.
+
+```
+.venv312/Scripts/python -m thesis.analysis.test3_candidates
+.venv312/Scripts/python -m thesis.analysis.test3_candidates --excess-min 40
+```
+
+It reads four inputs and two cross-references:
+
+| input | default |
+|---|---|
+| 150-site comparison | `outputs_prediction/rank_shift/ks_healthy_vs_cancer_spectral.csv` |
+| 150-site nulls | `outputs_prediction/rank_shift/nulls/ks_nullseed*.csv` |
+| all-sites comparison | `outputs_prediction/rank_shift_allsites/ks_healthy_vs_cancer.csv` |
+| all-sites nulls | `outputs_prediction/rank_shift_allsites/nulls/ks_nullseed*.csv` |
+| Test 2 filters | `outputs_prediction/kinase_filters/kinases_all.csv` |
+| KSEA | `outputs_prediction/ksea/ksea_psp.csv` |
+
+Each has a flag, so a different graph or site set needs no edit. Writes
+`test3_candidates.{txt,csv}` and `test3_candidates_shortlist.csv` to
+`thesis/analysis/out/`, named after `--out` rather than hard-coded.
+
+**Rerun it when any of these happen:**
+
+- **more nulls finish.** The script counts the `ks_nullseed*.csv` files it
+  finds and prints the count in its header, so the output always says what it
+  was computed from. More nulls can only raise the null maximum, so the
+  candidate list can only shrink.
+- **RokaiXplorer results exist.** The `rokaixplorer` column is blank until
+  `outputs_prediction/rokai/rokai_kinase_scores.csv` exists, indexed by
+  `kinase`. The script picks it up with no code change.
+- **the KSEA or filter tables are rebuilt.**
+
+A null sweep writing into the directory while the script runs is the normal
+case, not an error: a file that cannot be parsed is skipped and named in a
+warning rather than killing the run. Do not read a candidate list produced
+during a sweep as final. Check the null count in the header.
 
 ## Progress tracking
 
