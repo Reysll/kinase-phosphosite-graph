@@ -135,6 +135,7 @@ def run_inference_all(
     max_negatives_per_site: int = 50,
     use_threads: bool = True,
     verbose_every: int = 100,
+    mask_own_edges: bool = True,
 ) -> pd.DataFrame:
     """
     Score every (candidate kinase, target site) pair.
@@ -145,6 +146,11 @@ def run_inference_all(
         labels and as the set of pairs requiring own-edge masking. Should
         already be restricted to target_sites by the caller.
     target_sites : the site set to rank (e.g. the 3,228 FC-valid liver sites).
+    mask_own_edges : when True (default) a known true (kinase, site) pair is
+        scored by a model with only that edge masked, so no pair is scored by
+        a model that saw it. Set False for the rank-shift pass of 2026-10-29,
+        where Dr. Ayati asked for no cross validation and for the trained data
+        itself to be ranked: one global model then scores every pair.
 
     Returns
     -------
@@ -209,61 +215,85 @@ def run_inference_all(
     )
     print(f"[inference-all] Global scores: {len(global_scores):,} pairs")
 
-    # Masked trials: one per known true edge, restricted to target_sites.
     target_site_set = set(target_sites)
-    masking_edges = (
-        positive_edges.loc[positive_edges["site_node_id"].astype(str).isin(target_site_set)][
-            ["kinase_node_id", "site_node_id"]
-        ]
-        .astype(str)
-        .drop_duplicates()
-    )
-
-    tasks = []
-    for row in masking_edges.itertuples(index=False):
-        site = str(row.site_node_id)
-        cached = scoring_cache.get(site)
-        tasks.append(
-            MaskedPairTask(
-                kinase_node_id=str(row.kinase_node_id),
-                site_node_id=site,
-                X_train=X_train,
-                y_train=y_train,
-                train_pair_keys=train_pair_keys,
-                site_score_X=cached[0] if cached else None,
-                site_score_kinase_ids=cached[1] if cached else [],
+    if not mask_own_edges:
+        # No cross validation: one global model scores every pair, including
+        # the known true edges it was trained on.
+        true_pairs = set(
+            map(
+                tuple,
+                positive_edges.loc[
+                    positive_edges["site_node_id"].astype(str).isin(target_site_set)
+                ][["kinase_node_id", "site_node_id"]]
+                .astype(str)
+                .drop_duplicates()
+                .values,
             )
         )
+        print(
+            f"[inference-all] mask_own_edges=False: skipping masked trials, "
+            f"{len(true_pairs):,} known true pairs marked"
+        )
+        combined = global_scores.copy()
+        combined["is_true_kinase"] = [
+            (k, st) in true_pairs
+            for k, st in zip(combined["kinase_node_id"], combined["site_node_id"])
+        ]
+    else:
+        # Masked trials: one per known true edge, restricted to target_sites.
+        masking_edges = (
+            positive_edges.loc[positive_edges["site_node_id"].astype(str).isin(target_site_set)][
+                ["kinase_node_id", "site_node_id"]
+            ]
+            .astype(str)
+            .drop_duplicates()
+        )
 
-    print(f"[inference-all] Running {len(tasks):,} masked own-edge trials...")
-    t0 = time.time()
+        tasks = []
+        for row in masking_edges.itertuples(index=False):
+            site = str(row.site_node_id)
+            cached = scoring_cache.get(site)
+            tasks.append(
+                MaskedPairTask(
+                    kinase_node_id=str(row.kinase_node_id),
+                    site_node_id=site,
+                    X_train=X_train,
+                    y_train=y_train,
+                    train_pair_keys=train_pair_keys,
+                    site_score_X=cached[0] if cached else None,
+                    site_score_kinase_ids=cached[1] if cached else [],
+                )
+            )
 
-    def _progress(done: int, total: int) -> None:
-        if verbose_every and (done % verbose_every == 0 or done == total):
-            print(f"[inference-all] {done:,}/{total:,} masked trials  ({time.time() - t0:.1f}s)")
+        print(f"[inference-all] Running {len(tasks):,} masked own-edge trials...")
+        t0 = time.time()
 
-    masked_results = run_in_parallel(
-        items=tasks,
-        worker_fn=_run_masked_pair,
-        max_workers=n_jobs_outer,
-        use_threads=use_threads,
-        progress_fn=_progress,
-    )
-    masked_scores = pd.DataFrame(
-        masked_results, columns=["kinase_node_id", "site_node_id", "score"]
-    )
-    print(f"[inference-all] Masked trials done: {len(masked_scores):,}  ({time.time() - t0:.1f}s)")
+        def _progress(done: int, total: int) -> None:
+            if verbose_every and (done % verbose_every == 0 or done == total):
+                print(f"[inference-all] {done:,}/{total:,} masked trials  ({time.time() - t0:.1f}s)")
 
-    # Assemble final table: global score everywhere, overwritten by the
-    # masked own-edge score wherever the pair is a known true edge.
-    combined = global_scores.merge(
-        masked_scores.rename(columns={"score": "masked_score"}),
-        on=["kinase_node_id", "site_node_id"],
-        how="left",
-    )
-    combined["is_true_kinase"] = combined["masked_score"].notna()
-    combined["score"] = combined["masked_score"].combine_first(combined["score"])
-    combined = combined.drop(columns=["masked_score"])
+        masked_results = run_in_parallel(
+            items=tasks,
+            worker_fn=_run_masked_pair,
+            max_workers=n_jobs_outer,
+            use_threads=use_threads,
+            progress_fn=_progress,
+        )
+        masked_scores = pd.DataFrame(
+            masked_results, columns=["kinase_node_id", "site_node_id", "score"]
+        )
+        print(f"[inference-all] Masked trials done: {len(masked_scores):,}  ({time.time() - t0:.1f}s)")
+
+        # Assemble final table: global score everywhere, overwritten by the
+        # masked own-edge score wherever the pair is a known true edge.
+        combined = global_scores.merge(
+            masked_scores.rename(columns={"score": "masked_score"}),
+            on=["kinase_node_id", "site_node_id"],
+            how="left",
+        )
+        combined["is_true_kinase"] = combined["masked_score"].notna()
+        combined["score"] = combined["masked_score"].combine_first(combined["score"])
+        combined = combined.drop(columns=["masked_score"])
 
     combined = combined.sort_values(
         ["site_node_id", "score", "kinase_node_id"], ascending=[True, False, True]

@@ -1,0 +1,311 @@
+"""Test 3 of Dr. Ayati's validation pipeline: kinase rank shift, healthy vs cancer.
+
+Her instruction (2026-10-29), verbatim in substance:
+
+    No cross validation. For all phosphosites and kinases in the healthy graph,
+    run the embedding, train the model on the concatenated embeddings, then go
+    over all the phosphosites and predict their kinases. Do the same on the
+    liver graph, compare ranking and find kinases with significant shifts
+    (using Kolmogorov-Smirnov test).
+
+So, per graph: fit ONE concatenated embedding, train ONE logistic regression on
+every known kinase-target edge, then score every (kinase, site) pair. No
+holdout and no own-edge masking, which is why `mask_own_edges=False` is passed.
+The known edges are deliberately ranked by a model that saw them, because the
+quantity of interest is the SHIFT between the two graphs, not held-out accuracy.
+
+The embedding is still fit on a graph with `phosphorylates` stripped, which is
+unrelated to cross validation: it stops the embedding itself from encoding the
+prediction target, and it is the long-standing convention in this project.
+
+Two graphs, one shared node set, differing only in co-phosphorylation edges,
+so unlike the old generic-vs-liver comparison there is no site-coverage
+asymmetry to confound the shift.
+
+A caveat carried over from the earlier KS-test round: within one graph most
+kinases' `rank_in_site` is nearly constant across sites (hub bias), so a
+one-rank shift yields ks_statistic ~ 1.0 trivially. Each kinase therefore gets
+a within-graph rank standard deviation and an `informative` flag, and only
+informative kinases are highlighted. Every kinase stays in the CSV.
+
+Smoke run first (per Salvador, 2026-11-02: small batches, not 6,909):
+
+    .venv312/Scripts/python -m src_prediction.runners.run_rank_shift --max-sites 150
+
+Full run:
+
+    .venv312/Scripts/python -m src_prediction.runners.run_rank_shift --all-sites
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from src.graph.rebuild_network import CANCER_RELATIONS, HEALTHY_RELATIONS
+from src_prediction.core.config import PRED_OUTPUTS_DIR
+from src_prediction.core.graph_loader import load_graph
+from src_prediction.core.io_utils import write_csv_gz, write_text
+from src_prediction.embeddings.embedding_strategy import (
+    ConcatEmbeddingStrategy,
+    Node2VecStrategy,
+    SpectralEmbeddingStrategy,
+)
+from src_prediction.engine.inference_all import run_inference_all
+
+REBUILD_NODES = Path("outputs/rebuild_nodes.csv.gz")
+REBUILD_EDGES = Path("outputs/rebuild_edges.csv.gz")
+OUT_DIR = PRED_OUTPUTS_DIR / "rank_shift"
+
+GRAPHS = {"healthy": HEALTHY_RELATIONS, "cancer": CANCER_RELATIONS}
+
+# std_rank above this in at least one graph => the kinase actually moves
+# between sites, so a KS result on it means something. Same threshold as
+# build_rank_ks_test.py so the two rounds stay comparable.
+STD_RANK_MIN = 1.0
+SITE_SAMPLE_SEED = 20261102
+EMBED_DIM = 32
+
+
+def _strategy(seed: int = 42) -> ConcatEmbeddingStrategy:
+    # workers/batch_words passed explicitly: the Node2VecStrategy defaults
+    # (8 / 4) are not what any run in this project has ever used.
+    return ConcatEmbeddingStrategy(
+        node2vec=Node2VecStrategy(
+            dimensions=EMBED_DIM, workers=4, batch_words=10000, seed=seed
+        ),
+        spectral=SpectralEmbeddingStrategy(dimensions=EMBED_DIM, random_state=seed),
+    )
+
+
+def _positive_edges(edges: pd.DataFrame) -> pd.DataFrame:
+    """Known kinase-target edges, as the engine expects them."""
+    pos = edges.loc[edges["relation"] == "phosphorylates", ["source", "target"]].copy()
+    pos.columns = ["kinase_node_id", "site_node_id"]
+    pos["kinase_node_id"] = pos["kinase_node_id"].astype(str)
+    pos["site_node_id"] = pos["site_node_id"].astype(str)
+    return pos.drop_duplicates().reset_index(drop=True)
+
+
+def _ks_table(healthy: pd.DataFrame, cancer: pd.DataFrame) -> pd.DataFrame:
+    """Per-kinase KS test on the rank_in_site distributions of the two graphs."""
+    h = healthy.groupby("kinase_node_id")["rank_in_site"]
+    c = cancer.groupby("kinase_node_id")["rank_in_site"]
+    rows = []
+    for kinase in sorted(set(healthy["kinase_node_id"]) & set(cancer["kinase_node_id"])):
+        a = h.get_group(kinase).to_numpy(dtype=float)
+        b = c.get_group(kinase).to_numpy(dtype=float)
+        if len(a) < 2 or len(b) < 2:
+            continue
+        ks = stats.ks_2samp(a, b)
+        rows.append(
+            {
+                "kinase_node_id": kinase,
+                "n_sites_healthy": len(a),
+                "n_sites_cancer": len(b),
+                "median_rank_healthy": float(np.median(a)),
+                "median_rank_cancer": float(np.median(b)),
+                # negative delta = ranks better (closer to 1) under cancer
+                "median_rank_delta": float(np.median(b) - np.median(a)),
+                "std_rank_healthy": float(np.std(a, ddof=1)),
+                "std_rank_cancer": float(np.std(b, ddof=1)),
+                "ks_statistic": float(ks.statistic),
+                "p_value": float(ks.pvalue),
+            }
+        )
+    out = pd.DataFrame(rows)
+    if out.empty:
+        return out
+
+    # Holm-Bonferroni across kinases
+    out = out.sort_values("p_value").reset_index(drop=True)
+    m = len(out)
+    # step-down: with p sorted ascending, (m - i) * p_i then a forward running
+    # max, clipped to 1. NOT the reverse cumulative-min used for Benjamini-Hochberg.
+    pv = out["p_value"].to_numpy(dtype=float)
+    out["p_holm"] = np.clip(np.maximum.accumulate((m - np.arange(m)) * pv), 0.0, 1.0)
+    out["significant"] = out["p_holm"] < 0.05
+    # Does the kinase's rank vary BETWEEN sites within a graph? This separates a
+    # site-specific shift from a uniform one. It does NOT gate significance: a
+    # kinase that ranks uniformly better under cancer is a real shift and is
+    # precisely what Test 3 asks for, so gating on it would hide true findings.
+    # It is reported so a KS statistic near 1.0 is not misread as site-level
+    # structure when the rank is in fact near-constant.
+    out["site_specific"] = out[["std_rank_healthy", "std_rank_cancer"]].max(axis=1) > STD_RANK_MIN
+    out["abs_delta"] = out["median_rank_delta"].abs()
+    return out.sort_values(
+        ["significant", "abs_delta"], ascending=[False, False]
+    ).reset_index(drop=True)
+
+
+def _summary(ks: pd.DataFrame, coverage: dict, n_sites: int, n_kinases: int) -> str:
+    L = [
+        "Test 3 - kinase rank shift, healthy vs cancer",
+        "=" * 64,
+        "",
+        "Design: one shared node set; the graphs differ ONLY in which",
+        "co-phosphorylation edges they carry. No cross validation: one global",
+        "model per graph, trained on every known kinase-target edge, then used",
+        "to rank all of them (mask_own_edges=False).",
+        "",
+        f"sites scored      : {n_sites:,}",
+        f"candidate kinases : {n_kinases:,}",
+    ]
+    for g, n in coverage.items():
+        L.append(f"coverage {g:<9}: {n:,} sites with a score")
+    L.append("")
+    if ks.empty:
+        L.append("No kinase had enough sites in both graphs for a KS test.")
+        return "\n".join(L)
+
+    n_sig = int(ks["significant"].sum())
+    n_ss = int((ks["significant"] & ks["site_specific"]).sum())
+    L += [
+        f"kinases tested          : {len(ks):,}",
+        f"  significant (Holm)    : {n_sig:,}",
+        f"  of those site-specific: {n_ss:,}  (rank varies between sites)",
+        f"  of those uniform      : {n_sig - n_ss:,}  (rank near-constant across sites)",
+        "",
+        "A uniform shift is still a real shift and is what Test 3 asks for. The",
+        "split is reported because for a near-constant rank the KS statistic",
+        "saturates near 1.0 after a shift of one rank, so it must be read",
+        "alongside median_rank_delta rather than on its own.",
+        "",
+    ]
+    sig = ks.loc[ks["significant"]].copy()
+    if sig.empty:
+        L.append("No kinase reached Holm-adjusted significance.")
+    else:
+        gained = sig.loc[sig["median_rank_delta"] < 0]
+        lost = sig.loc[sig["median_rank_delta"] > 0]
+        L.append(f"Gained relevance under cancer, rank improved ({len(gained)} kinases):")
+        for _, r in gained.nsmallest(15, "median_rank_delta").iterrows():
+            L.append(
+                f"  {r['kinase_node_id']:<22} delta={r['median_rank_delta']:+8.1f}  "
+                f"healthy={r['median_rank_healthy']:7.1f} cancer={r['median_rank_cancer']:7.1f}  "
+                f"KS={r['ks_statistic']:.3f}  p_holm={r['p_holm']:.3g}  "
+                f"{'site-specific' if r['site_specific'] else 'uniform'}"
+            )
+        L.append("")
+        L.append(f"Lost relevance under cancer, rank worsened ({len(lost)} kinases):")
+        for _, r in lost.nlargest(15, "median_rank_delta").iterrows():
+            L.append(
+                f"  {r['kinase_node_id']:<22} delta={r['median_rank_delta']:+8.1f}  "
+                f"healthy={r['median_rank_healthy']:7.1f} cancer={r['median_rank_cancer']:7.1f}  "
+                f"KS={r['ks_statistic']:.3f}  p_holm={r['p_holm']:.3g}  "
+                f"{'site-specific' if r['site_specific'] else 'uniform'}"
+            )
+    return "\n".join(L)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--max-sites",
+        type=int,
+        default=150,
+        help="smoke-run site cap (default 150); use --all-sites for the full pass",
+    )
+    ap.add_argument("--all-sites", action="store_true", help="score every phosphosite")
+    ap.add_argument(
+        "--seed-control",
+        action="store_true",
+        help="NULL CONTROL: score the healthy graph twice with different embedding "
+        "seeds instead of healthy vs cancer. Any shift it reports is embedding "
+        "instability, not biology, so it is the noise floor the real comparison "
+        "has to clear.",
+    )
+    ap.add_argument("--nodes", type=Path, default=REBUILD_NODES)
+    ap.add_argument("--edges", type=Path, default=REBUILD_EDGES)
+    ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    args = ap.parse_args()
+
+    if not args.nodes.exists() or not args.edges.exists():
+        raise SystemExit(
+            f"rebuilt graph not found ({args.nodes}, {args.edges}).\n"
+            "Run: .venv312/Scripts/python -m src.graph.rebuild_network"
+        )
+
+    graph = load_graph(args.nodes, args.edges, label="rebuild")
+    nodes, edges = graph.nodes, graph.edges
+
+    candidate_kinases = nodes.loc[nodes["is_kinase"] == 1, ["node_id"]].copy()
+    candidate_kinases["node_id"] = candidate_kinases["node_id"].astype(str)
+    positive_edges = _positive_edges(edges)
+
+    all_sites = sorted(nodes.loc[nodes["node_type"] == "site", "node_id"].astype(str))
+    if args.all_sites:
+        target_sites = all_sites
+    else:
+        rng = np.random.default_rng(SITE_SAMPLE_SEED)
+        n = min(args.max_sites, len(all_sites))
+        target_sites = sorted(rng.choice(all_sites, size=n, replace=False).tolist())
+
+    print("=" * 70)
+    print("TEST 3  kinase rank shift, healthy vs cancer")
+    print("=" * 70)
+    print(f"  graph              : {len(nodes):,} nodes / {len(edges):,} edges")
+    print(f"  candidate kinases  : {len(candidate_kinases):,}")
+    print(f"  known kinase-target: {len(positive_edges):,}")
+    print(
+        f"  sites to score     : {len(target_sites):,} of {len(all_sites):,}"
+        f"{'  (SMOKE RUN)' if not args.all_sites else ''}"
+    )
+    print()
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    ranks: dict[str, pd.DataFrame] = {}
+    coverage: dict[str, int] = {}
+
+    if args.seed_control:
+        # same graph twice, different embedding seed
+        passes = [("healthy_seed42", HEALTHY_RELATIONS, 42), ("healthy_seed7", HEALTHY_RELATIONS, 7)]
+        tag = "seedcontrol"
+        print("  MODE: seed control (healthy twice, seeds 42 and 7)")
+        print()
+    else:
+        passes = [(name, rel, 42) for name, rel in GRAPHS.items()]
+        tag = "healthy_vs_cancer"
+
+    for name, relations, seed in passes:
+        print("=" * 70)
+        print(f"  {name.upper()} graph")
+        print("=" * 70)
+        out = run_inference_all(
+            graph_edges=edges,
+            positive_edges=positive_edges,
+            target_sites=target_sites,
+            candidate_kinases=candidate_kinases,
+            embedding_strategy=_strategy(seed),
+            allowed_relations=relations,
+            mask_own_edges=False,
+        )
+        ranks[name] = out
+        coverage[name] = out["site_node_id"].nunique()
+        write_csv_gz(out, args.out_dir / f"ranks_{name}.csv.gz")
+        print(f"  wrote {len(out):,} rows -> ranks_{name}.csv.gz\n")
+
+    # the comparison must be on sites both graphs actually scored
+    a_name, b_name = passes[0][0], passes[1][0]
+    shared = set(ranks[a_name]["site_node_id"]) & set(ranks[b_name]["site_node_id"])
+    print(f"sites scored by BOTH passes: {len(shared):,}")
+    h = ranks[a_name].loc[ranks[a_name]["site_node_id"].isin(shared)]
+    c = ranks[b_name].loc[ranks[b_name]["site_node_id"].isin(shared)]
+
+    ks = _ks_table(h, c)
+    if not ks.empty:
+        write_csv_gz(ks, args.out_dir / f"ks_{tag}.csv.gz")
+        ks.to_csv(args.out_dir / f"ks_{tag}.csv", index=False)
+
+    text = _summary(ks, coverage, len(shared), len(candidate_kinases))
+    write_text(text, args.out_dir / f"rank_shift_summary_{tag}.txt")
+    print()
+    print(text)
+
+
+if __name__ == "__main__":
+    main()

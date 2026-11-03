@@ -380,3 +380,141 @@ no `PROTEIN:nan`.
 the above. It screens configurations against the current graph. If the graph is
 rebuilt, the reference scorecard has to be recomputed before it can be used as a
 bar, because every number in it is measured on the current graph.
+
+---
+
+## 2026-11-02 | Network rebuild per the advisor meeting, and the DEPOD correction
+
+**Change.** Three things. Corrected and merged the DEPOD phosphatase file.
+Added `src/graph/rebuild_network.py`, which rebuilds the healthy and
+liver-cancer networks on one shared node set. Added
+`src_prediction/runners/run_rank_shift.py` for Test 3, plus a `mask_own_edges`
+flag on `run_inference_all`.
+
+**Why.** Dr. Ayati's instructions of 2026-10-29. Rebuild both networks because
+the generic one is missing roughly 3,300 nodes relative to the liver one, use
+original data from DEPOD, PhosphoSitePlus, SigDB and STRING filtered above 700,
+and validate candidate kinases with three tests of which Test 3 is the rank
+shift between the two graphs, with no cross validation.
+
+### The DEPOD file
+
+Salvador corrected one row in a copy of `PPase_protSubtrates_201903.xls`,
+swapping the phosphatase and substrate entry names on row 913 from ERBB2 to
+PTPN11 and PTPN11 to ERBB2. The correction is right and the file itself proves
+it: row 883 already carries `Q06124 PTPN11 -> P04626 ERBB2`, and the
+dephosphosite on row 913 is Tyr-1023, which cannot be a PTPN11 residue because
+PTPN11 is 593 amino acids long. ERBB2 is 1,255. The accession columns were left
+pointing the other way, so they were aligned as well. The builder reads entry
+names only, so that part changes no edges.
+
+The newPairs file was then appended, giving 1,000 rows. Two findings about it.
+It contains the same reversed ERBB2 row, so appending it unmodified would have
+reinstated the error, and the same correction was applied. And at the
+(phosphatase, substrate, site) level all 62 of its rows were already present in
+the 938-row sheet, so it contributes no new pairs at all. The builder diff
+confirms this: 500 edges before and 500 after, with exactly four changes.
+
+    REMOVED  PROTEIN:ERBB2  -> SITE:PTPN11-Y1023  dephosphorylates
+             PROTEIN:PTPN11 -> SITE:PTPN11-Y1023  has_site
+    ADDED    PROTEIN:ERBB2  -> SITE:ERBB2-Y1023   has_site
+             PROTEIN:PTPN11 -> SITE:ERBB2-Y1023   dephosphorylates
+
+PhosphoSitePlus already held `ERBB2 phosphorylates SITE:ERBB2-Y1023`, so the
+rebuilt graph now states that ERBB2 autophosphorylates Tyr-1023 and PTPN11
+removes that phosphate, which is the documented biology. The site existed
+already, which is why the generic graph lost exactly one node and one edge
+rather than staying level.
+
+### STRING provenance, previously recorded as unresolved
+
+`data/raw/high_confidence_score.csv` is STRING. Identifiers are `9606.ENSP...`,
+which is STRING's own format for human Ensembl proteins, and `confidence_score`
+runs 701 to 999 across all 472,000 rows with nothing at or below 700. It is
+human only and already filtered above 700, which is exactly the filter
+Dr. Ayati asked for. The note in `CLAUDE.md` saying the provenance was unknown
+and that the file must not be cited as STRING is wrong and should be removed.
+That edit is deferred because `CLAUDE.md` on disk is currently an older version
+restored by OneDrive, so an edit would not survive.
+
+### The rebuilt networks
+
+Node set, shared by both graphs and identical in both: every phosphosite
+identified in the liver data with multi-site peptides expanded, every
+PhosphoSitePlus substrate site, the protein each site resides on, all 435 human
+kinases named in PhosphoSitePlus and all 114 phosphatases named in DEPOD.
+Edges, also shared: PPI, pathway from MSigDB and PTMsigDB, PTMcode2
+coevolution, site to its protein, kinase-target and phosphatase-target. The
+only difference between the graphs is the co-phosphorylation set, computed
+across the 18 healthy samples for one and the 18 tumour samples for the other,
+both thresholded at the 80th percentile.
+
+Keeping the PhosphoSitePlus sites was a decision, not a reading of her note.
+Taken literally her parenthetical restricts the nodes to liver-detected sites,
+which was measured to leave 824 of 14,596 known kinase-site labels, 5.6%, with
+only 11.4% of liver sites carrying any known kinase. Since her stated problem
+was that the generic graph is MISSING nodes, the gap was closed by adding to the
+healthy graph rather than by cutting the liver one, which keeps all 14,596
+labels. This should be confirmed with her.
+
+Result: **19,364 nodes** (14,817 sites, 4,547 proteins of which 435 kinases and
+114 phosphatases) and 5,168,601 edge rows, giving a healthy graph of 3,335,519
+edges and a cancer graph of 3,493,948, sharing 1,660,866.
+
+All three defects from the 2026-10-27 audit are fixed, verified:
+
+| check | old liver graph | rebuilt |
+|---|---|---|
+| has_site parents missing from the node table | 1,133 | 0 |
+| proteins at degree 1 or less | 1,133 (median degree 1) | 45 of 4,547 (median 627) |
+| `PROTEIN:nan` and its sites | 1 protein, 21 sites | 0 |
+| connected components, embedding graph | 122 FC, 998 base-only | 29 healthy, 31 cancer |
+| largest component | 17,463 of 17,731 | 19,279 of 19,358 (99.6%) |
+| known kinase-site labels | 14,596 | 14,596 |
+
+Wiring the previously undeclared proteins into pathway and interaction edges is
+what collapsed the fragmentation. PPI edges rose from 36,645 to 49,545 and
+protein pathway edges from 1,020,921 to 1,532,040.
+
+**This has a bearing on the spectral null-space defect.** That defect is that
+the embedding discards one null-space eigenvector where it should discard one
+per connected component, so with 122 components 16 of 32 dimensions were the
+connection count rescaled. The rebuilt graph has 29 to 31 components rather than
+122, so the defect is much smaller but not gone. It still needs the proper fix
+before Test 3 output is interpreted.
+
+**The multi-site worry was unfounded.** Expanding multi-site peptides assigns
+one peptide measurement to several sites, which forces those sites to correlate
+perfectly for a measurement reason. Measured: 637 of 1,674,653 healthy edges and
+711 of 1,833,082 cancer edges, 0.04% in both. Negligible.
+
+### Test 3 and two bugs caught in the new code
+
+`run_inference_all` gained `mask_own_edges`, default True so no existing
+behaviour moves. Test 3 passes False, because she asked for no cross validation
+and for the trained data itself to be ranked: one global model per graph scores
+every pair, including the known edges it trained on. That is deliberate, since
+the quantity of interest is the shift between graphs rather than held-out
+accuracy. The embedding is still fit with `phosphorylates` stripped, which is a
+separate matter and the long-standing convention.
+
+Two defects were found in the new code before it ran. The Holm correction was
+written as a reverse cumulative minimum, which is Benjamini-Hochberg, and
+multiplied the largest p-value by m. It now matches
+`thesis/analysis/stat_tests.holm` on random families. That shared helper is
+correct, so no earlier result is affected. Second, the `informative` filter from
+the earlier KS round was being used to gate significance, and a synthetic case
+showed a kinase with a genuine five-rank shift at p = 7e-23 being discarded
+because its rank was near-constant across sites. A uniform shift is a real shift
+and is what Test 3 asks for, so significance is now the Holm-adjusted p-value
+alone and `site_specific` became a descriptive column.
+
+**Decision.** The rebuilt graph replaces the four-network design: there are now
+two graphs differing only in co-phosphorylation, so the 12% generic site
+coverage that undermined Results 1 and 2 cannot recur. Runs will be smoke-sized
+first, 150 sites rather than 6,909 trials, per Salvador. Open: Test 1 needs
+RoKAI, and R 4.6.2 is installed per-user but the sandbox refuses to run the
+install script because it fetches from GitHub. Test 2 is not satisfiable as
+written, since 20 of 420 candidate kinases appear in the protein expression
+sheet and 2 survive the identification filter, against 106 that are
+phospho-detected.
