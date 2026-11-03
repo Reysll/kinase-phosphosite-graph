@@ -1455,3 +1455,46 @@ This machine has 15.9 GiB. Concat also needs a 1.05 GB training matrix, the
 graph, the embeddings and a 6.4M-row result frame, so the concat full pass
 will not fit and the spectral one is uncomfortably tight. The cache has to be
 chunked over sites before an all-sites run is attempted. Not started.
+
+### Concat is dropped from further runs
+
+Recorded here as a decision rather than a result, so a later reader does not
+go looking for concat numbers that stop appearing.
+
+**The reason.** `seedcontrol_concat` flags **429 of 432** kinases, with a
+median `|delta|` of 50.5 against 56.75 for the real healthy-versus-cancer
+comparison. Scoring the same healthy graph twice under different embedding
+seeds therefore reproduces almost the entire result. That is the same failure
+the whole 2026-11-03 Test 3 pass was rebuilt to remove, and it survived the
+two measures taken against it: averaging node2vec over seeds 42, 7 and 13, and
+aligning each run onto seed 42's basis with an orthogonal Procrustes rotation
+before averaging. The alignment rules out basis rotation as the whole
+explanation. It does not identify what remains, and I have not measured that.
+
+A second reason, independent of reproducibility: concat's KS statistics are
+saturated. The median is 0.99 in all three modes, real comparison and both
+controls alike, so the statistic has no headroom left to separate a shift from
+noise and only `median_rank_delta` carries information. Spectral's medians are
+0.73, 0.00 and 0.80, which do separate.
+
+| | concat | spectral |
+|---|---|---|
+| seed control, kinases flagged | **429 of 432** | **0 of 432** |
+| seed control, median \|delta\| | 50.50 | 0.00 |
+| real comparison, median \|delta\| | 56.75 | 27.75 |
+| median KS, real / seed / null | 0.99 / 0.99 / 0.99 | 0.73 / 0.00 / 0.80 |
+
+**What is kept.** All of the code. `SeedAveragedNode2VecStrategy`,
+`ConcatEmbeddingStrategy` and `--embedding concat` are untouched, the three
+completed concat runs stay in `outputs_prediction/rank_shift/`, and
+`thesis/analysis/out/test3_rule_concat.csv` keeps its per-kinase table. The
+drop is a decision about what conclusions rest on, not a deletion. If the
+node2vec instability is ever diagnosed and fixed, the comparison can be rerun
+without rebuilding anything.
+
+**What this costs.** Dr. Ayati's instruction named concatenated embeddings
+specifically, so dropping concat departs from her design and she needs to be
+told, not just shown spectral numbers. The honest version of the departure is
+that her design cannot be evaluated at present: a comparison whose seed
+control reproduces 429 of 432 kinases cannot answer the question she asked of
+it, in either direction.

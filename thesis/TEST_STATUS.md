@@ -1,6 +1,6 @@
 # Test status, Tests 1 to 3
 
-Last updated 2026-11-03 (rebuild landed). Written for Dr. Ayati, who asked for three tests on
+Last updated 2026-11-03 (Test 3 ran; concat dropped). Written for Dr. Ayati, who asked for three tests on
 the reconstructed graph in the 2026-10-29 meeting summary.
 
 Nothing in this file is a result. Where a run has not happened, it says so.
@@ -10,11 +10,11 @@ Nothing in this file is a result. Where a run has not happened, it says so.
 | | Test 1, RokaiXplorer | Test 2, kinase filter | Test 3, rank shift |
 |---|---|---|---|
 | **what she asked for** | run RoKAI Explorer locally in R on the liver phospho data | filter for kinases expressed in the protein expression data, to avoid false positives | no cross validation; embed, train on concatenated embeddings, predict every phosphosite, compare healthy vs cancer with a KS test |
-| **status** | inputs ready, not run | both filters prepared, neither applied | machinery ready, not run |
-| **what exists** | `scripts/rokai/data/` with the converted CSVs, `scripts/rokai/README.md` with the exact install and launch commands | `outputs_prediction/kinase_filters/` with three CSVs and a report | `thesis/analysis/run_test3.ps1`, six runs, plus the repaired spectral embedding and the degree-preserving null |
-| **blocker** | the install has to be run by hand; the sandbox declines to execute `Rscript` against a script that installs from the network | the filter as written keeps 2 of 435 kinases | needs roughly 3.5 to 7 hours of compute, which is why it is an overnight job |
-| **second blocker** | the phospho and protein samples cannot be paired, so the combined mode is unavailable | none | none. The graph was rebuilt on 2026-11-03 with the DEPOD expansion and the new symbol mapping, twice, byte-identically |
-| **waits on which decision** | **hers**: is phospho-only acceptable, or does the sample correspondence need chasing with whoever produced the data | **hers**: which filter, protein-expressed or phospho-detected | **Salvador's**: go-ahead to start the overnight run. Then **hers**: whether a kinase surviving both controls is enough |
+| **status** | inputs ready, not run | both filters prepared, neither applied | **run** at 150 sites, 2026-11-03. Spectral kept, concat dropped |
+| **what exists** | `scripts/rokai/data/` with the converted CSVs, `scripts/rokai/README.md` with the exact install and launch commands | `outputs_prediction/kinase_filters/` with three CSVs and a report | `outputs_prediction/rank_shift/` with all six runs, and `thesis/analysis/out/test3_shortlist.txt` applying the two-control rule |
+| **blocker** | the install has to be run by hand; the sandbox declines to execute `Rscript` against a script that installs from the network | the filter as written keeps 2 of 435 kinases | the shift does not survive its own degree-preserving null; a single null draw cannot support the rule, so 20 draws are being run |
+| **second blocker** | the phospho and protein samples cannot be paired, so the combined mode is unavailable | none | an all-sites pass needs `_build_scoring_cache` chunked first; it materialises every site at once, 6.2 GiB at 14,930 sites |
+| **waits on which decision** | **hers**: is phospho-only acceptable, or does the sample correspondence need chasing with whoever produced the data | **hers**: which filter, protein-expressed or phospho-detected | **hers**: whether an empirical p against 20 degree-preserving nulls, BH-corrected, is the bar she wants |
 
 ## Test 1, RokaiXplorer
 
@@ -67,7 +67,9 @@ ready to apply.
 
 ## Test 3, kinase rank shift
 
-Not run. The machinery is in place and the first attempt was discarded.
+Run at 150 sites on 2026-11-03, 43.5 min for six runs. The spectral
+reproducibility defect is fixed. The result does not survive its second
+control.
 
 **Why the first attempt was discarded.** The 150-site pass reported 428 of 430
 kinases as significantly shifted. Its own seed control, the healthy graph
@@ -90,23 +92,61 @@ every run:
 The repair is `SpectralEmbeddingStrategy.drop_null_space`, opt-in so no earlier
 result moves, and every Test 3 run uses it.
 
-**What is now ready.** Six runs, two embeddings by three modes, in
+**What ran.** Six runs, two embeddings by three modes, in
 `thesis/analysis/run_test3.ps1`: concat with node2vec averaged over seeds 42, 7
 and 13, and spectral alone; each as healthy vs cancer, as a seed control, and
 against a degree-preserving rewiring of the cancer co-phosphorylation edges.
 
-**The decision rule.** A kinase counts as shifted only if it beats its seed
-control and its degree-preserving null, in the same embedding. Two controls
-because they fail differently: the seed control catches embedding instability,
-the null catches a shift that is really a degree effect.
+**The seed control, which is the one clear result.** Spectral now flags
+**0 of 432** kinases against itself, every delta and every KS statistic exactly
+0, where before the repair it flagged 423. Reproducibility is no longer the
+blocker.
 
-**Blocker.** Compute, roughly 3.5 to 7 hours, hence overnight. The graph is no
-longer a blocker: the union rebuild of 2026-11-03 carries the DEPOD multi-site
-expansion and the STRING symbol mapping, and `run_test3.ps1` reads it and
-records its build commit in the log header.
+**Concat is dropped from further runs.** Its seed control flags **429 of 432**
+kinases, median absolute rank delta 50.5 against 56.75 for the real
+comparison, so the healthy-versus-cancer result is still mostly a restatement
+of which random seed node2vec drew. Averaging three seeds after a Procrustes
+alignment did not fix it, which rules out the rotation of the basis as the
+whole explanation but does not identify what remains. Its KS statistics
+are also saturated, median 0.99 in all three modes, so it has no headroom to
+separate a real shift from noise. The code stays in place
+(`SeedAveragedNode2VecStrategy`, `--embedding concat`) and the completed runs
+stay on disk; it is simply not the embedding any conclusion rests on.
 
-**Decisions needed.** Salvador's, to start the run. Then hers, on whether
-surviving both controls is the bar she wants, or whether she wants a third.
+**The decision rule, and why it was not enough.** A kinase counts as shifted
+only if it beats its seed control and its degree-preserving null, in the same
+embedding. Applied: 139 kinases pass under concat, 177 under spectral, 56 in
+both, of which the two embeddings push 23 in opposite directions.
+
+That pass count is not a finding. One null is one draw, so a kinase carrying
+no information beats it about half the time:
+
+| | concat | spectral |
+|---|---|---|
+| real \|delta\| > null \|delta\| | 220 of 432, 50.9% | 177 of 432, 41.0% |
+| binomial test against 50% | p = 0.74 | p = 2.0e-04 |
+| median real / null \|delta\| | 56.75 / 53.50 | 27.75 / 36.00 |
+| paired Wilcoxon, real vs null | p = 0.24 | p = 6.5e-06 |
+
+Concat sits at the coin flip. Spectral departs from it in the wrong direction:
+a degree-preserving rewiring of the cancer co-phosphorylation edges produces
+LARGER rank shifts than the real cancer edges do.
+
+**What is being done about it.** Twenty degree-preserving nulls, seeds 1 to 20,
+spectral only, giving each kinase an empirical p = (1 + the number of nulls at
+or above its real shift) / 21, then BH-FDR across kinases. Driven by
+`thesis/analysis/run_test3_nulls.ps1`.
+
+**Blockers.** The result itself, above. And an all-sites pass needs
+`_build_scoring_cache` chunked over sites before it can run: it materialises
+the feature matrix for every target site at once, 6.2 GiB for spectral at
+14,930 sites against 15.9 GiB of RAM. Runtime is not the blocker, about 3.7
+hours for the six runs.
+
+**Decision needed from Dr. Ayati.** Whether an empirical p against 20
+degree-preserving nulls, BH-corrected across kinases, is the bar she wants, or
+whether a shift that does not beat a degree-matched rewiring should be reported
+as a negative result instead.
 
 ## Also open, not part of the three tests
 
