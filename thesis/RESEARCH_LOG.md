@@ -518,3 +518,151 @@ install script because it fetches from GitHub. Test 2 is not satisfiable as
 written, since 20 of 420 candidate kinases appear in the protein expression
 sheet and 2 survive the identification filter, against 106 that are
 phospho-detected.
+
+---
+
+## 2026-11-03 | Corrections to match the instructions, and why Test 3 does not yet work
+
+**Change.** Eight items. Parameterised the rebuild (node set, edge list, raw
+data only, same-peptide co-phosphorylation), ran the seed control and traced
+the result to a reproducibility defect in the spectral embedding, rewrote the
+Test 1 preparation for RokaiXplorer, prepared both Test 2 filters, and
+classified the OneDrive drift. Five separate commits.
+
+### Item 5 first, because it changes how everything else is read
+
+The seed control was run before interpreting anything. It scores the healthy
+graph against ITSELF under two embedding seeds, so whatever it reports is not
+biology.
+
+| | healthy vs cancer | healthy vs itself, seeds 42 and 7 |
+|---|---|---|
+| kinases tested | 430 | 430 |
+| significant after Holm | 428 | 423 |
+| site-specific | 424 | 415 |
+| gained relevance | 222 | 211 |
+| largest negative delta | -304.0 (MAPK13) | -248.5 (PBK) |
+| typical KS, p_holm | 1.000, 9.17e-87 | 1.000, 9.17e-87 |
+
+One graph against itself gives 423 significant kinases; the real comparison
+gives 428. The KS statistics and p-values are identical and the deltas are the
+same size. TTK and MAP3K1 head the gained list in both. **The healthy versus
+cancer result is indistinguishable from re-running one graph under a different
+random seed.** Nothing from the earlier 150-site pass should be reported.
+
+**Root cause, measured, and it is not seed noise in the ordinary sense.** The
+normalized Laplacian of a graph with C connected components has a
+C-dimensional null space, and every orthonormal basis of that space is an
+equally valid answer. `SpectralEmbeddingStrategy` asks `eigsh` for
+`dimensions + 1 = 33` vectors while the rebuilt healthy graph has C = 29, so
+29 of the 33 are that degenerate space and the solver has no room to converge.
+It returns a different arbitrary basis for every starting vector. Measured on
+the rebuilt healthy graph, 19,358 nodes, per-dimension absolute correlation
+between seeds 42 and 7:
+
+| setting | median abs corr | dimensions above 0.9 |
+|---|---|---|
+| k = 33, discard 1 (the shipped default) | 0.0009 | 2 of 32 |
+| k = C + 33, discard 1 | 1.0000 | 21 of 32 |
+| k = C + 33, discard all C | 1.0000 | 32 of 32 |
+
+So the repair needs both halves: give the solver a buffer beyond the null
+space, and discard one null vector per component rather than exactly one. C is
+taken from the graph rather than from an eigenvalue threshold, because `eigsh`
+does not resolve those eigenvalues below about 1e-6 even with the buffer: a
+threshold of 1e-6 counts 13 or 14 of them, not 29.
+
+Added as `SpectralEmbeddingStrategy.drop_null_space`, default False. The
+default path keeps k at exactly `dimensions + 1`, because k itself changes the
+answer and every earlier result has to keep reproducing. Verified through the
+class: default 0.0009 and 2 of 32, repaired 1.0000 and 32 of 32.
+
+This is the same defect recorded in `EMBEDDING_DEFECT.md`, but the earlier
+account had it as a null-space leak that put the connection count into 16 of
+32 dimensions. The sharper statement is that the embedding was not a function
+of the graph at all: it was a function of the graph and the random seed.
+
+**Consequence for the rest of item 5.** The three-variant matrix was not run.
+Running concat, spectral and seed-averaged node2vec, each against its own seed
+control and against a degree-preserving null, is roughly 11 to 15 scoring
+passes at 15 to 20 minutes each. Doing that on an embedding that is provably
+not reproducible would measure nothing, and the repair changes what each
+variant means, so the matrix waits on a decision rather than being run twice.
+
+### Item 6, Test 1: RokaiXplorer, and a figure that was wrong
+
+The advisor named RokaiXplorer, not the RoKAI library. Its README, `tutorial.md`
+and `install_dependencies.R` were read. It is a Shiny app that takes per-sample
+INTENSITIES plus a case/control metadata file and performs the differential
+analysis itself, so the earlier preparation, which emitted log2 fold changes,
+was the wrong shape and has been rewritten.
+
+Formats, from `tutorial.md`: phospho takes `Protein`, `Position` and one column
+per sample; protein expression takes `Protein` and one column per sample; the
+metadata file puts the group-specifier name in the first column and carries
+`Group` with Case/Control in the first row.
+
+**The 48.4% site coverage reported on 2026-11-02 was wrong.** Both liver sheets
+already carry UniProt accessions, `Protein Accession` in the Phosphorylation
+sheet and `Accession` in ProteinExpression, and 100% of them match the UniProt
+accession pattern. The low figure came from mapping gene symbols through
+PhosphoSitePlus when the accessions were in the file the whole time. Actual:
+5,157 distinct sites from 6,571 rows, none rejected for a missing accession and
+3 for an unparseable site, plus 444 proteins with none rejected.
+
+**The phospho and protein samples cannot be paired.** Phosphorylation labels its
+fractions F1 to F48, ProteinExpression labels its own F26 to F61. Twelve labels
+coincide, which is numbering rather than correspondence: nothing in the file
+links phospho sample i to protein sample i. RokaiXplorer's combined mode needs
+that pairing, so each input gets its own metadata file and the well-defined run
+for now is `phospho.csv` with `phospho_metadata.csv` alone. This needs an answer
+from whoever produced the dataset.
+
+Nothing was installed or run. The sandbox declines to execute `Rscript` against
+a script that installs from the network, which is a fair thing to gate, so
+`scripts/rokai/README.md` carries the exact commands instead.
+
+### Item 7, Test 2: both filters prepared, neither applied
+
+Against all 435 human kinases in PhosphoSitePlus:
+
+| filter | kinases kept |
+|---|---|
+| in ProteinExpression, unfiltered | 21 of 435 (4.8%) |
+| in ProteinExpression, min_identified = 6 | 2 of 435 (0.5%), SMG1 and TTK |
+| phospho-detected, min_identified = 6 | 108 of 435 (24.8%) |
+
+Her filter as written leaves too few kinases for a ranking to carry
+information. The sheet is 444 proteins and only 96 rows pass the identification
+filter, which is also why protein co-expression edges were disabled in this
+project long ago. The phospho-detected filter keeps a usable set while still
+excluding kinases with no evidence of being present in liver tissue. Both lists
+are written, neither is applied.
+
+### Item 8: the drift is real content, not line endings
+
+Every drifted tracked file was compared against HEAD with line endings
+normalised. **No file differs only in line endings.** The pattern is almost
+entirely deletion:
+
+| file | diff |
+|---|---|
+| `.gitignore` | 0 added, 15 removed |
+| `CLAUDE.md` | 6 added, 43 removed |
+| `README.md` | 0 added, 24 removed |
+| `current_state_of_project.txt` | 0 added, 21 removed |
+| `progress_notes.txt` | 0 added, 19 removed |
+| `PROJECT_PIPELINE_EXPLANATION.txt` | 0 added, 19 removed |
+| `src_prediction/run_liver_multi_kinase.py` | 0 added, 92 removed |
+| `src_prediction/analysis/build_ks_volcano.py` | 1 added, 7 removed |
+| 5 files including `check_ttk_*.py` | deleted outright |
+| 6 `ks_volcano_*.png` | binary, different renders |
+
+The working tree is an older snapshot restored by OneDrive from
+DESKTOP-S4OETBB, which is consistent with the `-DESKTOP-S4OETBB` conflict
+copies sitting beside those same files. HEAD is the newer and correct state.
+Nothing has been committed or discarded. Restoring from HEAD would fix it, and
+that is the user's call.
+
+This is also why the `CLAUDE.md` correction about the PPI file is still not
+made: the copy on disk is the reverted one, so an edit would not survive.
