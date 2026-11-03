@@ -1018,3 +1018,48 @@ a total, which supersede this estimate.
 Not started, as instructed. One caveat for whoever starts it: the graph it
 reads does not yet carry the DEPOD multi-site expansion from item 3. The script
 header says so and names the rebuild command.
+
+### Item 1: the drift is stashed, the caches are gone, and the build reproduces
+
+**Backed up, not discarded.** `git stash push -m "onedrive-drift-backup-2026-11-03"`
+took the 20 drifted tracked files and nothing untracked. The working tree then
+matched HEAD exactly, and the five files OneDrive had deleted were back on
+disk. Restored lengths against the drifted ones: `CLAUDE.md` 409 lines against
+372, `README.md` 483 against 459, `.gitignore` 242 against 227,
+`progress_notes.txt` 424 against 405, `run_liver_multi_kinase.py` 92 against 0.
+
+**Deleted: 14 project `__pycache__` folders** under `src/`, `src_prediction/`
+and `thesis/`. The 1,029 cache folders inside `.venv/` and `.venv312/` were
+left alone; that is dependency bytecode, and clearing it only forces pandas and
+numpy to recompile.
+
+**Deleted: 49 `-DESKTOP-S4OETBB` conflict copies**, 15 source and document
+files and 34 `.pyc` inside those cache folders. Every non-bytecode copy was
+compared against HEAD with line endings normalised first, and **every one was
+identical to HEAD**. So OneDrive had saved the good versions aside under the
+conflict name and overwritten the working tree with the older laptop snapshot.
+Nothing unique was lost. The single exception was
+`.claude/settings.local-DESKTOP-S4OETBB.json`, which carried a shorter
+permission allowlist than the live file; the live one was kept.
+
+**The build reproduces.** A union rebuild after the cleanup, written to
+`rebuild_union_verify_*`, against the pre-cleanup build:
+
+| relation | pre-cleanup | post-cleanup |
+|---|---|---|
+| site_corr_ctrl_pos | 1,421,408 | 1,421,408 |
+| site_corr_cancer_pos | 1,329,541 | 1,329,541 |
+| **protein_same_pathway** | **1,298,260** | **1,298,260** |
+| site_corr_cancer_neg | 503,225 | 503,225 |
+| site_corr_ctrl_neg | 252,943 | 252,943 |
+| ppi_high_confidence | 49,545 | 49,545 |
+| site_same_pathway | 19,162 | 19,162 |
+| has_site | 14,817 | 14,817 |
+| phosphorylates | 14,596 | 14,596 |
+| dephosphorylates | 329 | 329 |
+
+Every count identical, 19,364 nodes either way, 0 undeclared endpoints, 14,596
+labels on 10,146 sites, 275 kinases with at least five labels, and the read
+audit clean again. So `protein_same_pathway = 1,298,260` is reproducible across
+two runs and the stale bytecode was not what made it differ from 1,532,040.
+That difference stays unexplained, and the 18:37 build stays retired.
