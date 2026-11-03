@@ -808,3 +808,86 @@ runs have to be repeated against `rebuild_union_edges.csv.gz` before any of
 their numbers are quoted anywhere. Their conclusion is unaffected, because both
 arms of the seed control came from that same file and the comparison was against
 itself.
+
+### Item 2: gene_protein.csv is truncated, and it costs 5.4% of the PPI edges
+
+The file has exactly 1,048,575 rows, which is 2^20 - 1, the row limit of an
+Excel worksheet. It is truncated, and the truncation is visible in the data
+rather than inferred from the row count alone.
+
+**Who reads it.** `GENE_PROTEIN_MAP` in `src/core/config.py` points at it, and
+two builders consume it:
+
+| builder | use | affected |
+|---|---|---|
+| `src/builders/ppi.py` | maps STRING `9606.ENSP...` ids to gene symbols, both endpoints of every PPI row | **yes, materially** |
+| `src/builders/ptmcode2.py` | same map, applied to PTMcode2's `Protein1`/`Protein2` | no |
+
+PTMcode2 is unaffected because its protein columns already carry gene symbols
+and the builder falls back to the raw value when the map misses
+(`src/builders/ptmcode2.py:152`). It is also off by default now. Three entry
+points reach those builders: `src/graph/rebuild_network.py`,
+`src/graph/liver_network.py` and `src/runners/main.py`.
+
+**The truncation signature.** The file is a pair table, `protein1, protein2,
+gene1, gene2`, with one row per gene alias, so a protein appears on many rows.
+`protein1` holds 5,408 distinct ids and `protein2` holds 13,910. In a complete
+table those columns would cover the same proteome. The last row's `protein1` is
+`9606.ENSP00000315130`, and the cut is right there:
+
+| | count |
+|---|---|
+| distinct ENSP ids the builder can map | 14,310 |
+| distinct ENSP ids in the PPI file | 16,185 |
+| of those, unmapped | 1,875 |
+| unmapped with an ENSP number above 315130 | **1,867 (99.6%)** |
+| unmapped below it | 8 |
+
+So the unmapped ids are not obscure proteins, they are the ids the file never
+reached.
+
+**What it costs.**
+
+| | rows | share |
+|---|---|---|
+| PPI rows in `high_confidence_score.csv` | 472,000 | |
+| both endpoints mappable today | 446,382 | 94.57% |
+| dropped, no mapping | **25,618** | **5.43%** |
+| of those, one endpoint unmapped | 5,794 | |
+| of those, both unmapped | 1,166 | |
+
+That 25,618 is the `rows_dropped_no_mapping` figure in every build log. It is a
+mapping artifact, not a property of the PPI data.
+
+**Where to get the real file.** STRING's own id-to-name table, one row per
+protein, so it cannot be truncated by a spreadsheet. Current release is 12.5:
+
+<https://stringdb-downloads.org/download/protein.info.v12.5/9606.protein.info.v12.5.txt.gz>
+
+reachable from <https://string-db.org/cgi/download> with Homo sapiens selected.
+Downloaded and inspected: 1.9 MB, 19,699 proteins, tab separated, columns
+`#string_protein_id`, `preferred_name`, `protein_size`, `annotation`. Its first
+row is `9606.ENSP00000000233 ARF5`, the same mapping as the first row of
+`gene_protein.csv`, so it is the same source in untruncated form. The alias
+table is beside it at
+<https://stringdb-downloads.org/download/protein.aliases.v12.5/9606.protein.aliases.v12.5.txt.gz>.
+
+Measured against our PPI file:
+
+| | now | with protein.info v12.5 |
+|---|---|---|
+| ENSP ids resolved | 14,310 of 16,185 | **16,185 of 16,185** |
+| PPI rows usable | 446,382 (94.57%) | **472,000 (100%)** |
+
+**One caveat before swapping it in.** Of the 14,310 ids both files map, 261
+disagree on the symbol, and the disagreement runs in both directions:
+`gene_protein.csv` has the newer HGNC symbol in some cases (BBLN where STRING
+says C9orf16) and the older alias in others (PRP4K where STRING says PRPF4B).
+Three candidate kinases are involved: PRP4K/PRPF4B, CSNK2B/CSNK2B-2 and
+CILK1/ICK. Node ids are `PROTEIN:GENENAME`, so a symbol change silently moves a
+node. In 34 of the 261 the current symbol is a declared node and the STRING one
+is not, and in 7 it is the other way round. Replacing the file should therefore
+be followed by a symbol normalisation pass, not done on its own.
+
+The file was not modified. The inspected copy is at
+`C:\Users\chavy\AppData\Local\Temp\claude\c--Users-chavy-OneDrive-python-Kinase-Substrate-HGN\982c14ed-38ee-4e8f-8c51-559d76a04643\stringdb\9606.protein.info.v12.5.txt.gz`.
