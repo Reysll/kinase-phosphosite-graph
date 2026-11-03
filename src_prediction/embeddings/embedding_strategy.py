@@ -140,6 +140,24 @@ class SpectralEmbeddingStrategy(EmbeddingStrategy):
     dimensions: int = 32
     directed: bool = False  # must stay False — spectral embedding requires symmetric adjacency
     random_state: int = 42
+    # Opt-in repair, measured 2026-11-03. Default False so every earlier result
+    # reproduces unchanged.
+    #
+    # The normalized Laplacian of a graph with C connected components has a
+    # C-dimensional null space, and any orthonormal basis of it is a valid
+    # answer. Asking eigsh for exactly dimensions+1 = 33 vectors when C = 29
+    # leaves it no room: it returns a different, poorly converged basis for
+    # every starting vector, so the embedding is not reproducible across seeds.
+    # Measured on the rebuilt healthy graph (19,358 nodes, C = 29), per-dimension
+    # |corr| between seeds 42 and 7:
+    #     k=33, drop 1 (default)      median 0.0009,  2/32 dims above 0.9
+    #     k=C+33, drop 1              median 1.0000, 21/32
+    #     k=C+33, drop all C          median 1.0000, 32/32
+    # So the repair is both halves: give the solver a buffer, and discard one
+    # null vector per component rather than exactly one. C is taken from the
+    # graph, not from an eigenvalue threshold, because eigsh does not resolve
+    # the degenerate eigenvalues to better than ~1e-6 even with the buffer.
+    drop_null_space: bool = False
 
     def fit(self, graph: nx.Graph) -> Dict[str, np.ndarray]:
         nodes = list(graph.nodes())
@@ -170,11 +188,23 @@ class SpectralEmbeddingStrategy(EmbeddingStrategy):
         d_inv_sqrt = sp.diags(np.where(deg > 0, deg**-0.5, 1.0))
         L = sp.eye(n, format="csr") - d_inv_sqrt @ A @ d_inv_sqrt
 
-        # Request dimensions+1 smallest eigenvectors; drop the trivial λ≈0 one.
-        k = min(self.dimensions + 1, n - 1)
+        if self.drop_null_space:
+            n_null = nx.number_connected_components(
+                graph if not graph.is_directed() else graph.to_undirected()
+            )
+        else:
+            n_null = 1
+        # With the repair, ask for the null space plus the dimensions wanted so
+        # the solver has room to converge. Without it, k stays exactly
+        # dimensions+1: k itself changes the answer, so the default path must
+        # keep the original value or every earlier result moves.
+        k = min(
+            (n_null + self.dimensions + 1) if self.drop_null_space else (self.dimensions + 1),
+            n - 1,
+        )
         rng = np.random.default_rng(self.random_state)
         eigenvalues, eigenvectors = spla.eigsh(L, k=k, which="SM", v0=rng.standard_normal(n))
-        order = np.argsort(eigenvalues)[1 : self.dimensions + 1]
+        order = np.argsort(eigenvalues)[n_null : n_null + self.dimensions]
         coords = eigenvectors[:, order]  # (n, dimensions)
 
         return {str(nodes[i]): coords[i] for i in range(n)}
