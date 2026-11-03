@@ -59,12 +59,31 @@ associations of post-translational modifications within and between proteins.
 *Nucleic Acids Research, 43*(D1), D494–D502.
 https://doi.org/10.1093/nar/gku1081
 
-**UNVERIFIED — DO NOT CITE YET** — the protein-protein interaction source.
-The repository supplies `data/raw/high_confidence_score.csv` with no provenance
-record. It is commonly assumed to be STRING, but nothing in the code or docs
-states this. Either establish the origin or describe it generically as
-"a high-confidence protein interaction set" with the file documented in an
-appendix.
+**VERIFIED.** Szklarczyk, D., Kirsch, R., Koutrouli, M., Nastou, K.,
+Mehryary, F., Hachilif, R., Gable, A. L., Fang, T., Doncheva, N. T., Pyysalo,
+S., Bork, P., Jensen, L. J., & von Mering, C. (2023). The STRING database in
+2023: Protein-protein association networks and functional enrichment analyses.
+*Nucleic Acids Research, 51*(D1), D638-D646.
+https://doi.org/10.1093/nar/gkac1000 · PMC9825434
+*Supports:* the protein-protein interaction edges and, since 2026-11-03, the
+identifier map.
+
+*Provenance, resolved 2026-11-02 where it had been recorded as unknown.*
+`data/raw/high_confidence_score.csv` is STRING. Its identifiers are
+`9606.ENSP...`, which is STRING's own format for human Ensembl proteins, and
+its `confidence_score` column runs 701 to 999 across all 472,000 rows with
+nothing at or below 700, so the file is human only and already filtered above
+the 700 cutoff. The earlier note in this file and in `CLAUDE.md` saying the
+provenance was unknown and that the file must not be cited as STRING is
+withdrawn. The identifier map is no longer in doubt either: the truncated
+`gene_protein.csv` was retired to `data/raw/archive/` and replaced by
+`9606.protein.info.v12.5.txt.gz` and `9606.protein.aliases.v12.5.txt.gz`,
+downloaded from STRING v12.5. Original wording retained for the record:
+
+> **UNVERIFIED — DO NOT CITE YET** — the protein-protein interaction source.
+> The repository supplies `data/raw/high_confidence_score.csv` with no
+> provenance record. It is commonly assumed to be STRING, but nothing in the
+> code or docs states this.
 
 ## Graph representation learning
 
@@ -245,9 +264,9 @@ it.
 
 | Status | Count |
 |---|---|
-| VERIFIED with DOI | 21 |
+| VERIFIED with DOI | 22 |
 | PARTIAL (accessible link, missing DOI or details) | 2 |
-| UNVERIFIED, not cited | 1 (PPI source) |
+| UNVERIFIED, not cited | 0 |
 | Source unidentified, not cited | 1 (liver dataset) |
 
 ## In-text citation format (APA 7)
