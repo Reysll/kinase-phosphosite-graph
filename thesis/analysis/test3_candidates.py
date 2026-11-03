@@ -2,7 +2,9 @@
 
 Read only. Replaces the z test as the PRIMARY rule, and regenerates the
 advisor shortlist from the files, so it can be rerun whenever a longer null
-sweep finishes or RokaiXplorer results arrive.
+sweep finishes, or RokaiXplorer or KSEA is rebuilt. The shortlist carries
+both of the other two tests' directions and an agree_all3 column, and is
+sorted by it.
 
     .venv312/Scripts/python -m thesis.analysis.test3_candidates
 
@@ -58,7 +60,7 @@ REAL_150 = RS_150 / "ks_healthy_vs_cancer_spectral.csv"
 REAL_ALL = RS_ALL / "ks_healthy_vs_cancer.csv"
 FILTERS = Path("outputs_prediction/kinase_filters/kinases_all.csv")
 KSEA = Path("outputs_prediction/ksea/ksea_psp.csv")
-ROKAI = Path("outputs_prediction/rokai/rokai_kinase_scores.csv")
+ROKAI = Path("scripts/rokai/data/rokaixplorer_kinases.csv.csv")
 OUT = Path("thesis/analysis/out/test3_candidates.txt")
 
 REPORT_THRESHOLDS = (10, 20, 40)
@@ -281,34 +283,89 @@ def _suppressed_table(sup: pd.DataFrame) -> None:
         )
 
 
-def _shortlist(cand: pd.DataFrame) -> pd.DataFrame:
+def _read_rokai(path: Path) -> pd.DataFrame | None:
+    """RokaiXplorer's kinase activity export, indexed by gene.
+
+    Read straight from the tool's CSV rather than from a converted copy, so
+    there is one fewer file to keep in step. The columns taken are Activity
+    (the fitted activity, signed), ZScore, FDR and isSignificant. A missing
+    file is not an error: the columns stay blank and the three-way agreement
+    reads 'incomplete'.
+    """
+    if not path.exists():
+        say("  WARNING {} does not exist; RokaiXplorer columns left blank".format(path))
+        return None
+    try:
+        r = pd.read_csv(path)
+    except Exception as exc:
+        say("  WARNING could not read {} ({})".format(path, type(exc).__name__))
+        return None
+    missing = {"Gene", "Activity", "ZScore", "FDR"} - set(r.columns)
+    if missing:
+        say("  WARNING {} lacks {}; RokaiXplorer columns left blank".format(path, sorted(missing)))
+        return None
+    r = r.rename(
+        columns={
+            "Activity": "rokai_activity",
+            "ZScore": "rokai_zscore",
+            "FDR": "rokai_fdr",
+            "isSignificant": "rokai_significant",
+            "NumSubs": "rokai_n_substrates",
+            "Targets": "rokai_targets",
+        }
+    )
+    return r.set_index("Gene")
+
+
+def _direction_agrees(direction: str, score: float) -> bool:
+    """A kinase gaining predicted relevance should score UP, and vice versa."""
+    up = score > 0
+    return (direction == "gained" and up) or (direction == "lost" and not up)
+
+
+def _shortlist(cand: pd.DataFrame, rokai_path: Path) -> pd.DataFrame:
     """One row per candidate, for the advisor.
 
-    Ordered by whether Test 3 and KSEA agree, then by excess. Three-way on
-    agreement rather than two: a kinase KSEA cannot score carries no evidence
-    either way, which is a weaker objection than one KSEA scores the opposite
-    way, so it sits between them.
+    Ordered by whether all three tests agree, then by whether Test 3 and KSEA
+    agree, then by excess. Each agreement is three-way rather than two: a
+    kinase a test cannot score carries no evidence either way, which is a
+    weaker objection than one scored in the opposite direction, so it sits
+    between agreement and disagreement.
     """
     filt = pd.read_csv(FILTERS).set_index("kinase")
     ksea = pd.read_csv(KSEA).set_index("kinase")
-    rokai = None
-    if ROKAI.exists():
-        try:
-            rokai = pd.read_csv(ROKAI).set_index("kinase")
-        except Exception:
-            rokai = None
+    rokai = _read_rokai(rokai_path)
 
     rows = []
     for k, r in cand.iterrows():
         f = filt.loc[k] if k in filt.index else None
         kk = ksea.loc[k] if k in ksea.index else None
+        rk = rokai.loc[k] if rokai is not None and k in rokai.index else None
         direction = r["direction_all"]
+
         if kk is None:
-            agree, order = "not scoreable", 1
+            ksea_agree, ksea_order = "not scoreable", 1
+        elif _direction_agrees(direction, kk["ksea_score"]):
+            ksea_agree, ksea_order = "yes", 2
         else:
-            up = kk["ksea_score"] > 0
-            hit = (direction == "gained" and up) or (direction == "lost" and not up)
-            agree, order = ("yes", 2) if hit else ("no", 0)
+            ksea_agree, ksea_order = "no", 0
+
+        if rk is None:
+            rokai_agree = "not scoreable"
+        elif _direction_agrees(direction, rk["rokai_activity"]):
+            rokai_agree = "yes"
+        else:
+            rokai_agree = "no"
+
+        # all three: agreement needs both other tests to have scored the
+        # kinase AND to point the same way as Test 3
+        if "no" in (ksea_agree, rokai_agree):
+            all3, all3_order = "no", 0
+        elif ksea_agree == "yes" and rokai_agree == "yes":
+            all3, all3_order = "yes", 2
+        else:
+            all3, all3_order = "incomplete", 1
+
         rows.append(
             {
                 "kinase": k,
@@ -327,25 +384,31 @@ def _shortlist(cand: pd.DataFrame) -> pd.DataFrame:
                 "phospho_detected": (bool(f["phospho_detected"]) if f is not None else False),
                 "ksea_score": kk["ksea_score"] if kk is not None else np.nan,
                 "ksea_adj_p": kk["adj_p_value"] if kk is not None else np.nan,
-                "test3_and_ksea_agree": agree,
-                # left empty on purpose: filled when RokaiXplorer has been run
-                "rokaixplorer": (
-                    rokai.loc[k].iloc[0] if rokai is not None and k in rokai.index else ""
+                "test3_and_ksea_agree": ksea_agree,
+                "rokai_activity": rk["rokai_activity"] if rk is not None else np.nan,
+                "rokai_zscore": rk["rokai_zscore"] if rk is not None else np.nan,
+                "rokai_fdr": rk["rokai_fdr"] if rk is not None else np.nan,
+                "rokai_direction": (
+                    ("up" if rk["rokai_activity"] > 0 else "down") if rk is not None else ""
                 ),
-                "_order": order,
+                "rokai_n_substrates": (rk["rokai_n_substrates"] if rk is not None else np.nan),
+                "test3_and_rokai_agree": rokai_agree,
+                "agree_all3": all3,
+                "_all3_order": all3_order,
+                "_ksea_order": ksea_order,
             }
         )
     out = pd.DataFrame(rows)
     if out.empty:
         return out
     return (
-        out.sort_values(["_order", "excess"], ascending=[False, False])
-        .drop(columns="_order")
+        out.sort_values(["_all3_order", "_ksea_order", "excess"], ascending=[False, False, False])
+        .drop(columns=["_all3_order", "_ksea_order"])
         .reset_index(drop=True)
     )
 
 
-def _shortlist_table(sl: pd.DataFrame) -> None:
+def _shortlist_table(sl: pd.DataFrame, rokai_path: Path) -> None:
     say("")
     say("=" * 76)
     say("SHORTLIST FOR DR. AYATI")
@@ -354,17 +417,17 @@ def _shortlist_table(sl: pd.DataFrame) -> None:
     if sl.empty:
         say("Empty, because no kinase passed the rule.")
         return
-    say("Sorted by whether Test 3 and KSEA agree, then by excess. 'agree' is")
-    say("gained with KSEA up, or lost with KSEA down. The RokaiXplorer column")
-    say("is deliberately blank until that run exists; rerun this script then.")
+    say("Sorted by whether all three tests agree, then by whether Test 3 and")
+    say("KSEA agree, then by excess. 'agree' is gained relevance with the other")
+    say("test scoring UP, or lost relevance with it scoring DOWN.")
+    say("RokaiXplorer activity read from {}".format(rokai_path))
     say("")
     say(
-        "{:<11}{:>8}{:>8}{:>8}{:>8}{:>8}{:>7}{:>6}{:>6}{:>7}{:>8}{:>7}".format(
+        "{:<11}{:>8}{:>8}{:>8}{:>8}{:>7}{:>6}{:>6}{:>8}{:>8}{:>7}{:>8}{:>9}  {}".format(
             "kinase",
             "healthy",
             "cancer",
             "delta",
-            "nullmax",
             "excess",
             "dir",
             "PrExp",
@@ -372,16 +435,18 @@ def _shortlist_table(sl: pd.DataFrame) -> None:
             "phospho",
             "KSEA",
             "adj p",
+            "Rokai",
+            "RokFDR",
+            "agree ksea/rokai/all3",
         )
     )
     for _, r in sl.iterrows():
         say(
-            "{:<11}{:>8.1f}{:>8.1f}{:>8.1f}{:>8.1f}{:>8.1f}{:>7}{:>6}{:>6}{:>7}{:>8}{:>7}  {}".format(
+            "{:<11}{:>8.1f}{:>8.1f}{:>8.1f}{:>8.1f}{:>7}{:>6}{:>6}{:>8}{:>8}{:>7}{:>8}{:>9}  {} / {} / {}".format(
                 r["kinase"],
                 r["healthy_rank"],
                 r["cancer_rank"],
                 r["delta"],
-                r["null_max"],
                 r["excess"],
                 r["direction"][:6],
                 "yes" if r["in_protein_expression"] else "no",
@@ -389,22 +454,49 @@ def _shortlist_table(sl: pd.DataFrame) -> None:
                 "yes" if r["phospho_detected"] else "no",
                 "{:.2f}".format(r["ksea_score"]) if pd.notna(r["ksea_score"]) else "-",
                 "{:.3f}".format(r["ksea_adj_p"]) if pd.notna(r["ksea_adj_p"]) else "-",
+                "{:.3f}".format(r["rokai_activity"]) if pd.notna(r["rokai_activity"]) else "-",
+                "{:.1e}".format(r["rokai_fdr"]) if pd.notna(r["rokai_fdr"]) else "-",
                 r["test3_and_ksea_agree"],
+                r["test3_and_rokai_agree"],
+                r["agree_all3"],
             )
         )
     say("")
-    n_agree = int((sl["test3_and_ksea_agree"] == "yes").sum())
-    n_no = int((sl["test3_and_ksea_agree"] == "no").sum())
-    n_ns = int((sl["test3_and_ksea_agree"] == "not scoreable").sum())
-    say("agreement: {} yes, {} no, {} not scoreable by KSEA".format(n_agree, n_no, n_ns))
+    for col, name, third in (
+        ("test3_and_ksea_agree", "Test 3 vs KSEA ", "not scoreable"),
+        ("test3_and_rokai_agree", "Test 3 vs Rokai", "not scoreable"),
+        ("agree_all3", "all three      ", "incomplete"),
+    ):
+        v = sl[col].value_counts()
+        say(
+            "{}: {} agree, {} disagree, {} {}".format(
+                name,
+                int(v.get("yes", 0)),
+                int(v.get("no", 0)),
+                int(v.get(third, 0)),
+                third,
+            )
+        )
     say(
-        "filters   : {} in ProteinExpression, {} through the strict filter, "
+        "filters        : {} in ProteinExpression, {} through the strict filter, "
         "{} phospho-detected".format(
             int(sl["in_protein_expression"].sum()),
             int(sl["strict_filter"].sum()),
             int(sl["phospho_detected"].sum()),
         )
     )
+    agreed = sl.loc[sl["agree_all3"] == "yes", "kinase"].tolist()
+    say("")
+    if agreed:
+        say("Agreeing in all three tests: {}".format(", ".join(agreed)))
+    else:
+        say("No kinase agrees in all three tests.")
+    say("")
+    say("Both of the other two tests score a kinase from its known substrates")
+    say("in this dataset, so a kinase with few measured substrates can agree on")
+    say("very little evidence. The substrate-overlap section of")
+    say("thesis/analysis/test3_substrate_overlap.py reports what each agreement")
+    say("rests on.")
 
 
 def _args() -> argparse.Namespace:
@@ -420,6 +512,12 @@ def _args() -> argparse.Namespace:
         help="how many ranks the real shift must clear the null maximum by, "
         "in BOTH site sets (default 20). Counts at 10, 20 and 40 are always "
         "reported so the threshold's effect is visible.",
+    )
+    ap.add_argument(
+        "--rokai",
+        type=Path,
+        default=ROKAI,
+        help="RokaiXplorer kinase activity export, read as exported (columns Gene, Activity, ZScore, FDR). A missing file leaves those columns blank.",
     )
     ap.add_argument(
         "--out", type=Path, default=OUT, help="report path; the CSVs are written beside it"
@@ -525,8 +623,8 @@ def main() -> None:
     ].sort_values("excess_min")
     _suppressed_table(sup)
 
-    sl = _shortlist(cand)
-    _shortlist_table(sl)
+    sl = _shortlist(cand, args.rokai)
+    _shortlist_table(sl, args.rokai)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(_LINES) + "\n", encoding="utf-8")

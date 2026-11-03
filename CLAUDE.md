@@ -345,7 +345,7 @@ it is the thing to rerun whenever an input changes. It never starts a run.
 .venv312/Scripts/python -m thesis.analysis.test3_candidates --excess-min 40
 ```
 
-It reads four inputs and two cross-references:
+It reads four inputs and three cross-references:
 
 | input | default |
 |---|---|
@@ -355,6 +355,7 @@ It reads four inputs and two cross-references:
 | all-sites nulls | `outputs_prediction/rank_shift_allsites/nulls/ks_nullseed*.csv` |
 | Test 2 filters | `outputs_prediction/kinase_filters/kinases_all.csv` |
 | KSEA | `outputs_prediction/ksea/ksea_psp.csv` |
+| RokaiXplorer | `scripts/rokai/data/rokaixplorer_kinases.csv.csv` |
 
 Each has a flag, so a different graph or site set needs no edit. Writes
 `test3_candidates.{txt,csv}` and `test3_candidates_shortlist.csv` to
@@ -366,9 +367,12 @@ Each has a flag, so a different graph or site set needs no edit. Writes
   finds and prints the count in its header, so the output always says what it
   was computed from. More nulls can only raise the null maximum, so the
   candidate list can only shrink.
-- **RokaiXplorer results exist.** The `rokaixplorer` column is blank until
-  `outputs_prediction/rokai/rokai_kinase_scores.csv` exists, indexed by
-  `kinase`. The script picks it up with no code change.
+- **RokaiXplorer is rerun.** The `rokai_*` columns and `agree_all3` are
+  blank until `--rokai` points at a readable export. It is read as the
+  tool writes it, indexed by `Gene`, with `Activity`, `ZScore` and `FDR`
+  taken from it, so no conversion step is needed. Note the default path
+  carries the double extension the download arrived with
+  (`rokaixplorer_kinases.csv.csv`).
 - **the KSEA or filter tables are rebuilt.**
 
 A null sweep writing into the directory while the script runs is the normal
