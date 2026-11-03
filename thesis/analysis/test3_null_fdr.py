@@ -445,9 +445,17 @@ def main() -> None:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(_LINES) + "\n", encoding="utf-8")
-    df.to_csv(OUT.with_name("test3_null_fdr.csv"))
-    pd.DataFrame(rows).to_csv(OUT.with_name("test3_null_fdr_shortlist.csv"), index=False)
+    # the CSV names follow --out. They used to be hard-coded, so an
+    # all-sites run wrote its tables over the 150-site ones while leaving
+    # the report under its own name, which makes the two look consistent
+    # when they are not
+    table = OUT.with_name(OUT.stem + ".csv")
+    short = OUT.with_name(OUT.stem + "_shortlist.csv")
+    df.to_csv(table)
+    pd.DataFrame(rows).to_csv(short, index=False)
     print("\nwrote {}".format(OUT))
+    print("wrote {}".format(table))
+    print("wrote {}".format(short))
 
 
 if __name__ == "__main__":
