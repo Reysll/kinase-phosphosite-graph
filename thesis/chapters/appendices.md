@@ -1,0 +1,434 @@
+# APPENDICES
+
+Five appendices. A gives the command that reproduces every result, with the
+commit the artefact was produced at. B gives the full candidate shortlist. C
+describes the differential phosphosite deliverable. D lists the code that
+implements the decisions discussed in Chapters III and IV. E records the
+hardware and the operating-system constraints, which affected the design of two
+analyses.
+
+Tables, figures and code listings in these appendices are set at 10 point.
+
+---
+
+# APPENDIX A: REPRODUCIBILITY
+
+## A.1 Environment
+
+| Item | Value |
+|---|---|
+| interpreter | `.venv312/Scripts/python`, CPython 3.12.10, MSC v.1943, 64-bit |
+| platform | Windows 10 build 19045, single workstation |
+| physical memory | 15.9 GiB |
+| repository HEAD at the time of writing | `3326851` |
+
+<!-- source: measured 2026-11-03 via sys.version and platform.platform() -->
+
+Every command below is run from the repository root with that interpreter. The
+bare `python` on this machine is a different installation and lacks the
+dependencies.
+
+## A.2 Graph Construction
+
+| Result | Command | Commit |
+|---|---|---|
+| rebuilt graphs, union node set | `python -m src.graph.rebuild_network --node-set union --expand-ppase-multisite` | `58ec4be` |
+| rebuilt graphs, strict node set | `python -m src.graph.rebuild_network --node-set strict --expand-ppase-multisite` | `58ec4be` |
+| byte-identical rebuild check | the union command a second time with `--out-nodes`/`--out-edges` redirected | `418a205` |
+| STRING identifier map swap | `src/core/gene_symbols.py`, exercised by the build | `d35c35e` |
+| symbol normalization report | the build's own stdout, plus `outputs/rebuild_union_meta.json` | `4787ae9` |
+
+The build writes `outputs/rebuild_union_meta.json`, which records the node set,
+the options in force, every relation count, a read audit of every file opened
+and a git commit hash. Both builds recorded `58ec4bec...-dirty`; Section 3.8.3
+states why the marker appears and why the graph is nonetheless the product of
+that commit.
+
+## A.3 Audit
+
+| Result | Command |
+|---|---|
+| audit of the rebuilt graph, Section 3.8.1 | `python -m thesis.analysis.graph_protein_audit --out thesis/analysis/out/graph_protein_audit_rebuild.txt` |
+| audit of the previous graph, Section 3.6 | the same script, output `graph_protein_audit.txt`, retained from before the rebuild |
+
+## A.4 The Validation Suite of Part A
+
+Each of these is read-only with respect to `src/`, `src_prediction/`, `data/`
+and `outputs/`, and writes only into `thesis/analysis/out/`.
+
+| Result | Section | Command |
+|---|---|---|
+| trial-level and kinase-level significance | 5.1 | `python -m thesis.analysis.stat_tests` |
+| network similarity under spectral | 5.1.3 | `python -m thesis.analysis.tier1_analyses` |
+| seed variance | 5.2 | `python -m thesis.analysis.seedvar_compare` |
+| seed-averaged node2vec | 5.2 | `python -m thesis.analysis.seed_averaged` |
+| degree-preserving null, leave-one-out | 5.3 | `python -m thesis.analysis.null_compare` |
+| the necroptosis case study | 5.3.1 | `python -m thesis.analysis.null_casestudy` |
+| within-category ranking against the null | 5.3.2 | `python -m thesis.analysis.withincat_null` |
+| site dependence | 5.4 | `python -m thesis.analysis.site_dependence` |
+| popularity baseline | 5.5 | `python -m thesis.analysis.popularity_baseline` |
+| degree against rank | 5.6 | `python -m thesis.analysis.degree_rank` |
+| eigenvalue spectrum | 5.6.1 | `python -m thesis.analysis.spectral_spectrum` |
+| null-space composition | 5.6.1 | `python -m thesis.analysis.spectral_nullspace` |
+| the repair measured | 5.6.1 | `python -m thesis.analysis.spectral_fix` |
+| embedding geometry | 5.6.3 | `python -m thesis.analysis.embedding_geometry` |
+| correlation threshold variants | 5.6.3 | `python -m thesis.analysis.corr_edge_variants --k 96` |
+| negative sampling audit | 5.7 | `python -m thesis.analysis.negative_sampling_audit` |
+| random-negative rerun | 5.7 | `python -m thesis.analysis.random_negatives --mode loo --network <net> --seed <n>`, then `python -m thesis.analysis.randneg_compare` |
+| KSEA two-tailed | 5.18 | `python -m thesis.analysis.ksea_twotailed` |
+| KSEA against ranking overlap | 5.18 | `python -m thesis.analysis.ksea_ranking_overlap` |
+| differential phosphosites | 5.19 | `python -m thesis.analysis.differential_sites` |
+| normalization check | 5.19 | `python -m thesis.analysis.check_normalization` |
+| differential limitations | 5.19 | `python -m thesis.analysis.diffsites_limitations` |
+| integrity across the eight runs | 5.1 | `python -m thesis.analysis.verify_tests` |
+
+The eight leave-one-out runs these analyses consume were produced at two
+commits, recorded per file in
+`thesis/analysis/out/stat_tests_provenance.csv`: the four node2vec runs at
+`2d72316` and the four spectral runs at `70ae35a`.
+
+## A.5 The Three Tests
+
+| Result | Section | Command | Commit |
+|---|---|---|---|
+| Test 1 input preparation | 5.12 | `python -m scripts.rokai.prepare_rokai_input` | see `outputs_prediction/rokai/rokai_prep_summary.txt` |
+| Test 1 result | 5.12 | hosted RokaiXplorer application, settings in Section 4.9.1 | not scriptable |
+| Test 2 filters | 5.13 | `python -m src_prediction.runners.run_kinase_filters` | |
+| Test 2 per-gene lookup | 5.16 | `python -m thesis.analysis.test2_lookup` | `6c922c7` |
+| Test 3, 150 sites, six runs | 5.14.2 | `powershell -File thesis/analysis/run_test3.ps1` | `ed995f1` |
+| Test 3, 20 nulls at 150 sites | 5.14.3 | `powershell -File thesis/analysis/run_test3_nulls.ps1 -Nulls 20` | `abd585e` |
+| Test 3, all sites | 5.14.4 | `powershell -File thesis/analysis/run_test3_allsites.ps1 -Nulls 5` | `a03f24b` |
+| Test 3 null analysis | 5.14.3 | `python -m thesis.analysis.test3_null_fdr` | `a74b46f` |
+| Test 3 selection rule and shortlist | 5.14.5 | `python -m thesis.analysis.test3_candidates` | `7033638`, `505f535` |
+| substrate overlap | 5.17 | `python -m thesis.analysis.test3_substrate_overlap` | `eec6aa3` |
+| SQSTM1 per-sample analysis | 5.15 | `python -m thesis.analysis.sqstm1_lead_site` | `e3d11c0` |
+
+A single Test 3 run is driven directly by
+`python -m src_prediction.runners.run_rank_shift`, with `--all-sites` or
+`--max-sites N`, `--embedding spectral`, `--seed-control` or `--null-model
+--null-seed N`, and `--site-chunk-size 500`. The chunking that makes the
+all-sites pass fit in memory landed at `ced3764`.
+
+## A.6 Regenerating the Candidate List
+
+`thesis/analysis/test3_candidates.py` holds no state and starts no runs, so it
+is the script to rerun when an input changes. It prints the number of null
+files it read in its header, so its output always states what it was computed
+from. Rerun it when more nulls finish, when RokaiXplorer is rerun, or when the
+KSEA or filter tables are rebuilt. A null sweep writing into the directory
+while the script runs is handled rather than fatal: an unreadable file is
+skipped and named in a warning, and the null count in the header will be lower
+than expected.
+
+---
+
+# APPENDIX B: THE FULL CANDIDATE SHORTLIST
+
+62 candidates at a margin of 20 ranks or more over the null maximum in both
+site sets, sorted by three-way agreement and then by margin. Ranks, shift and
+null maximum are from the all-sites run. `Excess` is the smaller of the two
+site sets' margins. Source:
+`thesis/analysis/out/test3_candidates_shortlist.csv`.
+
+All-sites margins were computed against **five** null draws and are therefore
+upper bounds; see Section 5.14.4. [TODO: 20-null all-sites run. Regenerate this
+table from the command in Appendix A.6 when the sweep finishes.]
+
+| Kinase | Healthy | Cancer | Shift | Null max | Excess | Direction | Ph det | KSEA | KSEA p | Rokai | Rokai FDR | All 3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AKT3 | 131 | 293 | 162 | 42 | 120 | lost | no | -1.06 | 2.4e-01 | -0.09 | 1.8e-01 | yes |
+| PRKCE | 143 | 258 | 115 | 32 | 81 | lost | yes | -2.22 | 5.0e-02 | -0.20 | 6.6e-06 | yes |
+| AKT2 | 82 | 183 | 101 | 35 | 66 | lost | no | -1.14 | 2.3e-01 | -0.13 | 1.8e-02 | yes |
+| PRKCQ | 80 | 132 | 52 | 9 | 43 | lost | no | -1.11 | 2.3e-01 | -0.30 | 2.3e-04 | yes |
+| CDKL5 | 290 | 122 | -168 | 138 | 29 | gained | no | 5.45 | 5.2e-07 | 0.60 | 9.6e-06 | yes |
+| PAK1 | 63 | 102 | 39 | 18 | 21 | lost | yes | -3.18 | 5.9e-03 | -0.31 | 1.1e-14 | yes |
+| PRKCI | 305 | 333 | 28 | 6 | 21 | lost | yes | -1.02 | 2.5e-01 | -0.35 | 7.4e-03 | yes |
+| GSK3A | 100 | 281 | 181 | 32 | 148 | lost | yes | - | - | -0.44 | 6.7e-03 | incomplete |
+| MAP2K2 | 85 | 279 | 194 | 57 | 137 | lost | yes | - | - | -0.20 | 2.3e-02 | incomplete |
+| GAK | 330 | 160 | -170 | 69 | 100 | gained | yes | - | - | - | - | incomplete |
+| PIK3CA | 177 | 270 | 93 | 6 | 86 | lost | no | - | - | - | - | incomplete |
+| MAP3K8 | 138 | 234 | 96 | 16 | 80 | lost | yes | - | - | - | - | incomplete |
+| PRKCB | 116 | 294 | 178 | 101 | 76 | lost | no | - | - | -0.07 | 3.9e-01 | incomplete |
+| MAP2K1 | 85 | 188 | 103 | 46 | 57 | lost | no | - | - | -0.20 | 2.3e-02 | incomplete |
+| PRKCH | 293 | 355 | 62 | 7 | 55 | lost | no | - | - | - | - | incomplete |
+| EPHB2 | 199 | 281 | 82 | 29 | 53 | lost | no | - | - | - | - | incomplete |
+| FGFR3 | 243 | 180 | -63 | 13 | 50 | gained | no | - | - | - | - | incomplete |
+| PINK1 | 334 | 251 | -83 | 35 | 48 | gained | no | - | - | - | - | incomplete |
+| GRK2 | 370 | 299 | -71 | 24 | 47 | gained | yes | - | - | - | - | incomplete |
+| PRKCG | 262 | 351 | 89 | 45 | 44 | lost | no | - | - | -0.48 | 6.7e-06 | incomplete |
+| CDK16 | 279 | 234 | -45 | 1 | 43 | gained | no | - | - | - | - | incomplete |
+| PRKD2 | 136 | 293 | 157 | 113 | 42 | lost | yes | - | - | -0.14 | 1.8e-01 | incomplete |
+| CSNK1G1 | 277 | 228 | -49 | 7 | 41 | gained | no | - | - | - | - | incomplete |
+| PBK | 205 | 161 | -44 | 5 | 39 | gained | no | - | - | - | - | incomplete |
+| PIK3CD | 198 | 272 | 74 | 36 | 38 | lost | no | - | - | - | - | incomplete |
+| CDC42BPA | 247 | 200 | -47 | 10 | 37 | gained | yes | - | - | - | - | incomplete |
+| ULK2 | 333 | 257 | -76 | 39 | 36 | gained | no | - | - | - | - | incomplete |
+| FES | 266 | 363 | 97 | 61 | 36 | lost | no | - | - | - | - | incomplete |
+| PIK3CG | 119 | 156 | 37 | 2 | 34 | lost | no | - | - | - | - | incomplete |
+| MAP3K4 | 169 | 127 | -42 | 9 | 33 | gained | yes | - | - | - | - | incomplete |
+| CSNK1G2 | 322 | 241 | -81 | 49 | 32 | gained | no | - | - | - | - | incomplete |
+| EIF2AK3 | 160 | 121 | -39 | 6 | 32 | gained | no | - | - | - | - | incomplete |
+| ROCK2 | 327 | 402 | 75 | 41 | 32 | lost | yes | - | - | - | - | incomplete |
+| LIMK1 | 170 | 217 | 47 | 10 | 32 | lost | no | - | - | - | - | incomplete |
+| MAP3K11 | 220 | 268 | 48 | 15 | 32 | lost | yes | - | - | - | - | incomplete |
+| TLK1 | 277 | 134 | -143 | 113 | 29 | gained | yes | - | - | - | - | incomplete |
+| STK38 | 270 | 202 | -68 | 39 | 29 | gained | no | - | - | - | - | incomplete |
+| CDC42BPB | 268 | 231 | -37 | 7 | 29 | gained | yes | - | - | - | - | incomplete |
+| MAP2K7 | 55 | 84 | 29 | 0 | 29 | lost | no | - | - | - | - | incomplete |
+| PIK3C3 | 214 | 140 | -74 | 46 | 28 | gained | no | - | - | - | - | incomplete |
+| PIK3CB | 87 | 144 | 57 | 29 | 28 | lost | no | - | - | - | - | incomplete |
+| TNK1 | 154 | 122 | -32 | 3 | 27 | gained | yes | - | - | - | - | incomplete |
+| ZAP70 | 47 | 89 | 42 | 17 | 25 | lost | no | - | - | - | - | incomplete |
+| DYRK1B | 356 | 303 | -53 | 29 | 24 | gained | yes | - | - | - | - | incomplete |
+| MAP3K6 | 277 | 245 | -32 | 8 | 23 | gained | no | - | - | - | - | incomplete |
+| STK19 | 356 | 331 | -25 | 1 | 23 | gained | no | - | - | - | - | incomplete |
+| NEK9 | 397 | 354 | -43 | 19 | 23 | gained | yes | - | - | - | - | incomplete |
+| HIPK3 | 269 | 326 | 57 | 34 | 23 | lost | no | - | - | - | - | incomplete |
+| JMJD6 | 158 | 91 | -67 | 43 | 23 | gained | no | - | - | - | - | incomplete |
+| CDK14 | 208 | 163 | -45 | 23 | 22 | gained | yes | - | - | - | - | incomplete |
+| STK24 | 233 | 107 | -126 | 104 | 22 | gained | no | - | - | - | - | incomplete |
+| ULK1 | 146 | 78 | -68 | 47 | 21 | gained | yes | - | - | - | - | incomplete |
+| CLK4 | 160 | 125 | -35 | 13 | 21 | gained | no | - | - | - | - | incomplete |
+| CDK10 | 294 | 214 | -80 | 59 | 21 | gained | no | - | - | - | - | incomplete |
+| MAPK6 | 428 | 223 | -205 | 183 | 21 | gained | yes | - | - | - | - | incomplete |
+| TTBK2 | 312 | 205 | -107 | 87 | 20 | gained | no | - | - | - | - | incomplete |
+| PIK3C2A | 147 | 122 | -25 | 4 | 20 | gained | yes | - | - | - | - | incomplete |
+| PRKAB1 | 385 | 351 | -34 | 12 | 20 | gained | yes | 0.37 | 4.5e-01 | -0.00 | 9.6e-01 | no |
+| PDK2 | 226 | 185 | -41 | 1 | 38 | gained | no | - | - | -0.09 | 2.6e-01 | no |
+| PRKD3 | 269 | 224 | -45 | 14 | 28 | gained | no | - | - | -0.14 | 1.8e-01 | no |
+| PRKCZ | 189 | 374 | 185 | 52 | 131 | lost | no | 0.19 | 4.6e-01 | -0.20 | 1.4e-02 | no |
+| MAPK13 | 144 | 169 | 25 | 4 | 21 | lost | no | 5.10 | 2.7e-06 | 0.25 | 3.2e-04 | no |
+
+**Reading the table.** Agreement does not require significance. Of the seven
+kinases agreeing in all three tests, only PRKCE, PAK1 and CDKL5 have both
+cross-references significant at 0.05. 52 of the 62 candidates are not
+KSEA-scoreable at all, which reflects KSEA's substrate coverage rather than
+Test 3. And 0 of the 62 pass the protein expression sheet's identification
+rule.
+
+## B.2 Suppressed by the Real Pairing
+
+120 kinases have a real absolute shift at least 20 ranks **below** their null
+maximum in both site sets. They are not candidates and they are not noise: the
+real cancer edges move them less than a degree-preserving rewiring of those
+same edges does, which is a result about the pairing and is the per-kinase form
+of the aggregate finding in Section 5.14.2. The full list is in
+`thesis/analysis/out/test3_candidates.txt` under the heading SUPPRESSED BY REAL
+PAIRING, and the five with the smallest margins are TSSK1B, MYO3A, MERTK,
+PRKACA and PKMYT1.
+
+---
+
+# APPENDIX C: THE DIFFERENTIAL PHOSPHOSITE DELIVERABLE
+
+The analysis in Section 5.19 is independent of the graph, the embeddings and
+the model, which is why it is the output most likely to be usable by an
+experimental collaborator.
+
+| Quantity | Value |
+|---|---|
+| sites tested | 2,973 |
+| significant at BH-FDR below 0.05 | **1,548** |
+| up in tumour | 801 |
+| down in tumour | 747 |
+| on the shortlist | 659 |
+| significant under Welch without a batch term | 939 |
+| sites whose significance depends on modelling batch | **643, 21.6%** |
+
+<!-- source: thesis/analysis/out/diffsites/diffsites.txt -->
+
+The shortlist is `thesis/advisor_package/differential_shortlist.csv`, 659 rows,
+with a one-page summary in the same directory. Three limitations apply to every
+row and are restated here because the file will be read on its own: the dataset
+records no channel-to-patient pairing so no test is paired, 0 of the 659 sites
+have usable protein-level data so no change is protein-corrected, and the
+phosphorylation sheet required per-channel median centering before testing
+because its channel medians span a factor of 6.13.
+
+---
+
+# APPENDIX D: CODE LISTINGS
+
+Five listings, each implementing a decision discussed in the body. Paths are
+relative to the repository root.
+
+## D.1 The Spectral Null-Space Repair
+
+`src_prediction/embeddings/embedding_strategy.py`, in
+`SpectralEmbeddingStrategy.fit`. Discussed in Section 4.2.3 and verified in
+Section 5.10.
+
+```python
+if self.drop_null_space:
+    n_null = nx.number_connected_components(
+        graph if not graph.is_directed() else graph.to_undirected()
+    )
+else:
+    n_null = 1
+# With the repair, ask for the null space plus the dimensions wanted so
+# the solver has room to converge. Without it, k stays exactly
+# dimensions+1: k itself changes the answer, so the default path must
+# keep the original value or every earlier result moves.
+k = min(
+    (n_null + self.dimensions + 1) if self.drop_null_space else (self.dimensions + 1),
+    n - 1,
+)
+rng = np.random.default_rng(self.random_state)
+eigenvalues, eigenvectors = spla.eigsh(L, k=k, which="SM", v0=rng.standard_normal(n))
+order = np.argsort(eigenvalues)[n_null : n_null + self.dimensions]
+coords = eigenvectors[:, order]
+```
+
+Both halves matter. The buffer in `k` lets ARPACK converge on a degenerate
+eigenspace, and the slice from `n_null` discards one null vector per component
+rather than exactly one. `n_null` is counted on the graph rather than taken
+from an eigenvalue threshold, because the solver does not resolve the
+degenerate eigenvalues to better than about 1e-6 even with the buffer.
+
+## D.2 Pair Features
+
+`src_prediction/data_prep/pair_features.py`. Discussed in Section 4.4.
+
+```python
+K = np.array([embeddings[k] for k in valid_kinases])
+S = np.array([embeddings[s] for s in valid_sites])
+features = np.hstack([K, S, np.abs(K - S), K * S])
+```
+
+The first block is constant for a given kinase across every site, which is the
+per-kinase base rate discussed in Sections 4.4 and 6.2. The construction is
+row-wise, which is why the chunking in Section 4.7.1 is bit-exact.
+
+## D.3 The Negative Sampler
+
+`src_prediction/data_prep/negative_sampling.py`. Discussed in Section 4.5 and
+measured in Section 5.7.
+
+```python
+negatives = [k for k in candidate_kinase_ids if k not in true_kinases_for_site]
+
+if max_negatives is not None:
+    negatives = negatives[:max_negatives]
+```
+
+The slice is a head slice of an ordered list, not a sample, which is why 55 of
+420 kinases supply every negative. The defect is documented and left in place
+for comparability with the frozen trial set; the random-negative rerun that
+measures its effect is a separate code path.
+
+## D.4 The Degree-Preserving Null
+
+`src_prediction/runners/run_rank_shift.py`, in `_degree_preserving_null`.
+Discussed in Section 4.8.1.
+
+```python
+nx.double_edge_swap(g, nswap=n_edges, max_tries=n_edges * 20, seed=seed)
+```
+
+Applied per relation, so each correlation relation is rewired within itself and
+every node keeps its degree exactly. The number of swaps equals the edge count
+and the attempt limit is twenty times that.
+
+## D.5 The Selection Rule
+
+`thesis/analysis/test3_candidates.py`. Discussed in Section 4.9.3 and applied
+in Section 5.14.5.
+
+```python
+df["direction"] = np.where(df["delta"] < 0, "gained", "lost")
+
+# THE RULE. The margin is against the null maximum, so a degenerate null
+# is judged on the same footing as any other rather than dropped.
+df["excess"] = df["abs_delta"] - df["null_max"]
+df["beats_all_nulls"] = df["abs_delta"] > df["null_max"]
+```
+
+and, combining the two site sets:
+
+```python
+df["beats_all"] = df["beats_all_nulls_150"] & df["beats_all_nulls_all"]
+df["direction_agrees"] = df["direction_150"] == df["direction_all"]
+# the smaller of the two margins, so a candidate clears the bar on both
+df["excess_min"] = df[["excess_150", "excess_all"]].min(axis=1)
+df["is_candidate"] = (
+    df["beats_all"] & df["direction_agrees"] & (df["excess_min"] >= args.excess_min)
+)
+```
+
+The margin is taken against the maximum rather than the mean, which is what
+makes the rule applicable to a degenerate null: with identical draws the
+maximum equals the mean, and no kinase is excluded for lacking variance to
+divide by.
+
+---
+
+# APPENDIX E: RUN NOTES
+
+## E.1 Hardware
+
+Every result in this thesis was produced on one Windows 10 workstation with
+15.9 GiB of physical memory. No high-performance computing cluster was used
+for any reported result. Cluster submission scripts exist in
+`scripts/cluster/` and were written for an earlier plan; the runs they produced
+were incomplete, timed out, and are excluded. [TODO: if any final run is moved
+to the cluster, record its allocation and wall clock here and in Appendix A.]
+
+## E.2 Measured Runtimes
+
+| Operation | Time |
+|---|---|
+| spectral leave-one-out, 6,909 trials | about 62 min per run |
+| node2vec leave-one-out, 6,909 trials | 357 to 378 min per run, 3.1 to 3.3 s per trial |
+| predict-all sweep, 12 combinations | about 30 min in total |
+| Test 3 at 150 sites, six runs | 43.5 min |
+| Test 3, 20 nulls at 150 sites | 93.7 min |
+| Test 3 at all 14,930 sites, seven runs | 55 min |
+
+The leave-one-out cost is dominated by the trial loop rather than by the
+embedding, which is fitted once per run. The Test 3 cost is the opposite: the
+site count is nearly free, since scoring 150 sites takes 0.5 seconds, and the
+work is the fixed cost of loading the graph, fitting the embedding and fitting
+the model.
+
+## E.3 Memory, and Why the Scoring Cache Is Chunked
+
+The all-sites pass needs a feature matrix over 6,449,760 pairs, which is 6.2
+GiB at 128 features and 12.3 GiB at 256, against 15.9 GiB of physical memory
+that must also hold the graph, the embeddings, a 1.05 GB training matrix and a
+six-million-row result frame. The concatenated embedding therefore does not fit
+at all and the spectral one is uncomfortably tight, which is why the cache is
+built, scored and discarded in chunks of 500 sites.
+
+Measured peak working set is flat in the site count, 3.27 GiB at 150 sites,
+3.26 at 2,000 and 3.32 at 6,000, because the peak is set by loading the
+3-million-edge graph. The all-sites runs peaked between 3.41 and 3.72 GB.
+
+Peak memory is measured by the process asking Windows for its own high-water
+mark through `GetProcessMemoryInfo`, rather than by polling from outside.
+PowerShell's `PeakWorkingSet64` reads zero once a process has exited, and
+polling from the parent misses a short run's peak. The `argtypes` on that call
+are load-bearing: without them the process handle is marshalled as a 32-bit
+integer, the call fails on 64-bit Python and the result is a silent zero.
+
+## E.4 Windows and PowerShell Constraints
+
+Three constraints of the environment affected how analyses were written rather
+than what they computed, and they are recorded because a reader reproducing
+this work on another platform will not meet them.
+
+The shell is Windows PowerShell 5.1, which has no `&&` or `||` chain operators,
+no ternary and no null-coalescing operator, so the run scripts use explicit
+`if ($?)` blocks. Redirecting a native executable's standard error inside
+PowerShell wraps each line in an error record and sets the success variable to
+false even on a zero exit code, so the run scripts do not redirect it.
+
+Two files in `data/raw/` are gitignored because of their size, the STRING
+interaction table and the STRING aliases file, so a clean checkout cannot
+rebuild the graph without downloading them again. Their release is recorded in
+Section 3.2.
+
+The repository lives inside a synchronized cloud folder. One edit to
+`CLAUDE.md` was lost during this project because the synchronization service
+restored an older copy of the file while the edit was pending. Nothing in
+`outputs/` or `thesis/analysis/out/` was affected, but it is the reason some
+project notes record a correction twice.
