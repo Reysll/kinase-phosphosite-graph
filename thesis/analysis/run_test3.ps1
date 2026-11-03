@@ -36,6 +36,7 @@ param(
     [int]$MaxSites = 150,
     [string]$Nodes = "outputs/rebuild_union_nodes.csv.gz",
     [string]$Edges = "outputs/rebuild_union_edges.csv.gz",
+    [string]$Meta = "outputs/rebuild_union_meta.json",
     [string]$OutDir = "outputs_prediction/rank_shift",
     [string]$LogDir = "outputs_prediction/rank_shift/logs",
     [switch]$Force
@@ -62,6 +63,43 @@ Write-Stamp "Test 3 overnight run starting"
 Write-Stamp "  max sites : $MaxSites"
 Write-Stamp "  nodes     : $Nodes"
 Write-Stamp "  edges     : $Edges"
+
+# Provenance. Which graph these results came from, and which commit built it,
+# so a run can be traced back later. The 2026-11-02 build could not be, which
+# is why its pathway-edge count is still unexplained.
+foreach ($f in @($Nodes, $Edges)) {
+    if (Test-Path $f) {
+        $i = Get-Item $f
+        Write-Stamp ("  graph file: {0}  {1:N1} MB  modified {2:yyyy-MM-dd HH:mm:ss}" -f `
+                     $i.Name, ($i.Length / 1MB), $i.LastWriteTime)
+    }
+}
+
+if (Test-Path $Meta) {
+    try {
+        $m = Get-Content $Meta -Raw | ConvertFrom-Json
+        Write-Stamp "  BUILD COMMIT         : $($m.git_commit)"
+        Write-Stamp "  build node_set       : $($m.node_set)"
+        Write-Stamp "  build ppase expanded : $($m.expand_ppase_multisite)"
+        Write-Stamp "  build ptmcode2       : $($m.include_ptmcode2)"
+        Write-Stamp "  build nodes / edges  : $($m.nodes) / $($m.edges)"
+        Write-Stamp "  build symbols renamed: $($m.symbols_renamed)  ambiguous: $($m.symbols_ambiguous)"
+        if ("$($m.git_commit)" -like "*dirty*") {
+            Write-Stamp "  WARNING: the graph was built from an uncommitted working tree"
+        }
+    } catch {
+        Write-Stamp "  WARNING: could not read $Meta : $($_.Exception.Message)"
+    }
+} else {
+    Write-Stamp "  WARNING: $Meta not found, build provenance unknown"
+}
+
+$head = & git rev-parse HEAD
+if ($LASTEXITCODE -eq 0) {
+    Write-Stamp "  CODE COMMIT (now)    : $($head.Trim())"
+    $dirty = & git status --porcelain --untracked-files=no
+    if ($dirty) { Write-Stamp "  WARNING: working tree has uncommitted changes" }
+}
 
 $missing = $false
 foreach ($f in @($python, $Nodes, $Edges)) {
