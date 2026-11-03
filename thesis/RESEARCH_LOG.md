@@ -1498,3 +1498,189 @@ told, not just shown spectral numbers. The honest version of the departure is
 that her design cannot be evaluated at present: a comparison whose seed
 control reproduces 429 of 432 kinases cannot answer the question she asked of
 it, in either direction.
+
+---
+
+## 2026-11-03, Test 3: 20 nulls, all sites, and a rule that stops discarding the clearest cases
+
+Three runs and one rule change. Taking them in the order they happened.
+
+### The 20-null sweep at 150 sites
+
+Twenty degree-preserving nulls, seeds 1 to 20, spectral only, 93.7 min for the
+sweep. Driven by `thesis/analysis/run_test3_nulls.ps1`, analysed by
+`thesis/analysis/test3_null_fdr.py`.
+
+The z test passed 92 of 432 kinases at BH-FDR < 0.10 and the same 92 at
+< 0.05. The empirical add-one p passed 0 at either threshold. The two tests
+share no passing kinase, which is the first sign that neither was the right
+instrument.
+
+| | value |
+|---|---|
+| kinases usable | 432 |
+| degenerate null, SD = 0 | 205 |
+| in the z family | 227 |
+| median z | -17.66 |
+| z test, FDR < 0.10 | 92 |
+| empirical, FDR < 0.10 | 0 |
+| kinases beating every null | 175 |
+| Shapiro-Wilk p < 0.05 | 222 |
+| z passers carrying that flag | 91 of 92 |
+
+The empirical zero is arithmetic, not evidence. Its floor is 1/21 = 0.0476 and
+BH adjusts the k-th smallest p to p times n over k, so reaching FDR < 0.10
+needs 206 of 432 kinases at the floor simultaneously. 175 were there, 31
+short. That bound is a property of N = 20.
+
+### The all-sites run, which the chunking made possible
+
+`_build_scoring_cache` used to build the feature matrix for every target site
+before scoring any of them, 6.65 GB for spectral over 14,930 sites and 435
+candidate kinases, against 15.9 GB of RAM. It now builds, scores and discards
+one chunk of sites at a time.
+
+Verified identical rather than equivalent: a 150-site run at chunk 40, four
+chunks instead of one, reproduces the stored unchunked run bit for bit on both
+passes. 64,800 rows each, scores exactly equal with max absolute difference 0,
+`rank_in_site` equal on every row, and the emission order unchanged. The loop
+iterates the chunk list rather than the chunk dict, which is what preserves
+the order.
+
+The runtime estimate that had made this look expensive was wrong by a factor
+of six. Scoring 150 sites takes 0.5 s, so the cost is almost entirely fixed:
+graph load, embedding, model fit. Measured at chunk 500, 2,000 sites in 131 s
+and 6,000 in 199 s, so 17 ms per site on about 110 s of fixed cost.
+
+| run | time | peak memory |
+|---|---|---|
+| healthy_vs_cancer | 5.8 min | 3.46 GB |
+| seedcontrol | 5.7 min | 3.41 GB |
+| nullseed01 to 05 | 8.7 to 8.8 min each | 3.66 to 3.72 GB |
+
+Seven runs in 55 min against a 58 min estimate. Peak memory came from the
+process asking Windows for its own high-water mark through
+`GetProcessMemoryInfo`, because PowerShell's `PeakWorkingSet64` reads 0 once
+the process has exited and polling from outside misses a short run's peak. The
+`argtypes` on that call are load-bearing: without them the HANDLE is marshalled
+as a 32-bit int, the call fails on 64-bit Python and returns a silent zero.
+
+**The seed control flags 0 of 432 at all sites**, the same as at 150. The
+`drop_null_space` repair is not an artifact of the small site sample.
+
+### A bug of mine, and what it nearly cost
+
+`test3_null_fdr.py` honored `--out` for its report but had both CSV names
+hard-coded, so the all-sites run wrote its tables over the 150-site ones while
+leaving the report under its own name. Two inconsistent files that look
+consistent is the worst shape this bug can take, because nothing about either
+file announces the problem.
+
+Caught on a column check rather than by luck: the restored table has 205
+degenerate nulls and the all-sites one has 359. The 150-site CSVs were already
+committed, so `git checkout --` restored them exactly and nothing was lost.
+The names now follow `--out` and the script prints all three paths it writes.
+
+Same bug class as the `graph_protein_audit.py` `--out` defect of 2026-11-02.
+Twice in two days from the same cause, a path accepted as an argument and then
+ignored for some of the outputs. The check that caught it, reading a column
+whose value differs between the two site sets, is cheap and worth repeating
+whenever a script is pointed at a second input.
+
+### The rule change
+
+The 150-site result replicates at all sites, and that is the finding the rule
+had to be rebuilt around. 23 of the 27 all-sites z passers are among the 92
+from 150 sites, all 23 in the same direction, with deltas within about 2 ranks.
+173 of the 175 kinases beating every null are the same in both. Every one of
+the 432 kinases moves the same way in both site sets.
+
+**Why the z test had to go.** It divides by the SD of the null's |delta|
+values, so it has to drop every kinase whose nulls are identical: 205 of 432
+at 150 sites and 359 of 432 at all sites. Those are not the weak cases. A null
+that returns the same |delta| on all 20 seeds, against a real shift 100 ranks
+away, is strong evidence that was discarded for having no variance to divide
+by. At the other end the same denominator inflates z without bound as the SD
+approaches zero, which is why 91 of its 92 passers carried a non-normality
+flag and only 14 cleared 5 ranks of excess over the null mean.
+
+**The replacement**, in `thesis/analysis/test3_candidates.py`:
+
+```
+beats_all_nulls   real |delta| > every null |delta|
+excess            real |delta| - MAX null |delta|, in ranks
+candidate         beats_all_nulls
+                  AND excess >= 20 ranks, in BOTH site sets
+                  AND the direction agrees between them
+```
+
+The margin is against the maximum, not the mean, which is what makes it safe
+on a degenerate null: with identical draws the max is the mean, and the kinase
+is judged on how far the real shift sits beyond the worst case the rewiring
+produced. No kinase is held out for lacking variance. The threshold is
+`--excess-min`, and counts at 10, 20 and 40 are always printed.
+
+| threshold | candidates |
+|---|---|
+| excess >= 10 ranks | 93 |
+| excess >= 20 ranks | 62 |
+| excess >= 40 ranks | 21 |
+
+**51 of the 62 candidates are kinases the z test had dropped** for SD = 0, and
+16 of its 27 all-sites passers are not candidates. The rule change is not
+cosmetic. z and the empirical p are kept as reference columns and select
+nothing.
+
+### Three things the new rule does not fix, recorded with it
+
+**The direction clause selects nothing.** All 432 kinases move the same way on
+150 sites and on 14,930. Read charitably that is reassuring, the 150-site
+sample was representative. Read strictly it is the hub-bias pattern again: a
+shift that does not depend on which sites are scored is a property of the
+kinase's own embedding rather than of the sites. The all-sites run sharpens
+the concern rather than relieving it, since 359 of 432 nulls are exactly
+degenerate there against 205 at 150 sites. The clause is kept because it costs
+nothing and would catch a disagreement if one appeared.
+
+**Most kinases still shift less than their null.** Median z is -17.66 at 150
+sites and -12.05 at all sites, both negative. 120 kinases have a real |delta|
+at least 20 ranks BELOW their null maximum in both site sets. That coexists
+with 173 beating every null and is not cancelled by it: the two statements are
+about different parts of the same distribution. The report lists the 120
+separately as suppressed by real pairing, because the real cancer edges moving
+a kinase LESS than a rewiring of those same edges does is a result about the
+pairing and not an absence of one.
+
+**The candidate count is an upper bound.** A maximum over more draws can only
+rise, so every excess in the current tables was computed against 20 nulls at
+150 sites and only 5 at all sites. The all-sites 20-null sweep will lower some
+excesses and can only shrink the list. The script prints the null count it
+used in its header for exactly this reason.
+
+### The shortlist
+
+62 rows in `thesis/analysis/out/test3_candidates_shortlist.csv`, sorted by
+whether Test 3 and KSEA agree and then by excess. Agreement is three-way
+rather than two: a kinase KSEA cannot score carries no evidence either way,
+which is a weaker objection than one KSEA scores in the opposite direction, so
+it sits between them.
+
+| | count |
+|---|---|
+| Test 3 and KSEA agree | 8 |
+| disagree | 2 |
+| not KSEA-scoreable | 52 |
+| in ProteinExpression | 3 |
+| through the strict filter | 0 |
+| phospho-detected | 23 |
+
+The eight that agree: AKT3, PRKCE, AKT2, PRKCQ, CDKL5, PAK1, PRKCI, PRKAB1.
+PRKCE and PAK1 are the two with a KSEA adjusted p at or under 0.05, both
+losing relevance under cancer with KSEA down. The two that disagree are PRKCZ
+and MAPK13.
+
+That 52 of 62 are not KSEA-scoreable is the main limit on this table, and it
+is a property of KSEA's substrate requirement rather than of Test 3. The
+RokaiXplorer column exists and is blank; it fills from
+`outputs_prediction/rokai/rokai_kinase_scores.csv` with no code change once
+Test 1 has run.
