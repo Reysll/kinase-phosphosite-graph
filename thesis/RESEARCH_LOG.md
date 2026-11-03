@@ -1179,3 +1179,139 @@ these builders. They read the new file correctly, since the format change is
 inside the shared reader, but they pass no alias map, so they would use
 STRING's raw symbols. Neither is part of Tests 1 to 3 and both are superseded
 by `rebuild_network.py`, so they are left alone rather than half-converted.
+
+### Step 3, the rebuild: two runs, byte-identical, and the edge table against the previous build
+
+**Reproducibility.** The union graph was rebuilt twice with
+`--expand-ppase-multisite` and the new STRING mapping, the second run writing
+to `rebuild_union_check_*`. Every relation count is identical, and the check is
+stronger than counts: the two runs are byte-identical once decompressed.
+
+| file | md5 of the decompressed bytes |
+|---|---|
+| `rebuild_union_nodes.csv.gz` | `ba81c5282503a4b317f6d20a5b3dc450` |
+| `rebuild_union_check_nodes.csv.gz` | `ba81c5282503a4b317f6d20a5b3dc450` |
+| `rebuild_union_edges.csv.gz` | `75a91dbbbc9ecda7650a0adbfba9f257` |
+| `rebuild_union_check_edges.csv.gz` | `75a91dbbbc9ecda7650a0adbfba9f257` |
+
+The two meta files are identical too, which is how the second run came to
+overwrite the first's: `rebuild_network.py` derives the meta path from
+`--node-set` alone, not from `--out-nodes`, so both runs wrote
+`outputs/rebuild_union_meta.json`. Harmless here because the content matches
+byte for byte, and run A's copy was kept aside before run B started to confirm
+that rather than assume it.
+
+**The edge table against the previous union build.**
+
+| relation | previous | this build | delta |
+|---|---|---|---|
+| site_corr_ctrl_pos | 1,421,408 | 1,421,408 | 0 |
+| site_corr_cancer_pos | 1,329,541 | 1,329,541 | 0 |
+| protein_same_pathway | 1,298,260 | 1,297,328 | -932 |
+| site_corr_cancer_neg | 503,225 | 503,225 | 0 |
+| site_corr_ctrl_neg | 252,943 | 252,943 | 0 |
+| ppi_high_confidence | 49,545 | 50,500 | **+955** |
+| site_same_pathway | 19,162 | 18,459 | -703 |
+| has_site | 14,817 | 14,930 | +113 |
+| phosphorylates | 14,596 | 14,596 | 0 |
+| dephosphorylates | 329 | 946 | **+617** |
+| **total** | **4,903,826** | **4,903,876** | **+50** |
+
+Nodes 19,364 to 19,480, sites 14,817 to 14,930, proteins 4,547 to 4,550.
+
+The two expected rises are there. `ppi_high_confidence` gains 955 edges, which
+is the truncated mapping file being replaced: ids the old file could not
+resolve now resolve, and the edges between already-declared proteins are
+recovered. `dephosphorylates` gains 617, which is the DEPOD multi-site
+expansion, matching the builder-level figure of 329 to 946 reported for item 3.
+
+**The two falls are not symbol normalization, and they are not unexplained.**
+`protein_same_pathway` and `site_same_pathway` both drop. Symbol normalization
+cannot reach them: `build_msigdb_edges` and `build_ptmsigdb_edges` take only
+the node set and are passed no alias map, which only `build_ppi_edges` and
+`build_ptmcode2_edges` receive. The node set is the one other thing that
+changed, and it changed because the DEPOD expansion adds nodes. Tested
+directly, rebuilding the node set with the expansion off and on and running
+only the two pathway builders against each:
+
+| | expansion off | expansion on | delta |
+|---|---|---|---|
+| sites in the node set | 14,817 | 14,930 | +113 |
+| proteins in the node set | 4,547 | 4,550 | +3 |
+| site_same_pathway | 19,162 | 18,459 | -703 |
+| protein_same_pathway | 1,298,260 | 1,297,328 | -932 |
+
+With the expansion off, both counts reproduce the previous build exactly. So
+the whole of both falls is the node-set growth, and none of it is the mapping
+swap.
+
+The mechanism is the clique size limit. A pathway row is dropped whole when
+the number of its members present in the node set exceeds the limit, so adding
+a member to a nearly-oversized pathway loses every edge that pathway
+contributed:
+
+| | expansion off | expansion on |
+|---|---|---|
+| PTMsigDB site memberships kept | 4,751 | 4,797 |
+| PTMsigDB rows skipped, `MAX_SITE_CLIQUE=50` | 12 | 13 |
+| MSigDB protein memberships kept | 165,096 | 165,185 |
+| MSigDB rows skipped, `MAX_PROTEIN_CLIQUE=100` | 360 | 361 |
+
+One extra row crosses each limit. The three proteins the expansion adds are
+`HIST1H3A`, `RHO` and `SLC9A3R1`. This is a known property of the clique cap,
+not a defect introduced here, but it does mean pathway edge counts are not
+monotone in the node set, which is worth remembering before reading any future
+count change as a data change.
+
+**Audit regression check.** `graph_protein_audit.py` rerun against the new
+build. Both conditions hold:
+
+| check | result |
+|---|---|
+| edge-referenced but undeclared nodes | **0** |
+| has_site parents missing from the node table | **0** |
+| sites with no has_site edge | 0 |
+| `PROTEIN:nan` or any nan-like node id | **0**, in the node table and in both edge endpoint columns |
+
+Report at `thesis/analysis/out/graph_protein_audit_rebuild.txt`. The audit of
+the old liver graph at `graph_protein_audit.txt` is untouched.
+
+Three fixes to that script, all provoked by running it on a graph where the
+defect it was written to measure is absent:
+
+1. section 3 divided by an empty set and raised `ValueError: cannot convert
+   float NaN to integer`. It now says the count is 0 and returns.
+2. `--out` was accepted and ignored, so the first run overwrote the committed
+   audit of the old graph. Restored from HEAD and the flag now honoured.
+3. section 4 hard-coded `site_corr_fc_pos/neg`. The rebuilt graph carries ctrl
+   and cancer instead, so that row was silently reporting the base graph a
+   second time under an FC label. It now emits one row per correlation set the
+   file actually carries.
+
+**Component counts, which the spectral repair depends on.** From section 4,
+on 19,476 of the 19,480 nodes, the other four carrying no edge at all:
+
+| embedding graph | components |
+|---|---|
+| base relations only | 70 |
+| base plus ctrl, the healthy graph | 21 |
+| base plus cancer | 24 |
+
+The healthy graph was C = 29 on the previous build. `drop_null_space` reads C
+from the graph it is given rather than from a constant, so the repair follows
+the change without an edit, but the figure in the earlier Test 3 write-up is
+specific to the retired build.
+
+**Provenance caveat, and a flaw in the provenance itself.** Both runs recorded
+`git_commit: 58ec4bec...-dirty`. The dirty marker is accurate and the cause is
+known: `thesis/analysis/graph_protein_audit.py` was modified and uncommitted
+when the builds ran. The build does not import it, so the graph is the product
+of `58ec4be` exactly, but the hash alone does not say so, which is the whole
+point of the marker.
+
+The flaw is structural and will recur. `outputs/rebuild_union_meta.json` is a
+tracked file that the build itself writes, so a build dirties the working tree
+as a side effect of running, and the next build will report `-dirty` even from
+a clean checkout. Either the meta files should be untracked, or `_git_commit`
+should exclude them from the dirty test. Left as a decision rather than
+changed, since untracking a committed file is not mine to do.

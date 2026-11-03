@@ -23,9 +23,9 @@
   script can be re-run after a failure or an interruption without repeating
   work. A failing run does not stop the others.
 
-  NOTE: the graph this reads does not yet include the DEPOD multi-site
-  expansion (--expand-ppase-multisite, added 2026-11-03). Rebuild the union
-  graph first if that should be in it:
+  The graph this reads is the 2026-11-03 union rebuild, which carries the
+  DEPOD multi-site expansion and the STRING protein.info symbol mapping. It
+  was built twice and the two runs are byte-identical. To rebuild it:
     .venv312\Scripts\python.exe -m src.graph.rebuild_network --node-set union
 
   Start it with:
