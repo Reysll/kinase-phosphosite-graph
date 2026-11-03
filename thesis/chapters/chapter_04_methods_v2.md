@@ -109,18 +109,36 @@ connected components rather than from an eigenvalue threshold, because the
 solver does not resolve the degenerate eigenvalues to better than about 1e-6
 even with the buffer.
 
-**Table 4.1.** The repair measured on the rebuilt healthy graph, 19,358 nodes
-with C = 29. The statistic is the per-dimension absolute correlation between
-the embeddings produced under seeds 42 and 7, so 1.0 means the dimension is
-reproducible.
+**Table 4.1.** The repair measured on two builds of the healthy graph. The
+statistic is the per-dimension absolute correlation between the embeddings
+produced under seeds 42 and 7, so 1.0 means the dimension is reproducible.
 
-| Configuration | Median per-dimension correlation | Dimensions above 0.9 |
-|---|---|---|
-| `k = 33`, drop 1 (original) | 0.0009 | 2 of 32 |
-| `k = C + 33`, drop 1 | 1.0000 | 21 of 32 |
-| `k = C + 33`, drop all C (the repair) | **1.0000** | **32 of 32** |
+| Build | Configuration | Median correlation | Dimensions above 0.9 |
+|---|---|---|---|
+| earlier, 19,358 nodes, C = 29 | `k = 33`, drop 1 (original) | 0.0009 | 2 of 32 |
+| earlier, 19,358 nodes, C = 29 | `k = C + 33`, drop 1 | 1.0000 | 21 of 32 |
+| earlier, 19,358 nodes, C = 29 | `k = C + 33`, drop all C (the repair) | **1.0000** | **32 of 32** |
+| current, 19,476 nodes, C = 21 | `k = 33`, drop 1 (original) | 1.0000 | 25 of 32 |
+| current, 19,476 nodes, C = 21 | `k = C + 33`, drop all C (the repair) | **1.0000** | **32 of 32** |
 
-<!-- source: src_prediction/embeddings/embedding_strategy.py, SpectralEmbeddingStrategy comment block, measured 2026-11-03 -->
+<!-- source: earlier build from src_prediction/embeddings/embedding_strategy.py,
+     SpectralEmbeddingStrategy comment block, measured 2026-11-03. Current build
+     recomputed for Figure 4.3, thesis/figures/fig_4_3_seedcorr.csv -->
+
+The two builds disagree about how bad the unrepaired code is, and the
+disagreement is informative rather than contradictory. The solver is asked for
+`dimensions + 1 = 33` vectors regardless of C, so the number left over above
+the null space is `33 - C`: four on the earlier build and twelve on the
+current one. With four the solver has almost no room and returns a different
+basis for each starting vector, which is the 0.0009. With twelve it mostly
+converges and 25 of 32 dimensions come out reproducible.
+
+Two things follow. The defect's severity is a property of the graph and not
+only of the code, so the same implementation can look broken on one build and
+nearly sound on another, which is exactly the kind of failure that survives
+casual testing. And even on the favourable build the original configuration
+leaves 7 of 32 dimensions irreproducible, where the repair leaves none. The
+repair is therefore worth applying at any C.
 
 Dropping the whole null space also removes the degree channel. Keeping only
 eigenvectors whose eigenvalue exceeds 1e-6 leaves **0 of 32** dimensions

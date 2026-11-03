@@ -237,7 +237,8 @@ candidate set.
 
 | Method | n | Median adjusted rank | Mean | Hit@10 | Hit@20 |
 |---|---|---|---|---|---|
-| **Popularity baseline** | 6,894 | **25.0** | 54.9 | **33.4%** | **45.1%** |
+| **Popularity baseline, parity-corrected** | 6,894 | **25.0** | 54.9 | **33.4%** | **45.1%** |
+| Popularity baseline, pre-parity variant | 6,894 | 26.0 | 57.5 | 32.6% | 44.5% |
 | Generic, spectral | 6,894 | 79.0 | | | 10.6% |
 | Liver FC, spectral | 6,894 | 74.0 | | | 22.0% |
 | Generic, node2vec seed-averaged | 6,894 | 174.3 | | | |
@@ -254,6 +255,13 @@ Paired against each model over the same trials, the baseline wins decisively.
 
 All four contrasts are significant at a Holm-adjusted p of zero to machine
 precision.
+
+The pre-parity variant is shown because it is the one whose per-trial ranks
+were saved, and therefore the one Figure 5.3 plots. It counted substrates over
+all 14,596 known edges rather than the 6,909 training edges and ranked 420
+candidates rather than 415, which is a 2.11-fold information advantage, and it
+is nonetheless the **weaker** of the two. Correcting the parity made the
+baseline better, not worse.
 
 ### 5.5.1 Where the Models Do Win
 
@@ -442,11 +450,24 @@ Two measurements verify the repair of Section 4.2.3, one on the embedding and
 one on the pipeline's output.
 
 On the embedding, the per-dimension absolute correlation between the
-embeddings produced under seeds 42 and 7 of the rebuilt healthy graph, which
-has 29 components, has a median of 0.0009 with 2 of 32 dimensions above 0.9
-under the original configuration, 1.0000 with 21 of 32 when the solver is given
-a buffer but only one vector is discarded, and 1.0000 with **32 of 32** when
-the whole null space is discarded. Both halves of the repair are required.
+embeddings produced under seeds 42 and 7 of the healthy graph has a median of
+0.0009 with 2 of 32 dimensions above 0.9 under the original configuration,
+1.0000 with 21 of 32 when the solver is given a buffer but only one vector is
+discarded, and 1.0000 with **32 of 32** when the whole null space is
+discarded. Both halves of the repair are required.
+
+Those figures are from the earlier union build, which had 19,358 nodes and 29
+components. Recomputed on the current build, which has 19,476 nodes and **21**
+components, the original configuration is much less badly affected, at a median
+of 1.0000 with 25 of 32 dimensions above 0.9, while the repair again gives 32
+of 32. The reason is that the solver is asked for 33 vectors whatever C is, so
+the room above the null space is 33 minus C, four on the earlier build and
+twelve on the current one. The defect's severity is therefore a property of the
+graph as well as of the code, and Section 4.2.3 takes that up. Even on the
+favourable build the original configuration leaves 7 of 32 dimensions
+irreproducible.
+
+<!-- source: thesis/figures/fig_4_3_seedcorr.csv, recomputed 2026-11-03 -->
 
 On the output, the seed control scores the same healthy graph twice under
 different embedding seeds and asks how many kinases the comparison flags as

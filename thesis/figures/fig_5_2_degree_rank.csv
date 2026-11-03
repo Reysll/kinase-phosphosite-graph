@@ -1,0 +1,7 @@
+network,embedding,spearman
+generic,spectral,-0.938668685452738
+generic,node2vec,-0.3206083044370133
+control,spectral,-0.9994708757542866
+control,node2vec,-0.4362309161019104
+liver_fc,spectral,-0.9973350707231777
+liver_fc,node2vec,-0.3593545271820846

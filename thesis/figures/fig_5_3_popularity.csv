@@ -1,0 +1,5 @@
+series,n,median,hit_at_20
+popularity baseline (pre-parity),6894,26.0,0.44473455178416016
+"generic, spectral",6894,79.0,0.10632434000580215
+"liver FC, spectral",6894,74.0,0.22004641717435452
+"liver FC, node2vec",6894,165.0,0.026979982593559618
