@@ -10,6 +10,8 @@ Node2VecStrategy     : fast DeepWalk (p=q=1) or biased node2vec walks
                        via the custom walk generator in embeddings.py
 SpectralEmbeddingStrategy : normalized graph Laplacian eigenvectors (degree-
                        normalizing; addresses node2vec hub bias — Option 1)
+SeedAveragedNode2VecStrategy : Node2Vec averaged over several seeds, after
+                       aligning each run's basis (Test 3, 2026-11-03)
 ConcatEmbeddingStrategy   : concatenates Node2Vec + Spectral vectors per node
                        (proposed to Dr. Ayati 2026-06-23, after confirming
                        spectral redistributes the hub bias per-category
@@ -33,6 +35,7 @@ import networkx as nx
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
+from scipy.linalg import orthogonal_procrustes
 
 
 class EmbeddingStrategy(ABC):
@@ -208,6 +211,63 @@ class SpectralEmbeddingStrategy(EmbeddingStrategy):
         coords = eigenvectors[:, order]  # (n, dimensions)
 
         return {str(nodes[i]): coords[i] for i in range(n)}
+
+
+@dataclass
+class SeedAveragedNode2VecStrategy(EmbeddingStrategy):
+    """
+    Node2Vec averaged over several seeds, each run aligned before averaging.
+
+    A single node2vec fit is not reproducible across seeds, so Test 3 averages
+    over seeds 42, 7 and 13. Averaging the raw vectors would be wrong: each fit
+    lands in its own arbitrary orthogonal basis, because the objective is
+    invariant to rotation, so a plain mean cancels structure instead of
+    reinforcing it. Each run is therefore rotated onto the first seed's basis
+    with an orthogonal Procrustes solution and only then averaged.
+
+    This reduces seed variance; it does not remove it. The rotation is fitted
+    on the nodes the runs share, so a node whose neighbourhood two runs
+    disagree about stays disagreed about.
+    """
+
+    dimensions: int = 32
+    seeds: tuple = (42, 7, 13)
+    walk_length: int = 10
+    num_walks: int = 25
+    workers: int = 4
+    batch_words: int = 10000
+    directed: bool = True
+
+    def fit(self, graph: nx.Graph) -> Dict[str, np.ndarray]:
+        runs = [
+            Node2VecStrategy(
+                dimensions=self.dimensions,
+                walk_length=self.walk_length,
+                num_walks=self.num_walks,
+                workers=self.workers,
+                batch_words=self.batch_words,
+                seed=seed,
+            ).fit(graph)
+            for seed in self.seeds
+        ]
+
+        nodes = sorted(set.intersection(*(set(r) for r in runs)))
+        if not nodes:
+            return {}
+
+        base = np.vstack([runs[0][n] for n in nodes])
+        total = base.copy()
+        for run in runs[1:]:
+            mat = np.vstack([run[n] for n in nodes])
+            rotation, _ = orthogonal_procrustes(mat, base)
+            total += mat @ rotation
+        total /= len(runs)
+
+        print(
+            f"  [n2v-avg] averaged {len(runs)} runs over seeds {tuple(self.seeds)} "
+            f"on {len(nodes):,} shared nodes"
+        )
+        return {node: total[i] for i, node in enumerate(nodes)}
 
 
 @dataclass

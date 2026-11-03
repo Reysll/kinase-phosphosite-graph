@@ -936,3 +936,85 @@ that it stayed comparable to the earlier build. The graph needs one more union
 rebuild to pick the expansion up, and the `dephosphorylates` count in
 `rebuild_union_meta.json` will go from 329 to its restricted-to-declared-nodes
 equivalent of 946 when it does.
+
+### Item 4: Test 3 overnight, six runs, not started
+
+`thesis/analysis/run_test3.ps1`. Two embeddings crossed with three modes, 150
+sites, on the rebuilt union graph, every run with the spectral repair on.
+
+| run | embedding | mode |
+|---|---|---|
+| 1 | concat, node2vec seeds 42/7/13 | healthy vs cancer |
+| 2 | concat | seed control |
+| 3 | concat | degree-preserving null |
+| 4 | spectral only | healthy vs cancer |
+| 5 | spectral only | seed control |
+| 6 | spectral only | degree-preserving null |
+
+Each run is two scoring passes, so twelve passes in all. The controls are run
+per embedding because each embedding has its own noise floor; a threshold
+derived from concat does not apply to a spectral run.
+
+**Start it with**
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'thesis\analysis\run_test3.ps1'"
+```
+
+It skips any run whose summary file already exists, so it can be restarted
+after an interruption without repeating work, and `-Force` redoes everything.
+A failing run is logged with its exit code and the others continue. Every step
+is timestamped to `outputs_prediction/rank_shift/logs/run_test3_<stamp>.log`,
+with each run's stdout and stderr in its own file beside it.
+
+Both paths were exercised without running the real work: all six summaries
+pre-created to confirm the skip path and the roll-up, then a deliberately
+invalid nodes file to confirm a failure is captured with its exit code and the
+remaining runs still start. The script parses clean under the PowerShell 5.1
+parser.
+
+**Three pieces of machinery were needed first.**
+
+`SeedAveragedNode2VecStrategy` in `embedding_strategy.py`. Averaging node2vec
+vectors across seeds naively would be wrong: the objective is invariant to
+rotation, so each fit lands in its own arbitrary orthogonal basis and a plain
+mean cancels structure rather than reinforcing it. Each run is rotated onto the
+first seed's basis with an orthogonal Procrustes solution and only then
+averaged. This reduces seed variance, it does not remove it: the rotation is
+fitted on the nodes the runs share, so a node whose neighbourhood two runs
+genuinely disagree about stays disagreed about. Its walk parameters are the
+project defaults, walk_length 10 and num_walks 25, not new ones.
+
+`_degree_preserving_null` in `run_rank_shift.py`. Rewires only the cancer-only
+co-phosphorylation relations, each separately, with `nx.double_edge_swap`, and
+passes every other relation through untouched. So the null differs from the
+real cancer graph in which sites are co-phosphorylated with which and in
+nothing else. Verified on a synthetic frame: degree sequences identical before
+and after, edge counts per relation preserved, about 80% of edges relocated,
+other relations byte-identical.
+
+New flags: `--embedding {concat,spectral}`, `--node2vec-seeds`, `--null-model`,
+`--tag`, and `--no-drop-null-space` for reproducing the broken runs
+deliberately. The default nodes and edges paths now point at
+`rebuild_union_*`, since the 18:37 files they used to point at are the
+unreproducible ones.
+
+**The decision rule.** A kinase counts as shifted only if its healthy-vs-cancer
+shift beats its seed control AND its degree-preserving null, in the same
+embedding. The script produces the three per-kinase tables per embedding; it
+does not apply the rule, because the comparison across the three tables is the
+next step and wants looking at rather than automating blind.
+
+**Runtime estimate, flagged as an estimate.** A single-seed concat pass over
+150 sites took 15 to 20 minutes in the 2026-11-02 runs. Seed averaging triples
+the node2vec component, but the split between walk generation and the rest of a
+pass was never measured, so a three-seed concat pass is 25 to 55 minutes
+[TODO: exact per-pass time from the first run of the script]. A spectral-only
+pass has no walk generation at all and should be well under that
+[TODO: exact value]. Twelve passes therefore come to roughly 3.5 to 7 hours,
+dominated by the three concat runs. The script prints real per-run timings and
+a total, which supersede this estimate.
+
+Not started, as instructed. One caveat for whoever starts it: the graph it
+reads does not yet carry the DEPOD multi-site expansion from item 3. The script
+header says so and names the rebuild command.

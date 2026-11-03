@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import networkx as nx
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -52,16 +53,21 @@ from src_prediction.core.graph_loader import load_graph
 from src_prediction.core.io_utils import write_csv_gz, write_text
 from src_prediction.embeddings.embedding_strategy import (
     ConcatEmbeddingStrategy,
+    EmbeddingStrategy,
     Node2VecStrategy,
+    SeedAveragedNode2VecStrategy,
     SpectralEmbeddingStrategy,
 )
 from src_prediction.engine.inference_all import run_inference_all
 
-REBUILD_NODES = Path("outputs/rebuild_nodes.csv.gz")
-REBUILD_EDGES = Path("outputs/rebuild_edges.csv.gz")
+REBUILD_NODES = Path("outputs/rebuild_union_nodes.csv.gz")
+REBUILD_EDGES = Path("outputs/rebuild_union_edges.csv.gz")
 OUT_DIR = PRED_OUTPUTS_DIR / "rank_shift"
 
 GRAPHS = {"healthy": HEALTHY_RELATIONS, "cancer": CANCER_RELATIONS}
+
+# the cancer-only co-phosphorylation edges, the ones the null model rewires
+CANCER_COPHOS = sorted(CANCER_RELATIONS - HEALTHY_RELATIONS)
 
 # std_rank above this in at least one graph => the kinase actually moves
 # between sites, so a KS result on it means something. Same threshold as
@@ -71,15 +77,73 @@ SITE_SAMPLE_SEED = 20261102
 EMBED_DIM = 32
 
 
-def _strategy(seed: int = 42) -> ConcatEmbeddingStrategy:
+def _strategy(
+    seed: int,
+    embedding: str,
+    n2v_seeds: tuple,
+    drop_null_space: bool,
+) -> EmbeddingStrategy:
+    """The embedding for one pass.
+
+    `drop_null_space` is the 2026-11-03 spectral repair. Without it the
+    embedding is a function of the graph AND the seed, which is what made the
+    first Test 3 pass indistinguishable from its own seed control, so every
+    variant here runs with it on.
+    """
     # workers/batch_words passed explicitly: the Node2VecStrategy defaults
     # (8 / 4) are not what any run in this project has ever used.
-    return ConcatEmbeddingStrategy(
-        node2vec=Node2VecStrategy(
-            dimensions=EMBED_DIM, workers=4, batch_words=10000, seed=seed
-        ),
-        spectral=SpectralEmbeddingStrategy(dimensions=EMBED_DIM, random_state=seed),
+    spectral = SpectralEmbeddingStrategy(
+        dimensions=EMBED_DIM, random_state=seed, drop_null_space=drop_null_space
     )
+    if embedding == "spectral":
+        return spectral
+
+    if len(n2v_seeds) > 1:
+        node2vec = SeedAveragedNode2VecStrategy(
+            dimensions=EMBED_DIM, seeds=tuple(n2v_seeds), workers=4, batch_words=10000
+        )
+    else:
+        node2vec = Node2VecStrategy(
+            dimensions=EMBED_DIM, workers=4, batch_words=10000, seed=n2v_seeds[0]
+        )
+    return ConcatEmbeddingStrategy(node2vec=node2vec, spectral=spectral)
+
+
+def _degree_preserving_null(edges: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """Rewire the cancer co-phosphorylation edges, keeping every node's degree.
+
+    The second control Test 3 has to clear. The seed control asks whether a
+    shift survives re-running the same graph; this asks whether it survives
+    keeping the cancer graph's degree sequence while destroying WHICH sites are
+    co-phosphorylated with which. A shift that persists here is a degree
+    effect, not a co-phosphorylation pattern.
+
+    Each relation is rewired separately so its own degree sequence is held,
+    and every other relation is passed through untouched.
+    """
+    mask = edges["relation"].isin(CANCER_COPHOS)
+    rewired = [edges.loc[~mask]]
+    for relation, grp in edges.loc[mask].groupby("relation", sort=True):
+        g = nx.from_pandas_edgelist(grp, "source", "target")
+        n_edges = g.number_of_edges()
+        if n_edges >= 2:
+            # nswap = one swap per edge on average; max_tries guards against a
+            # degree sequence that admits few valid swaps.
+            nx.double_edge_swap(g, nswap=n_edges, max_tries=n_edges * 20, seed=seed)
+        src, tgt = zip(*g.edges()) if n_edges else ((), ())
+        print(f"  [null] {relation}: {n_edges:,} edges rewired")
+        rewired.append(
+            pd.DataFrame(
+                {
+                    "source": list(src),
+                    "target": list(tgt),
+                    "relation": relation,
+                    "weight": np.nan,
+                    "n_common": np.nan,
+                }
+            )
+        )
+    return pd.concat(rewired, ignore_index=True)
 
 
 def _positive_edges(edges: pd.DataFrame) -> pd.DataFrame:
@@ -219,6 +283,29 @@ def main() -> None:
         "instability, not biology, so it is the noise floor the real comparison "
         "has to clear.",
     )
+    ap.add_argument(
+        "--embedding",
+        choices=("concat", "spectral"),
+        default="concat",
+        help="concat = seed-averaged node2vec + repaired spectral; spectral = spectral alone",
+    )
+    ap.add_argument(
+        "--node2vec-seeds",
+        default="42,7,13",
+        help="comma-separated; more than one averages them after Procrustes alignment",
+    )
+    ap.add_argument(
+        "--null-model",
+        action="store_true",
+        help="NULL CONTROL: healthy vs a degree-preserving rewiring of the cancer "
+        "co-phosphorylation edges. A shift that survives this is a degree effect.",
+    )
+    ap.add_argument(
+        "--no-drop-null-space",
+        action="store_true",
+        help="disable the 2026-11-03 spectral repair (for reproducing the broken runs)",
+    )
+    ap.add_argument("--tag", default=None, help="suffix for the output file names")
     ap.add_argument("--nodes", type=Path, default=REBUILD_NODES)
     ap.add_argument("--edges", type=Path, default=REBUILD_EDGES)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
@@ -261,32 +348,60 @@ def main() -> None:
     ranks: dict[str, pd.DataFrame] = {}
     coverage: dict[str, int] = {}
 
-    if args.seed_control:
-        # same graph twice, different embedding seed
-        passes = [("healthy_seed42", HEALTHY_RELATIONS, 42), ("healthy_seed7", HEALTHY_RELATIONS, 7)]
-        tag = "seedcontrol"
-        print("  MODE: seed control (healthy twice, seeds 42 and 7)")
-        print()
-    else:
-        passes = [(name, rel, 42) for name, rel in GRAPHS.items()]
-        tag = "healthy_vs_cancer"
+    n2v_seeds = tuple(int(x) for x in str(args.node2vec_seeds).split(",") if x.strip())
+    drop_null_space = not args.no_drop_null_space
+    print(f"  embedding          : {args.embedding}")
+    if args.embedding == "concat":
+        print(f"  node2vec seeds     : {n2v_seeds}")
+    print(f"  spectral repair    : {'on' if drop_null_space else 'OFF'}")
+    print()
 
-    for name, relations, seed in passes:
+    if args.seed_control and args.null_model:
+        raise SystemExit("--seed-control and --null-model are different controls; run one at a time")
+
+    # (name, relations, spectral seed, node2vec seeds, edge frame)
+    if args.seed_control:
+        # The same graph twice. For concat both halves of the embedding have to
+        # move, or the control only tests the spectral half.
+        passes = [
+            ("healthy_seedA", HEALTHY_RELATIONS, 42, n2v_seeds, edges),
+            ("healthy_seedB", HEALTHY_RELATIONS, 7, tuple(x + 100 for x in n2v_seeds), edges),
+        ]
+        mode = "seedcontrol"
+        print("  MODE: seed control (healthy twice, different seeds)")
+    elif args.null_model:
+        print("  MODE: null model (healthy vs degree-preserving cancer rewiring)")
+        null_edges = _degree_preserving_null(edges, seed=42)
+        passes = [
+            ("healthy", HEALTHY_RELATIONS, 42, n2v_seeds, edges),
+            ("cancer_null", CANCER_RELATIONS, 42, n2v_seeds, null_edges),
+        ]
+        mode = "nullmodel"
+    else:
+        passes = [(name, rel, 42, n2v_seeds, edges) for name, rel in GRAPHS.items()]
+        mode = "healthy_vs_cancer"
+    print()
+
+    tag = args.tag or f"{mode}_{args.embedding}"
+
+    for name, relations, seed, pass_n2v_seeds, pass_edges in passes:
         print("=" * 70)
         print(f"  {name.upper()} graph")
         print("=" * 70)
         out = run_inference_all(
-            graph_edges=edges,
+            graph_edges=pass_edges,
             positive_edges=positive_edges,
             target_sites=target_sites,
             candidate_kinases=candidate_kinases,
-            embedding_strategy=_strategy(seed),
+            embedding_strategy=_strategy(
+                seed, args.embedding, pass_n2v_seeds, drop_null_space
+            ),
             allowed_relations=relations,
             mask_own_edges=False,
         )
         ranks[name] = out
         coverage[name] = out["site_node_id"].nunique()
-        write_csv_gz(out, args.out_dir / f"ranks_{name}.csv.gz")
+        write_csv_gz(out, args.out_dir / f"ranks_{name}_{tag}.csv.gz")
         print(f"  wrote {len(out):,} rows -> ranks_{name}.csv.gz\n")
 
     # the comparison must be on sites both graphs actually scored
