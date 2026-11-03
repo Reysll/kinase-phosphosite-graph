@@ -71,6 +71,7 @@ from src.builders.ppase_substrate import build_ppase_substrate_graph
 from src.builders.ppi import build_ppi_edges
 from src.builders.ptmcode2 import build_ptmcode2_edges
 from src.builders.ptmsigdb import build_ptmsigdb_edges
+from src.core.gene_symbols import build_symbol_aliases
 from src.core.ids import protein_id, site_id
 from src.core.io_utils import write_edges_csv_gz, write_nodes_csv_gz
 from src.graph.liver_network import (
@@ -379,6 +380,7 @@ def run(
     ppi_path: str,
     gene_map_path: str,
     ptmcode_path: str,
+    string_aliases_path: str,
     node_set: str = "union",
     include_ptmcode2: bool = False,
     expand_ppase_multisite: bool = True,
@@ -459,11 +461,25 @@ def run(
     msig = build_msigdb_edges(msigdb_path, allowed_protein_ids=protein_ids)
     edges_df = _merge_edges(edges_df, msig.assign(weight=np.nan, n_common=np.nan))
 
+    # One symbol convention for node ids: PhosphoSitePlus's gene symbol for a
+    # protein, else the liver data's symbol for its UniProt accession. Without
+    # this the STRING file and the project disagree on 261 symbols and nodes
+    # move silently. See src/core/gene_symbols.py.
+    symbol_aliases, symbol_ambiguous, _, symbol_stats = build_symbol_aliases(
+        gene_map_path, string_aliases_path, kinase_substrate_path, liver_xlsx
+    )
+    print("  symbol normalization:")
+    for key, value in symbol_stats.items():
+        print(f"    {key}={value:,}")
+    if symbol_ambiguous:
+        print(f"    ambiguous, left unchanged: {sorted(symbol_ambiguous)}")
+
     ppi = build_ppi_edges(
         ppi_path=ppi_path,
         gene_map_path=gene_map_path,
         existing_protein_ids=protein_ids,
         min_confidence_score=ppi_min_confidence,
+        symbol_aliases=symbol_aliases,
     )
     if "confidence_score" in ppi.columns:
         ppi = ppi.rename(columns={"confidence_score": "weight"})
@@ -476,6 +492,7 @@ def run(
         gene_map_csv=gene_map_path,
         existing_site_ids=site_ids,
         chunksize=ptmcode_chunksize,
+        symbol_aliases=symbol_aliases,
     )
     n_ptmcode2 = len(ptmcode)
     if include_ptmcode2:
@@ -542,6 +559,8 @@ def run(
         "relations": {str(k): int(v) for k, v in counts.to_dict().items()},
         "ptmcode2_edges_available": n_ptmcode2,
         "same_peptide_edges_removed": same_peptide_dropped,
+        "symbols_renamed": symbol_stats["symbols_renamed"],
+        "symbols_ambiguous": symbol_stats["ambiguous"],
         "kinase_site_labels": n_labels,
         "sites_labelled": n_sites_labelled,
         "kinases_ge5_labels": n_kin5,
@@ -561,6 +580,7 @@ def main() -> None:
         PTMCODE_FILE,
         PTMSIGDB_FILE,
         RAW_DIR,
+        STRING_ALIASES_FILE,
     )
 
     ap = argparse.ArgumentParser()
@@ -602,6 +622,7 @@ def main() -> None:
         ppi_path=PPI_FILE,
         gene_map_path=GENE_PROTEIN_MAP,
         ptmcode_path=PTMCODE_FILE,
+        string_aliases_path=STRING_ALIASES_FILE,
         node_set=args.node_set,
         include_ptmcode2=args.include_ptmcode2,
         expand_ppase_multisite=args.expand_ppase_multisite,

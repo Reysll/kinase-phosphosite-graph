@@ -1063,3 +1063,119 @@ labels on 10,146 sites, 275 kinases with at least five labels, and the read
 audit clean again. So `protein_same_pathway = 1,298,260` is reproducible across
 two runs and the stale bytecode was not what made it differ from 1,532,040.
 That difference stays unexplained, and the 18:37 build stays retired.
+
+---
+
+## 2026-11-03, later | STRING file swap and symbol normalization
+
+### Step 1: the file swap
+
+`data/raw/gene_protein.csv` moved to `data/raw/archive/gene_protein.csv`, not
+deleted. `data/raw` now holds `9606.protein.info.v12.5.txt.gz` (1.9 MB, 19,699
+proteins) and `9606.protein.aliases.v12.5.txt.gz` (19 MB).
+
+The aliases file was not in the instruction and is here for a reason:
+`protein.info` has no accession column, and deciding whether two gene symbols
+name the same protein needs one. The aliases file carries `UniProt_AC` for
+19,399 of the 19,699 proteins, so symbols can be resolved by protein identity
+instead of by string matching. Both files come from the same release and the
+same download page.
+
+`src/core/config.py` now points `GENE_PROTEIN_MAP` at `protein.info` and adds
+`STRING_ALIASES_FILE`. Both the PPI and the PTMcode2 builder read the new
+format through one shared reader, `read_string_protein_info`, and each takes an
+optional `symbol_aliases` map. `data/raw` is gitignored, so the data files
+themselves are not in any commit.
+
+### Step 2: symbol normalization
+
+The convention, as instructed: the gene symbol PhosphoSitePlus uses for that
+protein, and where PSP has no entry, the symbol from the liver data's UniProt
+accession. Resolution is by accession, never by matching symbol strings.
+
+`src/core/gene_symbols.py`. Every accession of an ENSP is consulted rather than
+the first one to hit, so an id whose accessions disagree surfaces as ambiguous
+instead of resolving to whichever the file happened to list first.
+
+| | count |
+|---|---|
+| STRING proteins | 19,699 |
+| with at least one UniProt accession | 19,399 |
+| PSP accessions available | 3,124 |
+| liver accessions available | 2,685 |
+| symbols confirmed unchanged by an accession lookup | 4,707 |
+| **symbols renamed** | **53** (29 from PSP, 24 from the liver data) |
+| **ambiguous, left unchanged** | **1** |
+
+**The 261 disagreements between the two files resolve:**
+
+| | count |
+|---|---|
+| to the STRING symbol | 221 |
+| to the archived file's symbol | 36 |
+| to a third symbol, neither file's | 4 |
+
+Of the 221 that keep STRING's symbol, only 6 were confirmed by an accession
+lookup; the other 215 are kept by default because no PSP or liver accession
+reaches them. Those 215 are proteins the project has no opinion about, so
+STRING's name stands.
+
+**The three kinases:**
+
+| symbol | in PSP's kinase list | renamed to | final node id |
+|---|---|---|---|
+| PRP4K | no | | `PROTEIN:PRP4K` |
+| PRPF4B | **yes** | | **`PROTEIN:PRPF4B`** |
+| CSNK2B | **yes** | | **`PROTEIN:CSNK2B`** |
+| CSNK2B-2 | no | | `PROTEIN:CSNK2B-2` |
+| CILK1 | **yes** | | **`PROTEIN:CILK1`** |
+| ICK | no | CILK1 | **`PROTEIN:CILK1`** |
+
+As they appear in the disagreement table:
+
+| ENSP | archived | STRING | final | |
+|---|---|---|---|---|
+| ENSP00000337194 | PRP4K | PRPF4B | **PRPF4B** | resolves to the STRING symbol |
+| ENSP00000349458 | CILK1 | ICK | **CILK1** | resolves to the archived symbol |
+| ENSP00000483989 | CSNK2B | CSNK2B-2 | CSNK2B-2 | resolves to the STRING symbol |
+
+All three land on the symbol PhosphoSitePlus uses, which is the symbol the
+graph already uses, so PPI edges for these proteins now attach to the existing
+kinase nodes instead of to a near-miss variant.
+
+`CSNK2B-2` is a loose end rather than a win. It is a separate STRING protein
+whose only accession is `N0E472`, which PSP does not carry, so it cannot be
+merged onto `CSNK2B` without guessing, and as an undeclared node its PPI edges
+are dropped as they always were. Reported, not forced.
+
+**The one ambiguous case:** `UBA52` resolves to both `UBA52` and
+`UBA52-RPS27A-UBB-UBC`. The second is a merged gene-symbol cell in the liver
+data, the usual proteomics artefact when a peptide is shared between ubiquitin
+genes. Left unchanged.
+
+**No kinase or labeled site moves.** Kinase and labeled-site node ids come from
+PhosphoSitePlus directly rather than through the STRING map, so the swap cannot
+rename them. Checked rather than asserted: of the 53 renames, **0 have a PSP
+kinase as their source** and **0 have a PSP labeled substrate as their source**.
+Renames only ever move a STRING endpoint onto an existing node id, never a node
+id off itself.
+
+**A bug this check caught, in my own work.** The first version of the resolver
+read PSP's `KINASE` column, which holds display names, MEK2 for MAP2K2 and
+CK2A1 for CSNK2A1, and renamed 174 kinases away from the symbols the graph
+uses. `GENE` is the gene symbol and is what `all_kinases` builds node ids from.
+The count of renames whose source is a kinase was 174 and is now 0. This is
+exactly what the instruction to confirm nothing changes silently was for.
+
+**A second measurement error, also mine.** The first run of the report counted
+6,970 disagreements, not 261. 10,476 of the archived file's ENSP ids carried
+more than one gene symbol, so the tie-break decides the winner, and the
+retired builder used `Counter.most_common(1)`, which breaks ties by insertion
+order. My faster pandas groupby broke them alphabetically. The report now uses
+the retired builder's exact iterrows-and-Counter form and reproduces 261.
+
+**Not wired:** `src/runners/main.py` and `src/graph/liver_network.py` also call
+these builders. They read the new file correctly, since the format change is
+inside the shared reader, but they pass no alias map, so they would use
+STRING's raw symbols. Neither is part of Tests 1 to 3 and both are superseded
+by `rebuild_network.py`, so they are left alone rather than half-converted.
