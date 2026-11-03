@@ -1,12 +1,16 @@
 # CHAPTER II: BACKGROUND AND RELATED WORK
 
-> Draft. Every citation in this chapter was verified against a publisher or
-> PubMed Central record; the status of each, with its DOI or accessible link, is
-> recorded in `thesis/references.md`. In-text citations follow APA 7. Two
-> sources remain unresolved and are deliberately **not** cited: the
-> protein-interaction source file, which has no recorded provenance, and the
-> liver dataset, whose originating study could not be identified. Both are
-> described by their contents instead. No citation is guessed.
+> Updated 2026-11-03 to match the final story. Every citation was verified
+> against a publisher or PubMed Central record; the status of each, with its
+> DOI or accessible link, is recorded in `thesis/references.md`. In-text
+> citations follow APA 7. No citation is guessed. One source remains
+> unresolved and is deliberately **not** cited, the liver dataset, whose
+> originating study could not be identified; it is described by its contents
+> instead. The protein-interaction source was unattributable in the October
+> draft and is now identified as STRING, on the evidence given in Section
+> 3.2. Sections 2.5.2, 2.5.3, 2.8 and 2.9 were rewritten in this revision,
+> because the October text asserted two properties of spectral embedding that
+> the results in Chapter V contradict.
 
 ## 2.1 Protein Phosphorylation and Kinase Signaling
 
@@ -55,7 +59,12 @@ rewards a model for performing well on kinases that were already well
 characterized. Chapter V returns to this point with a quantitative
 demonstration: in the evaluation set used here, 85.2% of trials involve
 well-annotated kinases, and a baseline that ranks candidates purely by how many
-substrates they already have is a surprisingly strong competitor.
+substrates they already have does not merely compete with the trained models,
+it beats all of them.
+
+<!-- source: 5,872 of 6,894 trials are in the rich substrate-count category,
+     thesis/analysis/out/null_compare.txt; baseline in
+     thesis/analysis/out/popularity_baseline.txt -->
 
 ## 2.3 Resources for Kinase-Substrate Annotation
 
@@ -74,10 +83,13 @@ at the post-translational-modification site level respectively, allowing
 proteins or sites that participate in the same biological process to be linked
 (Krug et al., 2019; Liberzon et al., 2015).
 
-**Protein-protein interaction data** supplies physical and high-confidence
-functional associations between proteins. The specific source of
-`high_confidence_score.csv` is not recorded anywhere in the repository and is
-**not yet attributable**; see `thesis/references.md`.
+**STRING** supplies physical and high-confidence functional associations
+between proteins, and since 2026-11-03 also supplies the identifier map from
+Ensembl protein identifiers to gene symbols (Szklarczyk et al., 2023). The
+interaction file's provenance was recorded as unknown in the October draft of
+this chapter. It is now established from the file itself, which carries
+STRING's own human Ensembl identifier format and a confidence score bounded
+below at 701, and Section 3.2 gives the evidence.
 
 **PTMcode2** provides evidence of co-evolution between modification sites, which
 captures functional coupling not visible in interaction or pathway data
@@ -164,19 +176,45 @@ $$L = I - D^{-1/2} A D^{-1/2}$$
 
 where `A` is the adjacency matrix and `D` the diagonal degree matrix, each row
 and column of `A` is scaled by the inverse square root of the corresponding
-node's degree. High-degree nodes are therefore down-weighted by construction,
-which makes spectral embedding a natural remedy for the degree sensitivity of
-random-walk methods. The eigenvectors associated with the smallest non-trivial
-eigenvalues encode the coarse community structure of the graph. Spectral methods
-have a long history in clustering and dimensionality reduction (Ng et al., 2002;
-Shi & Malik, 2000; von Luxburg, 2007).
+node's degree. The eigenvectors associated with the smallest non-trivial
+eigenvalues encode the coarse community structure of the graph. Spectral
+methods have a long history in clustering and dimensionality reduction (Ng et
+al., 2002; Shi & Malik, 2000; von Luxburg, 2007).
 
-Two properties relevant to later chapters follow from this definition. Spectral
-embedding is **deterministic** given the graph and the number of components
-requested, so it has no seed-stability problem. And because only the leading
-eigenvectors are retained, it represents **global** community structure rather
-than local neighbourhood detail, which turns out to determine what kind of
-context signal the method can and cannot see.
+The degree normalization is frequently described, including in the October
+draft of this chapter and in this project's own source comments, as making
+spectral embedding a natural remedy for the degree sensitivity of random-walk
+methods. That description is correct only for the **non-trivial** eigenvectors,
+and the qualifier is not a technicality. It is the subject of a defect
+diagnosed in Section 4.2.3 and of the principal mechanism reported in Section
+5.6.
+
+The reason is the null space. The normalized Laplacian is positive
+semi-definite and its smallest eigenvalue is always zero, with multiplicity
+equal to the number of connected components C of the graph. Those C
+eigenvectors carry no community structure: restricted to a single component,
+each is a scalar multiple of the square root of the degree vector. An
+implementation that requests the lowest few eigenvectors must therefore discard
+C of them, not one. Discarding one is correct only when the graph is connected,
+and biological graphs assembled from heterogeneous sources frequently are not.
+When C is large, the retained coordinates are substantially a rescaling of the
+degree sequence, which inverts the property the method was chosen for.
+
+A second consequence concerns determinism. Spectral embedding is deterministic
+given the graph, which is often cited as an advantage over random-walk methods
+and was so cited in the October draft. That holds for eigenvectors with
+distinct eigenvalues. Any orthonormal basis of a degenerate eigenspace is an
+equally valid answer, so when C exceeds one and the solver is given no room
+above the null space, the basis it returns depends on its starting vector. The
+embedding is then as seed-dependent as node2vec, for a different reason.
+Section 5.10 measures this on a real graph and Section 4.2.3 gives the repair.
+
+Finally, because only the leading eigenvectors are retained, spectral embedding
+represents **global** community structure rather than local neighbourhood
+detail. Section 5.6.3 reports the consequence on these graphs: when enough
+edges are added that the spectral gap closes, the low-frequency structure
+becomes nearly degenerate and site-level coordinates collapse toward a common
+vector.
 
 ### 2.5.3 Degree Bias as a Known Failure Mode
 
@@ -184,8 +222,28 @@ Degree bias in graph embeddings is a recognized issue, and the standard
 diagnostic is to compare a model against a null graph in which degrees are
 preserved but edges are rewired. If performance survives randomization, the
 model is responding to the degree sequence rather than to the specific pattern
-of connections. This thesis applies that diagnostic directly in Chapter V, using
-double-edge-swap randomization that preserves each node's degree exactly.
+of connections. This thesis applies that diagnostic directly in Chapter V,
+using double-edge-swap randomization that preserves each node's degree exactly.
+
+Three points about the diagnostic are worth stating in advance, because this
+thesis is largely an account of what it returned.
+
+The diagnostic is cheap and decisive. One rewiring plus one rerun costs the
+same as the result it tests, and on the data here it returned 95.8 to 96.2 per
+cent identical ranks, which is not a borderline outcome requiring careful
+interpretation.
+
+It is also not a substitute for asking what degree **is**. In a graph built by
+expanding pathway memberships into cliques, a node's degree is close to a count
+of how many annotated pathways it belongs to, so degree bias and annotation
+bias are the same bias wearing two names. Section 5.6.2 reports that 95.5 per
+cent of the degree of a candidate kinase in these graphs comes from one
+relation, pathway co-membership.
+
+And a degree-preserving null is a strong control, strong enough that it removes
+any effect acting through connectivity whether or not that effect is
+biological. Section 6.5 states that as a threat to the validity of the negative
+result reported here, rather than leaving it for a reader to raise.
 
 ## 2.6 Context-Specific Biological Networks
 
@@ -270,26 +328,65 @@ edge type from the graph before embedding, not merely from the label set. The
 implementation in this thesis does so, and Chapter IV documents the effect.
 
 **Baselines.** A model that outperforms random guessing has not necessarily
-learned anything useful, because the relevant comparison is against the simplest
-method that exploits the same statistical structure. In a domain with severe
-annotation imbalance, the natural trivial baseline is to rank candidates by
-annotation count. Chapter V shows that this baseline is strong, and that
-evaluating against it changes the interpretation of the headline results
-substantially.
+learned anything useful, because the relevant comparison is against the
+simplest method that exploits the same statistical structure. In a domain with
+severe annotation imbalance, the natural trivial baseline is to rank candidates
+by annotation count. Chapter V shows that this baseline beats every model
+evaluated here on the global metric, which changes the interpretation of the
+headline results rather than qualifying it.
+
+Two design requirements follow and both were violated by the first version of
+the baseline built for this project. A baseline must be given the same
+information the model has, not more: counting substrates over all known edges
+rather than over the model's training edges gave the first version a 2.11-fold
+advantage. And it must rank the same candidate set, since a model that scores
+415 kinases and a baseline that scores 420 are not answering the same question.
+Section 4.8.3 records both corrections.
+
+**Seed controls.** A fourth aspect, absent from most reported evaluations
+including this project's own for most of its duration, is scoring the same
+input twice under two random seeds. Where an embedding is stochastic, this is
+the only measurement that establishes a noise floor, and a reported effect
+smaller than that floor is not a finding. Section 5.2 reports a case where the
+noise floor was roughly 1.5 times the effect.
 
 ## 2.9 Summary and the Gap Addressed
 
-Existing kinase-substrate prediction methods are predominantly context-free and
-are biased toward well-annotated kinases. Network-based methods offer a route to
-incorporating disease context by modifying graph structure, and spectral
-embeddings offer a principled way to reduce the degree sensitivity of
-random-walk methods. What has been less thoroughly examined is whether the
-apparent benefit of adding context to a biological graph reflects the biological
-content of the added edges or merely their effect on connectivity, and whether
-such models outperform the annotation prior they inherit.
+Existing kinase-substrate prediction methods are predominantly context-free
+and are biased toward well-annotated kinases. Network-based methods offer a
+route to incorporating disease context by modifying graph structure. Spectral
+embeddings are widely described as reducing the degree sensitivity of
+random-walk methods, and Section 2.5.2 states the condition under which that
+description holds.
 
-This thesis builds a heterogeneous protein-phosphosite network, extends it with
-liver cancer phosphoproteomic context, evaluates kinase-substrate prediction
-across four network variants and multiple embedding strategies, and then
-subjects the resulting claims to null-model, seed-stability, site-dependence,
-and baseline testing. Chapter III describes the data and graph construction.
+Two questions have been less thoroughly examined than the methods themselves,
+and they are the gap this thesis addresses. Whether the apparent benefit of
+adding context to a biological graph reflects the biological content of the
+added edges or merely their effect on connectivity. And whether a model built
+this way outperforms the annotation prior it inherits from its own training
+labels.
+
+The work answers both, and the answers are negative. A heterogeneous
+protein-phosphosite network is built from six curated resources and extended
+with liver cancer phosphoproteomic co-phosphorylation, in two graphs that share
+one node set and differ only in which samples their correlation edges come
+from. Kinase-substrate prediction is evaluated under two embedding families and
+two evaluation regimes, and the resulting claims are then tested against a
+degree-preserving null, a seed control, an annotation-count baseline and a
+variance decomposition over sites. The context effect does not survive the
+null, the models do not beat the baseline, and the mechanism connecting those
+two outcomes is traced to pathway clique expansion by way of a defect in the
+spectral embedding.
+
+Chapter III describes the data and graph construction.
+
+## References Cited in This Chapter
+
+The full verification record, including every DOI and PMC identifier, is in
+`thesis/references.md`. The sources cited above are Deznabi et al. (2020),
+Duan et al. (2015), Grover and Leskovec (2016), Hornbeck et al. (2012), Krug
+et al. (2019), Liberzon et al. (2015), Minguez et al. (2015), Ng et al.
+(2002), Perozzi et al. (2014), Shi and Malik (2000), Szklarczyk et al. (2023),
+von Luxburg (2007) and Wiredja et al. (2017). All are verified. Ng et al.
+(2002) predates DOI assignment for its proceedings and is cited with a freely
+accessible publisher link, which is flagged in the verification record.
