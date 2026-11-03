@@ -1315,3 +1315,143 @@ as a side effect of running, and the next build will report `-dirty` even from
 a clean checkout. Either the meta files should be untracked, or `_git_commit`
 should exclude them from the dirty test. Left as a decision rather than
 changed, since untracking a committed file is not mine to do.
+
+## 2026-11-03 | Test 3 ran: the spectral repair holds, the degree-preserving null does not
+
+Six runs, 150 sites, union rebuild, `drop_null_space` on, 43.5 min total.
+Log at `outputs_prediction/rank_shift/logs/run_test3_20261103_030034.log`.
+Report at `thesis/analysis/out/test3_shortlist.txt`, built by
+`thesis/analysis/test3_shortlist.py`.
+
+### The sanity check passes, and it is the one clear result
+
+`seedcontrol_spectral` flags **0 of 432** kinases. Every kinase has
+`median_rank_delta` exactly 0 and `ks_statistic` exactly 0. Before the repair
+the same control flagged **423**. Spectral is now a function of the graph
+alone, as intended, and the defect recorded in the 2026-11-03 entry above is
+closed.
+
+Concat is not. `seedcontrol_concat` flags **429 of 432** with a median
+`|delta|` of 50.5, against 428 and 56.75 for the real comparison. Averaging
+node2vec over seeds 42, 7 and 13 with a Procrustes alignment did not make the
+concatenated embedding reproducible. Anything concat reports is still mostly a
+restatement of its own seed.
+
+### The three runs side by side
+
+| | healthy vs cancer | seed control | degree null |
+|---|---|---|---|
+| **concat**, Holm significant | 428 | 429 | 423 |
+| median \|delta\| | 56.75 | 50.50 | 53.50 |
+| median KS | 0.99 | 0.99 | 0.99 |
+| **spectral**, Holm significant | 419 | **0** | 424 |
+| median \|delta\| | 27.75 | **0.00** | 36.00 |
+| median KS | 0.73 | **0.00** | 0.80 |
+
+### The rule applied
+
+A kinase passes only if it is Holm-significant in the healthy-vs-cancer run
+and its `|delta|` there exceeds its `|delta|` in both controls.
+
+| | concat | spectral |
+|---|---|---|
+| significant | 428 | 419 |
+| beats its seed control | 216 | 421 |
+| beats its degree null | 220 | 177 |
+| **passes** | **139** | **177** |
+
+56 pass in both embeddings. Of those 56, the two embeddings put **33** in the
+same direction and **23 in opposite directions**.
+
+### Why that pass count is not a finding
+
+The null is one rewiring, so a kinase carrying no information still beats it
+about half the time. Measured:
+
+| | concat | spectral |
+|---|---|---|
+| real \|delta\| > null \|delta\| | 220 of 432, 50.9% | 177 of 432, 41.0% |
+| binomial test against 50% | p = 0.74 | **p = 2.0e-04** |
+| median real / null \|delta\| | 56.75 / 53.50 | **27.75 / 36.00** |
+| paired Wilcoxon, real vs null | p = 0.24 | **p = 6.5e-06** |
+
+Concat's pass rate is 50.9%, which is the coin flip exactly. Spectral's is
+41.0%, and it departs from chance in the **wrong direction**: a
+degree-preserving rewiring of the cancer co-phosphorylation edges produces
+LARGER rank shifts than the real cancer edges do, significantly so. So the 177
+spectral passes are the upper tail of a distribution that sits below its own
+null, not a set of kinases responding to cancer-specific co-phosphorylation.
+
+Two further checks agree. Across all 432 kinases the Spearman correlation of
+`delta` between the two embeddings is **rho = 0.134** (p = 0.005): the two
+embeddings barely agree on which kinases move, let alone by how much. And
+23 of the 56 kinases passing in both are pushed in opposite directions, which
+is 41%, again near a coin flip.
+
+**Reading.** Under this design, at 150 sites, the healthy-versus-cancer rank
+shift does not survive its own degree-preserving null in either embedding. The
+seed control is now clean for spectral, which was the blocker, so the
+remaining problem is no longer reproducibility. It is that the shift is
+explained by the degree sequence of the added correlation edges rather than by
+which sites those edges connect.
+
+**What the rule needs before it can select anything.** One null draw gives
+each kinase a 50% chance of passing. The rule needs an empirical p per kinase
+against N rewirings, not a single comparison, and the number of kinases needs
+a multiple-testing correction at that level too. With N = 20 the null cost is
+about 1 hour of the current 43.5 min budget per embedding, so this is
+affordable at 150 sites and should be done before any site expansion.
+
+### The shortlist
+
+Carried forward as `thesis/analysis/out/test3_shortlist.{txt,csv}`: the 33
+kinases passing in both embeddings in the same direction, cross-referenced
+against both Test 2 filters and the PhosphoSitePlus-substrate KSEA. It is
+presented as the best-filtered set the current design can produce, not as a
+set of findings, for the reason above.
+
+Of the 33: **0** pass Dr. Ayati's ProteinExpression filter with the
+identification threshold, 3 are in ProteinExpression unfiltered (ERBB2, GSK3A,
+LIMK2), 10 are phospho-detected, and only 5 are KSEA-scoreable at all. Exactly
+one is KSEA-significant: **MAPK12**, score 5.62, adj p = 3.4e-07, and its
+spectral delta is +1.0, meaning essentially no rank movement. The one kinase
+with independent activity evidence is therefore the one Test 3 says did not
+move.
+
+### Runtime of the same six runs on all 14,930 sites
+
+Decomposed from the per-phase timings in the run logs. Per two-graph run the
+site-independent cost is the embedding fit, the training matrix and the model
+fit:
+
+| | spectral | concat |
+|---|---|---|
+| embeddings, both graphs | 42.0 s | 176.1 s |
+| training matrix | 14.4 s | 17.5 s |
+| global model fit | 36.9 s | 426.8 s |
+| **fixed subtotal** | **93.3 s** | **620.4 s** |
+| run total at 150 sites | 108 s | 642 s |
+| residual, the part that scales with sites | 14.7 s | 21.6 s |
+
+The degree-preserving rewiring adds about 3 min once per null run, from the
+difference between each null run and its healthy-vs-cancer counterpart.
+
+Scaling the residual by 14,930 / 150 = 99.5 gives **25.9 min** per spectral
+run and **46.2 min** per concat run, so the six runs come to about
+**3.7 hours**. That attributes all residual time to the site count, which
+over-attributes, since graph loading and the KS computation are in there too,
+so treat 3.7 hours as the upper end. The floor, if the per-site work were
+free, is 42 min.
+
+**The clock is not the blocker. Memory is.** `_build_scoring_cache` builds the
+feature matrix for every target site up front and holds it in one dict.
+
+| | pairs | features | cache |
+|---|---|---|---|
+| spectral, all sites | 6,449,760 | 128 | **6.2 GiB** |
+| concat, all sites | 6,449,760 | 256 | **12.3 GiB** |
+
+This machine has 15.9 GiB. Concat also needs a 1.05 GB training matrix, the
+graph, the embeddings and a 6.4M-row result frame, so the concat full pass
+will not fit and the spectral one is uncomfortably tight. The cache has to be
+chunked over sites before an all-sites run is attempted. Not started.
