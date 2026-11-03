@@ -40,6 +40,8 @@ Full run:
 from __future__ import annotations
 
 import argparse
+import ctypes
+from ctypes import wintypes
 from pathlib import Path
 
 import networkx as nx
@@ -75,6 +77,55 @@ CANCER_COPHOS = sorted(CANCER_RELATIONS - HEALTHY_RELATIONS)
 STD_RANK_MIN = 1.0
 SITE_SAMPLE_SEED = 20261102
 EMBED_DIM = 32
+
+
+class _ProcessMemoryCounters(ctypes.Structure):
+    """PROCESS_MEMORY_COUNTERS, as GetProcessMemoryInfo fills it in."""
+
+    _fields_ = [
+        ("cb", wintypes.DWORD),
+        ("PageFaultCount", wintypes.DWORD),
+        ("PeakWorkingSetSize", ctypes.c_size_t),
+        ("WorkingSetSize", ctypes.c_size_t),
+        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+        ("PagefileUsage", ctypes.c_size_t),
+        ("PeakPagefileUsage", ctypes.c_size_t),
+    ]
+
+
+def peak_working_set_gib() -> float:
+    """High-water mark of this process's working set, in GiB. 0.0 if unavailable.
+
+    The process has to report this itself. PowerShell's PeakWorkingSet64 reads 0
+    once the process has exited, and polling it from outside misses the peak of a
+    short run, so the number that decides whether an all-sites run fits in memory
+    is printed here instead.
+
+    The argtypes matter: without them the HANDLE is marshalled as a 32-bit int,
+    the call fails on 64-bit Python and the result is a silent 0.
+    """
+    try:
+        kernel32 = ctypes.windll.kernel32
+        psapi = ctypes.windll.psapi
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi.GetProcessMemoryInfo.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(_ProcessMemoryCounters),
+            wintypes.DWORD,
+        ]
+        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+        counters = _ProcessMemoryCounters()
+        counters.cb = ctypes.sizeof(_ProcessMemoryCounters)
+        if not psapi.GetProcessMemoryInfo(
+            kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
+        ):
+            return 0.0
+        return counters.PeakWorkingSetSize / 2**30
+    except Exception:
+        return 0.0
 
 
 def _strategy(
@@ -313,6 +364,13 @@ def main() -> None:
         action="store_true",
         help="disable the 2026-11-03 spectral repair (for reproducing the broken runs)",
     )
+    ap.add_argument(
+        "--site-chunk-size",
+        type=int,
+        default=500,
+        help="how many sites' feature matrices are held at once. Lower it if an "
+        "all-sites run runs out of memory; it does not change any score.",
+    )
     ap.add_argument("--tag", default=None, help="suffix for the output file names")
     ap.add_argument("--nodes", type=Path, default=REBUILD_NODES)
     ap.add_argument("--edges", type=Path, default=REBUILD_EDGES)
@@ -407,6 +465,7 @@ def main() -> None:
             embedding_strategy=_strategy(seed, args.embedding, pass_n2v_seeds, drop_null_space),
             allowed_relations=relations,
             mask_own_edges=False,
+            site_chunk_size=args.site_chunk_size,
         )
         ranks[name] = out
         coverage[name] = out["site_node_id"].nunique()
@@ -429,6 +488,10 @@ def main() -> None:
     write_text(text, args.out_dir / f"rank_shift_summary_{tag}.txt")
     print()
     print(text)
+    peak = peak_working_set_gib()
+    if peak:
+        print(f"[rank-shift] peak working set: {peak:.2f} GiB"
+              f"  (site chunk {args.site_chunk_size:,})")
 
 
 if __name__ == "__main__":

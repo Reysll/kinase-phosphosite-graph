@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
-from typing import List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 import numpy as np
 import pandas as pd
@@ -136,6 +136,7 @@ def run_inference_all(
     use_threads: bool = True,
     verbose_every: int = 100,
     mask_own_edges: bool = True,
+    site_chunk_size: int = 500,
 ) -> pd.DataFrame:
     """
     Score every (candidate kinase, target site) pair.
@@ -151,6 +152,15 @@ def run_inference_all(
         a model that saw it. Set False for the rank-shift pass of 2026-10-29,
         where Dr. Ayati asked for no cross validation and for the trained data
         itself to be ranked: one global model then scores every pair.
+    site_chunk_size : how many sites' feature matrices are held at once. The
+        cache used to be built for every target site up front, which is
+        len(target_sites) x len(candidate_kinases) x n_features floats: 6.2 GiB
+        for spectral over all 14,930 sites, against 15.9 GiB of RAM on the
+        machine this runs on. Sites are independent and build_pair_feature_table
+        is row-wise, so a chunk is built, scored and discarded, and peak memory
+        follows this number rather than the site count. It does not change any
+        score: the per-site feature rows and the order they are scored in are
+        the same.
 
     Returns
     -------
@@ -189,33 +199,58 @@ def run_inference_all(
         f"  ({time.time() - t0:.1f}s)"
     )
 
-    t0 = time.time()
-    scoring_cache = _build_scoring_cache(target_sites, candidate_kinase_ids, embeddings)
-    print(
-        f"[inference-all] Scoring cache: {len(scoring_cache):,}/{len(target_sites):,} sites"
-        f"  ({time.time() - t0:.1f}s)"
-    )
-
     print("[inference-all] Fitting global model (no holds)...")
     t0 = time.time()
     global_model = _fit_model(X_train, y_train)
     print(f"[inference-all] Global model fit  ({time.time() - t0:.1f}s)")
 
+    target_site_set = set(target_sites)
+
+    # The masked trials below need a feature matrix for the sites carrying a
+    # known true edge, so those are kept. Every other site's matrix is built,
+    # scored and dropped inside its chunk.
+    retain: Set[str] = set()
+    if mask_own_edges:
+        retain = set(
+            positive_edges.loc[
+                positive_edges["site_node_id"].astype(str).isin(target_site_set)
+            ]["site_node_id"]
+            .astype(str)
+            .tolist()
+        )
+
+    t0 = time.time()
+    scoring_cache: Dict[str, Tuple[np.ndarray, List[str]]] = {}
     global_rows = []
-    for site in target_sites:
-        cached = scoring_cache.get(site)
-        if cached is None:
-            continue
-        site_score_X, site_score_kinase_ids = cached
-        global_rows.append(_score_site(global_model, site_score_X, site_score_kinase_ids, site))
+    n_scored = 0
+    for start in range(0, len(target_sites), site_chunk_size):
+        chunk = target_sites[start : start + site_chunk_size]
+        chunk_cache = _build_scoring_cache(chunk, candidate_kinase_ids, embeddings)
+        # iterate `chunk`, not `chunk_cache`, so the row order is the order of
+        # target_sites exactly as the unchunked build produced it, rather than
+        # dict insertion order
+        for site in chunk:
+            cached = chunk_cache.get(site)
+            if cached is None:
+                continue
+            site_score_X, site_score_kinase_ids = cached
+            global_rows.append(
+                _score_site(global_model, site_score_X, site_score_kinase_ids, site)
+            )
+            n_scored += 1
+        if retain:
+            scoring_cache.update({s: v for s, v in chunk_cache.items() if s in retain})
+    print(
+        f"[inference-all] Scored {n_scored:,}/{len(target_sites):,} sites"
+        f" in chunks of {site_chunk_size:,}  ({time.time() - t0:.1f}s)"
+    )
+
     global_scores = (
         pd.concat(global_rows, ignore_index=True)
         if global_rows
         else pd.DataFrame(columns=["kinase_node_id", "site_node_id", "score"])
     )
     print(f"[inference-all] Global scores: {len(global_scores):,} pairs")
-
-    target_site_set = set(target_sites)
     if not mask_own_edges:
         # No cross validation: one global model scores every pair, including
         # the known true edges it was trained on.
