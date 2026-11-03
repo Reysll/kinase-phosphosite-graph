@@ -1,0 +1,28 @@
+{
+  "node_set": "strict",
+  "include_ptmcode2": false,
+  "nodes": 7859,
+  "sites": 5126,
+  "proteins": 2733,
+  "edges": 4277362,
+  "relations": {
+    "site_corr_ctrl_pos": 1421408,
+    "site_corr_cancer_pos": 1329541,
+    "protein_same_pathway": 746072,
+    "site_corr_cancer_neg": 503225,
+    "site_corr_ctrl_neg": 252943,
+    "ppi_high_confidence": 15614,
+    "has_site": 5126,
+    "site_same_pathway": 2482,
+    "phosphorylates": 923,
+    "dephosphorylates": 28
+  },
+  "ptmcode2_edges_available": 1040,
+  "same_peptide_edges_removed": 618,
+  "kinase_site_labels": 923,
+  "sites_labelled": 503,
+  "kinases_ge5_labels": 40,
+  "healthy_edges": 2444596,
+  "cancer_edges": 2603011,
+  "read_audit_clean": true
+}

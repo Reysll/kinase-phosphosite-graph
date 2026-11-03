@@ -666,3 +666,145 @@ that is the user's call.
 
 This is also why the `CLAUDE.md` correction about the PPI file is still not
 made: the copy on disk is the reverted one, so an edit would not survive.
+
+### Items 1 to 4: both node-set versions built
+
+Commands, from the project root:
+
+```
+.venv312/Scripts/python -m src.graph.rebuild_network --node-set union  --out-prefix rebuild_union
+.venv312/Scripts/python -m src.graph.rebuild_network --node-set strict --out-prefix rebuild_strict
+```
+
+**Item 1, the two node sets.** Union keeps every node the project already
+reasons about: liver phosphosites and their parent proteins, all kinases, all
+phosphatases, plus the PhosphoSitePlus substrate sites and proteins and the
+base graph's own nodes. Strict is her parenthetical read literally: liver
+phosphosites, multi-site peptides expanded, their parent proteins, all kinases,
+all phosphatases, and nothing else.
+
+| | union | strict |
+|---|---|---|
+| nodes | 19,364 | 7,859 |
+| sites | 14,817 | 5,126 |
+| proteins | 4,547 | 2,733 |
+| of which kinases | 435 | 435 |
+| of which phosphatases | 114 | 114 |
+| other proteins | 3,998 | 2,184 |
+| edges written | 4,903,826 | 4,277,362 |
+| edges dropped, endpoint not declared | 0 | 23,665 |
+| undeclared endpoints remaining | 0 | 0 |
+| isolated nodes | 1 | 7 |
+
+Edges by relation:
+
+| relation | union | strict |
+|---|---|---|
+| site_corr_ctrl_pos | 1,421,408 | 1,421,408 |
+| site_corr_cancer_pos | 1,329,541 | 1,329,541 |
+| protein_same_pathway | 1,298,260 | 746,072 |
+| site_corr_cancer_neg | 503,225 | 503,225 |
+| site_corr_ctrl_neg | 252,943 | 252,943 |
+| ppi_high_confidence | 49,545 | 15,614 |
+| site_same_pathway | 19,162 | 2,482 |
+| has_site | 14,817 | 5,126 |
+| phosphorylates | 14,596 | **923** |
+| dephosphorylates | 329 | 28 |
+
+The co-phosphorylation counts are identical across the two versions, as they
+must be: those edges live entirely among the liver sites, which both node sets
+contain in full. Everything else shrinks under strict.
+
+Labels and components:
+
+| | union | strict |
+|---|---|---|
+| kinase-site labels kept | 14,596 on 10,146 sites | 923 on 503 sites |
+| kinases with >= 5 labels | 275 | 40 |
+| components, shared relations only | 67 (largest 99.0%) | 90 (largest 96.5%) |
+| components, healthy graph | 8 (largest 99.9%) | 16 (largest 99.7%) |
+| components, cancer graph | 10 (largest 99.9%) | 18 (largest 99.6%) |
+
+Those component counts are over the full declared node set. The number that
+matters for the embedding is different, because the embedding graph strips
+every `phosphorylates` edge and sees only nodes an edge touches:
+
+| embedding graph | nodes | components healthy | components cancer |
+|---|---|---|---|
+| union | 19,358 | **29** | **31** |
+| strict | 7,852 | **9** | **11** |
+
+So the 29 reported in the seed-control entry above is the union figure and it
+reproduces on this build. Strict has fewer components, which makes the spectral
+defect milder there, not absent: with `k = 33` and nine null dimensions, eight
+of them still land inside the kept coordinates.
+
+**Strict costs 94% of the supervision.** 923 kinase-site labels against 14,596,
+and 40 kinases with at least five labels against 275. A ranking over 435
+candidate kinases trained on 923 labels is not the same experiment. Union stays
+the default, as instructed, and this is the number the choice turns on.
+
+**Item 2, PTMcode2 held out.** Her edge list is PPI, pathway, site-to-protein,
+kinase-target and phosphatase-target. PTMcode2 contributes `site_coevolution`,
+which is none of those, so `--include-ptmcode2` defaults to off. The edges are
+still computed every run so both counts can be reported, and they are additive:
+`site_coevolution` is a relation no other builder emits and it is already
+restricted to declared sites.
+
+| | without, as built | with `--include-ptmcode2` |
+|---|---|---|
+| union | 4,903,826 | 4,934,203 (+30,377) |
+| strict | 4,277,362 | 4,278,402 (+1,040) |
+
+**Item 3, raw data only.** The audit hook records every path opened. Both builds
+report the same seven, all under `data/raw`: `Kinase_Substrate_Dataset.tsv`,
+`MsigDB.txt`, `PPase_protSubtrates_201903.xls`,
+`PTMcode2_associations_between_proteins.txt.gz`, `PTMsigDB.txt`,
+`gene_protein.csv`, `high_confidence_score.csv`, plus the liver workbook. No
+file under `data/processed` was read in either run, and `read_audit_clean` is
+true in both meta files. The three stale caches that do exist on disk
+(`Kinase_Substrate_Dataset_human.tsv`, `ppi_min0.csv.gz`,
+`ptmcode2_filtered_66eef5e0ed.tsv.gz`) were therefore not consulted.
+
+**Item 4, same-peptide co-phosphorylation.** 618 edges removed, identical in
+both node-set versions:
+
+| | edges before | removed | share |
+|---|---|---|---|
+| healthy | 1,674,653 | 302 | 0.018% |
+| cancer | 1,833,082 | 316 | 0.017% |
+
+All 618 came out of the positive relations and none out of the negative ones,
+which is the expected signature: two sites measured on one peptide carry the
+same numbers and correlate at exactly 1.0. The effect is small because the
+liver data has few multi-site peptides relative to the number of site pairs,
+but it was a real source of edges that encoded nothing but shared provenance.
+
+### One figure from the 18:37 build is retracted
+
+Every relation in the new union build reproduces the earlier 2026-11-02 build
+exactly, except one. `protein_same_pathway` was reported as 1,532,040 and is now
+1,298,260, a difference of 233,780 edges, and the new build's edges are a strict
+subset of the old. The node sets of the two builds are identical, member for
+member, 19,364 nodes either way. Checked:
+
+- rerunning the MsigDB pass on the current raw file and the current node set
+  gives 1,298,260 twice, so the current build is deterministic,
+- no clique limit reproduces the old number: 111 gives 1,454,281 and 119 gives
+  1,590,591, and 1,532,040 falls between 115 (1,528,293) and 116 (1,545,484),
+  so no integer limit lands on it,
+- skipping on raw token count instead of kept-protein count gives 420,272, and
+  skipping nothing gives 4,558,788, so neither is the old rule,
+- `MsigDB.txt` has not been modified since February and `src/builders/msigdb.py`
+  and `src/core/config.py` are both clean against HEAD.
+
+**The cause is unidentified.** `__pycache__` holds OneDrive conflict copies of
+both `config` and `msigdb` bytecode, so a stale `.pyc` served at 18:37 is a
+candidate, but that is a guess and not a finding. What follows from it is not a
+guess: the 18:37 build output cannot be reproduced and should not be used.
+`outputs/rebuild_edges.csv.gz` and `outputs/rebuild_nodes.csv.gz` are the files
+the 150-site Test 3 smoke run and the seed control both read, so both of those
+runs have to be repeated against `rebuild_union_edges.csv.gz` before any of
+their numbers are quoted anywhere. Their conclusion is unaffected, because both
+arms of the seed control came from that same file and the comparison was against
+itself.
