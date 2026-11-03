@@ -59,6 +59,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -340,6 +341,32 @@ def _cophosphorylation_edges(
     return edges, dropped
 
 
+def _git_commit() -> str:
+    """The commit this build ran at, so a graph file can be traced to its code.
+
+    Marked dirty when the working tree has uncommitted changes, because then
+    the hash alone does not identify what produced the file.
+    """
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10
+        )
+        if head.returncode != 0:
+            return "unknown"
+        commit = head.stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if status.returncode == 0 and status.stdout.strip():
+            return f"{commit}-dirty"
+        return commit
+    except Exception:
+        return "unknown"
+
+
 def _annotate(nodes_df: pd.DataFrame, kinases: set[str], phosphatases: set[str]) -> pd.DataFrame:
     out = nodes_df.drop_duplicates(subset=["node_id"]).copy()
     out["is_kinase"] = 0
@@ -549,6 +576,7 @@ def run(
     print(f"  CANCER  graph: {shared + canc:,} edges ({shared:,} shared + {canc:,} co-phos)")
 
     return {
+        "git_commit": _git_commit(),
         "node_set": node_set,
         "include_ptmcode2": include_ptmcode2,
         "expand_ppase_multisite": expand_ppase_multisite,
