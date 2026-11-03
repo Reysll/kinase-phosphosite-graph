@@ -1,64 +1,49 @@
 # src/builders/ppi.py
 from __future__ import annotations
 
-from collections import Counter
-from typing import Dict, Set, Tuple, List
+from typing import Dict, List, Optional, Set, Tuple
 
 import pandas as pd
 
-from src.core.io_utils import read_table
+from src.core.gene_symbols import read_string_protein_info
 from src.core.ids import protein_id
+from src.core.io_utils import read_table
 
 
-def _build_ensp_to_gene_map(map_path: str) -> Tuple[Dict[str, str], Dict[str, int]]:
+def _build_ensp_to_gene_map(
+    map_path: str, symbol_aliases: Optional[Dict[str, str]] = None
+) -> Tuple[Dict[str, str], Dict[str, int]]:
     """
     Build a mapping: Ensembl protein id -> gene symbol.
 
-    Expected columns in gene_protein.csv:
-      protein1, protein2, gene1, gene2
+    Reads STRING's protein.info table (#string_protein_id, preferred_name, ...),
+    which has one row per protein. It replaced gene_protein.csv, a pair table
+    truncated at the Excel row limit that could not map 1,875 of the ENSP ids
+    this PPI file uses.
 
-    We will map:
-      protein1 -> gene1
-      protein2 -> gene2
-
-    If an Ensembl id appears with multiple gene symbols, keep the most frequent.
+    symbol_aliases renames STRING's preferred_name to the symbol this project
+    uses for the same protein, resolved by UniProt accession in
+    src/core/gene_symbols.py. Without it the two sources disagree on 261
+    symbols and nodes move silently.
     """
-    df = read_table(map_path)
+    ensp_to_gene = read_string_protein_info(map_path)
 
-    expected_cols = {"protein1", "protein2", "gene1", "gene2"}
-    if not expected_cols.issubset(set(df.columns)):
-        df = df.iloc[:, :4].copy()
-        df.columns = ["protein1", "protein2", "gene1", "gene2"]
-
-    pairs: List[Tuple[str, str]] = []
-    for _, row in df.iterrows():
-        p1 = str(row["protein1"]).strip()
-        p2 = str(row["protein2"]).strip()
-        g1 = str(row["gene1"]).strip()
-        g2 = str(row["gene2"]).strip()
-
-        if p1 and g1 and p1 != "nan" and g1 != "nan":
-            pairs.append((p1, g1))
-        if p2 and g2 and p2 != "nan" and g2 != "nan":
-            pairs.append((p2, g2))
-
-    counts: Dict[str, Counter] = {}
-    for ensp, gene in pairs:
-        counts.setdefault(ensp, Counter())[gene] += 1
-
-    ensp_to_gene: Dict[str, str] = {}
-    collisions = 0
-    for ensp, ctr in counts.items():
-        gene, _ = ctr.most_common(1)[0]
-        ensp_to_gene[ensp] = gene
-        if len(ctr) > 1:
-            collisions += 1
+    renamed = 0
+    if symbol_aliases:
+        for ensp, gene in list(ensp_to_gene.items()):
+            target = symbol_aliases.get(gene)
+            if target and target != gene:
+                ensp_to_gene[ensp] = target
+                renamed += 1
 
     stats = {
-        "map_rows_seen": len(df),
         "unique_ensp_mapped": len(ensp_to_gene),
-        "ensp_with_multiple_genes": collisions,
+        "symbols_renamed_to_project_convention": renamed,
     }
+    print("PPI id-map stats:")
+    for k, v in stats.items():
+        print(f"  {k}={v:,}")
+
     return ensp_to_gene, stats
 
 
@@ -110,6 +95,7 @@ def build_ppi_edges(
     gene_map_path: str,
     existing_protein_ids: Set[str],
     min_confidence_score: int = 0,
+    symbol_aliases: Optional[Dict[str, str]] = None,
 ) -> pd.DataFrame:
     """
     Build protein-protein edges from high_confidence_score.csv (or ppi_min*.csv.gz).
@@ -120,7 +106,7 @@ def build_ppi_edges(
     Returns edges_df with columns:
       source, target, relation, confidence_score
     """
-    ensp_to_gene, map_stats = _build_ensp_to_gene_map(gene_map_path)
+    ensp_to_gene, map_stats = _build_ensp_to_gene_map(gene_map_path, symbol_aliases)
 
     ppi_df = _read_ppi_three_cols(ppi_path)
 
@@ -172,7 +158,10 @@ def build_ppi_edges(
     print(f"  lines_seen={rows_seen:,}")
     print(f"  min_confidence_score={min_confidence_score:,}")
     print(f"  mapping: unique_ensp_mapped={map_stats['unique_ensp_mapped']:,}")
-    print(f"  mapping: ensp_with_multiple_genes={map_stats['ensp_with_multiple_genes']:,}")
+    print(
+        "  mapping: symbols_renamed_to_project_convention="
+        f"{map_stats['symbols_renamed_to_project_convention']:,}"
+    )
     print(f"  rows_dropped_score={rows_dropped_score:,}")
     print(f"  rows_dropped_no_mapping={rows_dropped_no_map:,}")
     print(f"  rows_dropped_not_in_graph={rows_dropped_not_in_graph:,}")

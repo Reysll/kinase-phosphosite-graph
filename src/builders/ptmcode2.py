@@ -1,11 +1,11 @@
 # src/builders/ptmcode2.py
 from __future__ import annotations
 
-from collections import Counter
 from typing import Dict, List, Optional, Set, Tuple
 
 import pandas as pd
 
+from src.core.gene_symbols import read_string_protein_info
 from src.core.ids import site_id
 from src.core.normalize import normalize_protein, normalize_site
 
@@ -28,51 +28,30 @@ PTMCODE_COLS = [
 ]
 
 
-def _build_ensp_to_gene_map(gene_map_csv: str) -> Tuple[Dict[str, str], Dict[str, int]]:
-    df = pd.read_csv(gene_map_csv)
+def _build_ensp_to_gene_map(
+    gene_map_csv: str, symbol_aliases: Optional[Dict[str, str]] = None
+) -> Tuple[Dict[str, str], Dict[str, int]]:
+    """ENSP id to gene symbol, from STRING's protein.info table.
 
-    expected = {"protein1", "protein2", "gene1", "gene2"}
-    if not expected.issubset(set(df.columns)):
-        df = df.iloc[:, :4].copy()
-        df.columns = ["protein1", "protein2", "gene1", "gene2"]
+    PTMcode2 rows mostly carry gene symbols already, and the caller falls back
+    to the raw value when this map misses, so the file swap barely moves this
+    builder. It is kept consistent with the PPI builder so both speak one
+    symbol convention.
+    """
+    ensp_to_gene = read_string_protein_info(gene_map_csv)
 
-    counts: Dict[str, Counter] = {}
-    rows_seen = 0
+    renamed = 0
+    if symbol_aliases:
+        for ensp, gene in list(ensp_to_gene.items()):
+            target = symbol_aliases.get(gene)
+            if target and target != gene:
+                ensp_to_gene[ensp] = target
+                renamed += 1
 
-    def add_obs(ensp_raw: str, gene_raw: str) -> None:
-        ensp = str(ensp_raw).strip()
-        gene = str(gene_raw).strip()
-        if not ensp or not gene or ensp.lower() == "nan" or gene.lower() == "nan":
-            return
-
-        counts.setdefault(ensp, Counter())[gene] += 1
-
-        # store without "9606." prefix too
-        if "." in ensp:
-            tail = ensp.split(".", 1)[1]
-            if tail.startswith("ENSP"):
-                counts.setdefault(tail, Counter())[gene] += 1
-
-    for _, row in df.iterrows():
-        rows_seen += 1
-        add_obs(row["protein1"], row["gene1"])
-        add_obs(row["protein2"], row["gene2"])
-
-    ensp_to_gene: Dict[str, str] = {}
-    multi_gene = 0
-
-    for ensp, ctr in counts.items():
-        gene, _ = ctr.most_common(1)[0]
-        ensp_to_gene[ensp] = gene
-        if len(ctr) > 1:
-            multi_gene += 1
-
-    stats = {
-        "map_rows_seen": rows_seen,
+    return ensp_to_gene, {
         "map_unique_keys": len(ensp_to_gene),
-        "map_keys_with_multiple_genes": multi_gene,
+        "symbols_renamed_to_project_convention": renamed,
     }
-    return ensp_to_gene, stats
 
 
 def _extract_phospho_site_label(residue_raw: str) -> Optional[str]:
@@ -91,6 +70,7 @@ def build_ptmcode2_edges(
     gene_map_csv: str,
     existing_site_ids: Set[str],
     chunksize: int = 250_000,
+    symbol_aliases: Optional[Dict[str, str]] = None,
 ) -> pd.DataFrame:
     """
     Build SITE-SITE coevolution edges from PTMcode2_associations_between_proteins.txt
@@ -98,7 +78,7 @@ def build_ptmcode2_edges(
     Important: PTMcode2 header is commented out with '##', so we must use skiprows + names.
     """
 
-    ensp_to_gene, map_stats = _build_ensp_to_gene_map(gene_map_csv)
+    ensp_to_gene, map_stats = _build_ensp_to_gene_map(gene_map_csv, symbol_aliases)
 
     rows_seen = 0
     rows_human = 0
@@ -177,9 +157,11 @@ def build_ptmcode2_edges(
     edges_df = pd.DataFrame(edges, columns=["source", "target", "relation"]).drop_duplicates()
 
     print("PTMcode2 parsing stats:")
-    print(f"  map_rows_seen={map_stats['map_rows_seen']:,}")
     print(f"  map_unique_keys={map_stats['map_unique_keys']:,}")
-    print(f"  map_keys_with_multiple_genes={map_stats['map_keys_with_multiple_genes']:,}")
+    print(
+        "  map_symbols_renamed_to_project_convention="
+        f"{map_stats['symbols_renamed_to_project_convention']:,}"
+    )
     print(f"  rows_seen={rows_seen:,}")
     print(f"  rows_human={rows_human:,}")
     print(f"  rows_phosphorylation_pairs={rows_phospho_pair:,}")
