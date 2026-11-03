@@ -141,11 +141,111 @@ with intratumoral CD3+ and CD8+ T cell density and predict prognosis in
 hepatocellular carcinoma. PMC8915343. Full author list, journal and DOI still
 to be captured.
 
+## SQSTM1 / p62, the T269 and S272 pair
+
+Checked 2026-11-03 because these two sites carry the whole of CDKL5's KSEA
+score and are annotated to CDK1, MAPK12 and MAPK13 as well. PhosphoSitePlus
+and RokaiXplorer write the pair as 269/272 with no residue letter, and the
+liver dataset localises 269 to a threonine, T269(100), so T269/S272 is the
+form used here. Every source below writes it the same way.
+
+**VERIFIED.** Linares, J. F., Amanchy, R., Greis, K., Diaz-Meco, M. T., &
+Moscat, J. (2011). Phosphorylation of p62 by cdk1 controls the timely transit
+of cells through mitosis and tumor cell proliferation. *Molecular and Cellular
+Biology, 31*(1), 105-117. https://doi.org/10.1128/MCB.00620-10 · PMC3019844
+*Supports:* CDK1 as a T269/S272 kinase. The abstract states "cdk1
+phosphorylates p62 in vitro and in vivo at T269 and S272", and the results
+state "residues T269 and S272 account for a large majority of p62
+phosphorylation by cdk1 in mitosis". Evidence is a recombinant kinase assay
+plus mass spectrometry on p62 purified from nocodazole-arrested A549 cells,
+with a T269A/S272A mutant. "In vivo" in this paper means in cultured cells.
+
+**VERIFIED.** Linares, J. F., Duran, A., Reina-Campos, M., Aza-Blanc, P.,
+Campos, A., Moscat, J., & Diaz-Meco, M. T. (2015). Amino acid activation of
+mTORC1 by a PB1-domain-driven kinase complex cascade. *Cell Reports, 12*(8),
+1339-1352. https://doi.org/10.1016/j.celrep.2015.07.045 · PMC4551582
+*Supports:* p38delta (MAPK13) as a direct T269/S272 kinase, and MEKK3
+(MAP3K3) as upstream of it rather than as the direct kinase. The results state
+"p38delta directly phosphorylated p62 at T269/S272" and call it "a bona fide
+direct p62 T269/S272 kinase", while MEKK3 appears as "the overexpression of
+MEKK3 resulted in the phosphorylation of p62WT but not of p62T269/S272AA". The
+same paper places the pair in amino acid signalling to mTORC1.
+
+**VERIFIED.** Zhang, C., Gao, J., Li, M., Deng, Y., & Jiang, C. (2018).
+p38delta MAPK regulates aggresome biogenesis by phosphorylating SQSTM1 in
+response to proteasomal stress. *Journal of Cell Science, 131*(14), jcs216671.
+https://doi.org/10.1242/jcs.216671
+*Supports:* p38delta again, under proteasome inhibition rather than amino acid
+stimulation. No PMCID is listed for this record, so it is the one entry in
+this section without a free full text confirmed.
+
+**VERIFIED.** Zhang, C., Huang, C., Xia, H., Xu, H., Tang, Q., & Bi, F.
+(2022). Autophagic sequestration of SQSTM1 disrupts the aggresome formation of
+ubiquitinated proteins during proteasome inhibition. *Cell Death & Disease,
+13*(7), 615. https://doi.org/10.1038/s41419-022-05061-8 · PMC9287315
+*Supports:* what the modification does. The abstract states "phosphorylation
+of SQSTM1 T269/S272 inhibits its autophagic receptor activity", and that a
+pan-p38 inhibitor reduces the site. The abstract names no kinase, so this is
+cited for the functional consequence and for p38 family involvement, not for
+the identity of the kinase.
+
+**VERIFIED.** Thinwa, J. W., Zou, Z., Parks, E., Sebti, S., Hui, K., Wei, Y.,
+Goodarzi, M., Singh, V., Urquhart, G., Jewell, J. L., Pfeiffer, J. K., Levine,
+B., Reese, T. A., & Shiloh, M. U. (2024). CDKL5 regulates p62-mediated
+selective autophagy and confers protection against neurotropic viruses. *The
+Journal of Clinical Investigation, 134*(1), e168544.
+https://doi.org/10.1172/JCI168544 · PMC10760973
+*Supports:* CDKL5 as a direct T269/S272 kinase. The abstract states that CDKL5
+"directly binds the canonical selective autophagy receptor p62 and
+phosphorylates p62 at T269/S272". Evidence is an in vitro assay with
+recombinant CDKL5 and p62, CDKL5-knockout HeLa cells, and Sindbis-virus
+infected Cdkl5-knockout mice. The setting is antiviral autophagy in neurons,
+not liver and not cancer.
+
+*Not found, and not to be claimed:* no primary report isolating MAPK12
+(p38gamma) as a direct T269/S272 kinase. PhosphoSitePlus annotates MAPK12 to
+both sites with an in vivo flag and no in vitro flag, where it flags CDK1,
+CDKL5 and MAPK13 for both. The p38gamma claim appears in reviews and in a
+type 2 diabetes context, and the 2022 Cell Death & Disease paper above refers
+to p38gamma/delta jointly while its inhibitor evidence is pan-p38. Cite MAPK12
+on these sites as an annotation only.
+
+## SQSTM1 / p62 in hepatocellular carcinoma
+
+**VERIFIED.** Umemura, A., He, F., Taniguchi, K., Nakagawa, H., Yamachika, S.,
+Font-Burgada, J., Zhong, Z., Subramaniam, S., Raghunandan, S., Duran, A.,
+Linares, J. F., Reina-Campos, M., Umemura, S., Valasek, M. A., Seki, E.,
+Yamaguchi, K., Koike, K., Itoh, Y., Diaz-Meco, M. T., Moscat, J., & Karin, M.
+(2016). p62, upregulated during preneoplasia, induces hepatocellular
+carcinogenesis by maintaining survival of stressed HCC-initiating cells.
+*Cancer Cell, 29*(6), 935-948. https://doi.org/10.1016/j.ccell.2016.04.006 ·
+PMC4907799
+*Supports:* "p62 is necessary and sufficient for HCC induction in mice", with
+high p62 in non-tumour human liver predicting faster recurrence after curative
+ablation, acting through NRF2 and mTORC1 rather than through ubiquitin
+binding. This is the strongest primary source for p62 in liver cancer. It is
+about p62 abundance, not about T269/S272.
+
+**VERIFIED.** Taniguchi, K., Yamachika, S., He, F., & Karin, M. (2016).
+p62/SQSTM1-Dr. Jekyll and Mr. Hyde that prevents oxidative stress but promotes
+liver cancer. *FEBS Letters, 590*(15), 2375-2397.
+https://doi.org/10.1002/1873-3468.12301 · PMC4983218
+*Supports:* the review framing, that "chronic p62 elevation contributes to HCC
+development" while p62 also protects against oxidative stress. Useful for the
+two-sided role; a review, so not a source for any specific measurement.
+
+*The gap, stated so it is not papered over:* none of these sources connects
+T269/S272 phosphorylation to liver cancer. The site literature is mitosis,
+amino acid sensing, proteasomal stress and antiviral autophagy. The HCC
+literature is about how much p62 there is. A claim that T269/S272
+phosphorylation matters in HCC would be new, and nothing cited here supports
+it.
+
 ## Summary
 
 | Status | Count |
 |---|---|
-| VERIFIED with DOI | 14 |
+| VERIFIED with DOI | 21 |
 | PARTIAL (accessible link, missing DOI or details) | 2 |
 | UNVERIFIED, not cited | 1 (PPI source) |
 | Source unidentified, not cited | 1 (liver dataset) |
