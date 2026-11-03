@@ -201,9 +201,9 @@ def _ks_table(healthy: pd.DataFrame, cancer: pd.DataFrame) -> pd.DataFrame:
     # structure when the rank is in fact near-constant.
     out["site_specific"] = out[["std_rank_healthy", "std_rank_cancer"]].max(axis=1) > STD_RANK_MIN
     out["abs_delta"] = out["median_rank_delta"].abs()
-    return out.sort_values(
-        ["significant", "abs_delta"], ascending=[False, False]
-    ).reset_index(drop=True)
+    return out.sort_values(["significant", "abs_delta"], ascending=[False, False]).reset_index(
+        drop=True
+    )
 
 
 def _summary(ks: pd.DataFrame, coverage: dict, n_sites: int, n_kinases: int) -> str:
@@ -301,6 +301,14 @@ def main() -> None:
         "co-phosphorylation edges. A shift that survives this is a degree effect.",
     )
     ap.add_argument(
+        "--null-seed",
+        type=int,
+        default=42,
+        help="rewiring seed for --null-model. One null is one draw, so a kinase "
+        "carrying no signal beats it about half the time; vary this to build a "
+        "null DISTRIBUTION per kinase and read an empirical p off it.",
+    )
+    ap.add_argument(
         "--no-drop-null-space",
         action="store_true",
         help="disable the 2026-11-03 spectral repair (for reproducing the broken runs)",
@@ -357,7 +365,9 @@ def main() -> None:
     print()
 
     if args.seed_control and args.null_model:
-        raise SystemExit("--seed-control and --null-model are different controls; run one at a time")
+        raise SystemExit(
+            "--seed-control and --null-model are different controls; run one at a time"
+        )
 
     # (name, relations, spectral seed, node2vec seeds, edge frame)
     if args.seed_control:
@@ -371,7 +381,8 @@ def main() -> None:
         print("  MODE: seed control (healthy twice, different seeds)")
     elif args.null_model:
         print("  MODE: null model (healthy vs degree-preserving cancer rewiring)")
-        null_edges = _degree_preserving_null(edges, seed=42)
+        print(f"  null rewiring seed : {args.null_seed}")
+        null_edges = _degree_preserving_null(edges, seed=args.null_seed)
         passes = [
             ("healthy", HEALTHY_RELATIONS, 42, n2v_seeds, edges),
             ("cancer_null", CANCER_RELATIONS, 42, n2v_seeds, null_edges),
@@ -393,9 +404,7 @@ def main() -> None:
             positive_edges=positive_edges,
             target_sites=target_sites,
             candidate_kinases=candidate_kinases,
-            embedding_strategy=_strategy(
-                seed, args.embedding, pass_n2v_seeds, drop_null_space
-            ),
+            embedding_strategy=_strategy(seed, args.embedding, pass_n2v_seeds, drop_null_space),
             allowed_relations=relations,
             mask_own_edges=False,
         )
