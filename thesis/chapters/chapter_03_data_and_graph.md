@@ -71,8 +71,8 @@ without reparsing the raw files.
 
 The graph uses exactly **two node types**:
 
-- `PROTEIN:<GENE>` — any protein, including kinases and phosphatases
-- `SITE:<GENE>-<residue><position>` — an individual phosphorylation site
+- `PROTEIN:<GENE>`, any protein, including kinases and phosphatases
+- `SITE:<GENE>-<residue><position>`, an individual phosphorylation site
 
 Examples from the constructed graph are `PROTEIN:EIF2AK1`, `SITE:EIF2S1-S52`,
 and `SITE:A1CF-T14`.
@@ -309,11 +309,11 @@ construction as implemented, and Section 3.6.5 returns to it.
 Three correlation edge sets are computed in a single pass and stored together in
 one file:
 
-- **Control** — raw abundance correlation across the 18 healthy samples,
+- **Control**, raw abundance correlation across the 18 healthy samples,
   capturing baseline co-regulation in non-tumor liver tissue.
-- **Cancer** — raw abundance correlation across the 18 tumor samples,
+- **Cancer**, raw abundance correlation across the 18 tumor samples,
   capturing co-regulation in the disease state.
-- **Liver FC** — correlation of tumor-versus-control fold-change profiles,
+- **Liver FC**, correlation of tumor-versus-control fold-change profiles,
   capturing how site regulation *changes* in tumor relative to baseline.
 
 Storing all three in one artefact and selecting among them at run time is a
