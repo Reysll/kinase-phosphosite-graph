@@ -1,137 +1,125 @@
 # Format check
 
-`thesis/build/thesis.pdf`, rebuilt 2026-11-03 from `thesis/build/thesis.docx`
-by `thesis/build/build_docx.py` and converted with Microsoft Word through
-`docx2pdf`.
+`thesis/build/thesis.pdf`, rebuilt 2026-11-03 for draft submission from
+`thesis/build/thesis.docx` by `thesis/build/build_docx.py` and converted with
+Microsoft Word through `docx2pdf`.
 
-**147 pages:** 6 unnumbered front-matter pages, 16 numbered in lower-case roman
-(iii to xviii, of which 5 are blanks that print nothing), and **125 arabic
-(1 to 125)**.
+**139 pages:** 6 unnumbered front-matter pages, 14 numbered in lower-case roman
+(iii to xvi, of which 4 are blanks that print nothing), and **119 arabic
+(1 to 119)**. Two of the arabic pages are landscape.
 
-The rules are those recorded in `thesis/build/UTRGV_FORMAT_GUIDE.md`, which was
-written from the Graduate College rules as the author supplied them on
-2026-11-03. Every rule below was checked against the rendered PDF or against
-the document XML, not against intent. The method is named for each one, so a
-disagreement can be settled by rerunning the check rather than by reading the
-file again.
-
-**The two rules that were UNVERIFIABLE in the previous build are now checked.**
-The page order and the blank pages were previously unverifiable because the
-guide was not in the repository. It is now, the blank pages are implemented
-exactly as it lists them, and both rules pass. One departure from the order
-remains and is reported under rule 23 rather than hidden.
+The rules are those recorded in `thesis/build/UTRGV_FORMAT_GUIDE.md`. Every
+rule below was checked against the rendered PDF or against the document XML,
+not against intent. The method is named for each one, so a disagreement can be
+settled by rerunning the check rather than by reading the file again.
 
 ## Results
 
 | # | Rule | Result | Evidence |
 |---|---|---|---|
-| 1 | Letter page size | **PASS** | section properties 8.5 by 11 in, all 12 sections |
-| 2 | Times New Roman throughout, code included | **PASS** | the only fonts embedded in the PDF are TimesNewRomanPSMT and its bold and italic. Courier New is gone. See note A |
-| 3 | 12 pt body | **PASS** | 3,032 rendered text spans at 12 pt and 2,531 at 10 pt, the latter all in tables, captions or the appendices |
+| 1 | Letter page size | **PASS** | 8.5 by 11 in on the eleven portrait sections, 11 by 8.5 in on the one landscape section. See note A |
+| 2 | Times New Roman throughout, code included | **PASS** | the only fonts embedded in the PDF are TimesNewRomanPSMT and its bold and italic |
+| 3 | 12 pt body | **PASS** | 1,179 body runs at 12 pt; the 153 at 10 pt are captions, and the 2,237 inside tables are at 10 pt by rule 5 |
 | 4 | Black text | **PASS** | every run's colour is set to RGB 000000 explicitly; 0 non-black runs |
-| 5 | 10 pt permitted in tables, figures, appendices | **PASS** | of 59 pages carrying 10 pt text, 48 precede the appendices and every one of those is a table cell or a figure caption, checked span by span |
-| 6 | Double-spaced body | **PASS** | 666 of 726 non-empty paragraphs set to double. The 60 others are figure captions, table spacers, code lines and list-of-tables entries, which are single by convention |
+| 5 | 10 pt permitted in tables, figures, appendices | **PASS** | every 10 pt span is in a table cell, a figure caption or the appendices, checked span by span |
+| 6 | Double-spaced body | **PASS** | 620 of 687 non-empty paragraphs set to double; the 67 others are captions, table spacers, code lines and list entries |
 | 7 | No space before or after on preliminary pages | **PASS** | every preliminary paragraph has space_before and space_after at 0 pt |
-| 8 | Indented paragraphs | **PASS** | 472 paragraphs carry a 0.5 in first-line indent. Those without are captions, bulleted items, centred title-page lines, code lines and list entries, none of which take an indent |
+| 8 | Indented paragraphs | **PASS** | 431 paragraphs carry a 0.5 in first-line indent; those without are captions, bulleted items, centred title-page lines, code lines and list entries |
 | 9 | Bold only on heading levels 1 to 4 | **PASS** | 0 bold runs outside paragraphs carrying an outline level. See note B |
-| 10 | 2 in top margin on section-header pages | **PASS** | measured on the PDF: the first text baseline is 2.01 in from the page top on the title, committee, abstract, acknowledgments, contents, both lists, all seven chapter openings, references, appendices and vita pages. The copyright page sets its two lines at 3.69 in, which exceeds the minimum. See note F |
-| 11 | 1 in top margin elsewhere | **PASS** | measured 1.01 in on every text page. On 11 pages a figure image or a table rule begins at 0.988 in, which is 0.9 pt above the line. See note G |
-| 12 | Page numbers centred 0.5 in from the bottom | **PASS** | footer distance 0.5 in in all 12 sections; the measured footer baseline is 0.50 in from the page bottom on every numbered page; the centre of the number sits 1.5 pt from the centre of the page, which is the glyph box, not an offset |
+| 10 | 2 in top margin on section-header pages | **PASS** | the first text baseline is 2.01 in from the page top on all 17 such pages. The copyright page sets its lines at 3.69 in, which exceeds the minimum |
+| 11 | 1 in top margin elsewhere | **PASS** | 1.01 in on every text page. Pages whose first object is a figure or a table start lower, which is a consequence of the page break, not a margin change. Eleven pages have a figure frame or table rule beginning at 0.988 in, 0.9 pt above the line |
+| 12 | Page numbers centred 0.5 in from the bottom | **PASS** | measured on every portrait page: the footer baseline is 0.50 in from the page bottom with no exception, and the number's centre sits 1.5 pt from the centre of the page, which is the glyph box. The two landscape pages carry a rotated number instead, by rule 27 |
 | 13 | No number on title, committee, copyright | **PASS** | PDF pages 1, 3 and 5 carry no footer text; section 0 has no PAGE field |
-| 14 | No number on blank pages | **PASS** | 8 blank pages, at PDF pages 2, 4, 6, 8, 10, 18, 20 and 22. None carries a footer. See note C |
+| 14 | No number on blank pages | **PASS** | 7 blank pages, at PDF pages 2, 4, 6, 8, 10, 18 and 20. None carries a footer |
 | 15 | Roman numerals from the abstract at iii | **PASS** | section 1 declares lowerRoman starting at 3; the abstract renders as iii |
-| 16 | Arabic from Chapter I at 1 | **PASS** | section 11 declares decimal starting at 1; Chapter I renders as page 1 on PDF page 23 |
-| 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 9, 21, 40, 60, 90 and 102; references 109, appendices 114, vita 125 |
-| 18 | Abstract is one page, under 350 words | **PASS** | 215 words of body plus a keyword line, all on page iii, followed by a blank |
-| 19 | Equations converted from LaTeX | **PASS** | 5 distinct display equations, 6 placements, rendered to 300 dpi images and embedded. See note D |
-| 20 | Code listings in tables at 10 pt | **PASS** | 5 listings, each a one-cell table, every run Times New Roman 10 pt. See note A |
-| 21 | Table of contents | **PASS** | real Word TOC field with updateFields set; Word populated it at conversion with page numbers to heading level 4, over 7 pages |
-| 22 | List of tables, list of figures | **PASS** | 10 table entries and 12 figure entries, each with a dot leader and a real page number, generated by a second build pass that reads the first pass's PDF. Both lists were checked entry by entry for a missing number |
-| 23 | Page order as the guide lists | **PASS, with one departure reported** | the order is title, blank, committee, blank, copyright, blank, abstract, blank, acknowledgments, blank, contents, blank, list of tables, blank, list of figures, blank, Chapters I to VII, references, appendices, vita. There is no dedication, which the guide permits. The guide's separate Tables and Figures sections after the chapters are absent, because this thesis sets its tables in the text and collects each chapter's figures at the end of that chapter. See note E |
-| 24 | Blank pages as the guide lists | **PASS** | implemented from measured section lengths, not assumed. See note C |
+| 16 | Arabic from Chapter I at 1 | **PASS** | section 10 declares decimal starting at 1; Chapter I renders as page 1 on PDF page 21 |
+| 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 8, 20, 37, 56, 81 and 92; references 99, appendices 104, vita 119 |
+| 18 | Abstract is one page, under 350 words | **PASS** | 235 words of body plus a keyword line, all on page iii, followed by a blank |
+| 19 | Equations converted from LaTeX | **PASS** | 5 distinct display equations, 6 placements, rendered to 300 dpi images and embedded. See note C |
+| 20 | Code listings in tables at 10 pt | **PASS** | 5 listings, each a one-cell table, every run Times New Roman 10 pt with tab-stop indentation |
+| 21 | Table of contents | **PASS** | real Word TOC field, populated at conversion to heading level 4 with page numbers, over 6 pages |
+| 22 | List of tables, list of figures | **PASS** | 17 table entries and 12 figure entries, each with a dot leader and a real page number. The seven Appendix F tables index beside the numbered ones |
+| 23 | Page order as the guide lists | **PASS** | title, blank, committee, blank, copyright, blank, abstract, blank, acknowledgments, blank, contents, list of tables, blank, list of figures, blank, Chapters I to VII, references, appendices, vita. There is no dedication, which the guide permits. See note D |
+| 24 | Blank pages as the guide lists | **PASS** | three after the title, committee and copyright pages, and one after each odd-length front-matter section. The contents runs 6 pages and therefore takes none |
 | 25 | Title page carries the major subject and the graduation date | **PASS** | "Major Subject: Computer Science" and "December 2026" |
-| 26 | One font throughout | **PASS** | same evidence as rule 2. This was the single departure in the previous build and it is now closed |
+| 26 | One font throughout | **PASS** | same evidence as rule 2 |
+| 27 | The final page is headed VITA | **PASS** | arabic page 119. The heading was "BIOGRAPHICAL SKETCH" in the previous build |
 
-No rule failed, and nothing is left unverifiable.
+No rule failed and nothing is unverifiable.
 
 ## Notes
 
-**A. Code listings are now Times New Roman 10 pt.** The previous build set them
-in Courier New, on the argument that a proportional font destroys a listing's
-alignment. The single-font rule takes priority, so the listings are now Times
-New Roman and the alignment is held another way: leading spaces are converted
-to tab stops at quarter-inch intervals, four spaces to the stop, and everything
-past the first non-space character is left as written. Indentation depth is
-therefore still read off the page, which is what a listing needs it for. The
-five listings in Appendix D were rendered and inspected after the change.
+**A. The two landscape pages.** The candidate shortlist of Appendix B has
+thirteen columns and needs about eight inches of width, which it does not have
+in portrait, so values were breaking across lines. It now runs over two
+landscape pages, arabic 109 and 110. Their page number sits in a text box
+against the right-hand edge with its text running bottom to top, measured at
+x = 745 pt on an 792 pt page and vertically centred, so that turning the sheet
+clockwise brings the number to the bottom centre, upright, where a portrait
+page carries it. The rendered pages were inspected: 62 rows, no value broken
+across lines, and the only wrap is the "Rokai FDR" header at its space.
 
-**B. Bold emphasis in body text is converted to italic.** The markdown sources
-use `**bold**` for emphasis in roughly 300 places. Bold is permitted only on
-headings, so the builder renders those runs as italic instead of dropping the
-emphasis. Italic carries no restriction in the rules. If italic is also
-restricted, the same code path can render them as plain text.
+**B. Bold emphasis in body text is converted to italic**, because the rules
+permit bold only on headings. Italic carries no restriction. If italic is also
+restricted, the same code path can render those runs as plain text.
 
-**C. The blank pages.** Three follow the title, committee and copyright pages.
-Five more follow the abstract, the acknowledgments, the table of contents, the
-list of tables and the list of figures, because each of those sections occupies
-an odd number of pages: 1, 1, 7, 1 and 1 respectively, measured from the
-previous pass's PDF rather than assumed. A blank page needs an empty footer and
-a Word footer belongs to a section, so each blank page in the numbered region
-is its own section with numbering suppressed. The page still consumes a number
-in the sequence and simply does not print one, which is why the printed roman
-numerals run iii, v, vii to xiii, xv, xvii with gaps. Every blank page was
-checked for stray content: all eight are empty, and none carries a footer.
-
-**D. Equations.** The five display equations are the normalized Laplacian in
+**C. Equations.** The five display equations are the normalized Laplacian in
 Sections 2.5.2 and 4.2.3, the pair-feature construction in Section 4.4, the
 KSEA score in Sections 2.7 and 4.9.5, and the add-one empirical p in Section
-4.10. Two of them appear twice, giving six placements. Each is rendered at 300
-dpi from its LaTeX by matplotlib mathtext and embedded as an image, which the
-rules permit. They are images, so they are not searchable text and will not
-reflow. Converting them to native Word equations would require an OMML
-converter that is not installed here.
+4.10. Two appear twice, giving six placements. Each is rendered at 300 dpi
+from its LaTeX by matplotlib mathtext and embedded as an image, which the
+rules permit. They are images, so they are not searchable text.
 
-**E. Tables and Figures as separate back sections.** The guide's order places a
-Tables section and a Figures section between the last chapter and the
-references. That layout is for a thesis that collects all of its tables and all
-of its figures at the back. This one does not: tables are set in the text that
-discusses them, and Chapters III, IV and V each end with a numbered section
-collecting that chapter's figures. The List of Tables and the List of Figures
-resolve correctly to those pages, so nothing is unreachable. Whether to move
-every table and figure to the back is a presentational decision for the author
-and the chair, not a build setting, so it is reported rather than resolved.
+**D. The guide's separate Tables and Figures back sections are still absent**,
+and this is now a deliberate choice rather than an oversight. Every figure sits
+immediately after the paragraph that first discusses it and every table in the
+text that uses it, with captions below figures and above tables, which is what
+this round asked for. Collecting them at the back would undo that. Both lists
+resolve correctly to the in-text pages.
 
-**F. The copyright page.** Its two lines begin 3.69 in from the top, not 2.01
-in, because the page is laid out with its content low on the page in the usual
-way. A top margin is a minimum, so 3.69 in does not violate a two-inch rule.
-Flagged here only so the measurement is not mistaken for an error.
+## Length
 
-**G. The 0.9 pt overshoot.** On 11 pages the topmost object is a figure image
-or a table's top rule whose bounding box begins at 0.988 in rather than 1.000
-in. The difference is 0.9 pt, which is the frame of the object rather than its
-ink. It is recorded because the measurement found it, not because it is
-actionable.
+**119 numbered pages, against the 90 to 100 this round targeted and the 125 of
+the previous build.** Six pages came off. Where they went:
 
-## Two things the author should look at, which are not rule failures
+| Change | Pages |
+|---|---|
+| the five per-chapter reference blocks removed | about 4 |
+| Chapter V Part A cut from 3,438 to 2,492 words, seven tables moved to Appendix F | about 3 |
+| Appendix E trimmed | about 1 |
+| Appendix F added, the tables Part A no longer carries | about -2 |
+| Appendix G added, the provenance of every figure and table | about -2 |
 
-**The document is 125 numbered pages against the 60 to 80 the outline
-targeted.** The outline's estimate assumed roughly 380 words to a page, which
-is a single-spaced figure. At double spacing a page holds about 250 words, so
-29,000 words of chapters plus references and appendices lands near 120. Nothing
-is padded. If the length has to come down, the three places with the most
-compressible material are Part A of Chapter V, 8 pages reporting a pipeline
-that was superseded, the appendices at 11 pages, and the six per-chapter
-reference blocks, which duplicate entries that also appear in the main
-reference list.
+Reaching 100 needs another 19 pages, and they are not available without
+cutting material this round protected. The chapters stand at Chapter I 7,
+Chapter II 12, Chapter III 17, Chapter IV 19, Chapter V 25, Chapter VI 11,
+Chapter VII 7, references 5 and appendices 16. Chapters III, IV, VI and Parts
+B to D of V are 65 of those pages and were not to be cut. The remainder is
+Chapter I, Chapter II, Part A of Chapter V, Chapter VII and the appendices, 49
+pages in all, so taking 19 more means removing 40% of everything that is left.
 
-**Figures sit in a figures section at the end of each chapter**, not beside the
-text that discusses them, because that is where the markdown sources place
-their captions. Moving a figure next to its discussion is an edit to the
-markdown, not to the builder.
+Three places could give those pages if the length has to come down, each with
+a cost that should be a deliberate decision rather than a quiet one:
+
+1. **Chapter II, 12 pages.** Sections 2.5.2, 2.5.3 and 2.8 set up the spectral
+   defect, the degree-bias literature and the controls, so cutting them weakens
+   the ground Chapters V to VII stand on. Sections 2.1, 2.4.1 and 2.4.2 are
+   more general and could lose about 3 pages between them.
+2. **The appendices, 16 pages.** Appendix A's three command tables are the
+   most compressible, worth about 2 pages. Appendix D's code listings are
+   provided for explicitly by the formatting rules.
+3. **Chapter V Part A, now about 7 pages.** It reports a pipeline that Part B
+   supersedes, and it could be reduced to its summary table and Section 5.6,
+   worth about 4 pages, at the cost of the evidence for the retractions in
+   Section 7.1.2.
+
+Nothing is padded, and the body is double spaced at about 250 words to a page,
+which is what the arithmetic above rests on.
 
 ## Rebuilding
 
 ```
+.venv312/Scripts/python -m thesis.figures.make_figures
 .venv312/Scripts/python -m thesis.build.build_docx
 .venv312/Scripts/python -c "from docx2pdf import convert; convert('thesis/build/thesis.docx','thesis/build/thesis.pdf')"
 .venv312/Scripts/python -m thesis.build.index_pages
@@ -139,15 +127,11 @@ markdown, not to the builder.
 .venv312/Scripts/python -c "from docx2pdf import convert; convert('thesis/build/thesis.docx','thesis/build/thesis.pdf')"
 ```
 
-Two passes are needed. The first produces a PDF, `index_pages` reads out of it
-both the printed page of every table and figure caption and the length of every
-front-matter section, and the second pass writes the page numbers into the two
-lists and inserts the blank pages those lengths call for. The table of contents
-needs no second pass because it is a live Word field. Running only the first
-pass leaves the two lists marked `[TODO]` and the blank pages placed from the
-previous run's measurements rather than this one's.
-
-`index_pages` counts only pages that carry text, so blank pages inserted by an
-earlier pass are not counted and the document does not grow a blank page on
-every rebuild. Running the cycle a third time on 2026-11-03 returned the same
-five section lengths, which is the check that this is stable.
+Two build passes are needed. The first produces a PDF, `index_pages` reads out
+of it both the printed page of every table and figure caption and the length
+of every front-matter section, and the second pass writes the page numbers
+into the two lists and inserts the blank pages those lengths call for. The
+table of contents needs no second pass because it is a live Word field.
+`index_pages` counts only pages that carry text, so the document does not grow
+a blank page on every rebuild; running the cycle twice on 2026-11-03 returned
+the same five section lengths.
