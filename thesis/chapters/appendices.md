@@ -1,7 +1,7 @@
 # APPENDICES
 
 Seven appendices. A gives the command that reproduces every result, with the
-commit the artefact was produced at. B gives the full candidate shortlist. C
+commit the artifact was produced at. B gives the full candidate shortlist. C
 describes the differential phosphosite deliverable. D lists the code that
 implements the decisions discussed in Chapters III and IV. E records the
 hardware and the measured runtimes. F holds the detailed tables behind Chapter
@@ -137,11 +137,12 @@ result.
 | Open item | Where it arises | What it would change |
 |---|---|---|
 | the MSigDB release the pathway export came from | Section 3.2 | which Reactome release the 674 Reactome sets belong to, and therefore which Reactome paper is the exact citation |
-| the criteria by which the 18 tumour and 18 control pairs were selected from the published 159-patient cohort | Section 3.2.1 | whether the cohort is representative, which bounds the biological reading in Chapter VI but no measurement in Chapter V |
+| the criteria by which the 18 tumor and 18 control pairs were selected from the published 159-patient cohort | Section 3.2.1 | whether the cohort is representative, which bounds the biological reading in Chapter VI but no measurement in Chapter V |
 
 # APPENDIX B: THE FULL CANDIDATE SHORTLIST
 
-62 candidates at a margin of 20 ranks or more over the null maximum in both
+The shortlist holds 62 candidates at a margin of 20 ranks or more over the
+null maximum in both
 site sets, sorted by three-way agreement and then by margin. Ranks, shift and
 null maximum are from the all-sites run. `Excess` is the smaller of the two
 site sets' margins. Source:
@@ -229,7 +230,8 @@ rule.
 
 ## B.2 Suppressed by the Real Pairing
 
-120 kinases have a real absolute shift at least 20 ranks **below** their null
+A further 120 kinases have a real absolute shift at least 20 ranks **below**
+their null
 maximum in both site sets. They are not candidates and they are not noise: the
 real cancer edges move them less than a degree-preserving rewiring of those
 same edges does, which is a result about the pairing and is the per-kinase form
@@ -250,11 +252,11 @@ experimental collaborator.
 |---|---|
 | sites tested | 2,973 |
 | significant at BH-FDR below 0.05 | **1,548** |
-| up in tumour | 801 |
-| down in tumour | 747 |
+| up in tumor | 801 |
+| down in tumor | 747 |
 | on the shortlist | 659 |
 | significant under Welch without a batch term | 939 |
-| sites whose significance depends on modelling batch | **643, 21.6%** |
+| sites whose significance depends on modeling batch | **643, 21.6%** |
 
 <!-- source: thesis/analysis/out/diffsites/diffsites.txt -->
 
@@ -513,7 +515,7 @@ and carried forward in Section 7.2.
 | current, 80th percentile | 0.8882 | 3.68e-03 | 122 | 3,228 |
 | FDR below 0.05 | 0.8462 | 3.93e-03 | 122 | 3,228 |
 | at least 12 channels in common | 0.2244 | 5.53e-03 | 338 | 3,228 |
-| **top 25 per cent by absolute r** | **0.3685** | **8.08e-03** | 127 | **3,228** |
+| **top 25% by absolute r** | **0.3685** | **8.08e-03** | 127 | **3,228** |
 | all 18 channels | 0.1622 | 1.14e-02 | 667 | 2,529 |
 | no correlation edges | 0.0588 | 3.02e-02 | 998 | **1,860** |
 
@@ -594,5 +596,5 @@ All nine sit in `data/raw/`, except the liver workbook, which sits in
 Section 3.8.3, lists every file opened.
 
 The tables in Appendices B, C and F.1 to F.7 name their own source in the
-regeneration commands of Appendix A, which also give the commit each artefact
+regeneration commands of Appendix A, which also give the commit each artifact
 was produced at.

@@ -30,7 +30,7 @@ every comparison that uses it, not a sensitivity check deferred to the end.
 **The degree-preserving null removed the spectral results.** Rewiring the liver
 correlation edges while preserving every node's degree left 95.8 to 96.2 per
 cent of trials at an identical rank, reproduced the generic-to-liver
-improvement exactly, and reproduced 100 per cent of the one biologically
+improvement exactly, and reproduced 100% of the one biologically
 coherent cluster the project had found. The within-category metric adopted to
 replace prediction performance behaves the same way: 184 of 415 kinases differ
 from the null at a false discovery rate below 0.05, but 159 of those 184 have a
@@ -51,7 +51,7 @@ motivation in Chapter I actually cares about. It is a narrow result and it is
 the honest version of what the pipeline contributes.
 
 **The site-dependence check removed the interpretation.** With kinase identity
-accounting for 99.97 per cent of the variance in within-site rank, and the
+accounting for 99.97% of the variance in within-site rank, and the
 median kinase holding its rank to within about one position across 3,228 sites,
 the spectral model on a context network is not making per-site predictions. It
 is producing one ordering of kinases and applying it everywhere. The median
@@ -97,7 +97,7 @@ starting vector.
 The failures of Section 6.1 have one mechanical cause, and tracing it is more
 useful than cataloguing the failures separately.
 
-A kinase's degree in the embedding graph is 95.5 per cent the number of MSigDB
+A kinase's degree in the embedding graph is 95.5% the number of MSigDB
 pathway cliques it belongs to. Pathway membership is expanded into a clique, so
 a kinase in a large annotated pathway acquires hundreds of edges for one
 annotation. Degree is therefore an annotation-breadth statistic wearing the
@@ -126,10 +126,10 @@ was constructed to detect and did.
 ### 6.2.1 The Site Embeddings Collapse
 
 A second measurement explains why this could not be fixed downstream. Under the
-liver network, 91.6 per cent of site-embedding magnitude is common to all 3,228
-sites, and 95 per cent of the Hadamard feature block is a per-kinase constant
+liver network, 91.6% of site-embedding magnitude is common to all 3,228
+sites, and 95% of the Hadamard feature block is a per-kinase constant
 that no weight vector can make site-dependent. Against the generic network the
-same figures are 12.4 and 47 per cent. There is very little site-specific
+same figures are 12.4 and 47%. There is very little site-specific
 signal in the representation for any classifier to use, whatever the feature
 layout.
 
@@ -146,7 +146,7 @@ embedding then says little more than that it is a site.
 <!-- source: Chapter V, section 5.6.1 -->
 
 Four alternative thresholds were measured and they do not behave alike. A
-false-discovery control removes only 13 per cent of edges, because 86.7 per
+false-discovery control removes only 13% of edges, because 86.7 per
 cent of an already-thresholded pool passes it, and barely moves the collapse.
 Requiring a minimum number of shared channels works well on the collapse, 0.22,
 but it discriminates against sites detected in few samples, which are
@@ -164,8 +164,8 @@ as such in Section 7.3.
 
 The deeper issue sits one level further back. Expanding a pathway into a clique
 encodes a set membership as pairwise evidence, so one annotation of a pathway
-with n members becomes n choose 2 edges. With 90.6 per cent of the earlier
-graph's edges and 95.5 per cent of kinase degree coming from that expansion,
+with n members becomes n choose 2 edges. With 90.6% of the earlier
+graph's edges and 95.5% of kinase degree coming from that expansion,
 the graph is mostly a re-encoding of pathway annotation. The size caps in
 Chapter III limit the worst cases and do not change the character of the
 representation. A construction that encoded pathway membership as a typed node
@@ -180,23 +180,23 @@ breadth dominate every degree-sensitive quantity. That was not tested here.
 The pipeline nominates one candidate worth an experiment, and the useful part of
 this section is the measurement of how thin that nomination is.
 
-SQSTM1 T269 and S272 are elevated in tumour. That much survives every
+SQSTM1 T269 and S272 are elevated in tumor. That much survives every
 estimator: about +3.1 to +3.5 on a log2 scale from the per-sample mean, +2.7 to
 +3.5 from RokaiXplorer's own computation, and +3.8 to +4.0 from a batch-aware
 model at p below 1.2e-06. The value KSEA uses, +6.4 to +6.9, is inflated,
 because the log of a ratio of means is dominated by the largest sample and one
-acquisition batch supplies tumour values about fifty times any other channel in
+acquisition batch supplies tumor values about fifty times any other channel in
 the sheet. That batch's control channels are ordinary, at the 90th to 92nd
 percentile of their own distributions, so the asymmetry is not a missingness or
-a detection-floor artefact. Whether it is biological or technical cannot be
-settled from the file, and a batch in which the tumour values sit **below**
+a detection-floor artifact. Whether it is biological or technical cannot be
+settled from the file, and a batch in which the tumor values sit **below**
 their own controls, F22-F24, sits in the same dataset.
 
 The attribution to a kinase is where the nomination thins out. Four kinases are
 annotated to the pair and none of the four is detected anywhere in the liver
 data, neither as a protein nor as a phosphosite. Three of the four have a
 primary report of direct phosphorylation at this pair, each in a different
-stimulus: CDK1 in mitosis, p38delta in amino acid signalling and under
+stimulus: CDK1 in mitosis, p38delta in amino acid signaling and under
 proteasomal stress, and CDKL5 in antiviral autophagy. The fourth, MAPK12, has
 no primary report isolating it and is carried by annotation alone. So the
 dataset cannot say which kinase acts here and the literature says that at least
@@ -223,8 +223,8 @@ it is not a finding about liver cancer.
 <!-- source: thesis/references.md, sections on SQSTM1 -->
 
 p62 abundance in hepatocellular carcinoma is established. Umemura et al. (2016)
-show p62 is necessary and sufficient for tumour induction in mice and that high
-p62 in non-tumour liver predicts faster recurrence after ablation, acting
+show p62 is necessary and sufficient for tumor induction in mice and that high
+p62 in non-tumor liver predicts faster recurrence after ablation, acting
 through NRF2 and mTORC1, and Taniguchi et al. (2016) review the same protein's
 dual role in protecting against oxidative stress while promoting liver cancer.
 That makes the protein-level confound in Section 6.3 substantive rather than
@@ -237,7 +237,7 @@ assay and the fourth is not. Linares et al. (2011) report that CDK1
 phosphorylates p62 at T269 and S272 and that the pair accounts for most of
 p62's phosphorylation by CDK1 in mitosis. Linares et al. (2015) call p38delta,
 the product of MAPK13, a direct T269/S272 kinase and place the pair in amino
-acid signalling to mTORC1, and Zhang et al. (2018) report the same kinase
+acid signaling to mTORC1, and Zhang et al. (2018) report the same kinase
 acting on SQSTM1 under proteasomal stress instead. Thinwa et al. (2024) report
 that CDKL5 binds p62 directly and phosphorylates it at T269/S272, in antiviral
 autophagy in neurons. For MAPK12 no primary report isolating it as a direct
@@ -261,7 +261,7 @@ Six limitations constrain what any of the results above can mean. They are
 ordered by how much they constrain.
 
 **The cohort is a selection whose criteria are not recorded.** The liver
-workbook is a processed subset of 18 tumour and 18 control samples drawn from
+workbook is a processed subset of 18 tumor and 18 control samples drawn from
 the 159-patient cohort of Gao et al. (2019), and the basis of that selection is
 not recorded in the project. Staging, treatment history and the processing
 applied between the published tables and this workbook are therefore unknown,
@@ -269,7 +269,7 @@ which bounds every biological interpretation here.
 
 **There is no patient pairing.** The design is consistent with eighteen matched
 pairs and the file does not record which control channel belongs to which
-tumour channel. Every comparison in this thesis is therefore unpaired, which
+tumor channel. Every comparison in this thesis is therefore unpaired, which
 costs power and, more importantly, means within-patient variation cannot be
 separated from between-patient variation.
 
@@ -307,7 +307,7 @@ computed over. The negative sampler is a head slice over 55 of 420 kinases
 whose global effect was measured and found real but not explanatory. The
 earlier correlation threshold applies a pooled percentile with no significance
 control and no account of how many channels each correlation rests on. And the
-previously truncated identifier map cost 1.5 per cent of candidate interaction
+previously truncated identifier map cost 1.5% of candidate interaction
 rows in every result produced before the rebuild. Each is reported with its
 blast radius rather than with an assurance that it does not matter.
 
@@ -320,10 +320,10 @@ If the degree-preserving null is too strong a control, the conclusion drawn
 from it in Part A is too strong too. The null preserves the degree sequence exactly and
 destroys the pairing, so it removes any effect carried by degree, including a
 real biological effect that happens to act through how many partners a site
-has. The defence is that the measured mechanism is not merely degree-correlated
+has. The defense is that the measured mechanism is not merely degree-correlated
 but degree-determined at Spearman -0.9995, with the causal chain traced through
 the embedding's null space, and that a result indistinguishable from a rewiring
-at 96 per cent of trials is not a result whatever the null's philosophical
+at 96% of trials is not a result whatever the null's philosophical
 status. A weaker null preserving degree within node type would be a reasonable
 check and was not run.
 
@@ -331,10 +331,10 @@ If the spectral repair changes the ranking as well as its reproducibility, Part
 A's conclusions are about a defective embedding rather than about spectral
 embeddings. This is likely true and is stated as such: only the embeddings were
 measured after the repair, not held-out ranks. Part A should be read as an
-evaluation of the pipeline as it existed, which is what it is labelled, and the
+evaluation of the pipeline as it existed, which is what it is labeled, and the
 rerun that would settle it is Section 7.3's first item.
 
-If the F46-F48 acquisition batch is a technical artefact, the candidate's
+If the F46-F48 acquisition batch is a technical artifact, the candidate's
 magnitude falls by about one log2 unit and the candidate survives; if that
 batch is the only place the biology occurs, the candidate is a single-batch
 observation and does not survive. Nothing in the file distinguishes these, and

@@ -42,7 +42,7 @@ translationally important as well as biologically interesting.
 
 ## 2.2 The Annotation Gap and the Streetlight Effect
 
-Although high-throughput mass spectrometry has catalogued hundreds of thousands
+Although high-throughput mass spectrometry has cataloged hundreds of thousands
 of human phosphorylation sites, the enzyme responsible for most of them is
 unknown. Deznabi et al. (2020) state that "more than 95% of the reported human
 phosphosites have no known kinases". The gap is not merely large, it
@@ -75,7 +75,7 @@ kinase-substrate associations and of phosphorylation site definitions
 (Hornbeck et al., 2012). Its curated kinase-substrate table provides
 the positive labels used throughout this thesis.
 
-**DEPOD** catalogues human phosphatase-substrate relationships, supplying the
+**DEPOD** catalogs human phosphatase-substrate relationships, supplying the
 dephosphorylation counterpart to the kinase annotations (Damle & Köhn, 2019).
 
 **MSigDB** and **PTMsigDB** provide pathway membership at the protein level and
@@ -125,7 +125,7 @@ catalytic domain and a candidate substrate peptide. These methods can in
 principle generalize to kinases with few known substrates, since they rely on
 structural rather than statistical evidence. They are limited by the
 availability and accuracy of structural models and by the computational cost of
-modelling every kinase-site pair.
+modeling every kinase-site pair.
 
 ### 2.4.3 Network-Based Methods
 
@@ -148,7 +148,7 @@ modeling in this thesis.
 ## 2.5 Graph Representation Learning
 
 Converting a graph into fixed-length vectors suitable for a downstream
-classifier is the central modelling step in network-based prediction. Two
+classifier is the central modeling step in network-based prediction. Two
 families are compared in this work.
 
 ### 2.5.1 Random-Walk Embeddings
@@ -159,7 +159,7 @@ embedding model, treating node sequences as sentences. Nodes that frequently
 co-occur in walks receive similar vectors. node2vec adds two parameters, `p` and
 `q`, that bias walks toward breadth-first or depth-first exploration; with
 `p = q = 1` the procedure reduces to DeepWalk. Random-walk embeddings capture
-local neighbourhood structure well and scale to large graphs.
+local neighborhood structure well and scale to large graphs.
 
 Their central weakness for this application is **degree sensitivity**.
 High-degree nodes appear in a disproportionate share of random walks, so their
@@ -213,7 +213,7 @@ embedding is then as seed-dependent as node2vec, for a different reason.
 Section 5.10 measures this on a real graph and Section 4.2.3 gives the repair.
 
 Finally, because only the leading eigenvectors are retained, spectral embedding
-represents **global** community structure rather than local neighbourhood
+represents **global** community structure rather than local neighborhood
 detail. Section 5.6.1 reports the consequence on these graphs: when enough
 edges are added that the spectral gap closes, the low-frequency structure
 becomes nearly degenerate and site-level coordinates collapse toward a common

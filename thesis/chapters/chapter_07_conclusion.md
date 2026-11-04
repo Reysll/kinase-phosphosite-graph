@@ -17,31 +17,31 @@ earlier four-network design the trial-level median adjusted rank improves from
 **RQ2. Does any such change survive a degree-preserving null?** The change is
 carried by the degree sequence rather than by the pairing, and establishing
 that is the principal finding. In the original pipeline the null reproduces
-95.8 to 96.2 per cent of trial ranks exactly, reproduces the generic-to-liver
-improvement to three decimal places, and reproduces 100 per cent of the one
+95.8 to 96.2% of trial ranks exactly, reproduces the generic-to-liver
+improvement to three decimal places, and reproduces 100% of the one
 biologically coherent cluster the project had identified; under the
 within-category metric the real shift and the null shift correlate at 0.9944
 with a median gap of zero. On the rebuilt graphs the measurement is sharper:
 the real healthy-to-cancer shift is significantly **smaller** than the null's,
-at a paired Wilcoxon p of 6.5e-06, and 41.0 per cent of kinases exceed their
+at a paired Wilcoxon p of 6.5e-06, and 41.0% of kinases exceed their
 own null where chance alone gives 50. A rewiring that preserves degree and
 destroys the pairing is therefore the control this comparison turns on, and
 any future version of it has to report one.
 
 <!-- source: Chapter V, sections 5.3, 5.14.2 -->
 
-The mechanism is identified rather than inferred. Graph degree is 95.5 per cent
+The mechanism is identified rather than inferred. Graph degree is 95.5%
 MSigDB pathway clique membership, the undiscarded Laplacian null space ships
 the square root of degree as a third to a half of the spectral embedding, and
 the resulting ranking is degree-ordered at Spearman -0.9995 with kinase
-identity explaining 99.97 per cent of rank variance. The correlation edges
+identity explaining 99.97% of rank variance. The correlation edges
 changed the degree sequence, and the degree sequence is what the model used.
 
 <!-- source: Chapter V, sections 5.4 and 5.6 -->
 
 **RQ3. Can the pipeline nominate validation candidates a collaborator can
 test?** One, with its weaknesses quantified. SQSTM1 T269 and S272 are elevated
-in tumour by about +3.1 to +4.0 on a log2 scale under four independent
+in tumor by about +3.1 to +4.0 on a log2 scale under four independent
 estimators, and the pair carries the three highest-scoring kinases in the
 entire KSEA table. The nomination is thin in three measured ways: one
 acquisition batch supplies most of the magnitude while another opposes it in
@@ -124,12 +124,12 @@ discovery rate.** Measured on the site-embedding collapse, taking the top
 quarter by absolute correlation moves the common-magnitude share from 0.89 to
 0.37 and more than doubles the spectral gap while retaining all 3,228 sites,
 where a sample-count floor strands up to 699 sites and a false discovery
-control removes only 13 per cent of edges. This recommendation is measured on
+control removes only 13% of edges. This recommendation is measured on
 the embeddings and is untested on held-out ranks.
 
 **Do not expand pathway membership into unweighted cliques.** One annotation of
-an n-member pathway becomes n choose 2 edges, which made 90.6 per cent of the
-earlier graph's edges and 95.5 per cent of kinase degree a re-encoding of
+an n-member pathway becomes n choose 2 edges, which made 90.6% of the
+earlier graph's edges and 95.5% of kinase degree a re-encoding of
 pathway annotation. Encoding the pathway as a typed node, or weighting clique
 edges by the inverse of the pathway size, would carry the same information
 without letting annotation breadth dominate every degree-sensitive quantity.
@@ -167,13 +167,13 @@ can only fall.
 A phospho-specific antibody against the pair is commercially available, which
 makes the first step cheap and makes it decisive.
 
-The first step is to immunoblot the matched tumour and normal pairs for
+The first step is to immunoblot the matched tumor and normal pairs for
 phospho-T269/S272 beside total p62 and a loading control, on all six
 acquisition batches with F22-F24 and F46-F48 included by name. Reading both
 bands on the same lysate answers whether the site rises faster than the
 protein, which the proteomics cannot because SQSTM1 is absent from the protein
 sheet, and reading all six pairs answers whether F46-F48 is a genuine outlier
-or a quantification artefact. If the phospho signal tracks total p62, the
+or a quantification artifact. If the phospho signal tracks total p62, the
 candidate reduces to the known p62 abundance result and the remaining steps are
 not worth running.
 

@@ -21,8 +21,8 @@ statement that a particular kinase phosphorylates a particular site on a
 particular protein. Call it a kinase-substrate association. Knowing which
 kinase acts on a site is what converts a phosphoproteomic measurement into a
 biological inference. A list of sites whose phosphorylation changed between
-tumour and normal tissue says that signalling has been rewired; the same list
-annotated with the kinases responsible says which signalling pathways to
+tumor and normal tissue says that signaling has been rewired; the same list
+annotated with the kinases responsible says which signaling pathways to
 interrogate and which inhibitors might matter. In cancer specifically, where
 kinases are among the most tractable drug targets, the assignment of sites to
 kinases is the step that connects a measurement to an intervention.
@@ -33,10 +33,10 @@ The difficulty is that this assignment is largely unknown.
 
 <!-- source: thesis/references.md, Annotation gap section, verified quotes -->
 
-More than ninety-five per cent of reported human phosphosites have no known
+More than 95% of reported human phosphosites have no known
 kinase (Deznabi et al., 2020). The gap is not merely large; it is unevenly
-distributed in a way that compounds it. Approximately eighty per cent of
-annotated phosphosites are attributed to just twenty per cent of kinases, and
+distributed in a way that compounds it. Approximately 80% of
+annotated phosphosites are attributed to just 20% of kinases, and
 roughly one hundred and fifty human kinases have no known substrate at all
 (Maier et al., 2025; Needham et al., 2019).
 
@@ -70,7 +70,7 @@ not that it does so in hepatocellular carcinoma.
 
 Phosphoproteomic measurements of a specific tissue carry exactly the
 information a curated resource lacks. If two phosphosites rise and fall
-together across a cohort of tumours, that covariation is evidence about the
+together across a cohort of tumors, that covariation is evidence about the
 machinery operating in that tissue, and it is evidence no amount of literature
 curation supplies. The natural hypothesis, and the one this thesis set out to
 test, is that adding such covariation to a knowledge graph of curated
@@ -79,17 +79,17 @@ and should improve it most for the understudied kinases that the curated
 resource serves worst.
 
 Hepatocellular carcinoma is a reasonable place to test this. It is a common and
-lethal cancer, its signalling biology is actively studied, and a
-phosphoproteomic dataset of eighteen tumour and eighteen adjacent non-tumour
+lethal cancer, its signaling biology is actively studied, and a
+phosphoproteomic dataset of eighteen tumor and eighteen adjacent non-tumor
 tissue samples was available to this project. The disease also supplies a
 relevant precedent: p62, the product of the SQSTM1 gene, is necessary and
-sufficient for liver tumour induction in mice and its abundance in non-tumour
+sufficient for liver tumor induction in mice and its abundance in non-tumor
 liver predicts recurrence (Umemura et al., 2016), which is directly relevant to
 the candidate reported in Chapter V.
 
 ## 1.4 Research Questions
 
-The work is organised around three questions. They are stated in the order they
+The work is organized around three questions. They are stated in the order they
 must be answered, because the second is the one the first is usually mistaken
 for.
 
@@ -98,7 +98,7 @@ heterogeneous graph of curated kinase-substrate associations change which
 kinases the model predicts for a phosphosite, and if so by how much?
 
 **RQ2.** Does any such change survive controls designed to distinguish
-biological signal from structural artefact, specifically a degree-preserving
+biological signal from structural artifact, specifically a degree-preserving
 rewiring of the added evidence, a change of random seed, a baseline that uses
 annotation counts alone, and a test of whether the predictions depend on the
 site at all?
@@ -149,18 +149,17 @@ identified.** Four controls are defined and run on a complete pipeline: a
 degree-preserving rewiring of the added evidence, a seed control, an
 annotation-count baseline at parity with the model, and a decomposition of
 how much of a kinase's rank depends on the site. Applied to the original
-design, the rewiring reproduces 95.8 to 96.2 per cent of trial ranks exactly,
+design, the rewiring reproduces 95.8 to 96.2% of trial ranks exactly,
 seed noise exceeds the context effect, the baseline reaches a median adjusted
-rank of 25.0 against the model's 74.0, and kinase identity accounts for 99.97
-per cent of rank variance across 3,228 sites. The framework also supplies the
-mechanism behind those numbers: graph degree is 95.5 per cent pathway clique
+rank of 25.0 against the model's 74.0, and kinase identity accounts for 99.97% of rank variance across 3,228 sites. The framework also supplies the
+mechanism behind those numbers: graph degree is 95.5% pathway clique
 membership, the undiscarded null space promotes degree into the embedding, and
 the ranking is degree-ordered at Spearman -0.9995. Eight claims reported
 earlier in the project are withdrawn on this evidence and listed in Section
 7.1.2.
 
 **Two deliverables that do not depend on the graph or the model.** A candidate
-phosphosite pair, SQSTM1 T269 and S272, elevated in tumour by about +3.1 to
+phosphosite pair, SQSTM1 T269 and S272, elevated in tumor by about +3.1 to
 +4.0 on a log2 scale under four independent estimators, reported with its three
 measured weaknesses and a designed first experiment. And 1,548 differential
 phosphosites at a false discovery rate below 0.05 under a batch-aware linear

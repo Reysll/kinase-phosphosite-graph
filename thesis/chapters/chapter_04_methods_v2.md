@@ -4,7 +4,7 @@
 > absorbs and extends with the spectral null-space repair, the chunked
 > inference pass and the three validation tests. The earlier draft is retained
 > because it is the only record of the pipeline as it stood before the repair.
-> Every number carries the artefact it came from in an HTML comment.
+> Every number carries the artifact it came from in an HTML comment.
 
 ## 4.1 Overview
 
@@ -12,7 +12,7 @@ The prediction problem is posed as binary classification over kinase and site
 pairs. A node embedding is computed on a graph from which the prediction target
 has been removed, a pair of embeddings is combined into a feature vector, a
 logistic regression is trained on known kinase-substrate edges as positives and
-unlabelled pairs as negatives, and for a given site every candidate kinase is
+unlabeled pairs as negatives, and for a given site every candidate kinase is
 scored and ranked.
 
 Two evaluation regimes are used. **Leave-one-out** holds out one known edge at
@@ -23,7 +23,7 @@ rank matrix and is what the healthy-versus-cancer comparison requires. The
 second regime exists because the first can only ever evaluate the kinase that
 happened to be held out.
 
-The chapter is organised around a claim it has to earn: that a measured
+The chapter is organized around a claim it has to earn: that a measured
 difference between two graphs is a property of the biology those graphs encode
 rather than of the embedding, the classifier, the sampler or the random seed.
 
@@ -69,7 +69,7 @@ so averaging raw vectors cancels structure rather than reinforcing it. Each run
 is therefore rotated onto the first seed's basis by an orthogonal Procrustes
 solution before averaging. This reduces seed variance and does not remove it:
 the rotation is fitted on the nodes the runs share, so a node whose
-neighbourhood two runs disagree about stays disagreed about.
+neighborhood two runs disagree about stays disagreed about.
 
 ### 4.2.3 Spectral Embeddings and the Null-Space Defect
 
@@ -140,7 +140,7 @@ converges and 25 of 32 dimensions come out reproducible.
 Two things follow. The defect's severity is a property of the graph and not
 only of the code, so the same implementation can look broken on one build and
 nearly sound on another, which is exactly the kind of failure that survives
-casual testing. And even on the favourable build the original configuration
+casual testing. And even on the favorable build the original configuration
 leaves 7 of 32 dimensions irreproducible, where the repair leaves none. The
 repair is therefore worth applying at any C.
 
@@ -268,7 +268,7 @@ baseline's advantage unchanged.
 <!-- source: thesis/analysis/out/random_negatives/randneg_compare.txt, randneg_site_dependence.csv, randneg_vs_popularity.csv -->
 
 The head-slice sampler remains the project default. Every run reported in
-Chapter V uses it except those explicitly labelled random-negative, and the
+Chapter V uses it except those explicitly labeled random-negative, and the
 reason for not adopting the fix is comparability with the frozen trial set
 rather than a judgement that the defect does not matter.
 
@@ -595,7 +595,7 @@ in this thesis, with 17 of 64 cited once as the original convention.
 Ranking is reported as the median adjusted rank and as Hit@10 and Hit@20, the
 fraction of trials whose adjusted rank is at most 10 or 20. These are absolute
 cutoffs, not percentiles. Earlier project documentation labels them "top-10%"
-and "top-20%", which wrongly implies a percentile, and that labelling is not
+and "top-20%", which wrongly implies a percentile, and that labeling is not
 used here.
 
 Paired comparisons between runs over the same trial set use the Wilcoxon signed

@@ -1,19 +1,19 @@
 # CHAPTER V: RESULTS
 
 > Draft 2026-11-03. Supersedes `chapter_05_experiments_and_results.md`, which it
-> absorbs and reorganises into four parts. Every number carries the artefact it
+> absorbs and reorganizes into four parts. Every number carries the artifact it
 > came from in an HTML comment. Where a figure does not yet exist it is marked
 > and its data source is named.
 
 This chapter has four parts. Part A evaluates the original pipeline and reports
 the controls it failed, which is retained as a validation study because it is
-the finding that reorganised the project. Part B reports the rebuilt graphs and
+the finding that reorganized the project. Part B reports the rebuilt graphs and
 the reproducibility work that made a sound comparison possible. Part C reports
 the three validation tests. Part D reports the single candidate the pipeline
 nominates and what that candidate rests on.
 
 Results are stated before they are interpreted. Where a reading is offered it
-is labelled as such, and Chapter VI carries the extended discussion.
+is labeled as such, and Chapter VI carries the extended discussion.
 
 ---
 
@@ -21,7 +21,7 @@ is labelled as such, and Chapter VI carries the extended discussion.
 
 Part A applies the validation suite of Section 4.8 to the earlier
 four-network design, in which a context-free generic graph was compared with
-three liver-derived variants built from the control samples, the tumour
+three liver-derived variants built from the control samples, the tumor
 samples and their fold-change ratio. All runs use the frozen multi-kinase
 trial set of 6,909 trials over 2,459 sites, of which 6,894 are rankable in
 every run. Eight runs were produced, four networks by two embeddings, and
@@ -55,7 +55,7 @@ Aggregating each held-out kinase's trials to one value per kinase, n = 355,
 changes the picture. None of the three node2vec context contrasts is
 significant, with Holm-adjusted p at 1.0000 in all three and rank-biserial
 between +0.007 and +0.022, and the three spectral context contrasts are
-significant in the opposite direction, favouring the generic network at
+significant in the opposite direction, favoring the generic network at
 rank-biserial -0.232 to -0.247. The two levels answer different questions. The
 trial level asks whether a randomly chosen trial does better and is dominated
 by the kinases with the most trials; the kinase level weights a kinase with
@@ -86,7 +86,7 @@ describe a property of seed 42 rather than of the method.
 <!-- source: thesis/analysis/out/null_compare.txt, null_compare.csv -->
 
 The null replaces the liver correlation edges with random edges of identical
-degree sequence, which destroys about 99.9 per cent of the original pairings.
+degree sequence, which destroys about 99.9% of the original pairings.
 The comparison was run at two rewiring seeds.
 
 | Contrast | Median A | Median B | Paired diff | Rank-biserial | Ties | p (Holm) |
@@ -99,10 +99,10 @@ The comparison was run at two rewiring seeds.
 
 The first two rows are identical to three decimal places: the randomized
 network improves on the generic network by exactly as much as the real one
-does. Comparing the two directly, 95.75 per cent of trials receive an
-identical rank at the first rewiring seed and 96.17 per cent at the second,
-and the residual difference, though significant, is computed over the four
-per cent of trials that differ at all. The agreement holds inside every
+does. Comparing the two directly, 95.75% of trials receive an
+identical rank at the first rewiring seed and 96.17% at the second,
+and the residual difference, though significant, is computed over the 4% of
+trials that differ at all. The agreement holds inside every
 substrate-count category, where null and liver fold change give the same
 median in all three and both make average and poor kinases worse than the
 generic network rather than better. Appendix Table F.3 gives the categories.
@@ -112,7 +112,7 @@ generic network rather than better. Appendix Table F.3 gives the categories.
 The one biologically coherent finding the earlier work produced was a cluster
 of kinases gaining predicted relevance under the liver networks, IRAK4,
 RIPK1, RIPK3, TRPM7 and MLKL, of which three are the core necroptosis
-pathway. Scored against the null, **100 per cent of that shift is
+pathway. Scored against the null, **100% of that shift is
 reproduced**, so the cluster follows from those kinases' degree rather than
 from which sites the correlation edges connect. One kinase, TTK, was reported
 as an exception the null did not reproduce; its shift was one rank, a median
@@ -137,10 +137,10 @@ shift correlate at **r = 0.9944**.
 
 A model that answers "which kinase phosphorylates this site" must produce
 ranks that depend on the site. Decomposing the variance of a kinase's
-within-site rank, kinase identity accounts for **99.97 per cent** of it under
+within-site rank, kinase identity accounts for **99.97%** of it under
 the spectral embedding on either context network, and the median kinase holds
 its rank to within about one position across 3,228 sites, 1.05 for control
-and 1.18 for liver fold change. Just under half the kinases, 48.2 per cent
+and 1.18 for liver fold change. Just under half the kinases, 48.2%
 under control, hold the same rank at essentially every site. Node2vec's
 per-kinase rank standard deviations are eight to ten positions. Appendix
 Table F.4 gives all six network and embedding combinations.
@@ -184,7 +184,7 @@ edges, and is nonetheless the weaker of the two.
 
 Stratifying by substrate-count category reverses the direction for poor
 kinases on global rank, with rank-biserial between +0.48 and +0.81 in the
-models' favour. The baseline's advantage comes from rich kinases, which is
+models' favor. The baseline's advantage comes from rich kinases, which is
 what a substrate-count prior is built to be good at, and the models retain an
 advantage precisely where the annotation prior has nothing to say, which is
 the part of the problem that matters for the motivation in Chapter I.
@@ -229,7 +229,7 @@ The chain is therefore complete: pathway annotation breadth determines degree,
 degree is shipped as a third to a half of the spectral embedding through the
 undiscarded null space, and the resulting ranking is degree-ordered. That
 single mechanism accounts for the null reproducing the result, for site
-invariance, for the popularity baseline's strength and for the hub behaviour
+invariance, for the popularity baseline's strength and for the hub behavior
 reported earlier as a finding.
 
 ### 5.6.1 The Site Embeddings Are Collapsed
@@ -240,7 +240,7 @@ A second measurement explains why no feature layout can recover site
 specificity from these embeddings. The share of site-embedding magnitude
 common to all 3,228 sites is **0.9160** under the liver network against 0.1239
 under generic, and the median share of the Hadamard feature block that is a
-per-kinase constant is 95 per cent under liver against 47 under generic. The
+per-kinase constant is 95% under liver against 47 under generic. The
 collapse survives both repairs applied to the null space, leaving liver at
 0.8882.
 
@@ -250,7 +250,7 @@ at the top quarter by absolute correlation, while keeping all 3,228 sites and
 widening the spectral gap from 3.68e-03 to 8.08e-03. A magnitude threshold is
 the right filter: a sample-size floor strands sites detected in few samples,
 dropping 699 at the strictest setting, and a false discovery control removes
-only 13 per cent of edges because 86.7 per cent of the already-thresholded
+only 13% of edges because 86.7% of the already-thresholded
 pool passes it. Appendix Table F.7 gives the six variants, and Section 7.2
 carries this forward as a recommendation.
 
@@ -260,7 +260,7 @@ carries this forward as a recommendation.
 
 The negative sampler truncates an ordered candidate list rather than sampling
 it, so only **55 of 420** candidate kinases are ever used as a negative and
-87.0 per cent of those scored never are. A rerun with uniform random
+87.0% of those scored never are. A rerun with uniform random
 negatives, six runs and 10.4 hours of compute, settles what that costs. With
 all 420 kinases used as negatives the generic network moves from a median
 adjusted rank of 79 to 74 and the liver network barely moves, the context
@@ -268,7 +268,7 @@ effect shrinks from +0.380 to +0.283, site invariance gets **worse** with eta
 squared rising from 0.9997 to 1.0000, and the baseline's global advantage is
 unchanged at -0.742 against -0.758.
 
-**Reading.** Four results are therefore known not to be sampler artefacts: the
+**Reading.** Four results are therefore known not to be sampler artifacts: the
 fixed global ordering, the baseline's strength, the models' advantage on poor
 kinases and the trial-level context effect. The sampler defect is real and it
 is not the explanation for anything in Part A.
@@ -280,9 +280,9 @@ returned a result that removes the interpretation rather than supporting it.
 
 | Control | Outcome |
 |---|---|
-| degree-preserving null | **failed.** 95.8 to 96.2 per cent identical ranks; 100 per cent of the necroptosis shift; within-category shifts correlate with the null at r = 0.9944 |
+| degree-preserving null | **failed.** 95.8 to 96.2% identical ranks; 100% of the necroptosis shift; within-category shifts correlate with the null at r = 0.9944 |
 | seed control, node2vec | **failed.** Seed noise of 0.373 exceeds the context effect of 0.249; six runs give six different top kinases |
-| popularity baseline | **model loses.** Median 25.0 against 74.0, Hit@20 45.1 against 22.0 per cent |
+| popularity baseline | **model loses.** Median 25.0 against 74.0, Hit@20 45.1 against 22.0% |
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
 Eight claims the project had reported are retracted on this evidence,
@@ -311,7 +311,7 @@ The construction of Chapter III yields 19,480 nodes, 14,930 sites and 4,550
 proteins of which 435 are kinases and 114 phosphatases, with 4,903,876 edge
 rows giving a healthy graph of 3,071,110 edges and a cancer graph of 3,229,525
 sharing 1,396,759. All 14,596 known kinase-site labels are retained, over
-10,146 labelled sites, and 275 kinases carry five or more labels.
+10,146 labeled sites, and 275 kinases carry five or more labels.
 
 The audit that found the previous builder's defects returns zero on all four
 of its conditions: no edge-referenced undeclared nodes, no missing `has_site`
@@ -323,7 +323,7 @@ holds 19,423 of 19,476 edge-bearing nodes.
 Both builds of the union graph are **byte-identical once decompressed**.
 
 The strict node-set variant is reported as the alternative rather than used.
-It retains 923 of the 14,596 labels, 6.3 per cent, leaving 40 kinases with five
+It retains 923 of the 14,596 labels, 6.3%, leaving 40 kinases with five
 or more labels against 275, which is why the union variant is the design
 choice.
 
@@ -351,7 +351,7 @@ of 32. The reason is that the solver is asked for 33 vectors whatever C is, so
 the room above the null space is 33 minus C, four on the earlier build and
 twelve on the current one. The defect's severity is therefore a property of the
 graph as well as of the code, and Section 4.2.3 takes that up. Even on the
-favourable build the original configuration leaves 7 of 32 dimensions
+favorable build the original configuration leaves 7 of 32 dimensions
 irreproducible.
 
 <!-- source: thesis/figures/fig_4_3_seedcorr.csv, recomputed 2026-11-03 -->
@@ -434,7 +434,7 @@ An earlier attempt to run RoKAI (Yılmaz et al., 2021) locally through its R
 package produced an input
 file but not a result, because the installation step required network access
 the environment refused. The input preparation is retained and recorded: of
-4,363 sites with a usable fold change, 2,113, or 48.4 per cent, mapped to a
+4,363 sites with a usable fold change, 2,113, or 48.4%, mapped to a
 UniProt accession through PhosphoSitePlus, and the unmapped remainder is listed
 in its own file. The result reported above comes from the hosted RokaiXplorer
 application rather than from that local path.
@@ -490,7 +490,7 @@ result is the opposite of what a positive finding would look like.
 | Quantity | Concat | Spectral |
 |---|---|---|
 | real absolute shift exceeds the null | 220 of 432, 50.9% | **177 of 432, 41.0%** |
-| binomial test against 50 per cent | p = 0.74 | **p = 2.0e-04** |
+| binomial test against 50% | p = 0.74 | **p = 2.0e-04** |
 | median real against median null shift | 56.75 / 53.50 | **27.75 / 36.00** |
 | paired Wilcoxon, real against null | p = 0.24 | **p = 6.5e-06** |
 
@@ -515,7 +515,7 @@ added correlation edges rather than by which sites those edges connect.
 
 <!-- source: thesis/analysis/out/test3_null_fdr.txt, test3_null_fdr.csv -->
 
-One null draw gives each kinase a fifty per cent chance of passing, so the rule
+One null draw gives each kinase a 50% chance of passing, so the rule
 was rebuilt around a null distribution. Twenty rewirings were run at 150 sites.
 
 | Quantity | Value |
@@ -533,7 +533,7 @@ was rebuilt around a null distribution. Twenty rewirings were run at 150 sites.
 The empirical zero is arithmetic and not evidence. Its floor is 1/21 = 0.0476,
 and Benjamini-Hochberg adjusts the k-th smallest p-value to p times n over k,
 so reaching an FDR below 0.10 requires 206 of 432 kinases to sit at the floor
-simultaneously. 175 were there, 31 short. That bound is a property of twenty
+simultaneously. Of those, 175 were there, 31 short. That bound is a property of twenty
 draws.
 
 The median standardized statistic being -17.66 restates Section 5.14.2 in the
@@ -666,7 +666,7 @@ accounts for most of what the three tests agree on.
 
 <!-- source: thesis/analysis/out/sqstm1_lead_site.txt -->
 
-Position 269 is localised to a threonine in this dataset at 100 per cent
+Position 269 is localised to a threonine in this dataset at 100%
 confidence and is a threonine in PhosphoSitePlus. RokaiXplorer and much of the
 literature write the pair as 269/272 with no residue letter.
 
@@ -681,14 +681,14 @@ literature write the pair as 269/272 with no residue letter.
 
 The batch-aware model is significant for both sites, T269 at p = 3.0e-08 with a
 standard error of 0.54 and S272 at p = 1.2e-06 with 0.62. The pair is elevated
-in tumour by about three to four on a log2 scale under every estimator except
+in tumor by about three to four on a log2 scale under every estimator except
 the ratio of means, which is inflated by one batch.
 
-**Figure 5.6.** SQSTM1 T269 and S272 per-channel abundance, control and tumour, grouped by acquisition batch on a log axis, with the F22-F24 and F46-F48 batches labelled.
+**Figure 5.6.** SQSTM1 T269 and S272 per-channel abundance, control and tumor, grouped by acquisition batch on a log axis, with the F22-F24 and F46-F48 batches labeled.
 
 ### 5.15.2 One Batch Carries the Magnitude and Another Opposes It
 
-Tumour over control by acquisition batch, for the singly phosphorylated peptide
+Tumor over control by acquisition batch, for the singly phosphorylated peptide
 of each site:
 
 | Batch | F4-F6 | F10-F12 | F16-F18 | F22-F24 | F34-F36 | F46-F48 |
@@ -705,7 +705,7 @@ The control channels of that batch read 1.36e6, 1.28e6 and 1.49e6 for T269 and
 1.19e6, 1.29e6 and 1.27e6 for S272, each at the 90th to 92nd percentile of its
 own channel's distribution, where those channels bottom out near 1.1e3 to
 1.7e3. Nothing is missing and nothing is near a floor. The asymmetry is
-entirely in that batch's tumour channels, which reach 4.5e8 to 6.4e8 where no
+entirely in that batch's tumor channels, which reach 4.5e8 to 6.4e8 where no
 other channel in the sheet exceeds about 1e7.
 
 ### 5.15.4 The Protein Level Cannot Be Checked
@@ -813,16 +813,16 @@ of 6.13, which is 2.62 on a log2 scale, so per-channel median centering is
 applied first. Of 2,973 testable sites, **1,548 are significant** at a
 Benjamini-Hochberg FDR below 0.05 under a batch-aware linear model, 801 up and
 747 down, and 659 reach the shortlist. A Welch test without the batch term
-gives 939, so **643 sites, 21.6 per cent, change significance** when batch is
+gives 939, so **643 sites, 21.6%, change significance** when batch is
 modelled.
 
 Three limitations are recorded with the result. The dataset does not record
-which control channel is paired with which tumour channel, so no paired test is
-possible. The protein expression sheet is 91.7 per cent empty with two rows
+which control channel is paired with which tumor channel, so no paired test is
+possible. The protein expression sheet is 91.7% empty with two rows
 having six or more measurements in both groups, and **0 of the 659 shortlist
 sites** have usable protein data, so no change reported here is
-protein-corrected. And presence-and-absence sites are filter artefacts but not
-batch artefacts: 0 of 114 are confined to one batch and all 114 had the
+protein-corrected. And presence-and-absence sites are filter artifacts but not
+batch artifacts: 0 of 114 are confined to one batch and all 114 had the
 opposite group covered.
 
 ## 5.20 Summary of Results
@@ -831,7 +831,7 @@ opposite group covered.
 
 | Control | Pipeline | Outcome |
 |---|---|---|
-| degree-preserving null | original, LOO | failed, 95.8 to 96.2 per cent identical ranks |
+| degree-preserving null | original, LOO | failed, 95.8 to 96.2% identical ranks |
 | degree-preserving null | rebuilt, Test 3 | failed, real shift sits **below** the null at p = 6.5e-06 |
 | seed control | node2vec | failed, noise 0.373 against effect 0.249 |
 | seed control | spectral, unrepaired | failed, 423 of 432 kinases flagged |
@@ -845,5 +845,5 @@ opposite group covered.
 | Question | Answer |
 |---|---|
 | Does adding liver co-phosphorylation change the predicted ranking? | Yes, measurably and reproducibly after the spectral repair. 419 of 432 kinases shift significantly at 150 sites and the shift replicates across site sets in direction for all 432. |
-| Does any such change survive a degree-preserving null? | **No.** In the original pipeline the null reproduces 96 per cent of ranks and 100 per cent of the one coherent cluster. In the rebuilt pipeline the real shift is significantly **smaller** than the null's. |
+| Does any such change survive a degree-preserving null? | **No.** In the original pipeline the null reproduces 96% of ranks and 100% of the one coherent cluster. In the rebuilt pipeline the real shift is significantly **smaller** than the null's. |
 | Can the pipeline nominate validation candidates? | One, with its caveats measured. SQSTM1 T269/S272 and CDKL5, resting on two measurements, one acquisition batch and four annotated kinases of which none is detected in the liver data. |

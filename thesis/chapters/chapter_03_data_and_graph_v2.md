@@ -4,18 +4,18 @@
 > `chapter_03_data_and_graph.md`, which describes the earlier two-file,
 > four-network construction. That earlier graph appears here only in Section
 > 3.6, as the motivation for the rebuild. Every count was recomputed from the
-> artefacts named in the HTML comments rather than copied from project
+> artifacts named in the HTML comments rather than copied from project
 > documentation.
 
 ## 3.1 Overview
 
-The modelling substrate is a pair of heterogeneous graphs whose nodes are
+The modeling substrate is a pair of heterogeneous graphs whose nodes are
 proteins and phosphorylation sites and whose edges carry several distinct kinds
 of biological evidence. The two graphs are built in one pass, they share an
 identical node set, and they share every edge except one relation. That single
 difference is co-phosphorylation: one graph takes the correlation structure of
-the eighteen non-tumour samples, the other takes the correlation structure of
-the eighteen tumour samples. Everything else, the curated interactions, the
+the eighteen non-tumor samples, the other takes the correlation structure of
+the eighteen tumor samples. Everything else, the curated interactions, the
 pathway memberships, the kinase and phosphatase labels and the site-to-protein
 relations, is identical by construction.
 
@@ -105,7 +105,7 @@ Section 3.5 describes its replacement by STRING's own distribution files.
 <!-- source: thesis/analysis/out/graph_protein_audit_rebuild.txt, section 5 -->
 
 The workbook provides protein expression and phosphorylation measurements for
-eighteen tumour and eighteen adjacent non-tumour tissue samples of
+eighteen tumor and eighteen adjacent non-tumor tissue samples of
 hepatocellular carcinoma. It holds two sheets. `ProteinExpression` has 444 rows
 covering 439 gene symbols, of which 96 rows and 95 symbols have at least six
 measured abundances. `Phosphorylation` has 6,571 rows covering 2,310 gene
@@ -116,17 +116,17 @@ still.
 
 The sample columns are identified by name, those ending in `Control` and those
 ending in `Sample`. Their numbering falls into six consecutive blocks of three
-controls followed by three tumours, which is the layout of a six-batch
+controls followed by three tumors, which is the layout of a six-batch
 multiplexed acquisition with three of each condition per batch. That grouping
 is an inference from the numbering and not a statement the file makes. The two
 sheets number their channels differently, so a given channel label denotes a
 different physical channel in each sheet. The workbook does not record which
-control channel is paired with which tumour channel, so no paired analysis is
+control channel is paired with which tumor channel, so no paired analysis is
 possible on it.
 
 The measurements originate with Gao et al. (2019), an integrated proteogenomic
 characterization of HBV-related hepatocellular carcinoma. The workbook used
-here is a processed subset of 18 tumour and 18 control samples prepared by
+here is a processed subset of 18 tumor and 18 control samples prepared by
 Dr. Marzieh Ayati. Both sheets carry their original captions, "Table S4
 Detailed information of unique proteins identified in HCC tumour tissues" and
 "Table S11 Identified and quantified phosphopeptides, phosphosites and
@@ -135,7 +135,7 @@ The published cohort is 159 patients, so the eighteen pairs here are a
 selection from it rather than the whole study. The basis of that selection is
 not recorded in the project and is an open item listed in Appendix A.7. Every
 result in this thesis is computed over the 36 channels the workbook holds, and
-none is generalised to the published cohort.
+none is generalized to the published cohort.
 
 The phosphorylation sheet is not normalized. Per-channel medians span a factor
 of 6.13, which is 2.62 on a log2 scale, so any analysis comparing channels
@@ -237,7 +237,7 @@ shared block plus the two cancer sets.
 as numerous as the sites. `phosphorylates` is the prediction target and is
 stripped before any embedding is computed, for the reason given in Section 4.3.
 
-**Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and phosphosite, with the relations drawn as labelled edges, co-phosphorylation distinguished as the only difference between the two graphs, and `phosphorylates` marked as the prediction target.
+**Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and phosphosite, with the relations drawn as labeled edges, co-phosphorylation distinguished as the only difference between the two graphs, and `phosphorylates` marked as the prediction target.
 
 ### 3.4.1 Co-Phosphorylation Edges
 
@@ -286,7 +286,7 @@ from eighteen. Figure 3.2 gives the full distribution.
 Second, expanding multi-site peptides assigns one measurement to several sites,
 which forces those sites to correlate perfectly for a reason that is about the
 measurement and not about the biology. Such pairs are suppressed explicitly
-when the two sites rest on exactly the same peptide measurements. **618** edges
+when the two sites rest on exactly the same peptide measurements. In all, **618** edges
 were removed on this ground, against 4.9 million retained, so the concern was
 real but the magnitude is negligible.
 
@@ -396,11 +396,11 @@ resolves to both `UBA52` and `UBA52-RPS27A-UBB-UBC`, the second being a merged
 gene-symbol cell in the liver data of the kind that arises when a peptide is
 shared between ubiquitin genes.
 
-A check rather than an assertion: **no kinase and no labelled site moves.**
-Kinase and labelled-site node identifiers are built from PhosphoSitePlus
+A check rather than an assertion: **no kinase and no labeled site moves.**
+Kinase and labeled-site node identifiers are built from PhosphoSitePlus
 directly rather than through the STRING map, so the swap cannot rename them. Of
 the 53 renames, 0 have a PhosphoSitePlus kinase as their source and 0 have a
-PhosphoSitePlus labelled substrate as their source. A rename only ever moves a
+PhosphoSitePlus labeled substrate as their source. A rename only ever moves a
 STRING endpoint onto an existing node identifier; it never moves a node
 identifier off itself.
 
@@ -418,7 +418,7 @@ than marginal.
 **The protein node set and the edge set disagreed.** Protein nodes were drawn
 only from the `ProteinExpression` sheet, 444 rows of which 95 survived the
 identification filter, while `has_site` edges were emitted from the
-`Phosphorylation` sheet, which covers 2,310 symbols. **1,133 parent proteins
+`Phosphorylation` sheet, which covers 2,310 symbols. In total, **1,133 parent proteins
 were therefore referenced by edges but never declared as nodes.** The node
 table was then passed to the pathway and interaction builders as the set of
 allowed proteins, so those 1,133 proteins received no pathway and no
@@ -465,7 +465,7 @@ irreproducible and the second does not.
 The rebuild was written as a new module rather than as a patch to the previous
 builder because fixing the first defect requires deriving the protein node set
 after the site parents are known, which reverses the order the previous builder
-is organised around.
+is organized around.
 
 ## 3.7 The Phosphatase Source: A Correction and an Expansion
 
