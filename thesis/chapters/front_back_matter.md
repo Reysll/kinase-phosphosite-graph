@@ -1,8 +1,11 @@
 # FRONT AND BACK MATTER
 
 Content for the preliminary and closing pages. Page order, blank pages and
-margins are applied by `thesis/build/build_docx.py`; this file holds the text
-only.
+margins are applied by `thesis/build/build_docx.py` against the rules recorded
+in `thesis/build/UTRGV_FORMAT_GUIDE.md`; this file holds the text only.
+
+There is no dedication page. The author elected to omit it, which the guide
+permits.
 
 ---
 
@@ -50,15 +53,11 @@ Dr. Marzieh Ayati
 
 Chair of Committee
 
-Dr. Sergey [TODO: surname]
+Dr. Hateng Tang
 
 Committee Member
 
-Dr. Gauteng [TODO: surname]
-
-Committee Member
-
-Dr. Paul Tan
+Dr. Sergei Chuprov
 
 Committee Member
 
@@ -74,48 +73,43 @@ All Rights Reserved
 
 ---
 
-## DEDICATION
-
-[TODO: dedication. One short paragraph, author's own words. This page carries a
-section header and therefore a two-inch top margin, and it is numbered.]
-
----
-
 ## ACKNOWLEDGMENTS
 
-[TODO: acknowledgments. The following are the factual items this thesis should
-acknowledge, for the author to put in his own words. Nothing here is written as
-final text.]
+I thank my advisor, Dr. Marzieh Ayati, for her advice, constant supervision and
+teaching throughout this project. I also thank my committee members, Dr. Hateng
+Tang and Dr. Sergei Chuprov, for their involvement in my master's education,
+first as my professors and now as members of my committee.
 
-- Dr. Marzieh Ayati, chair, for the direction of the work, for the 2026-10-29
-  instruction to rebuild both networks on one shared node set, which produced
-  the construction in Chapter III, and for the three-test validation design
-  reported in Chapter V Part C.
-- The committee members named on the committee page.
-- [TODO: the cancer-center collaborator who will carry out the validation, by
-  name and institution, once that is settled. Chapter VII Section 7.3.3
-  describes the experiment.]
-- [TODO: the source of the liver phosphoproteomics workbook. This should be
-  acknowledged by name once established, and it is also the unresolved
-  provenance recorded in Section 3.2.1.]
-- [TODO: funding. The project is associated with an NIH grant renewal for which
-  the program manager required a journal paper; the grant number and the
-  required acknowledgment wording are not recorded in the repository.]
-- [TODO: computing resources, if the HPC cluster is used for any run reported
-  in the final version. All runs reported in this draft were executed on a
-  single Windows workstation; see Appendix E.]
+Special thanks to my parents, Dr. Jorge Luis Leon Gonzalez and Gloria Alicia
+Lopez Guzman, for their efforts and trust, which made it possible for me to
+pursue higher education. Finally, thank you to Lesley Trujillo for her constant
+support and patience.
+
+This project is supported by a Pilot Project funded through the NIH Research
+Centers in Minority Institutions (RCMI) program at UTRGV, funded by NIMHD award
+number U54MD019970. The content is solely the responsibility of the author and
+does not necessarily represent the official views of the National Institutes of
+Health.
 
 ---
 
 ## VITA
 
-[TODO: vita. The UTRGV guide requires a single paragraph in third person on the
-final page, giving place and date of birth, degrees earned with institutions
-and dates, professional experience, and a permanent mailing address. The
-author's own details are not recorded in this repository and none are invented
-here.]
+Salvador Leon Lopez received his Bachelor of Science in Computer Engineering,
+with a concentration in Software, from The University of Texas Rio Grande Valley
+in May 2021. He is a candidate for the Master of Science in Computer Science at
+The University of Texas Rio Grande Valley, expected December 2026. During his
+graduate studies he worked as a research assistant under Dr. Marzieh Ayati,
+where his research focused on context-aware prediction of kinase-substrate
+associations in liver cancer using heterogeneous biological networks and graph
+embeddings.
 
-Salvador Leon Lopez [TODO: remainder of the vita paragraph.]
+His work received the Best Poster Presentation award in the Graduate Student
+category at the Research Symposium of the International Conference on Cancer
+Health Disparities (ICCHD), held February 28 to March 1, 2026. He also presented
+a poster at ISMB 2026 in June 2026.
+
+He can be reached at salvador.leon1999@gmail.com.
 
 ---
 
