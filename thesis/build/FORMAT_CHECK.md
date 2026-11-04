@@ -1,12 +1,12 @@
 # Format check
 
-`thesis/build/thesis.pdf`, rebuilt 2026-11-03 for draft submission from
+`thesis/build/thesis.pdf`, rebuilt 2026-11-03 after the final draft fixes, from
 `thesis/build/thesis.docx` by `thesis/build/build_docx.py` and converted with
 Microsoft Word through `docx2pdf`.
 
-**139 pages:** 6 unnumbered front-matter pages, 14 numbered in lower-case roman
-(iii to xvi, of which 4 are blanks that print nothing), and **119 arabic
-(1 to 119)**. Two of the arabic pages are landscape.
+**140 pages:** 6 unnumbered front-matter pages, 14 numbered in lower-case roman
+(iii to xvi, of which 4 are blanks that print nothing), and **120 arabic
+(1 to 120)**. Two of the arabic pages are landscape.
 
 The rules are those recorded in `thesis/build/UTRGV_FORMAT_GUIDE.md`. Every
 rule below was checked against the rendered PDF or against the document XML,
@@ -19,10 +19,10 @@ settled by rerunning the check rather than by reading the file again.
 |---|---|---|---|
 | 1 | Letter page size | **PASS** | 8.5 by 11 in on the eleven portrait sections, 11 by 8.5 in on the one landscape section. See note A |
 | 2 | Times New Roman throughout, code included | **PASS** | the only fonts embedded in the PDF are TimesNewRomanPSMT and its bold and italic |
-| 3 | 12 pt body | **PASS** | 1,179 body runs at 12 pt; the 153 at 10 pt are captions, and the 2,237 inside tables are at 10 pt by rule 5 |
+| 3 | 12 pt body | **PASS** | 1,179 body runs at 12 pt; the 152 at 10 pt are captions, and the 2,228 inside tables are at 10 pt by rule 5 |
 | 4 | Black text | **PASS** | every run's colour is set to RGB 000000 explicitly; 0 non-black runs |
 | 5 | 10 pt permitted in tables, figures, appendices | **PASS** | every 10 pt span is in a table cell, a figure caption or the appendices, checked span by span |
-| 6 | Double-spaced body | **PASS** | 620 of 687 non-empty paragraphs set to double; the 67 others are captions, table spacers, code lines and list entries |
+| 6 | Double-spaced body | **PASS** | 619 of 686 non-empty paragraphs set to double; the 67 others are captions, table spacers, code lines and list entries |
 | 7 | No space before or after on preliminary pages | **PASS** | every preliminary paragraph has space_before and space_after at 0 pt |
 | 8 | Indented paragraphs | **PASS** | 431 paragraphs carry a 0.5 in first-line indent; those without are captions, bulleted items, centred title-page lines, code lines and list entries |
 | 9 | Bold only on heading levels 1 to 4 | **PASS** | 0 bold runs outside paragraphs carrying an outline level. See note B |
@@ -33,7 +33,7 @@ settled by rerunning the check rather than by reading the file again.
 | 14 | No number on blank pages | **PASS** | 7 blank pages, at PDF pages 2, 4, 6, 8, 10, 18 and 20. None carries a footer |
 | 15 | Roman numerals from the abstract at iii | **PASS** | section 1 declares lowerRoman starting at 3; the abstract renders as iii |
 | 16 | Arabic from Chapter I at 1 | **PASS** | section 10 declares decimal starting at 1; Chapter I renders as page 1 on PDF page 21 |
-| 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 8, 20, 37, 56, 81 and 92; references 99, appendices 104, vita 119 |
+| 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 8, 20, 37, 56, 81 and 92; references 99, appendices 104, vita 120 |
 | 18 | Abstract is one page, under 350 words | **PASS** | 235 words of body plus a keyword line, all on page iii, followed by a blank |
 | 19 | Equations converted from LaTeX | **PASS** | 5 distinct display equations, 6 placements, rendered to 300 dpi images and embedded. See note C |
 | 20 | Code listings in tables at 10 pt | **PASS** | 5 listings, each a one-cell table, every run Times New Roman 10 pt with tab-stop indentation |
@@ -43,7 +43,9 @@ settled by rerunning the check rather than by reading the file again.
 | 24 | Blank pages as the guide lists | **PASS** | three after the title, committee and copyright pages, and one after each odd-length front-matter section. The contents runs 6 pages and therefore takes none |
 | 25 | Title page carries the major subject and the graduation date | **PASS** | "Major Subject: Computer Science" and "December 2026" |
 | 26 | One font throughout | **PASS** | same evidence as rule 2 |
-| 27 | The final page is headed VITA | **PASS** | arabic page 119. The heading was "BIOGRAPHICAL SKETCH" in the previous build |
+| 27 | The final page is headed VITA | **PASS** | arabic page 120 |
+| 28 | A table under 10 rows is held on one page; a longer one repeats its header | **PASS** | every row carries `cantSplit` and every header row `tblHeader`; tables under ten body rows additionally tie each row to the next. Six tables are long enough to break, and every continuation page was checked: pages 74, 106, 110, 115 and the two landscape pages all open with the repeated header row |
+| 29 | No page left substantially blank | **PASS** | measured as the gap between the lowest content on the page and the bottom margin. Across the 98 pages of Chapters I to VII, four exceed one third, and all four are chapter ends. See note E |
 
 No rule failed and nothing is unverifiable.
 
@@ -77,44 +79,30 @@ text that uses it, with captions below figures and above tables, which is what
 this round asked for. Collecting them at the back would undo that. Both lists
 resolve correctly to the in-text pages.
 
+**E. White space.** Every page of Chapters I to VII was measured as the gap
+between the lowest piece of content on it, text, image or table rule, and the
+bottom text margin. Four pages exceed one third, and all four are the last
+page of a chapter: arabic 7, 19, 55 and 98, at 7.28, 5.36, 4.59 and 3.06
+inches. No other page in the body exceeds 0.28 of its text column.
+
+Four pages ended early because a figure or a table would not fit below them.
+The three figure cases are fixed by the method asked for: the paragraph that
+followed Figure 4.1, Figure 4.3 and Figure 5.4 now sits above it, so the text
+fills the page and the figure opens the next one. Fixing them also uncovered
+that Figure 4.1's caption had been running into the paragraph after it as one
+block of 10 pt text, which is now a caption of its own.
+
+The two table cases, arabic 24 before Table 3.2 and arabic 32 before Table
+3.6, are left alone, at gaps of 1.52 and 1.91 inches, both well under a third.
+In each the paragraph that follows the table interprets it, so moving that
+paragraph above the table would put the reading before the evidence. This is a
+judgment, not an oversight, and reversing it is two paragraph moves.
+
 ## Length
 
-**119 numbered pages, against the 90 to 100 this round targeted and the 125 of
-the previous build.** Six pages came off. Where they went:
-
-| Change | Pages |
-|---|---|
-| the five per-chapter reference blocks removed | about 4 |
-| Chapter V Part A cut from 3,438 to 2,492 words, seven tables moved to Appendix F | about 3 |
-| Appendix E trimmed | about 1 |
-| Appendix F added, the tables Part A no longer carries | about -2 |
-| Appendix G added, the provenance of every figure and table | about -2 |
-
-Reaching 100 needs another 19 pages, and they are not available without
-cutting material this round protected. The chapters stand at Chapter I 7,
-Chapter II 12, Chapter III 17, Chapter IV 19, Chapter V 25, Chapter VI 11,
-Chapter VII 7, references 5 and appendices 16. Chapters III, IV, VI and Parts
-B to D of V are 65 of those pages and were not to be cut. The remainder is
-Chapter I, Chapter II, Part A of Chapter V, Chapter VII and the appendices, 49
-pages in all, so taking 19 more means removing 40% of everything that is left.
-
-Three places could give those pages if the length has to come down, each with
-a cost that should be a deliberate decision rather than a quiet one:
-
-1. **Chapter II, 12 pages.** Sections 2.5.2, 2.5.3 and 2.8 set up the spectral
-   defect, the degree-bias literature and the controls, so cutting them weakens
-   the ground Chapters V to VII stand on. Sections 2.1, 2.4.1 and 2.4.2 are
-   more general and could lose about 3 pages between them.
-2. **The appendices, 16 pages.** Appendix A's three command tables are the
-   most compressible, worth about 2 pages. Appendix D's code listings are
-   provided for explicitly by the formatting rules.
-3. **Chapter V Part A, now about 7 pages.** It reports a pipeline that Part B
-   supersedes, and it could be reduced to its summary table and Section 5.6,
-   worth about 4 pages, at the cost of the evidence for the retractions in
-   Section 7.1.2.
-
-Nothing is padded, and the body is double spaced at about 250 words to a page,
-which is what the arithmetic above rests on.
+**120 numbered pages**, accepted by the author for this draft. The previous
+build was 119; holding short tables together and repeating the headers of long
+ones costs one page, which is the trade the pagination rules make.
 
 ## Rebuilding
 

@@ -3,90 +3,80 @@
 For Salvador, before draft submission. What remains open, what to verify
 personally, and the decisions that are mine rather than yours.
 
-**Document:** `thesis/build/thesis.pdf`, 139 pages, of which **119 are
+**Document:** `thesis/build/thesis.pdf`, 140 pages, of which **120 are
 numbered body pages**, 14 are roman front matter and 6 are unnumbered. Rebuilt
-2026-11-03 with the draft-submission revision. Formatting is checked rule by
-rule in `FORMAT_CHECK.md` against `UTRGV_FORMAT_GUIDE.md`: 27 rules, none
-failed, none unverifiable.
+2026-11-03 after the final draft fixes. Formatting is checked rule by rule in
+`FORMAT_CHECK.md` against `UTRGV_FORMAT_GUIDE.md`: 29 rules, none failed, none
+unverifiable.
 
 ---
 
-## 1. Open items. Two, neither blocking
+## 1. Open items. None left as placeholders
 
-No `[TODO]` marker appears anywhere in the document. Two facts could not be
-established from the repository, and both are now stated as facts in the text
-and listed together in Appendix A.7.
+No `[TODO]` marker appears anywhere in the document, and Appendix A.7, which
+had listed two facts as pending, is gone. Both are now plain statements.
 
-| Open item | Where | What it would change |
-|---|---|---|
-| the MSigDB release the pathway export came from | Section 3.2 | which Reactome release the 674 Reactome sets belong to, and therefore which Reactome paper is the exact citation. The file has no header, no version row and no download record; 75 of its rows still carry the superseded symbol `PKM2`, which dates it to the early 2010s |
-| the criteria by which the 18 tumor and 18 control pairs were selected from the published 159-patient cohort | Section 3.2.1 | whether the cohort is representative, which bounds the biological reading in Chapter VI but no measurement in Chapter V |
+The **liver dataset** takes your wording, in Chapter II, Chapter III and
+Appendix G.3: a processed subset of 18 tumor and 18 matched adjacent non-tumor
+samples from Gao et al. (2019), selected and preprocessed by Dr. Marzieh Ayati
+before this work began. The separate statement that the workbook does not
+record which control channel pairs with which tumor channel stays where it is:
+that is a property of the file rather than of the cohort, and Chapters V and
+VI depend on it.
 
-The two markers that were resolvable are gone. The dirty-marker note asked for
-a repository decision that does not belong in a thesis and now just explains
-how to read the marker. The Section 4.11 note disappeared with the chapter-end
-figure section it lived in; the component counts it referred to, 34, 116 and
-122, are correct for the pipeline Part A evaluates, and Figure 4.2 is the
-rebuilt graph.
+The **MSigDB** sentence is adapted rather than used verbatim, because the file
+contradicts the wording supplied. The export is not the Reactome canonical
+pathway collection. It is MSigDB's curated collection: of 4,762 sets, 674 are
+Reactome, 217 BioCarta, 196 the Pathway Interaction Database and 186 KEGG,
+with 3,489 author-named expression sets. Section 3.2 now says that, says the
+collection was identified from the file's own naming, and says the release was
+not recorded. It also says what the file cannot settle, which is the point you
+asked about: 4,762 matches no published total for that collection, the nearest
+being 4,722 at release 4.0, so only the gene symbols date the export, to the
+early 2010s. **If you would rather the thesis said "the Reactome canonical
+pathway collection", that sentence would not match the file, and this is the
+one place I did not follow the wording as given.**
 
 ---
 
-## 2. What changed in this revision
+## 2. What changed in the final draft fixes
 
-**Format.** The final page is headed VITA. Blank pages, page order and the
-rotated page number on the two landscape pages are all implemented and
-checked. Code listings are Times New Roman 10 pt with tab-stop indentation.
-Every figure sits immediately after the paragraph that first discusses it,
-with captions below figures and above tables.
+**White space.** Every page of Chapters I to VII was measured. Four exceed one
+third blank and all four are chapter ends, which you said is fine. Three
+pages ended early because a figure would not fit below them, and the paragraph
+that followed Figure 4.1, Figure 4.3 and Figure 5.4 now sits above it so the
+text fills the page. Two more end early before Table 3.2 and Table 3.6, at
+1.52 and 1.91 inches, and I left those: in both, the paragraph after the table
+interprets it, so moving it up would put the reading before the evidence. Say
+the word and it is two paragraph moves.
 
-**The five per-chapter reference blocks are gone.** Checking every in-text
-citation against the main list afterwards found five entries those blocks had
-been carrying alone: the four reports behind the kinases annotated to SQSTM1
-T269/S272 and the p62 review. Section 6.3.1 described that literature without
-citing it and now attributes each strand. Every citation in the body resolves
-to an entry in REFERENCES and every entry is cited.
+Fixing Figure 4.1 uncovered a defect I had introduced in the previous round:
+its caption had been running into the paragraph after it as one block of 10 pt
+text. It is now a caption of its own, and the other eleven were checked.
 
-**File names and paths are out of the body, tables and captions.** Appendix G
-now records, for every figure and every numbered table, the file its numbers
-come from and the script that produced them, and G.3 names the raw input
-behind each row of Table 3.1 with its release. Table 3.1 keeps every number
-and loses only its file-name column.
+**Tables.** No row splits across a page. Tables under ten body rows are held
+together, so Word moves the whole table to the next page rather than breaking
+it. The six tables long enough to break repeat their header row, and every
+continuation page in the PDF was checked for it. This costs one page, 119 to
+120.
 
-**Chapter V Part A is 28% shorter** and seven of its tables are in Appendix F.
-Three subsections folded into their parents, and every cross-reference to a
-renumbered subsection was found and updated.
+**Wording.** Three references to the advisor's direction are gone from the
+body. The within-category metric is "adopted as the primary metric for this
+comparison" in Sections 4.6 and 5.3, and the open choice between the Test 2
+filters in Section 5.13 is recorded as open on its own terms. Seventeen
+project-diary phrasings are now impersonal. Section 2.5.3's "the negative
+result reported here" is "the findings reported here".
 
-**Figures.** Figure 5.1 took its axis limit over the whole merged frame,
-including trial_index, so both axes ran to about 6,900 and the data sat in a
-corner; it now runs 0 to 415. Five legends that covered their own data moved
-outside the axes, and Figure 4.2's annotations no longer collide with its
-title.
-
-**Reframing.** Same facts, same numbers, every caveat kept. The abstract leads
-on the two graphs, the verified repair, the validation framework and the
-candidate, with the original pipeline in two sentences. Sections 1.4, 1.5,
-1.6, 6.1, 6.6, 7.1 and 7.4 answer in terms of what the work establishes. The
-candidate is still not claimed as validated, context is still not claimed to
-improve prediction, and the eight retracted claims are still listed together
-in Section 7.1.2.
-
-**American spelling and APA percentages**, 79 spellings and 57 percentages,
-with the reference list and the two verbatim sheet captions excluded. Five
-sentences no longer start with a numeral.
+Section 2.9 also said "The work answers both, and the answers are negative",
+one section after the phrase you flagged and the same problem, so I changed it
+too; the paragraph states both outcomes in its own words immediately after.
 
 ---
 
 ## 3. The page count
 
-**119 numbered pages against the 90 to 100 you asked for.** Six came off this
-round. `FORMAT_CHECK.md` has the arithmetic and the three places that could
-give the remaining 19, with the cost of each. The short version: the material
-you protected, Chapters III, IV, VI and Parts B to D of V, is 65 of the 119
-pages, so reaching 100 means removing 40% of everything else. I did not do
-that on my own judgment. Say which of the three you want and it is a short
-job.
-
----
+**120 numbered pages**, up one from 119 because of the table pagination rules.
+Accepted per your instruction; no content was cut.
 
 ## 4. Claims to verify personally
 
@@ -143,6 +133,15 @@ and 7.3.1, explicitly as a run that does not exist.
 ---
 
 ## 5. Decisions I made that are yours to overrule
+
+**The MSigDB sentence is not the one you supplied.** Section 1 above gives the
+reason: the file is not the Reactome canonical pathway collection. This is the
+only place in this round where I did not use your wording as written.
+
+**Two table gaps were left in place.** Arabic 24 and 32 end 1.52 and 1.91
+inches short, before Tables 3.2 and 3.6. Both are well under the third you set
+as the reporting threshold, and in both the following paragraph interprets the
+table, so moving it above would put the reading before the evidence.
 
 **The guide's separate Tables and Figures back sections are absent.** Your
 page order lists them between the last chapter and the references. This round

@@ -417,6 +417,9 @@ def _flush_paragraph(doc, buf, *, size=BODY_PT, indent=True):
         return
     is_caption = bool(TABLE_CAP_RE.match(text))
     p = _para(doc, indent=indent and not is_caption, space=0)
+    if is_caption:
+        # a table caption sits above its table and travels with it
+        p.paragraph_format.keep_with_next = True
     _add_inline(p, text, size=size)
 
 
@@ -453,6 +456,25 @@ def _autofit(table):
     table.autofit = True
 
 
+# a table of fewer than this many body rows is held on one page; a longer one
+# is allowed to break, and repeats its header row on each page
+KEEP_WHOLE_ROWS = 10
+
+
+def _row_props(row, *, header=False):
+    """No row may split across a page, and a header row repeats on each page."""
+    trpr = row._tr.get_or_add_trPr()
+    trpr.append(OxmlElement("w:cantSplit"))
+    if header:
+        trpr.append(OxmlElement("w:tblHeader"))
+
+
+def _row_keep_with_next(row):
+    for cell in row.cells:
+        for p in cell.paragraphs:
+            p.paragraph_format.keep_with_next = True
+
+
 def _add_table(doc, rows):
     header, body = rows[0], rows[2:]
     t = doc.add_table(rows=1 + len(body), cols=len(header))
@@ -474,6 +496,16 @@ def _add_table(doc, rows):
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.0
             _add_inline(p, row[j] if j < len(row) else "", size=SMALL_PT)
+
+    _row_props(t.rows[0], header=True)
+    for row in t.rows[1:]:
+        _row_props(row)
+    if len(body) < KEEP_WHOLE_ROWS:
+        # every row but the last is tied to the one after it, so Word moves the
+        # whole table to the next page rather than breaking it
+        for row in t.rows[:-1]:
+            _row_keep_with_next(row)
+
     _para(doc, double=False, indent=False, space=6)
 
 

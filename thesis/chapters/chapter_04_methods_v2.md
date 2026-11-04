@@ -27,10 +27,11 @@ The chapter is organized around a claim it has to earn: that a measured
 difference between two graphs is a property of the biology those graphs encode
 rather than of the embedding, the classifier, the sampler or the random seed.
 
-**Figure 4.1.** The pipeline as a flow diagram: graph, strip the target, embed, pair features, train, score, rank, with the two evaluation regimes as branches and the four controls attached to the branch each one tests.
 Section 4.8 describes the four controls that test that claim, and Chapter V
 reports that two of them failed on the original pipeline. The methods are
 presented with their defects in place, because the defects are findings.
+
+**Figure 4.1.** The pipeline as a flow diagram: graph, strip the target, embed, pair features, train, score, rank, with the two evaluation regimes as branches and the four controls attached to the branch each one tests.
 
 ## 4.2 Node Embeddings
 
@@ -144,11 +145,11 @@ casual testing. And even on the favorable build the original configuration
 leaves 7 of 32 dimensions irreproducible, where the repair leaves none. The
 repair is therefore worth applying at any C.
 
-**Figure 4.3.** Per-dimension correlation between seeds 42 and 7 under the configurations of Table 4.1, as overlaid strips of 32 points.
-
 Dropping the whole null space also removes the degree channel. Keeping only
 eigenvectors whose eigenvalue exceeds 1e-6 leaves **0 of 32** dimensions
 correlated with the square root of degree.
+
+**Figure 4.3.** Per-dimension correlation between seeds 42 and 7 under the configurations of Table 4.1, as overlaid strips of 32 points.
 
 <!-- source: thesis/analysis/out/relational_only/spectral_fix.txt -->
 

@@ -145,14 +145,14 @@ under control, hold the same rank at essentially every site. Node2vec's
 per-kinase rank standard deviations are eight to ten positions. Appendix
 Table F.4 gives all six network and embedding combinations.
 
-**Figure 5.4.** Per-kinase standard deviation of within-site rank, as histograms by embedding and network, with the median annotated.
-
 **Reading.** The spectral model on a context network is producing one global
 ordering of kinases and applying it at every site. Its median adjusted rank of
 74 is the quality of that single ordering rather than of a per-site
 prediction. Node2vec's ranks vary more, but Section 5.2 places part of that
 spread inside seed noise, so a claim that node2vec is more site-aware is not
 established here.
+
+**Figure 5.4.** Per-kinase standard deviation of within-site rank, as histograms by embedding and network, with the median annotated.
 
 ## 5.5 The Popularity Baseline
 
