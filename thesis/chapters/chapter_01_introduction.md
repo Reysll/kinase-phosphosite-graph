@@ -81,7 +81,7 @@ resource serves worst.
 Hepatocellular carcinoma is a reasonable place to test this. It is a common and
 lethal cancer, its signaling biology is actively studied, and a
 phosphoproteomic dataset of eighteen tumor and eighteen adjacent non-tumor
-tissue samples was available to this project. The disease also supplies a
+tissue samples was available for this work. The disease also supplies a
 relevant precedent: p62, the product of the SQSTM1 gene, is necessary and
 sufficient for liver tumor induction in mice and its abundance in non-tumor
 liver predicts recurrence (Umemura et al., 2016), which is directly relevant to
@@ -124,7 +124,7 @@ the results.
 **A reproducible two-graph construction on one shared node set.** Both the
 healthy and the disease graph are built in one pass over 19,480 nodes and share
 every edge except co-phosphorylation, which removes the coverage confound that
-made the project's earlier four-network comparison uninterpretable. All 14,596
+made the earlier four-network comparison uninterpretable. All 14,596
 known kinase-substrate labels are retained, the referential-integrity audit
 returns zero on all four of its conditions, and repeated builds are
 byte-identical. Three structural defects in the previous construction were
@@ -155,7 +155,7 @@ rank of 25.0 against the model's 74.0, and kinase identity accounts for 99.97% o
 mechanism behind those numbers: graph degree is 95.5% pathway clique
 membership, the undiscarded null space promotes degree into the embedding, and
 the ranking is degree-ordered at Spearman -0.9995. Eight claims reported
-earlier in the project are withdrawn on this evidence and listed in Section
+earlier in this work are withdrawn on this evidence and listed in Section
 7.1.2.
 
 **Two deliverables that do not depend on the graph or the model.** A candidate

@@ -156,7 +156,8 @@ The repair is opt-in, controlled by a `drop_null_space` flag that defaults to
 false, so every result produced before it reproduces unchanged. All Test 3 runs
 in this thesis have it on. Section 5.9 reports its verification.
 
-Two claims about spectral embeddings that appear in this project's own code
+Two claims about spectral embeddings that appear in the source comments of
+the implementation used here
 comments and documentation are withdrawn here, because they are not merely
 unsupported but inverted on this data. The claim that high-degree nodes are
 penalized by construction is correct for the non-trivial eigenvectors and false
@@ -322,8 +323,8 @@ denominator from 420 to roughly 120 to 166.
 
 <!-- source: src_prediction/data_prep/kinase_categories.py -->
 
-This metric was adopted at the advisor's direction as the headline in place of
-global prediction performance. Section 5.3 reports that it does not change the
+This metric was adopted as the primary metric for this comparison, in place
+of global prediction performance. Section 5.3 reports that it does not change the
 conclusion: within-category ranking is also indistinguishable from the
 degree-preserving null at any effect size that matters.
 

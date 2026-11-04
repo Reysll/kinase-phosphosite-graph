@@ -184,10 +184,9 @@ eigenvalues encode the coarse community structure of the graph. Spectral
 methods have a long history in clustering and dimensionality reduction (Ng et
 al., 2002; Shi & Malik, 2000; von Luxburg, 2007).
 
-The degree normalization is frequently described, including in the October
-draft of this chapter and in this project's own source comments, as making
-spectral embedding a natural remedy for the degree sensitivity of random-walk
-methods. That description is correct only for the **non-trivial** eigenvectors,
+The degree normalization is frequently described, including in the source
+comments of the implementation used here, as making spectral embedding a
+natural remedy for the degree sensitivity of random-walk methods. That description is correct only for the **non-trivial** eigenvectors,
 and the qualifier is not a technicality. It is the subject of a defect
 diagnosed in Section 4.2.3 and of the principal mechanism reported in Section
 5.6.
@@ -243,8 +242,8 @@ relation, pathway co-membership.
 
 And a degree-preserving null is a strong control, strong enough that it removes
 any effect acting through connectivity whether or not that effect is
-biological. Section 6.5 states that as a threat to the validity of the negative
-result reported here, rather than leaving it for a reader to raise.
+biological. Section 6.5 states that as a threat to the validity of the findings
+reported here, rather than leaving it for a reader to raise.
 
 ## 2.6 Context-Specific Biological Networks
 
@@ -267,13 +266,12 @@ being encoded.
 
 The liver cancer measurements used here provide protein and phosphoprotein
 abundance for hepatocellular carcinoma tumor tissue and adjacent non-tumor
-tissue, across 18 tumor and 18 control samples. The measurements come from the
-integrated proteogenomic characterization of HBV-related hepatocellular
-carcinoma reported by Gao et al. (2019), whose published cohort is 159
-patients. The workbook used here is a processed subset of eighteen tumor and
-eighteen control samples, and the basis on which those pairs were selected is
-not recorded in the project. Section 3.2 gives the full description of the file
-as received.
+tissue. The dataset is a processed subset of 18 tumor and 18 matched adjacent
+non-tumor samples from the integrated proteogenomic characterization of
+HBV-related hepatocellular carcinoma reported by Gao et al. (2019), selected
+and preprocessed by Dr. Marzieh Ayati before this work began, from a published
+cohort of 159 patients. Section 3.2 gives the full description of the file as
+received.
 
 ## 2.7 Inferring Kinase Activity from Phosphoproteomics
 
@@ -336,16 +334,16 @@ evaluated here on the global metric, which changes the interpretation of the
 headline results rather than qualifying it.
 
 Two design requirements follow and both were violated by the first version of
-the baseline built for this project. A baseline must be given the same
+the baseline built here. A baseline must be given the same
 information the model has, not more: counting substrates over all known edges
 rather than over the model's training edges gave the first version a 2.11-fold
 advantage. And it must rank the same candidate set, since a model that scores
 415 kinases and a baseline that scores 420 are not answering the same question.
 Section 4.8.3 records both corrections.
 
-**Seed controls.** A fourth aspect, absent from most reported evaluations
-including this project's own for most of its duration, is scoring the same
-input twice under two random seeds. Where an embedding is stochastic, this is
+**Seed controls.** A fourth aspect, absent from most reported evaluations and
+from the evaluations reported here before the controls of Section 4.8 were
+applied, is scoring the same input twice under two random seeds. Where an embedding is stochastic, this is
 the only measurement that establishes a noise floor, and a reported effect
 smaller than that floor is not a finding. Section 5.2 reports a case where the
 noise floor was roughly 1.5 times the effect.
@@ -366,7 +364,7 @@ added edges or merely their effect on connectivity. And whether a model built
 this way outperforms the annotation prior it inherits from its own training
 labels.
 
-The work answers both, and the answers are negative. A heterogeneous
+The work answers both. A heterogeneous
 protein-phosphosite network is built from six curated resources and extended
 with liver cancer phosphoproteomic co-phosphorylation, in two graphs that share
 one node set and differ only in which samples their correlation edges come

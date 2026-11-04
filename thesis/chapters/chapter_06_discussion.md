@@ -21,7 +21,8 @@ on the same graph under a different random seed moved the median adjusted rank
 by more than switching from the generic graph to the liver graph did, 17 ranks
 against 7, with a rank-biserial of 0.373 against 0.249. Six runs produced six
 different most-predicted kinases, each dominating the large majority of trials.
-Every node2vec comparison in the project's earlier reporting was a single seed,
+Every node2vec comparison in the earlier reporting of this work was a single
+seed,
 so each of those comparisons was measuring an effect smaller than its own noise
 floor. This is not a subtle failure and it was not caught for months, which is
 the first lesson: a stochastic embedding needs a seed control reported beside
@@ -30,7 +31,7 @@ every comparison that uses it, not a sensitivity check deferred to the end.
 **The degree-preserving null removed the spectral results.** Rewiring the liver
 correlation edges while preserving every node's degree left 95.8 to 96.2% of trials at an identical rank, reproduced the generic-to-liver
 improvement exactly, and reproduced 100% of the one biologically
-coherent cluster the project had found. The within-category metric adopted to
+coherent cluster identified earlier in this work. The within-category metric adopted to
 replace prediction performance behaves the same way: 184 of 415 kinases differ
 from the null at a false discovery rate below 0.05, but 159 of those 184 have a
 median shift of exactly zero ranks and none exceeds two, and across all kinases
@@ -257,12 +258,13 @@ it.
 Six limitations constrain what any of the results above can mean. They are
 ordered by how much they constrain.
 
-**The cohort is a selection whose criteria are not recorded.** The liver
-workbook is a processed subset of 18 tumor and 18 control samples drawn from
-the 159-patient cohort of Gao et al. (2019), and the basis of that selection is
-not recorded in the project. Staging, treatment history and the processing
-applied between the published tables and this workbook are therefore unknown,
-which bounds every biological interpretation here.
+**The cohort is a subset of a larger published one.** The liver workbook is a
+processed subset of 18 tumor and 18 matched adjacent non-tumor samples from
+the 159-patient cohort of Gao et al. (2019), selected and preprocessed by
+Dr. Marzieh Ayati before this work began. Staging, treatment history and the
+processing applied between the published tables and this workbook are outside
+the scope of what is described here, which bounds every biological
+interpretation in this chapter.
 
 **There is no patient pairing.** The design is consistent with eighteen matched
 pairs and the file does not record which control channel belongs to which

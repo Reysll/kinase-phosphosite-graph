@@ -41,7 +41,7 @@ detailed tables behind each measurement.
 
 At the trial level all ten paired contrasts in the family reach significance
 after Holm correction over the 6,894 trials, and these are the results the
-project reported for most of its duration. Adding liver context improves the
+earlier versions of this work reported. Adding liver context improves the
 median adjusted rank, from 188.0 under the generic network to 165.0 under
 liver fold change with node2vec, and the spectral embedding improves it by
 more than context does, from 188.0 to 79.0 on the generic network alone. Under
@@ -77,7 +77,7 @@ produced six different top-ranked kinases, each taking the top position in
 the large majority of its own trials. Appendix Table F.2 gives the five
 contrasts.
 
-**Reading.** A single-seed node2vec comparison in this project is not
+**Reading.** A single-seed node2vec comparison on these data is not
 interpretable on its own, and the hub-monopoly tables reported earlier
 describe a property of seed 42 rather than of the method.
 
@@ -119,8 +119,8 @@ as an exception the null did not reproduce; its shift was one rank, a median
 of 6 to 7, which is too small to evaluate against a null, and the exception
 is retracted.
 
-Within-category ranking, adopted as the headline metric on the advisor's
-direction, removes the unfairness of making a kinase with three known
+Within-category ranking, adopted as the primary metric for this comparison,
+removes the unfairness of making a kinase with three known
 substrates compete against one with seventy, and it does fix the denominator:
 a poor kinase's median moves from a global 231 to a within-category 75. It
 does not separate the context effect from the null. Of 415 scored kinases,
@@ -285,7 +285,8 @@ returned a result that removes the interpretation rather than supporting it.
 | popularity baseline | **model loses.** Median 25.0 against 74.0, Hit@20 45.1 against 22.0% |
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
-Eight claims the project had reported are retracted on this evidence,
+Eight claims reported in earlier versions of this work are withdrawn on this
+evidence,
 including the node2vec single-seed comparisons, the hub-monopoly tables, the
 necroptosis cluster as a liver-specific result and the statement that the
 spectral embedding fixes node2vec's hub bias. Section 7.1.2 lists them.
@@ -460,7 +461,8 @@ at which a ranking exists. This is a property of the dataset and not of the
 pipeline, and it is the same scarcity that caused protein co-expression edges
 to be disabled in Chapter III. Filter B keeps a usable set and still excludes
 kinases with no evidence of being present in liver tissue. The choice between
-them is the advisor's and is recorded as open.
+them is recorded here as open rather than resolved, because each answers a
+different question about presence in liver tissue.
 
 ## 5.14 Test 3: The Healthy-Versus-Cancer Rank Shift
 

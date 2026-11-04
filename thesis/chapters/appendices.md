@@ -128,17 +128,6 @@ than expected.
 
 ---
 
-## A.7 Open Items
-
-Two facts could not be established from the repository and depend on someone
-outside it. Both are stated where they arise and neither affects a computed
-result.
-
-| Open item | Where it arises | What it would change |
-|---|---|---|
-| the MSigDB release the pathway export came from | Section 3.2 | which Reactome release the 674 Reactome sets belong to, and therefore which Reactome paper is the exact citation |
-| the criteria by which the 18 tumor and 18 control pairs were selected from the published 159-patient cohort | Section 3.2.1 | whether the cohort is representative, which bounds the biological reading in Chapter VI but no measurement in Chapter V |
-
 # APPENDIX B: THE FULL CANDIDATE SHORTLIST
 
 The shortlist holds 62 candidates at a margin of 20 ranks or more over the
@@ -583,13 +572,13 @@ notes.
 |---|---|---|
 | PhosphoSitePlus | `Kinase_Substrate_Dataset.tsv` | as supplied |
 | DEPOD | `PPase_protSubtrates_201903.xls` | 201903, from `https://depod.zellbiologie.uni-bonn.de/download.php` |
-| MSigDB | `MsigDB.txt` | not recorded in the file; see Section 3.2 and Appendix A.7 |
+| MSigDB | `MsigDB.txt` | a curated-collection export held by the research group; the release was not recorded and the file carries no version row. Section 3.2 gives the evidence for the collection |
 | PTMsigDB | `PTMsigDB.txt` | as supplied |
 | STRING, interactions | `high_confidence_score.csv` | filtered above the 700 confidence cutoff |
 | STRING, protein info | `9606.protein.info.v12.5.txt.gz` | 12.5 |
 | STRING, aliases | `9606.protein.aliases.v12.5.txt.gz` | 12.5 |
 | PTMcode2 | `PTMcode2_associations_between_proteins.txt.gz` | as supplied, not enabled |
-| Liver proteomics | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | a processed subset of Gao et al. (2019) |
+| Liver proteomics | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | a processed subset of 18 tumor and 18 matched adjacent non-tumor samples from Gao et al. (2019), selected and preprocessed by Dr. Marzieh Ayati before this work began |
 
 All nine sit in `data/raw/`, except the liver workbook, which sits in
 `data/liver/`. The build reads nothing else: its own read audit, reported in

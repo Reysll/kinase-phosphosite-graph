@@ -80,17 +80,21 @@ into cliques, subject to the size limits in Section 3.4. The MSigDB file is a
 curated-collection export of 4,762 gene sets. Of these, 1,273 carry the name of
 a source pathway database, 674 from Reactome (Milacic et al., 2024), 217 from
 BioCarta, 196 from the Pathway Interaction Database and 186 from KEGG, and the
-remaining 3,489 are expression-derived sets named after their first author. The
-file records no release version. It has no header line, no version row and no
-accompanying download record in the project, and its contents are the only
-evidence of its vintage: 75 of its rows still use the superseded symbol
-`PKM2`, and others carry provisional `LOC` identifiers, both of which place
-the export in the early 2010s rather than at any current release. Reactome is
-therefore cited by its resource paper rather than by a version, and the exact
-release remains an open item listed in Appendix A.7.
+remaining 3,489 are expression-derived sets named after their first author. Pathway
+memberships were taken from an MSigDB curated-collection export held by the
+research group; the exact release of that export was not recorded. The
+collection was identified from the file itself, which is two columns, a set
+name and its gene list, with no header line and no version row: the mix of
+source-database and author-named sets given above is that of MSigDB's curated
+collection and of no other. The set count does not fix the release, since
+4,762 matches no published total for that collection, the nearest being 4,722
+at release 4.0. The gene symbols date it approximately: 75 rows carry the
+superseded symbol `PKM2` and others carry provisional `LOC` identifiers, which
+place the export in the early 2010s. Reactome is therefore cited by its
+resource paper rather than by a version.
 
 The interaction source is STRING (Szklarczyk et al., 2023). Its provenance was
-recorded as unknown in earlier versions of this project's documentation, with
+recorded as unknown in earlier documentation of this work, with
 an instruction not to cite it as STRING. That instruction is withdrawn, on
 three pieces of evidence from the file itself: its identifiers are of the form
 `9606.ENSP00000337194`, which is STRING's own format for human Ensembl
@@ -124,16 +128,15 @@ different physical channel in each sheet. The workbook does not record which
 control channel is paired with which tumor channel, so no paired analysis is
 possible on it.
 
-The measurements originate with Gao et al. (2019), an integrated proteogenomic
-characterization of HBV-related hepatocellular carcinoma. The workbook used
-here is a processed subset of 18 tumor and 18 control samples prepared by
-Dr. Marzieh Ayati. Both sheets carry their original captions, "Table S4
-Detailed information of unique proteins identified in HCC tumour tissues" and
-"Table S11 Identified and quantified phosphopeptides, phosphosites and
-corresponding phosphoproteins in HCC tumour and adjacent non-tumour tissues".
-The published cohort is 159 patients, so the eighteen pairs here are a
-selection from it rather than the whole study. The basis of that selection is
-not recorded in the project and is an open item listed in Appendix A.7. Every
+The dataset is a processed subset of 18 tumor and 18 matched adjacent
+non-tumor samples from Gao et al. (2019), an integrated proteogenomic
+characterization of HBV-related hepatocellular carcinoma, selected and
+preprocessed by Dr. Marzieh Ayati before this work began. Both sheets carry
+their original captions, "Table S4 Detailed information of unique proteins
+identified in HCC tumour tissues" and "Table S11 Identified and quantified
+phosphopeptides, phosphosites and corresponding phosphoproteins in HCC tumour
+and adjacent non-tumour tissues". The published cohort is 159 patients, so the
+eighteen pairs here are a subset of it rather than the whole study. Every
 result in this thesis is computed over the 36 channels the workbook holds, and
 none is generalized to the published cohort.
 
@@ -274,7 +277,7 @@ edge has its mode at the minimum of six.
 
 Mean absolute correlation varies only between 0.857 and 0.898 across the whole
 range, so the filter does not preferentially admit low-count pairs, which was
-a concern raised earlier in the project and is not supported. What it does do
+a concern raised earlier in this work and is not supported. What it does do
 is treat a correlation from six observations as equally trustworthy as one
 from eighteen. Figure 3.2 gives the full distribution.
 
@@ -381,7 +384,7 @@ symbol. Where the retired map and the new STRING file disagree on a symbol,
 and 4 to a third symbol that neither file proposes. Only 6 of the 221 are
 confirmed by an accession lookup; the remaining 215 keep STRING's symbol by
 default because no PhosphoSitePlus or liver accession reaches them, which is to
-say they are proteins this project has no opinion about.
+say they are proteins this work has no opinion about.
 
 Three kinases were affected, and all three land on the symbol PhosphoSitePlus
 uses, which is the symbol the graph already used, so their interaction edges

@@ -19,7 +19,7 @@ carried by the degree sequence rather than by the pairing, and establishing
 that is the principal finding. In the original pipeline the null reproduces
 95.8 to 96.2% of trial ranks exactly, reproduces the generic-to-liver
 improvement to three decimal places, and reproduces 100% of the one
-biologically coherent cluster the project had identified; under the
+biologically coherent cluster identified earlier in this work; under the
 within-category metric the real shift and the null shift correlate at 0.9944
 with a median gap of zero. On the rebuilt graphs the measurement is sharper:
 the real healthy-to-cancer shift is significantly **smaller** than the null's,
@@ -79,7 +79,7 @@ graph-independent set of 1,548 differential phosphosites.
 
 ### 7.1.2 What Was Retracted
 
-Eight claims the project had previously reported do not hold and are withdrawn
+Eight claims reported earlier in this work do not hold and are withdrawn
 in this thesis: the node2vec single-seed network comparisons, the top-one
 hub-monopoly tables, the necroptosis cluster as a liver-specific result, the
 statement that the spectral embedding halves the median rank as a per-kinase
@@ -91,7 +91,7 @@ null failed to reproduce.
 
 <!-- source: thesis/STATE.md, Retracted or reframed claims -->
 
-Two statements in the project's own source comments and documentation are also
+Two statements in the source comments and documentation of this work are also
 withdrawn: that the normalized Laplacian penalizes high-degree nodes by
 construction, which holds for the non-trivial eigenvectors and not for the null
 space the code failed to discard, and that spectral embeddings do not share
