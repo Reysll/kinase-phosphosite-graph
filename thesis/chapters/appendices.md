@@ -127,6 +127,17 @@ than expected.
 
 ---
 
+## A.7 Open Items
+
+Two facts could not be established from the repository and depend on someone
+outside it. Both are stated where they arise and neither affects a computed
+result.
+
+| Open item | Where it arises | What it would change |
+|---|---|---|
+| the MSigDB release the pathway export came from | Section 3.2 | which Reactome release the 674 Reactome sets belong to, and therefore which Reactome paper is the exact citation |
+| the criteria by which the 18 tumour and 18 control pairs were selected from the published 159-patient cohort | Section 3.2.1 | whether the cohort is representative, which bounds the biological reading in Chapter VI but no measurement in Chapter V |
+
 # APPENDIX B: THE FULL CANDIDATE SHORTLIST
 
 62 candidates at a margin of 20 ranks or more over the null maximum in both

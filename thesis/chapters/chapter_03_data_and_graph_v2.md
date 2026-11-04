@@ -82,9 +82,13 @@ curated-collection export of 4,762 gene sets. Of these, 1,273 carry the name of
 a source pathway database, 674 from Reactome (Milacic et al., 2024), 217 from
 BioCarta, 196 from the Pathway Interaction Database and 186 from KEGG, and the
 remaining 3,489 are expression-derived sets named after their first author. The
-file records no release version, and 75 of its rows still use the superseded
-symbol `PKM2`, which places the export in the early 2010s rather than at any
-current release. [TODO: MSigDB release version, from the file's supplier.]
+file records no release version. It has no header line, no version row and no
+accompanying download record in the project, and its contents are the only
+evidence of its vintage: 75 of its rows still use the superseded symbol
+`PKM2`, and others carry provisional `LOC` identifiers, both of which place
+the export in the early 2010s rather than at any current release. Reactome is
+therefore cited by its resource paper rather than by a version, and the exact
+release remains an open item listed in Appendix A.7.
 
 The interaction source is STRING (Szklarczyk et al., 2023). Its provenance was
 recorded as unknown in earlier versions of this project's documentation, with
@@ -129,8 +133,10 @@ Detailed information of unique proteins identified in HCC tumour tissues" and
 "Table S11 Identified and quantified phosphopeptides, phosphosites and
 corresponding phosphoproteins in HCC tumour and adjacent non-tumour tissues".
 The published cohort is 159 patients, so the eighteen pairs here are a
-selection from it rather than the whole study. [TODO: selection criteria for
-the 18 pairs, from advisor.]
+selection from it rather than the whole study. The basis of that selection is
+not recorded in the project and is an open item listed in Appendix A.7. Every
+result in this thesis is computed over the 36 channels the workbook holds, and
+none is generalised to the published cohort.
 
 The phosphorylation sheet is not normalized. Per-channel medians span a factor
 of 6.13, which is 2.62 on a log2 scale, so any analysis comparing channels
@@ -539,8 +545,9 @@ was modified and uncommitted at the time; the graph is the product of that
 commit exactly, but the hash alone does not say so, which is what the marker is
 for. And the metadata file is itself tracked and is written by the build, so a
 build dirties the working tree as a side effect of running and the next build
-will report `-dirty` even from a clean checkout. [TODO: decide whether to
-untrack the metadata files or to exclude them from the dirty test.]
+will report `-dirty` even from a clean checkout. The marker on a second build
+therefore carries no information and should be read against the file hashes
+above, which are the reproducibility evidence.
 
 The build also records a read audit, a list of every file it opened, which
 confirms that nothing under `data/processed/` is consulted and that the graph
