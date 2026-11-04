@@ -76,12 +76,15 @@ kinase-substrate associations and of phosphorylation site definitions
 the positive labels used throughout this thesis.
 
 **DEPOD** catalogues human phosphatase-substrate relationships, supplying the
-dephosphorylation counterpart to the kinase annotations (Duan et al., 2015).
+dephosphorylation counterpart to the kinase annotations (Damle & Köhn, 2019).
 
 **MSigDB** and **PTMsigDB** provide pathway membership at the protein level and
 at the post-translational-modification site level respectively, allowing
 proteins or sites that participate in the same biological process to be linked
-(Krug et al., 2019; Liberzon et al., 2015).
+(Krug et al., 2019; Liberzon et al., 2011). The MSigDB export used here is a
+curated collection whose largest contributors are Reactome, BioCarta, the
+Pathway Interaction Database and KEGG; the Reactome sets are the single largest
+block (Milacic et al., 2024).
 
 **STRING** supplies physical and high-confidence functional associations
 between proteins, and since 2026-11-03 also supplies the identifier map from
@@ -266,14 +269,13 @@ being encoded.
 
 The liver cancer measurements used here provide protein and phosphoprotein
 abundance for hepatocellular carcinoma tumor tissue and adjacent non-tumor
-tissue, across 18 tumor and 18 control samples. The dataset is described
-throughout this thesis by its contents and sample counts rather than attributed
-to a published study. Its two sheets retain captions identifying them as
-supplementary tables of a hepatocellular carcinoma proteogenomics study, but
-that study is not recorded anywhere in the project and could not be identified
-from the captions. One candidate was examined and excluded on cohort size,
-reporting 159 patients against the 18 and 18 present here. Section 3.2 gives the
-full description and `thesis/references.md` records the unresolved status.
+tissue, across 18 tumor and 18 control samples. The measurements come from the
+integrated proteogenomic characterization of HBV-related hepatocellular
+carcinoma reported by Gao et al. (2019), whose published cohort is 159
+patients. The workbook used here is a processed subset of eighteen tumor and
+eighteen control samples, and the basis on which those pairs were selected is
+not recorded in the project. Section 3.2 gives the full description of the file
+as received.
 
 ## 2.7 Inferring Kinase Activity from Phosphoproteomics
 
@@ -383,10 +385,11 @@ Chapter III describes the data and graph construction.
 ## References Cited in This Chapter
 
 The full verification record, including every DOI and PMC identifier, is in
-`thesis/references.md`. The sources cited above are Deznabi et al. (2020),
-Duan et al. (2015), Grover and Leskovec (2016), Hornbeck et al. (2012), Krug
-et al. (2019), Liberzon et al. (2015), Minguez et al. (2015), Ng et al.
-(2002), Perozzi et al. (2014), Shi and Malik (2000), Szklarczyk et al. (2023),
-von Luxburg (2007) and Wiredja et al. (2017). All are verified. Ng et al.
+`thesis/references.md`. The sources cited above are Damle and Köhn (2019),
+Deznabi et al. (2020), Gao et al. (2019), Grover and Leskovec (2016), Hornbeck
+et al. (2012), Krug et al. (2019), Liberzon et al. (2011), Milacic et al.
+(2024), Minguez et al. (2015), Ng et al. (2002), Perozzi et al. (2014), Shi and
+Malik (2000), Szklarczyk et al. (2023), von Luxburg (2007) and Wiredja et al.
+(2017). All are verified. Ng et al.
 (2002) predates DOI assignment for its proceedings and is cited with a freely
 accessible publisher link, which is flagged in the verification record.

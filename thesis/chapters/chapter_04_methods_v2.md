@@ -398,8 +398,8 @@ One rewiring is one draw. A kinase carrying no information beats a single null
 draw about half the time, so a rule of the form "the real shift exceeds the
 null shift" selects about half the kinases by construction. Test 3 therefore
 uses twenty draws at 150 sites and reads a margin against the distribution,
-which Section 4.9.3 describes. [TODO: 20-null all-sites run. The all-sites
-figures in Chapter V rest on five draws.]
+which Section 4.9.3 describes. At all sites the sweep that exists is five
+draws, so every all-sites figure in Chapter V rests on five.
 
 ### 4.8.2 The Seed Control
 
@@ -441,6 +441,12 @@ They are independent of each other by design, resting respectively on an
 external tool, on the liver measurements alone and on the graphs.
 
 ### 4.9.1 Test 1: Kinase Activity by RokaiXplorer
+
+RokaiXplorer (Yılmaz et al., 2024) is the hosted interface to RoKAI, which
+infers kinase activity by propagating site-level measurements over a functional
+network of substrate, interaction and co-evolution evidence before scoring each
+kinase, so that a kinase's estimate does not rest only on the sites annotated
+to it (Yılmaz et al., 2021).
 
 RokaiXplorer is run on the liver phosphoproteomics to infer kinase activity
 independently of the graph. Settings are recorded with the result: UniProt
@@ -527,9 +533,8 @@ known edges are produced by a model that trained on them; this is deliberate
 and is sound for a between-graph comparison but means no Test 3 number is a
 held-out accuracy. And the margin is an **upper bound** at the null count used,
 because a maximum over more draws can only rise. The script prints the number
-of null files it read in its header for this reason. [TODO: 20-null all-sites
-run; the all-sites margins in Chapter V are computed against five draws and can
-only fall.]
+of null files it read in its header for this reason. The all-sites margins in
+Chapter V are computed against five draws, so they can only fall.
 
 ### 4.9.4 Cross-Referencing the Three Tests
 
@@ -667,4 +672,13 @@ Computing, 17*(4), 395-416. https://doi.org/10.1007/s11222-007-9033-z
 Wiredja, D. D., Koyutürk, M., & Chance, M. R. (2017). The KSEA App: A web-based
 tool for kinase activity inference from quantitative phosphoproteomics.
 *Bioinformatics, 33*(21), 3489-3491.
-https://doi.org/10.1093/bioinformatics/btx415 · PMC5860163
+https://doi.org/10.1093/bioinformatics/btx415
+
+Yılmaz, S., Ayati, M., Schlatzer, D., Çiçek, A. E., Chance, M. R., & Koyutürk,
+M. (2021). Robust inference of kinase activity using functional networks.
+*Nature Communications, 12*, 1177. https://doi.org/10.1038/s41467-021-21211-6
+
+Yılmaz, S., Blasco Tavares Pereira Lopes, F., Schlatzer, D., Ayati, M., Chance,
+M. R., & Koyutürk, M. (2024). Making proteomics accessible: RokaiXplorer for
+interactive analysis of phospho-proteomic data. *Bioinformatics Advances,
+4*(1), vbae077. https://doi.org/10.1093/bioadv/vbae077

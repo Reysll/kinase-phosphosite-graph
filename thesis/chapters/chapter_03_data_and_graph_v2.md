@@ -69,13 +69,22 @@ its substrate row is usable, which gives **435** kinases.
 
 <!-- source: data/raw/Kinase_Substrate_Dataset.tsv; src/graph/rebuild_network.py:all_kinases -->
 
-DEPOD (Duan et al., 2015) supplies dephosphorylation. Section 3.7 describes a
-correction applied to one of its rows and the multi-site expansion that raised
-its edge count.
+DEPOD (Damle & Köhn, 2019) supplies dephosphorylation. The file is the
+phosphatase to protein-substrate table of the 2019 release, downloaded from
+`https://depod.zellbiologie.uni-bonn.de/download.php` and named for its version,
+`201903`. Section 3.7 describes a correction applied to one of its rows and the
+multi-site expansion that raised its edge count.
 
-MSigDB (Liberzon et al., 2015) and PTMsigDB (Krug et al., 2019) supply pathway
+MSigDB (Liberzon et al., 2011) and PTMsigDB (Krug et al., 2019) supply pathway
 co-membership at the protein and the site level respectively. Both are expanded
-into cliques, subject to the size limits in Section 3.4.
+into cliques, subject to the size limits in Section 3.4. The MSigDB file is a
+curated-collection export of 4,762 gene sets. Of these, 1,273 carry the name of
+a source pathway database, 674 from Reactome (Milacic et al., 2024), 217 from
+BioCarta, 196 from the Pathway Interaction Database and 186 from KEGG, and the
+remaining 3,489 are expression-derived sets named after their first author. The
+file records no release version, and 75 of its rows still use the superseded
+symbol `PKM2`, which places the export in the early 2010s rather than at any
+current release. [TODO: MSigDB release version, from the file's supplier.]
 
 The interaction source is STRING (Szklarczyk et al., 2023). Its provenance was
 recorded as unknown in earlier versions of this project's documentation, with
@@ -112,18 +121,16 @@ different physical channel in each sheet. The workbook does not record which
 control channel is paired with which tumour channel, so no paired analysis is
 possible on it.
 
-The dataset is described by its contents and sample counts and is not
-attributed to a published study, because its provenance could not be
-established. Both sheets carry their original captions, "Table S4 Detailed
-information of unique proteins identified in HCC tumour tissues" and "Table S11
-Identified and quantified phosphopeptides, phosphosites and corresponding
-phosphoproteins in HCC tumour and adjacent non-tumour tissues", which identify
-them as supplementary tables of a hepatocellular carcinoma proteomics study.
-Two extended literature searches did not identify the study, and one candidate
-was examined and excluded on cohort size, that study reporting 159 patients
-against the eighteen and eighteen here. No citation is given for this dataset
-anywhere in this thesis. [TODO: resolve the dataset provenance with the file's
-supplier, or state the non-attribution explicitly in the front matter.]
+The measurements originate with Gao et al. (2019), an integrated proteogenomic
+characterization of HBV-related hepatocellular carcinoma. The workbook used
+here is a processed subset of 18 tumour and 18 control samples prepared by
+Dr. Marzieh Ayati. Both sheets carry their original captions, "Table S4
+Detailed information of unique proteins identified in HCC tumour tissues" and
+"Table S11 Identified and quantified phosphopeptides, phosphosites and
+corresponding phosphoproteins in HCC tumour and adjacent non-tumour tissues".
+The published cohort is 159 patients, so the eighteen pairs here are a
+selection from it rather than the whole study. [TODO: selection criteria for
+the 18 pairs, from advisor.]
 
 The phosphorylation sheet is not normalized. Per-channel medians span a factor
 of 6.13, which is 2.62 on a log2 scale, so any analysis comparing channels
@@ -585,8 +592,14 @@ out to explain more of the results than their biology does.
 
 ## References Cited in This Chapter
 
-Duan, G., Li, X., & Köhn, M. (2015). The human DEPhOsphorylation database
-DEPOD: A 2015 update. *Nucleic Acids Research, 43*(D1), D531-D535.
+Damle, N. P., & Köhn, M. (2019). The human DEPhOsphorylation database DEPOD:
+2019 update. *Database, 2019*, baz133. https://doi.org/10.1093/database/baz133
+
+Gao, Q., Zhu, H., Dong, L., Shi, W., Chen, R., Song, Z., Huang, C., Li, J.,
+Dong, X., Zhou, Y., Liu, Q., Ma, L., Wang, X., Zhou, J., Liu, Y., Boja, E.,
+Robles, A. I., Ma, W., Wang, P., ... Fan, J. (2019). Integrated proteogenomic
+characterization of HBV-related hepatocellular carcinoma. *Cell, 179*(2),
+561-577.e22. https://doi.org/10.1016/j.cell.2019.08.052
 https://doi.org/10.1093/nar/gku1009
 
 Hornbeck, P. V., Kornhauser, J. M., Tkachev, S., Zhang, B., Skrzypek, E.,
@@ -600,10 +613,17 @@ S. A. (2019). A curated resource for phosphosite-specific signature analysis.
 *Molecular & Cellular Proteomics, 18*(3), 576-593.
 https://doi.org/10.1074/mcp.TIR118.000943
 
-Liberzon, A., Birger, C., Thorvaldsdóttir, H., Ghandi, M., Mesirov, J. P., &
-Tamayo, P. (2015). The Molecular Signatures Database (MSigDB) hallmark gene set
-collection. *Cell Systems, 1*(6), 417-425.
-https://doi.org/10.1016/j.cels.2015.12.004
+Liberzon, A., Subramanian, A., Pinchback, R., Thorvaldsdóttir, H., Tamayo, P.,
+& Mesirov, J. P. (2011). Molecular signatures database (MSigDB) 3.0.
+*Bioinformatics, 27*(12), 1739-1740.
+https://doi.org/10.1093/bioinformatics/btr260
+
+Milacic, M., Beavers, D., Conley, P., Gong, C., Gillespie, M., Griss, J., Haw,
+R., Jassal, B., Matthews, L., May, B., Petryszak, R., Ragueneau, E., Rothfels,
+K., Sevilla, C., Shamovsky, V., Stephan, R., Tiwari, K., Varusai, T., Weiser,
+J., ... D'Eustachio, P. (2024). The Reactome Pathway Knowledgebase 2024.
+*Nucleic Acids Research, 52*(D1), D672-D678.
+https://doi.org/10.1093/nar/gkad1025
 
 Minguez, P., Letunic, I., Parca, L., Garcia-Alonso, L., Dopazo, J.,
 Huerta-Cepas, J., & Bork, P. (2015). PTMcode v2: A resource for functional

@@ -245,12 +245,12 @@ it.
 Six limitations constrain what any of the results above can mean. They are
 ordered by how much they constrain.
 
-**The dataset's provenance is unresolved.** The liver workbook arrived as two
-supplementary tables of an unidentified hepatocellular carcinoma study. Two
-extended searches did not find the paper, one candidate was excluded on cohort
-size, and the file is cited nowhere in this thesis. Without the source study
-the cohort's inclusion criteria, staging, treatment history and processing
-protocol are all unknown, which bounds every biological interpretation here.
+**The cohort is a selection whose criteria are not recorded.** The liver
+workbook is a processed subset of 18 tumour and 18 control samples drawn from
+the 159-patient cohort of Gao et al. (2019), and the basis of that selection is
+not recorded in the project. Staging, treatment history and the processing
+applied between the published tables and this workbook are therefore unknown,
+which bounds every biological interpretation here.
 
 **There is no patient pairing.** The design is consistent with eighteen matched
 pairs and the file does not record which control channel belongs to which
@@ -268,9 +268,9 @@ the abundance of its protein.
 at all sites and twenty at 150 sites. Five draws resolve an empirical p no
 finer than 0.167, which cannot reach any conventional false discovery threshold
 over 432 kinases. The margin rule is used instead, and because a maximum over
-more draws can only rise, every candidate count reported is an upper bound. The
-20-draw sweep was in progress at the time of writing. [TODO: 20-null all-sites
-run.]
+more draws can only rise, every candidate count reported is an upper bound.
+Every run reported in this thesis was executed on one workstation, and the
+cluster runs written for an earlier plan were incomplete and are excluded.
 
 **The concatenated embedding could not be evaluated.** It was specified for
 this phase and its seed control reproduces 429 of 432 kinases, so the design
@@ -343,12 +343,18 @@ believed, including when the person reporting it is the author.
 
 ## References Cited in This Chapter
 
+Gao, Q., Zhu, H., Dong, L., Shi, W., Chen, R., Song, Z., Huang, C., Li, J.,
+Dong, X., Zhou, Y., Liu, Q., Ma, L., Wang, X., Zhou, J., Liu, Y., Boja, E.,
+Robles, A. I., Ma, W., Wang, P., ... Fan, J. (2019). Integrated proteogenomic
+characterization of HBV-related hepatocellular carcinoma. *Cell, 179*(2),
+561-577.e22. https://doi.org/10.1016/j.cell.2019.08.052
+
 Umemura, A., He, F., Taniguchi, K., Nakagawa, H., Yamachika, S., Font-Burgada,
 J., Zhong, Z., Subramaniam, S., Raghunandan, S., Duran, A., Linares, J. F.,
 Reina-Campos, M., Umemura, S., Valasek, M. A., Seki, E., Yamaguchi, K., Koike,
-K., Itoh, Y., Diaz-Meco, M. T., Moscat, J., & Karin, M. (2016). p62, upregulated
-during preneoplasia, induces hepatocellular carcinogenesis by maintaining
-survival of stressed HCC-initiating cells. *Cancer Cell, 29*(6), 935-948.
+K., Itoh, Y., Diaz-Meco, M. T., ... Karin, M. (2016). p62, upregulated during
+preneoplasia, induces hepatocellular carcinogenesis by maintaining survival of
+stressed HCC-initiating cells. *Cancer Cell, 29*(6), 935-948.
 https://doi.org/10.1016/j.ccell.2016.04.006
 
 Zhang, C., Huang, C., Xia, H., Xu, H., Tang, Q., & Bi, F. (2022). Autophagic

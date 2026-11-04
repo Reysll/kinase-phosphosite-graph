@@ -131,8 +131,7 @@ site sets' margins. Source:
 `thesis/analysis/out/test3_candidates_shortlist.csv`.
 
 All-sites margins were computed against **five** null draws and are therefore
-upper bounds; see Section 5.14.4. [TODO: 20-null all-sites run. Regenerate this
-table from the command in Appendix A.6 when the sweep finishes.]
+upper bounds; see Section 5.14.4.
 
 | Kinase | Healthy | Cancer | Shift | Null max | Excess | Direction | Ph det | KSEA | KSEA p | Rokai | Rokai FDR | All 3 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -370,8 +369,8 @@ Every result in this thesis was produced on one Windows 10 workstation with
 15.9 GiB of physical memory. No high-performance computing cluster was used
 for any reported result. Cluster submission scripts exist in
 `scripts/cluster/` and were written for an earlier plan; the runs they produced
-were incomplete, timed out, and are excluded. [TODO: if any final run is moved
-to the cluster, record its allocation and wall clock here and in Appendix A.]
+were incomplete, timed out, and are excluded. No cluster run is reported as a
+result anywhere in this thesis.
 
 ## E.2 Measured Runtimes
 

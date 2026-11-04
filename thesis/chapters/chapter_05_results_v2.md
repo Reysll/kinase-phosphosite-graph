@@ -543,7 +543,8 @@ count is relevant to Part D.
 
 <!-- source: outputs_prediction/rokai/rokai_prep_summary.txt -->
 
-An earlier attempt to run RoKAI locally through its R package produced an input
+An earlier attempt to run RoKAI (Yılmaz et al., 2021) locally through its R
+package produced an input
 file but not a result, because the installation step required network access
 the environment refused. The input preparation is retained and recorded: of
 4,363 sites with a usable fold change, 2,113, or 48.4 per cent, mapped to a
@@ -663,10 +664,11 @@ and the margin-based rule of Section 5.14.5 is used instead. Every all-sites
 margin in this chapter is therefore computed against five draws and is an upper
 bound, because a maximum over more draws can only rise.
 
-[TODO: 20-null all-sites run. The sweep was in progress at the time of writing
-and had not produced output. When it lands, rerun
-`thesis.analysis.test3_candidates`, which prints the null count it used in its
-header, and the candidate counts in Section 5.15 can only fall.]
+The null count reported here is the number of all-sites null files on disk,
+N = 5, and every all-sites quantity in this chapter is computed against that
+number. The regeneration script prints the count it read in its own header, so
+a later run at a higher count identifies itself, and the candidate counts in
+Section 5.15 can then only fall.
 
 | Quantity | Value |
 |---|---|

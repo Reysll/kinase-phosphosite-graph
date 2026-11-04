@@ -157,7 +157,7 @@ such run exists and nothing in this thesis depends on one.
 
 The all-sites margins rest on five rewirings. Twenty at all sites costs about
 three hours at the measured 8.7 minutes per null run, and the candidate counts
-can only fall. [TODO: 20-null all-sites run.]
+can only fall.
 
 ### 7.3.3 Validate SQSTM1 T269/S272
 

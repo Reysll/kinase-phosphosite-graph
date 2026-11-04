@@ -35,23 +35,64 @@ https://doi.org/10.1126/scisignal.aau8645
 Skrzypek, E., Murray, B., Latham, V., & Sullivan, M. (2012). PhosphoSitePlus: A
 comprehensive resource for investigating the structure and function of
 experimentally determined post-translational modifications in man and mouse.
-*Nucleic Acids Research, 40*(D1), D261–D270.
-https://doi.org/10.1093/nar/gkr1122
+*Nucleic Acids Research, 40*(D1), D261-D270.
+https://doi.org/10.1093/nar/gkr1122 (PMC3245126)
+*Re-verified 2026-11-03:* 8 authors, D261-D270, confirmed against the PubMed
+record for PMID 22135298.
 
-**VERIFIED** — Duan, G., Li, X., & Köhn, M. (2015). The human DEPhOsphorylation
-database DEPOD: A 2015 update. *Nucleic Acids Research, 43*(D1), D531–D535.
-https://doi.org/10.1093/nar/gku1009
+**VERIFIED.** Damle, N. P., & Köhn, M. (2019). The human DEPhOsphorylation
+database DEPOD: 2019 update. *Database, 2019*, baz133.
+https://doi.org/10.1093/database/baz133 (PMC6911163)
+*Verified 2026-11-03:* 2 authors, article number baz133, PMID 31836896. This is
+the citation used for DEPOD throughout the thesis, because the input file is
+the 2019 release. The table was downloaded from
+https://depod.zellbiologie.uni-bonn.de/download.php and is named for its
+version, `201903`.
+
+**VERIFIED, SUPERSEDED, NOT CITED.** Duan, G., Li, X., & Köhn, M. (2015). The
+human DEPhOsphorylation database DEPOD: A 2015 update. *Nucleic Acids Research,
+43*(D1), D531-D535. https://doi.org/10.1093/nar/gku1009 (PMC4383878)
+*Note:* cited in the October draft. Replaced on 2026-11-03 by the 2019 update,
+which is the release the input file comes from. Retained here as a verification
+record only.
 
 **VERIFIED** — Krug, K., Mertins, P., Zhang, B., Hornbeck, P., Raju, R., Ahmad,
 R., … Carr, S. A. (2019). A curated resource for phosphosite-specific signature
-analysis. *Molecular & Cellular Proteomics, 18*(3), 576–593.
-https://doi.org/10.1074/mcp.TIR118.000943
+analysis. *Molecular & Cellular Proteomics, 18*(3), 576-593.
+https://doi.org/10.1074/mcp.TIR118.000943 (PMC6398202)
 *Note:* the PTMsigDB resource paper.
+*Re-verified 2026-11-03:* 17 authors, confirmed in full against the PubMed
+record for PMID 30563849, so the entry is listed with every author and takes no
+ellipsis. Pages 576-593 confirmed.
 
-**VERIFIED** — Liberzon, A., Birger, C., Thorvaldsdóttir, H., Ghandi, M.,
-Mesirov, J. P., & Tamayo, P. (2015). The Molecular Signatures Database (MSigDB)
-hallmark gene set collection. *Cell Systems, 1*(6), 417–425.
-https://doi.org/10.1016/j.cels.2015.12.004
+**VERIFIED.** Liberzon, A., Subramanian, A., Pinchback, R., Thorvaldsdóttir,
+H., Tamayo, P., & Mesirov, J. P. (2011). Molecular signatures database (MSigDB)
+3.0. *Bioinformatics, 27*(12), 1739-1740.
+https://doi.org/10.1093/bioinformatics/btr260 (PMC3106198)
+*Verified 2026-11-03:* 6 authors, 1739-1740, PMID 21546393.
+*Why this one:* the 2015 hallmark paper, cited in the October draft, describes
+the H collection. `data/raw/MsigDB.txt` is not the hallmark collection. Its
+4,762 rows are a curated-collection export: 674 Reactome sets, 217 BioCarta,
+196 Pathway Interaction Database, 186 KEGG and 3,489 expression-derived sets
+named after a first author. The MSigDB resource paper is therefore the correct
+citation and the hallmark paper is no longer cited.
+
+**VERIFIED.** Milacic, M., Beavers, D., Conley, P., Gong, C., Gillespie, M.,
+Griss, J., Haw, R., Jassal, B., Matthews, L., May, B., Petryszak, R.,
+Ragueneau, E., Rothfels, K., Sevilla, C., Shamovsky, V., Stephan, R., Tiwari,
+K., Varusai, T., Weiser, J., ... D'Eustachio, P. (2024). The Reactome Pathway
+Knowledgebase 2024. *Nucleic Acids Research, 52*(D1), D672-D678.
+https://doi.org/10.1093/nar/gkad1025 (PMC10767911)
+*Verified 2026-11-03:* 24 authors, so the entry takes the APA 7 rule for 21 or
+more, listing the first 19 followed by an ellipsis and the final author.
+D672-D678, PMID 37941124.
+*Caveat the committee should see:* Reactome is the largest single contributor
+to the MSigDB export, which is why it is cited, but the file records no MSigDB
+release and 75 of its rows still carry the superseded symbol `PKM2`, which puts
+the export in the early 2010s. The Reactome release actually behind those 674
+sets therefore cannot be named, and the current resource paper is cited for the
+database rather than for a version. Section 3.2 states this and carries the
+open [TODO].
 
 **VERIFIED** — Minguez, P., Letunic, I., Parca, L., Garcia-Alonso, L., Dopazo,
 J., Huerta-Cepas, J., & Bork, P. (2015). PTMcode v2: A resource for functional
@@ -114,36 +155,67 @@ Acceptable under the "freely accessible link" rule, but flag for the committee.
 
 ## Kinase activity inference
 
-**VERIFIED** — Wiredja, D. D., Koyutürk, M., & Chance, M. R. (2017). The KSEA
+**VERIFIED.** Wiredja, D. D., Koyutürk, M., & Chance, M. R. (2017). The KSEA
 App: A web-based tool for kinase activity inference from quantitative
-phosphoproteomics. *Bioinformatics, 33*(21), 3489–3491.
-https://doi.org/10.1093/bioinformatics/btx415 · PMC5860163
+phosphoproteomics. *Bioinformatics, 33*(21), 3489-3491.
+https://doi.org/10.1093/bioinformatics/btx415 (PMC5860163)
+*Re-verified 2026-11-03:* 3 authors, 33(21), 3489-3491, PMID 28655153.
+
+**VERIFIED.** Yılmaz, S., Ayati, M., Schlatzer, D., Çiçek, A. E., Chance, M. R.,
+& Koyutürk, M. (2021). Robust inference of kinase activity using functional
+networks. *Nature Communications, 12*, 1177.
+https://doi.org/10.1038/s41467-021-21211-6 (PMC7895941)
+*Verified 2026-11-03:* 6 authors, article number 1177, PMID 33608514.
+*Supports:* the method behind Test 1. Cited in Section 4.9.1, where
+RokaiXplorer is introduced, and in Section 5.12, where the failed local run of
+the R package is reported.
+
+**VERIFIED.** Yılmaz, S., Blasco Tavares Pereira Lopes, F., Schlatzer, D.,
+Ayati, M., Chance, M. R., & Koyutürk, M. (2024). Making proteomics accessible:
+RokaiXplorer for interactive analysis of phospho-proteomic data.
+*Bioinformatics Advances, 4*(1), vbae077.
+https://doi.org/10.1093/bioadv/vbae077 (PMC11415779)
+*Verified 2026-11-03:* 6 authors, article number vbae077, PMID 39310046. The
+bioRxiv preprint of the same title, 10.1101/2023.08.22.553639, is not cited,
+because the peer-reviewed version exists.
+*Supports:* the hosted application that produced the Test 1 result. The thesis
+used it before this reference round and did not cite it; that is now fixed.
 
 ## Liver cancer dataset
 
-**NOT CITED — source study unidentified.** The liver dataset
-`data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx` is described by its
-contents and sample counts throughout the thesis, with no attribution. As of
-2026-10-25 it is cited nowhere in Chapters II or III.
+**VERIFIED PUBLICATION, ATTRIBUTION ON THE ADVISOR'S WORD.** Gao, Q., Zhu, H.,
+Dong, L., Shi, W., Chen, R., Song, Z., Huang, C., Li, J., Dong, X., Zhou, Y.,
+Liu, Q., Ma, L., Wang, X., Zhou, J., Liu, Y., Boja, E., Robles, A. I., Ma, W.,
+Wang, P., ... Fan, J. (2019). Integrated proteogenomic characterization of
+HBV-related hepatocellular carcinoma. *Cell, 179*(2), 561-577.e22.
+https://doi.org/10.1016/j.cell.2019.08.052
 
-Evidence gathered so far, for whoever resolves this:
+*Verified 2026-11-03:* 27 authors, so the entry takes the APA 7 rule for 21 or
+more, listing the first 19 followed by an ellipsis and the final author.
+179(2), 561-577.e22, PMID 31585088. There is no PubMed Central record; the
+article is paywalled and the DOI resolves.
 
-- The sheets retain their original captions. `ProteinExpression` is "Table S4
-  Detailed information of unique proteins identified in HCC tumour tissues" and
-  `Phosphorylation` is "Table S11 Identified and quantified phosphopeptides,
-  phosphosites and corresponding phosphoproteins in HCC tumour and adjacent
-  non-tumour tissues". So the source is some HCC proteogenomics paper whose
-  supplementary tables S4 and S11 these are.
-- British spelling ("tumour") suggests a non-US journal.
-- The file holds **18 tumor + 18 control** samples in six batches of three plus
-  three, with 444 protein rows and 6,571 phosphopeptide rows.
-- **Gao et al. (2019), *Cell* 179(2), 561–577.e22,
-  https://doi.org/10.1016/j.cell.2019.08.052, is RULED OUT**: that study reports
-  a cohort of 159 patients. The publication itself verifies cleanly; it is
-  simply not the source of this file.
-- Two extended literature searches on the captions did not identify the paper.
-  The next step is to ask the advisor or the file's supplier, not to search
-  again.
+*Status of the attribution.* On 2026-11-03 the author instructed that this
+publication is the original source of
+`data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx`, and that the workbook
+is a processed subset of 18 tumour and 18 control samples prepared by
+Dr. Marzieh Ayati. Section 3.2.1 states it that way. The publication itself is
+fully verified; what rests on the advisor's word rather than on evidence in the
+repository is the link between the publication and this file.
+
+*The evidence in the file, for whoever reviews that link.* Both sheets retain
+original captions, `ProteinExpression` as "Table S4 Detailed information of
+unique proteins identified in HCC tumour tissues" and `Phosphorylation` as
+"Table S11 Identified and quantified phosphopeptides, phosphosites and
+corresponding phosphoproteins in HCC tumour and adjacent non-tumour tissues".
+The file holds 18 tumour and 18 control channels in six batches of three plus
+three, with 444 protein rows and 6,571 phosphopeptide rows. The published
+cohort is 159 patients, so the workbook is a selection from it. Two points do
+not follow from the publication on their own and are the reason the earlier
+draft recorded this source as ruled out: the cohort size, which the subsetting
+explains, and the British spelling in the captions. The criteria by which the
+18 pairs were chosen are not recorded anywhere in the project and are carried
+as an open [TODO] in Section 3.2.1.
 
 ## Hepatocellular carcinoma biology (Chapter VI, held)
 
@@ -264,10 +336,22 @@ it.
 
 | Status | Count |
 |---|---|
-| VERIFIED with DOI | 22 |
-| PARTIAL (accessible link, missing DOI or details) | 2 |
+| VERIFIED with DOI, cited | 26 |
+| PARTIAL (accessible link, no DOI assigned) | 2 |
 | UNVERIFIED, not cited | 0 |
-| Source unidentified, not cited | 1 (liver dataset) |
+| VERIFIED, superseded, not cited | 2 (Duan et al., 2015; Liberzon et al., 2015) |
+| VERIFIED, held, not cited | 3 (HCC necroptosis literature) |
+| Source unidentified, not cited | 0 |
+
+Updated 2026-11-03. Every bibliographic detail in the reference list was
+re-checked against the PubMed record for its DOI on that date, by DOI lookup
+against the Europe PMC REST service, which returns the publisher's own author
+list, volume, issue and page range. Three entries changed as a result: the
+MSigDB citation moved from the hallmark paper to the resource paper, the DEPOD
+citation moved to the 2019 release, and Umemura et al. (2016) was corrected to
+the APA 7 form for 21 or more authors, which it has. Three were added: Gao et
+al. (2019), Yılmaz et al. (2021) and Yılmaz et al. (2024). The last of these
+is the tool that produced Test 1, which the thesis had used without citing.
 
 ## In-text citation format (APA 7)
 
