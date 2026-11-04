@@ -167,8 +167,8 @@ networks. *Nature Communications, 12*, 1177.
 https://doi.org/10.1038/s41467-021-21211-6 (PMC7895941)
 *Verified 2026-11-03:* 6 authors, article number 1177, PMID 33608514.
 *Supports:* the method behind Test 1. Cited in Section 4.9.1, where
-RokaiXplorer is introduced, and in Section 5.12, where the failed local run of
-the R package is reported.
+RokaiXplorer is introduced as the application built on it, and in Section 5.12,
+where the Test 1 result is reported.
 
 **VERIFIED.** Yılmaz, S., Blasco Tavares Pereira Lopes, F., Schlatzer, D.,
 Ayati, M., Chance, M. R., & Koyutürk, M. (2024). Making proteomics accessible:
@@ -178,8 +178,9 @@ https://doi.org/10.1093/bioadv/vbae077 (PMC11415779)
 *Verified 2026-11-03:* 6 authors, article number vbae077, PMID 39310046. The
 bioRxiv preprint of the same title, 10.1101/2023.08.22.553639, is not cited,
 because the peer-reviewed version exists.
-*Supports:* the hosted application that produced the Test 1 result. The thesis
-used it before this reference round and did not cite it; that is now fixed.
+*Supports:* the application that produced the Test 1 result, version 1.0.0
+run locally under R 4.6.2. The thesis used it before this reference round and
+did not cite it; that is now fixed.
 
 ## Liver cancer dataset
 

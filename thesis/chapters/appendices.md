@@ -22,12 +22,22 @@ Tables, figures and code listings in these appendices are set at 10 point.
 | platform | Windows 10 build 19045, single workstation |
 | physical memory | 15.9 GiB |
 | repository HEAD at the time of writing | `3326851` |
+| R, used only by Test 1 | R 4.6.2, per-user install, not on `PATH` |
 
 <!-- source: measured 2026-11-03 via sys.version and platform.platform() -->
 
 Every command below is run from the repository root with that interpreter. The
 bare `python` on this machine is a different installation and lacks the
 dependencies.
+
+Test 1 is the one result not produced by that interpreter. RokaiXplorer v1.0.0
+was cloned from its public repository, its dependencies installed by the
+`install_dependencies.R` that it ships, and the application launched with
+`shiny::runApp` under R 4.6.2 on this same workstation, served on the local
+loopback address. It is therefore a local run and not a hosted one, which
+matters for reproducibility: the version is pinned to a checkout rather than
+to whatever a public deployment serves on a given day. Its two inputs and its
+settings are recorded in Section A.5 and Section 4.9.1.
 
 Two of the raw inputs, the STRING interaction table and the STRING aliases
 file, are excluded from version control because of their size, so a fresh
@@ -97,13 +107,13 @@ commits, recorded per file in
 
 | Result | Section | Command | Commit |
 |---|---|---|---|
-| Test 1 input preparation | 5.12 | `python -m scripts.rokai.prepare_rokai_input` | see `outputs_prediction/rokai/rokai_prep_summary.txt` |
-| Test 1 result | 5.12 | hosted RokaiXplorer application, settings in Section 4.9.1 | not scriptable |
+| Test 1 input preparation | 5.12 | `python -m src_prediction.runners.run_rokai_prep` | writes `scripts/rokai/data/mapping_report.txt` |
+| Test 1 result | 5.12 | RokaiXplorer v1.0.0, run as a local Shiny application, settings in Section 4.9.1 | not scriptable |
 | Test 2 filters | 5.13 | `python -m src_prediction.runners.run_kinase_filters` | |
 | Test 2 per-gene lookup | 5.16 | `python -m thesis.analysis.test2_lookup` | `6c922c7` |
 | Test 3, 150 sites, six runs | 5.14.2 | `powershell -File thesis/analysis/run_test3.ps1` | `ed995f1` |
 | Test 3, 20 nulls at 150 sites | 5.14.3 | `powershell -File thesis/analysis/run_test3_nulls.ps1 -Nulls 20` | `abd585e` |
-| Test 3, all sites | 5.14.4 | `powershell -File thesis/analysis/run_test3_allsites.ps1 -Nulls 5` | `a03f24b` |
+| Test 3, all sites | 5.14.4 | `powershell -File thesis/analysis/run_test3_allsites.ps1 -Nulls 20` | `a03f24b` |
 | Test 3 null analysis | 5.14.3 | `python -m thesis.analysis.test3_null_fdr` | `a74b46f` |
 | Test 3 selection rule and shortlist | 5.14.5 | `python -m thesis.analysis.test3_candidates` | `7033638`, `505f535` |
 | substrate overlap | 5.17 | `python -m thesis.analysis.test3_substrate_overlap` | `eec6aa3` |

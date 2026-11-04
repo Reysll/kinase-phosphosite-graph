@@ -3,11 +3,11 @@
 For Salvador, before draft submission. What remains open, what to verify
 personally, and the decisions that are mine rather than yours.
 
-**Document:** `thesis/build/thesis.pdf`, 140 pages, of which **120 are
+**Document:** `thesis/build/thesis.pdf`, 139 pages, of which **119 are
 numbered body pages**, 14 are roman front matter and 6 are unnumbered. Rebuilt
-2026-11-04 after the Test 3 null sweep finished. Formatting is checked rule by
-rule in `FORMAT_CHECK.md` against `UTRGV_FORMAT_GUIDE.md`: 29 rules, none
-failed, none unverifiable. The page count did not move.
+2026-11-04 after the Test 3 null sweep finished and after Test 1 was corrected
+to a local run. Formatting is checked rule by rule in `FORMAT_CHECK.md`
+against `UTRGV_FORMAT_GUIDE.md`: 29 rules, none failed, none unverifiable.
 
 ---
 
@@ -69,7 +69,45 @@ is done.
 
 ---
 
-## 3. What changed in the final draft fixes
+## 3. Test 1 was corrected to a local run
+
+The thesis had said the Test 1 result came from a hosted RokaiXplorer
+deployment and that an attempt to run it locally had been abandoned. Both were
+wrong. RokaiXplorer v1.0.0 was run **locally**, cloned from its public
+repository, its dependencies installed by the `install_dependencies.R` it
+ships, and launched with `shiny::runApp` under R 4.6.2 on this workstation,
+served on the loopback address. Its inputs were `phospho.csv` and
+`phospho_metadata.csv` with UniProt human as the reference proteome.
+
+Corrected in Section 4.9.1, which had also described RokaiXplorer as "the
+hosted interface to RoKAI" and now describes it as an interactive application
+for phosphoproteomic analysis built on RoKAI, in Section 5.12, in the Appendix
+A.5 run table, in `TEST_STATUS.md` and in `references.md`. The local run
+details are recorded in Appendix A.1 beside the Python environment, which is
+where someone reproducing the work would look. The advisor package needed no
+change: it carries RokaiXplorer's numbers but never described how it was run.
+
+**One sentence was kept rather than deleted, in the form you allowed.** There
+is a real record of a redone conversion, in `scripts/rokai/data/mapping_report.txt`:
+the first version mapped gene symbols through PhosphoSitePlus and reported
+48.4% site coverage, and because both liver sheets carry UniProt accessions
+directly, that step was dropped and coverage is essentially complete, 5,157
+distinct sites from 6,571 rows with three rejected for an unparseable site.
+Section 5.12 now says that and marks 48.4% as superseded. **The 48.4% figure
+was live in the thesis until this round**, which is the substantive part of
+this correction rather than the hosted-versus-local wording.
+
+**Two stale references were fixed in passing**, both in the Appendix A.5 run
+table, because this correction pointed straight at them. Test 1 input
+preparation was listed as `python -m scripts.rokai.prepare_rokai_input`, which
+does not exist; the script is `src_prediction.runners.run_rokai_prep`, and it
+writes `mapping_report.txt` rather than the `rokai_prep_summary.txt` the table
+cited, which is the superseded report. The all-sites Test 3 row still read
+`-Nulls 5` and now reads `-Nulls 20`.
+
+---
+
+## 4. What changed in the final draft fixes
 
 **White space.** Every page of Chapters I to VII was measured. Four exceed one
 third blank and all four are chapter ends, which you said is fine. Three
@@ -103,12 +141,14 @@ too; the paragraph states both outcomes in its own words immediately after.
 
 ---
 
-## 4. The page count
+## 5. The page count
 
-**120 numbered pages**, up one from 119 because of the table pagination rules.
+**119 numbered pages.** The table pagination rules had taken it to 120;
+correcting Test 1 returned the page, because the account of the input
+conversion is shorter than the account of an abandoned run that it replaced.
 Accepted per your instruction; no content was cut.
 
-## 5. Claims to verify personally
+## 6. Claims to verify personally
 
 **The dataset attribution rests on your word, not on evidence in the
 repository.** Gao et al. (2019) verifies cleanly as a publication: 27 authors,
@@ -162,7 +202,7 @@ and 7.3.1, explicitly as a run that does not exist.
 
 ---
 
-## 6. Decisions I made that are yours to overrule
+## 7. Decisions I made that are yours to overrule
 
 **The MSigDB sentence is not the one you supplied.** Section 1 above gives the
 reason: the file is not the Reactome canonical pathway collection. This is the
@@ -207,7 +247,7 @@ departs from the design Dr. Ayati specified.
 
 ---
 
-## 7. What is in the repository that is not in the thesis
+## 8. What is in the repository that is not in the thesis
 
 - The eight retracted claims, listed in Section 7.1.2 and in `thesis/STATE.md`.
 - The hepatocellular carcinoma necroptosis references, three entries, not

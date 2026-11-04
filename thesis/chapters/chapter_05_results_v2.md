@@ -411,8 +411,8 @@ comparison can be repeated if the node2vec instability is ever diagnosed.
 
 <!-- source: scripts/rokai/data/rokaixplorer_kinases.csv.csv, rokaixplorer_targets.csv.csv -->
 
-RokaiXplorer was run on the liver phosphoproteomics with UniProt human
-identifiers, PhosphoSitePlus and Signor annotations, kinase-substrate, protein
+RokaiXplorer was run locally on the liver phosphoproteomics with UniProt
+human as the reference proteome, PhosphoSitePlus and Signor annotations, kinase-substrate, protein
 interaction, structural distance and co-evolution network components, a minimum
 of three substrates, false discovery control on with a cutoff of 0.1 and
 phosphorylation data only.
@@ -429,16 +429,16 @@ The most strongly down-regulated kinase is PRKACA, activity -0.430 at a z of
 activity +0.597 at a z of 4.764 over 3 substrates. That asymmetry in substrate
 count is relevant to Part D.
 
-<!-- source: outputs_prediction/rokai/rokai_prep_summary.txt -->
+<!-- source: scripts/rokai/data/mapping_report.txt -->
 
-An earlier attempt to run RoKAI (Yılmaz et al., 2021) locally through its R
-package produced an input
-file but not a result, because the installation step required network access
-the environment refused. The input preparation is retained and recorded: of
-4,363 sites with a usable fold change, 2,113, or 48.4%, mapped to a
-UniProt accession through PhosphoSitePlus, and the unmapped remainder is listed
-in its own file. The result reported above comes from the hosted RokaiXplorer
-application rather than from that local path.
+The input conversion was redone before this run. Its first version mapped gene
+symbols onto UniProt accessions through PhosphoSitePlus and reported site
+coverage of 48.4%, but both liver sheets carry accessions directly, so that
+mapping step was removed and coverage is essentially complete. Of 6,571
+phosphopeptide rows none lack an accession and three carry no parseable site,
+giving 8,149 site rows and 5,157 distinct sites once duplicate measurements
+are averaged. The 48.4% figure belongs to the superseded conversion and is not
+used anywhere in this thesis.
 
 ## 5.13 Test 2: Presence in the Liver Data
 

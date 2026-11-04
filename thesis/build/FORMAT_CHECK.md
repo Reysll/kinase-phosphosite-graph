@@ -1,13 +1,13 @@
 # Format check
 
 `thesis/build/thesis.pdf`, rebuilt 2026-11-04 after the Test 3 null-sweep
-update, from
+update and the correction of Test 1 to a local run, from
 `thesis/build/thesis.docx` by `thesis/build/build_docx.py` and converted with
 Microsoft Word through `docx2pdf`.
 
-**140 pages:** 6 unnumbered front-matter pages, 14 numbered in lower-case roman
-(iii to xvi, of which 4 are blanks that print nothing), and **120 arabic
-(1 to 120)**. Two of the arabic pages are landscape.
+**139 pages:** 6 unnumbered front-matter pages, 14 numbered in lower-case roman
+(iii to xvi, of which 4 are blanks that print nothing), and **119 arabic
+(1 to 119)**. Two of the arabic pages are landscape.
 
 The rules are those recorded in `thesis/build/UTRGV_FORMAT_GUIDE.md`. Every
 rule below was checked against the rendered PDF or against the document XML,
@@ -34,7 +34,7 @@ settled by rerunning the check rather than by reading the file again.
 | 14 | No number on blank pages | **PASS** | 7 blank pages, at PDF pages 2, 4, 6, 8, 10, 18 and 20. None carries a footer |
 | 15 | Roman numerals from the abstract at iii | **PASS** | section 1 declares lowerRoman starting at 3; the abstract renders as iii |
 | 16 | Arabic from Chapter I at 1 | **PASS** | section 10 declares decimal starting at 1; Chapter I renders as page 1 on PDF page 21 |
-| 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 8, 20, 37, 56, 81 and 92; references 99, appendices 104, vita 120 |
+| 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 8, 20, 37, 56, 81 and 92; references 99, appendices 104, vita 119 |
 | 18 | Abstract is one page, under 350 words | **PASS** | 235 words of body plus a keyword line, all on page iii, followed by a blank |
 | 19 | Equations converted from LaTeX | **PASS** | 5 distinct display equations, 6 placements, rendered to 300 dpi images and embedded. See note C |
 | 20 | Code listings in tables at 10 pt | **PASS** | 5 listings, each a one-cell table, every run Times New Roman 10 pt with tab-stop indentation |
@@ -44,8 +44,8 @@ settled by rerunning the check rather than by reading the file again.
 | 24 | Blank pages as the guide lists | **PASS** | three after the title, committee and copyright pages, and one after each odd-length front-matter section. The contents runs 6 pages and therefore takes none |
 | 25 | Title page carries the major subject and the graduation date | **PASS** | "Major Subject: Computer Science" and "December 2026" |
 | 26 | One font throughout | **PASS** | same evidence as rule 2 |
-| 27 | The final page is headed VITA | **PASS** | arabic page 120 |
-| 28 | A table under 10 rows is held on one page; a longer one repeats its header | **PASS** | every row carries `cantSplit` and every header row `tblHeader`; tables under ten body rows additionally tie each row to the next. Every page that continues a table was checked and all of them open with the repeated header row: arabic 74, 106, 107, 110, 115 and 118. See note F |
+| 27 | The final page is headed VITA | **PASS** | arabic page 119 |
+| 28 | A table under 10 rows is held on one page; a longer one repeats its header | **PASS** | every row carries `cantSplit` and every header row `tblHeader`; tables under ten body rows additionally tie each row to the next. Every page that continues a table was checked and all of them open with the repeated header row: arabic 74, 106, 107, 109, 114 and 117. See note F |
 | 29 | No page left substantially blank | **PASS** | measured as the gap between the lowest content on the page and the bottom margin. Across the 98 pages of Chapters I to VII, three exceed one third, and all three are chapter ends. See note E |
 
 No rule failed and nothing is unverifiable.
@@ -55,7 +55,7 @@ No rule failed and nothing is unverifiable.
 **A. The two landscape pages.** The candidate shortlist of Appendix B has
 thirteen columns and needs about eight inches of width, which it does not have
 in portrait, so values were breaking across lines. It now runs over two
-landscape pages, arabic 109 and 110. Their page number sits in a text box
+landscape pages, arabic 108 and 109. Their page number sits in a text box
 against the right-hand edge with its text running bottom to top, measured at
 x = 745 pt on an 792 pt page and vertically centred, so that turning the sheet
 clockwise brings the number to the bottom centre, upright, where a portrait
@@ -83,9 +83,9 @@ resolve correctly to the in-text pages.
 **E. White space.** Every page of Chapters I to VII was measured as the gap
 between the lowest piece of content on it, text, image or table rule, and the
 bottom text margin. Three pages exceed one third, and all three are the last
-page of a chapter: arabic 7, 19 and 55, at 7.28, 5.36 and 4.59 inches. Arabic
-98, the end of Chapter VII, was 3.06 inches in the previous build and now
-falls under the threshold.
+page of a chapter: arabic 7, 19 and 55, at 7.28, 5.36 and 3.82 inches. Arabic
+98, the end of Chapter VII, was 3.06 inches in an earlier build and now falls
+under the threshold.
 
 This round introduced and then removed one such page. Lengthening the Test 3
 limitation in Chapter VI pushed the last two lines of the chapter onto a page
@@ -112,15 +112,19 @@ rows matches the first two words of a page's opening line against a list of
 known headers. In this build Word's text extraction places each header cell on
 its own line, so the two-word match fails and the helper reports no repeats
 rather than reporting a failure. Each of the seven continuation pages was
-therefore read directly: all open with their header row, and arabic 116 opens
+therefore read directly: all open with their header row, and arabic 115 opens
 with the caption of a new table rather than a continuation. The rule passes;
 the helper's matcher is what needs widening.
 
 ## Length
 
-**120 numbered pages**, unchanged from the previous build and accepted by the
-author for this draft. Recomputing Test 3 against the full twenty null draws
-changed wording and six numbers but no page boundary.
+**119 numbered pages.** Recomputing Test 3 against the full twenty null draws
+changed wording and six numbers but no page boundary. Correcting Test 1 to a
+local run then returned one page: Section 5.12's account of the input
+conversion is shorter than the account of an abandoned run that it replaced,
+and the saving falls inside the appendices, which is why every chapter still
+opens on the page it opened on before and only the vita and the two landscape
+pages move down by one.
 
 ## Rebuilding
 

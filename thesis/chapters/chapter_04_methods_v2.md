@@ -450,15 +450,19 @@ external tool, on the liver measurements alone and on the graphs.
 
 ### 4.9.1 Test 1: Kinase Activity by RokaiXplorer
 
-RokaiXplorer (Yılmaz et al., 2024) is the hosted interface to RoKAI, which
+RokaiXplorer (Yılmaz et al., 2024) is an interactive application for
+phosphoproteomic analysis built on RoKAI, which
 infers kinase activity by propagating site-level measurements over a functional
 network of substrate, interaction and co-evolution evidence before scoring each
 kinase, so that a kinase's estimate does not rest only on the sites annotated
 to it (Yılmaz et al., 2021).
 
 RokaiXplorer is run on the liver phosphoproteomics to infer kinase activity
-independently of the graph. Settings are recorded with the result: UniProt
-human, PhosphoSitePlus and Signor as annotation sources, kinase-substrate,
+independently of the graph. Version 1.0.0 is run locally, as a Shiny
+application under R 4.6.2 on the same workstation as every other result in
+this thesis, and takes the prepared per-sample intensity file and its sample
+metadata as its two inputs. Settings are recorded with the result: UniProt
+human as the reference proteome, PhosphoSitePlus and Signor as annotation sources, kinase-substrate,
 protein interaction, structural distance and co-evolution as the network
 components, a minimum of three substrates, false discovery control on with a
 cutoff of 0.1, phosphorylation data only. The run returns a signed activity, a

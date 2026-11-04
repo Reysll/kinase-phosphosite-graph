@@ -12,20 +12,28 @@ decisions rather than a set of runs, and each is marked as one.
 | | Test 1, RokaiXplorer | Test 2, kinase filter | Test 3, rank shift |
 |---|---|---|---|
 | **what she asked for** | run RoKAI Explorer locally in R on the liver phospho data | filter for kinases expressed in the protein expression data, to avoid false positives | no cross validation; embed, train on concatenated embeddings, predict every phosphosite, compare healthy vs cancer with a KS test |
-| **status** | **run**, on the hosted RokaiXplorer application, phospho only. 96 kinases scored, 55 significant at the FDR cutoff of 0.1 | both filters prepared, neither applied | **run at all 14,930 sites** with **20 nulls at both scales**. Spectral kept, concat dropped |
+| **status** | **run**, locally in R, phospho only. 96 kinases scored, 55 significant at the FDR cutoff of 0.1 | both filters prepared, neither applied | **run at all 14,930 sites** with **20 nulls at both scales**. Spectral kept, concat dropped |
 | **headline** | 47 of the 55 are down in cancer and 8 are up. CDKL5 carries the largest activity estimate of any kinase scored | the filter as written keeps 2 of 435 kinases; the alternative keeps 108 | 62 candidates clear the null maximum by 20 ranks or more in both site sets; **7 of them agree with both other tests** |
 | **what exists** | `scripts/rokai/data/rokaixplorer_kinases.csv.csv` and `rokaixplorer_targets.csv`, 1,088 target rows | `outputs_prediction/kinase_filters/` with three CSVs and a report | `outputs_prediction/rank_shift/` and `rank_shift_allsites/`, and the 62-kinase shortlist as CSV and as `thesis/advisor_package/test3_candidates_shortlist.xlsx` |
-| **what remains open** | nothing to run. The local R route was abandoned for the hosted application and the phospho-and-protein combined mode is unavailable, because the two sheets cannot be sample-matched | **her decision**: which filter | nothing to run. The all-sites sweep finished at its full 20 draws and no candidate count moved |
+| **what remains open** | nothing to run. The phospho-and-protein combined mode is unavailable, because the two sheets cannot be sample-matched | **her decision**: which filter | nothing to run. The all-sites sweep finished at its full 20 draws and no candidate count moved |
 | **decision for Dr. Ayati** | none outstanding | protein-expressed or phospho-detected | whether 20 ranks is the margin she wants, and which of the 62 candidates to pursue |
 
 ---
 
 ## Test 1, RokaiXplorer: run
 
-Run on the hosted RokaiXplorer application rather than locally in R. The local
-route was abandoned: the R package's own input conversion produced a file it
-then rejected, and the sandbox will not execute an installer that fetches from
-the network. The hosted application takes the same inputs and was given them.
+Run locally, as she asked. RokaiXplorer v1.0.0 was cloned from its public
+repository, its dependencies installed by the `install_dependencies.R` it
+ships, and the Shiny application launched under R 4.6.2 on this workstation,
+served on the local loopback address. Its inputs were the prepared
+`phospho.csv` and `phospho_metadata.csv`, with UniProt human as the reference
+proteome.
+
+The input conversion was redone once before the run. The first version mapped
+gene symbols through PhosphoSitePlus and reported 48.4% coverage; the liver
+sheets carry UniProt accessions directly, so that step was dropped and
+coverage is essentially complete, 5,157 distinct sites from 6,571 rows with
+three rejected for an unparseable site. The 48.4% figure is superseded.
 
 **Settings.** UniProt human; PSP and Signor as the annotation sources; kinase
 substrate, protein interaction, structure distance and co-evolution as the
