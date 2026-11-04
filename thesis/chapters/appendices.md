@@ -464,9 +464,9 @@ Section 5.2.
 
 **Table F.3.** Median adjusted rank by substrate-count category under the
 generic network, the degree-preserving null and the real liver network.
-Reported in Section 5.3.
+Counts are LOO trials, not kinases. Reported in Section 5.3.
 
-| Category | n | Generic | Null | Liver FC |
+| Category | trials | Generic | Null | Liver FC |
 |---|---|---|---|---|
 | rich | 5,872 | 69.0 | **53.0** | **53.0** |
 | average | 824 | 209.0 | **212.0** | **212.0** |
