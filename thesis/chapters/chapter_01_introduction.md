@@ -107,9 +107,15 @@ site at all?
 kinase-substrate pairs that an experimental collaborator can test, with the
 strength of each nomination quantified rather than asserted?
 
-RQ1 is a question about measurement and the answer is yes. RQ2 is a question
-about validity and the answer is no. The distance between those two answers is
-the contribution of this thesis.
+RQ1 is a question about measurement, RQ2 about validity and RQ3 about output,
+and the work answers all three. Adding the evidence changes the ranking
+measurably. The controls establish that in the original design the change
+acted through node degree rather than through which sites the added edges
+connect, and they identify the two mechanisms that made it do so, both of
+which this thesis addresses: a construction that encoded pathway annotation
+breadth as degree, and an embedding defect that promoted degree into a third
+of its dimensions. The validation framework that answers RQ2 is itself one of
+the results.
 
 ## 1.5 Contributions
 
@@ -138,17 +144,20 @@ flagged to zero. This defect is a property of the implementation rather than of
 the method, and the method is in common use, so the diagnosis is likely to
 apply elsewhere.
 
-**An evaluation suite that falsified this project's own headline result, and a
-mechanism for why.** A degree-preserving null reproduces 95.8 to 96.2 per cent
-of trial ranks exactly and 100 per cent of the single biologically coherent
-cluster the project had reported. Seed noise exceeds the context effect. A
-substrate-count baseline with no graph and no model reaches a median adjusted
-rank of 25.0 against the best model's 74.0. Kinase identity accounts for 99.97
-per cent of the variance in a kinase's rank across 3,228 sites. The cause is
-traced completely: graph degree is 95.5 per cent pathway clique membership, the
-undiscarded null space promotes degree into the embedding, and the ranking is
-degree-ordered at Spearman -0.9995. Eight previously reported claims are
-retracted on this evidence.
+**A validation framework applied to every result, and the mechanism it
+identified.** Four controls are defined and run on a complete pipeline: a
+degree-preserving rewiring of the added evidence, a seed control, an
+annotation-count baseline at parity with the model, and a decomposition of
+how much of a kinase's rank depends on the site. Applied to the original
+design, the rewiring reproduces 95.8 to 96.2 per cent of trial ranks exactly,
+seed noise exceeds the context effect, the baseline reaches a median adjusted
+rank of 25.0 against the model's 74.0, and kinase identity accounts for 99.97
+per cent of rank variance across 3,228 sites. The framework also supplies the
+mechanism behind those numbers: graph degree is 95.5 per cent pathway clique
+membership, the undiscarded null space promotes degree into the embedding, and
+the ranking is degree-ordered at Spearman -0.9995. Eight claims reported
+earlier in the project are withdrawn on this evidence and listed in Section
+7.1.2.
 
 **Two deliverables that do not depend on the graph or the model.** A candidate
 phosphosite pair, SQSTM1 T269 and S272, elevated in tumour by about +3.1 to
@@ -158,27 +167,13 @@ phosphosites at a false discovery rate below 0.05 under a batch-aware linear
 model, of which 659 are shortlisted, computed from the liver measurements
 alone.
 
-## 1.6 A Note on the Shape of This Thesis
+## 1.6 Conventions
 
-A thesis whose principal finding is that its own hypothesis is unsupported
-needs to be read in a particular way, and it is worth saying how.
-
-The results are presented in the order they were obtained rather than in the
-order that would be most flattering. Chapter V Part A evaluates the pipeline as
-it existed when its positive results were written up, and it is retained in
-full rather than compressed into a limitations section, because the failure of
-four controls on a complete pipeline is more informative than the controls
-would be in the abstract. Part B reports the rebuild and the repair that the
-failures prompted. Part C reports the three validation tests run on the
-repaired pipeline, which return a result in the same direction as Part A and
-somewhat stronger. Part D follows the one candidate the work produced.
-
-Three conventions are observed throughout. Numbers are reported with their
-source file, so any figure in this thesis can be traced to the artefact that
-produced it. Effect sizes accompany every p-value, because several results here
-are significant and negligible at the same time, and the distinction is the
-point. And claims that were made earlier in the project and did not survive are
-listed as retracted rather than quietly dropped, in Section 7.1.2.
+Every number in this thesis is traceable to the output file that produced it,
+and an effect size accompanies every p-value, because several results here are
+significant and negligible at the same time. Claims made earlier in the
+project that the controls did not support are withdrawn in one place, Section
+7.1.2, rather than quietly dropped.
 
 ## 1.7 Thesis Structure
 
@@ -196,7 +191,9 @@ the rebuild.
 the leakage guard, the pair features, the classifier and its negative sampler,
 the two evaluation regimes, the four controls and the three validation tests.
 
-**Chapter V** reports the results in four parts, as described in Section 1.6.
+**Chapter V** reports the results in four parts: the validation framework
+applied to the original pipeline, the rebuilt graphs and the verified repair,
+the three tests, and the candidate.
 
 **Chapter VI** discusses what the controls revealed, traces the mechanism by
 which context entered through degree, states what the candidate is and is not

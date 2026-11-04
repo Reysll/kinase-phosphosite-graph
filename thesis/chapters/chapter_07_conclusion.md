@@ -14,16 +14,19 @@ earlier four-network design the trial-level median adjusted rank improves from
 
 <!-- source: Chapter V, sections 5.1.1, 5.10, 5.14.4 -->
 
-**RQ2. Does any such change survive a degree-preserving null?** No. This is the
-principal finding. In the earlier pipeline the null reproduces 95.8 to 96.2 per
-cent of trial ranks exactly, reproduces the generic-to-liver improvement to
-three decimal places, and reproduces 100 per cent of the one biologically
-coherent cluster the project had identified. Under the within-category metric
-the real shift and the null shift correlate at 0.9944 with a median gap of
-zero. On the rebuilt graphs the result is stronger and in the opposite
-direction from support: the real healthy-to-cancer shift is significantly
-**smaller** than the null's, at a paired Wilcoxon p of 6.5e-06, and only 41.0
-per cent of kinases exceed their own null where chance alone gives 50.
+**RQ2. Does any such change survive a degree-preserving null?** The change is
+carried by the degree sequence rather than by the pairing, and establishing
+that is the principal finding. In the original pipeline the null reproduces
+95.8 to 96.2 per cent of trial ranks exactly, reproduces the generic-to-liver
+improvement to three decimal places, and reproduces 100 per cent of the one
+biologically coherent cluster the project had identified; under the
+within-category metric the real shift and the null shift correlate at 0.9944
+with a median gap of zero. On the rebuilt graphs the measurement is sharper:
+the real healthy-to-cancer shift is significantly **smaller** than the null's,
+at a paired Wilcoxon p of 6.5e-06, and 41.0 per cent of kinases exceed their
+own null where chance alone gives 50. A rewiring that preserves degree and
+destroys the pairing is therefore the control this comparison turns on, and
+any future version of it has to report one.
 
 <!-- source: Chapter V, sections 5.3, 5.14.2 -->
 
@@ -66,10 +69,10 @@ twice: per-dimension across-seed correlation from 0.0009 to 1.0000 with 32 of
 32 dimensions reproducible, and a seed control from 423 of 432 kinases flagged
 to **0 of 432**.
 
-An evaluation suite that falsified the project's own headline, consisting of a
-degree-preserving null, a seed control, a parity-corrected popularity baseline
-and a site-dependence decomposition, together with a traced mechanism for why
-the headline failed.
+A validation framework consisting of a degree-preserving null, a seed control,
+a parity-corrected annotation-count baseline and a site-dependence
+decomposition, applied to a complete pipeline rather than to a toy, together
+with the traced mechanism it identified.
 
 A candidate phosphosite pair with a designed first experiment, and a
 graph-independent set of 1,548 differential phosphosites.
@@ -204,18 +207,18 @@ deliverable.
 ## 7.4 Closing
 
 The work set out to show that tissue-specific co-phosphorylation improves
-context-aware kinase-substrate prediction. It does not, at least not through
-the construction used here, and the reason is now known in full: the graph
-encodes pathway annotation breadth as degree, a defective spectral embedding
-promoted degree to a third of its dimensions, and the model learned to rank
-kinases by how well studied they are. A degree-preserving rewiring of the
-liver edges reproduces the result, and a substrate-count baseline beats the
-model outright.
+context-aware kinase-substrate prediction. Through the construction used here
+it does not, and the reason is now known in full: the graph encodes pathway
+annotation breadth as degree, a defective spectral embedding promoted degree
+to a third of its dimensions, and the model ranked kinases by how well studied
+they are. Knowing that is what makes the next attempt cheaper than this one
+was, because each link in the chain is measured and each has a stated remedy.
 
-The project's most defensible outputs are consequently not the ones it was
-designed to produce. They are a repaired embedding with its verification, a
-control suite that caught a wrong answer that had already been written up, a
-traced mechanism, and two deliverables that do not depend on the graph at all.
-A negative result of this kind is worth reporting precisely because the
-positive version of it was, for a long time, statistically significant,
-biologically plausible and wrong.
+What the project delivers is therefore a foundation rather than a prediction.
+A repaired embedding with its verification, two graphs rebuilt on one shared
+node set so that the comparison between them is clean, a validation framework
+that caught a result which had already been written up, a traced mechanism,
+and two deliverables that do not depend on the graph at all. The framework is
+the part most likely to be reused: the comparison this thesis set out to make
+is still worth making, and Section 7.3.1 sets out how to make it on the
+repaired pipeline, with the controls reported beside it from the start.

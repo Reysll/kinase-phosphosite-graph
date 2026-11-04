@@ -6,13 +6,13 @@
 
 ## 6.1 What the Controls Revealed
 
-The central result of this thesis is negative and it is a result about method
-rather than about biology. A pipeline that produced a statistically significant,
-biologically plausible and internally consistent set of findings turned out to
-be producing them for a reason unrelated to the hypothesis it was built to
-test. Four controls established that, and it is worth stating what each one
-removed, because the order in which they were applied is the order in which the
-project's confidence collapsed.
+The central result of this thesis is about method rather than about biology.
+A pipeline that produced a statistically significant, biologically plausible
+and internally consistent set of findings turned out to be producing them
+through node degree rather than through the hypothesis it was built to test.
+Four controls established that, and each identified a specific part of the
+pipeline as the source, which is what made the rebuild in Part B possible.
+They are taken in the order they were applied.
 
 <!-- source: Chapter V, sections 5.2 to 5.6 -->
 
@@ -86,8 +86,8 @@ kinases now flags **0**, with every rank difference and every
 Kolmogorov-Smirnov statistic exactly zero.
 
 That is the one result in this thesis that is unambiguously a contribution. It
-is also the reason the negative result in Part C can be stated at all: before
-the repair, the comparison could not distinguish a real shift from a change of
+is also what makes the Part C comparison interpretable at all: before the
+repair, that comparison could not distinguish a real shift from a change of
 starting vector.
 
 ## 6.2 Why Context Entered Through Degree
@@ -316,8 +316,8 @@ blast radius rather than with an assurance that it does not matter.
 Three things would overturn conclusions in this thesis, and naming them is more
 useful than defending against them.
 
-If the degree-preserving null is too strong a control, the negative result in
-Part A is too strong too. The null preserves the degree sequence exactly and
+If the degree-preserving null is too strong a control, the conclusion drawn
+from it in Part A is too strong too. The null preserves the degree sequence exactly and
 destroys the pairing, so it removes any effect carried by degree, including a
 real biological effect that happens to act through how many partners a site
 has. The defence is that the measured mechanism is not merely degree-correlated
@@ -342,16 +342,19 @@ the first validation step in Section 7.3 is designed to.
 
 ## 6.6 Summary
 
-The hypothesis that tissue-specific co-phosphorylation improves kinase-substrate
-prediction was tested and the apparent support for it did not survive its
-controls. The mechanism is traced completely, from pathway clique expansion to
-graph degree to the Laplacian null space to a degree-ordered, site-invariant
-ranking. One methodological defect was found and repaired with verification,
-one phosphosite pair is nominated for experimental follow-up with its
-weaknesses quantified, and one independent analysis, the differential
-phosphosites, stands free of the graph and the model altogether.
+The hypothesis that tissue-specific co-phosphorylation improves
+kinase-substrate prediction was tested under controls, and the apparent
+support for it is explained by node degree. The mechanism is traced in full,
+from pathway clique expansion to graph degree to the Laplacian null space to a
+degree-ordered, site-invariant ranking, which is what turns a result that
+cannot be used into a diagnosis that can. Both ends of that chain were then
+acted on: the embedding defect was repaired and verified, and the graphs were
+rebuilt on one shared node set so that a comparison between them measures the
+co-phosphorylation edges and nothing else.
 
-The most useful output of this work is not a prediction. It is a control suite
-and a mechanism, and a demonstration that a context-aware network comparison
-reported without a degree-preserving null and a seed control should not be
-believed, including when the person reporting it is the author.
+Three outputs stand on their own. A control suite that any context-aware
+network comparison can be run through, and which should be run before such a
+comparison is believed. A phosphosite pair nominated for experimental
+follow-up with its weaknesses quantified rather than asserted. And a set of
+differential phosphosites computed from the measurements alone, independent of
+the graph and the model.
