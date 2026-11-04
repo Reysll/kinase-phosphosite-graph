@@ -42,11 +42,11 @@ import re
 from pathlib import Path
 
 from docx import Document
-from docx.enum.section import WD_SECTION
+from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Pt, RGBColor
 
 ROOT = Path(".")
@@ -251,9 +251,11 @@ def _field(p, instr):
     p._element.append(fld)
 
 
-def _set_margins(section, *, top=1.0):
-    section.page_width = Inches(8.5)
-    section.page_height = Inches(11)
+def _set_margins(section, *, top=1.0, landscape=False):
+    long_side, short_side = Inches(11), Inches(8.5)
+    section.page_width = long_side if landscape else short_side
+    section.page_height = short_side if landscape else long_side
+    section.orientation = WD_ORIENT.LANDSCAPE if landscape else WD_ORIENT.PORTRAIT
     section.top_margin = Inches(top)
     section.bottom_margin = Inches(1)
     section.left_margin = Inches(1)
@@ -262,7 +264,79 @@ def _set_margins(section, *, top=1.0):
     section.header_distance = Inches(0.5)
 
 
-def _page_numbering(section, fmt=None, start=None, show=True):
+# A page number on a landscape page has to sit where it would on a portrait
+# page once the sheet is turned, which means rotated and against the edge that
+# becomes the bottom. Word has no paragraph property for that, so the number
+# goes in a VML text box anchored to the page, with its text running
+# bottom-to-top. Turning the sheet clockwise brings the right-hand edge to the
+# bottom and the digits upright.
+_ROTATED_PAGE_NUMBER = """
+<w:p {nsdecls}>
+  <w:pPr>
+    <w:spacing w:before="0" w:after="0"/>
+    <w:jc w:val="left"/>
+  </w:pPr>
+  <w:r>
+    <w:pict>
+      <v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"
+                   path="m,l,21600r21600,l21600,xe">
+        <v:stroke joinstyle="miter"/>
+        <v:path gradientshapeok="t" o:connecttype="rect"/>
+      </v:shapetype>
+      <v:shape id="rotated_page_number" type="#_x0000_t202"
+               style="position:absolute;margin-left:{left}pt;margin-top:{top}pt;
+                      width:{w}pt;height:{h}pt;z-index:5;
+                      mso-position-horizontal-relative:page;
+                      mso-position-vertical-relative:page"
+               filled="f" stroked="f">
+        <v:textbox inset="0,0,0,0"
+                   style="layout-flow:vertical;mso-layout-flow-alt:bottom-to-top">
+          <w:txbxContent>
+            <w:p>
+              <w:pPr>
+                <w:spacing w:before="0" w:after="0" w:line="240"
+                           w:lineRule="auto"/>
+                <w:jc w:val="center"/>
+              </w:pPr>
+              <w:fldSimple w:instr="PAGE">
+                <w:r>
+                  <w:rPr>
+                    <w:rFonts w:ascii="{font}" w:hAnsi="{font}"/>
+                    <w:sz w:val="{half_pt}"/>
+                  </w:rPr>
+                  <w:t> </w:t>
+                </w:r>
+              </w:fldSimple>
+            </w:p>
+          </w:txbxContent>
+        </v:textbox>
+      </v:shape>
+    </w:pict>
+  </w:r>
+</w:p>
+"""
+
+
+def _rotated_footer_xml():
+    """The footer paragraph that carries a landscape page's rotated number."""
+    page_w, page_h = 11.0 * 72, 8.5 * 72
+    box_w, box_h = 24.0, 216.0
+    return _ROTATED_PAGE_NUMBER.format(
+        nsdecls=(
+            nsdecls("w")
+            + ' xmlns:v="urn:schemas-microsoft-com:vml"'
+            + ' xmlns:o="urn:schemas-microsoft-com:office:office"'
+        ),
+        left=round(page_w - 0.5 * 72 - box_w / 2, 1),
+        top=round((page_h - box_h) / 2, 1),
+        w=box_w,
+        h=box_h,
+        font=FONT,
+        half_pt=BODY_PT * 2,
+    )
+
+
+def _page_numbering(section, fmt=None, start=None, show=True, rotated=False):
     sectpr = section._sectPr
     for old in sectpr.findall(qn("w:pgNumType")):
         sectpr.remove(old)
@@ -277,6 +351,9 @@ def _page_numbering(section, fmt=None, start=None, show=True):
     footer.is_linked_to_previous = False
     for p in list(footer.paragraphs):
         p._element.getparent().remove(p._element)
+    if rotated:
+        footer._element.append(parse_xml(_rotated_footer_xml()))
+        return
     p = footer.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(0)
@@ -356,11 +433,32 @@ def _insert_figure(doc, chap, num, caption):
     _add_inline(cap, caption, size=SMALL_PT)
 
 
+def _autofit(table):
+    """Let Word size the columns to their content.
+
+    A python-docx table defaults to a fixed layout with equal columns, which
+    on a thirteen-column table breaks short values across lines.
+    """
+    tblpr = table._tbl.tblPr
+    for tag in ("w:tblLayout", "w:tblW"):
+        for old in tblpr.findall(qn(tag)):
+            tblpr.remove(old)
+    layout = OxmlElement("w:tblLayout")
+    layout.set(qn("w:type"), "autofit")
+    tblpr.append(layout)
+    width = OxmlElement("w:tblW")
+    width.set(qn("w:w"), "0")
+    width.set(qn("w:type"), "auto")
+    tblpr.append(width)
+    table.autofit = True
+
+
 def _add_table(doc, rows):
     header, body = rows[0], rows[2:]
     t = doc.add_table(rows=1 + len(body), cols=len(header))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    _autofit(t)
     for j, cell in enumerate(header):
         c = t.cell(0, j)
         c.text = ""
@@ -436,6 +534,15 @@ def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
 
         if line.strip() == "":
             _flush_paragraph(doc, buf, size=size)
+            i += 1
+            continue
+
+        if line.strip() in (":::landscape", ":::"):
+            _flush_paragraph(doc, buf, size=size)
+            sec = doc.add_section(WD_SECTION.NEW_PAGE)
+            landscape = line.strip() == ":::landscape"
+            _set_margins(sec, top=1.0, landscape=landscape)
+            _page_numbering(sec, fmt="decimal", rotated=landscape)
             i += 1
             continue
 
@@ -648,9 +755,7 @@ def build(out_path: Path) -> None:
     _centered_block(doc, _front_section(fbm, "COMMITTEE PAGE"))
     _blank_unnumbered(doc)
 
-    _centered_block(
-        doc, _front_section(fbm, "COPYRIGHT PAGE"), blank_before=14, page_break=True
-    )
+    _centered_block(doc, _front_section(fbm, "COPYRIGHT PAGE"), blank_before=14, page_break=True)
     _blank_unnumbered(doc)
 
     # ---- The numbered front matter, roman from iii. ------------------------

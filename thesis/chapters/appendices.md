@@ -138,6 +138,8 @@ site sets' margins. Source:
 All-sites margins were computed against **five** null draws and are therefore
 upper bounds; see Section 5.14.4.
 
+:::landscape
+
 | Kinase | Healthy | Cancer | Shift | Null max | Excess | Direction | Ph det | KSEA | KSEA p | Rokai | Rokai FDR | All 3 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AKT3 | 131 | 293 | 162 | 42 | 120 | lost | no | -1.06 | 2.4e-01 | -0.09 | 1.8e-01 | yes |
@@ -202,6 +204,9 @@ upper bounds; see Section 5.14.4.
 | PRKD3 | 269 | 224 | -45 | 14 | 28 | gained | no | - | - | -0.14 | 1.8e-01 | no |
 | PRKCZ | 189 | 374 | 185 | 52 | 131 | lost | no | 0.19 | 4.6e-01 | -0.20 | 1.4e-02 | no |
 | MAPK13 | 144 | 169 | 25 | 4 | 21 | lost | no | 5.10 | 2.7e-06 | 0.25 | 3.2e-04 | no |
+
+:::
+
 
 **Reading the table.** Agreement does not require significance. Of the seven
 kinases agreeing in all three tests, only PRKCE, PAK1 and CDKL5 have both
