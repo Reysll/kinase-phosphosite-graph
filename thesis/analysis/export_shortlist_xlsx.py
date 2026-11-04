@@ -88,6 +88,20 @@ def build(src: Path, out: Path) -> None:
                 "list can only shrink",
             ),
             (
+                "How much that bound bites",
+                "measured, not assumed. Raising the all-sites sweep "
+                "from 5 draws to its full 20 moved the null maximum "
+                "for 29 of 432 kinases and never by more than 3 "
+                "ranks, and changed no candidate. 302 of the 432 "
+                "return an identical shift on all 20 rewirings",
+            ),
+            (
+                "Nearest the cutoff",
+                "12 of the 62 sit within 3 ranks of the 20-rank "
+                "cutoff, TTBK2 exactly on it. Those are the ones a "
+                "further draw could remove",
+            ),
+            (
                 "Agreement",
                 "a kinase gaining predicted relevance scores up, or "
                 "losing predicted relevance scores down, in the "
