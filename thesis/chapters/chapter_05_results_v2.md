@@ -151,7 +151,7 @@ prediction. Node2vec's ranks vary more, but Section 5.2 places part of that
 spread inside seed noise, so a claim that node2vec is more site-aware is not
 established here.
 
-**Figure 5.4.** Per-kinase standard deviation of within-site rank, as histograms by embedding and network, with the median annotated.
+**Figure 5.2.** Per-kinase standard deviation of within-site rank, as histograms by embedding and network, with the median annotated.
 
 ## 5.5 The Popularity Baseline
 
@@ -202,7 +202,7 @@ not the annotation prior but a connectivity prior that resembles one. Under
 node2vec the same correlations are -0.32 to -0.44. Appendix Table F.6 gives
 all six combinations.
 
-**Figure 5.2.** Mean within-site rank against embedding-graph degree, one panel per network, spectral and node2vec overlaid, with the Spearman coefficient annotated per panel.
+**Figure 5.4.** Mean within-site rank against embedding-graph degree, one panel per network, spectral and node2vec overlaid, with the Spearman coefficient annotated per panel.
 
 Degree enters the embedding through the defect described in Section 4.2.3. The
 implementation requested 33 eigenvectors and discarded one, which is correct

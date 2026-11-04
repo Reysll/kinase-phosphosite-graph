@@ -447,7 +447,7 @@ def fig_5_1_null_vs_real() -> None:
     )
 
 
-def fig_5_2_degree_rank() -> None:
+def fig_5_4_degree_rank() -> None:
     """Mean within-site rank against embedding-graph degree."""
     nets = ["generic", "control", "liver_fc"]
     fig, axes = plt.subplots(1, 3, figsize=(7.3, 2.5), sharey=True)
@@ -480,8 +480,8 @@ def fig_5_2_degree_rank() -> None:
         borderaxespad=0,
         frameon=False,
     )
-    save(fig, "fig_5_2_degree_rank")
-    pd.DataFrame(summary).to_csv(OUT / "fig_5_2_degree_rank.csv", index=False)
+    save(fig, "fig_5_4_degree_rank")
+    pd.DataFrame(summary).to_csv(OUT / "fig_5_4_degree_rank.csv", index=False)
 
 
 def fig_5_3_popularity() -> None:
@@ -538,7 +538,7 @@ def fig_5_3_popularity() -> None:
     pd.DataFrame(rows).to_csv(OUT / "fig_5_3_popularity.csv", index=False)
 
 
-def fig_5_4_rank_sd() -> None:
+def fig_5_2_rank_sd() -> None:
     """Per-kinase standard deviation of within-site rank."""
     fig, axes = plt.subplots(1, 2, figsize=(6.2, 3.4), sharey=True)
     rows = []
@@ -573,8 +573,8 @@ def fig_5_4_rank_sd() -> None:
             fontsize=7,
         )
     axes[0].set_ylabel("kinases")
-    save(fig, "fig_5_4_rank_sd")
-    pd.DataFrame(rows).to_csv(OUT / "fig_5_4_rank_sd.csv", index=False)
+    save(fig, "fig_5_2_rank_sd")
+    pd.DataFrame(rows).to_csv(OUT / "fig_5_2_rank_sd.csv", index=False)
 
 
 def fig_5_5_test3_margins() -> None:
@@ -672,9 +672,9 @@ FIGURES = {
     "4_2": fig_4_2_spectrum,
     "4_3": fig_4_3_seedcorr,
     "5_1": fig_5_1_null_vs_real,
-    "5_2": fig_5_2_degree_rank,
+    "5_2": fig_5_2_rank_sd,
     "5_3": fig_5_3_popularity,
-    "5_4": fig_5_4_rank_sd,
+    "5_4": fig_5_4_degree_rank,
     "5_5": fig_5_5_test3_margins,
     "5_6": fig_5_6_sqstm1,
 }

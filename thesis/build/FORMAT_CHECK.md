@@ -97,7 +97,7 @@ paragraph keeps every fact it carried.
 
 Four pages ended early because a figure or a table would not fit below them.
 The three figure cases are fixed by the method asked for: the paragraph that
-followed Figure 4.1, Figure 4.3 and Figure 5.4 now sits above it, so the text
+followed Figure 4.1, Figure 4.3 and Figure 5.2 now sits above it, so the text
 fills the page and the figure opens the next one. Fixing them also uncovered
 that Figure 4.1's caption had been running into the paragraph after it as one
 block of 10 pt text, which is now a caption of its own.

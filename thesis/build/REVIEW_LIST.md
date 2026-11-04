@@ -165,7 +165,7 @@ now say "edge-bearing". No number changed.
 **White space.** Every page of Chapters I to VII was measured. Four exceed one
 third blank and all four are chapter ends, which you said is fine. Three
 pages ended early because a figure would not fit below them, and the paragraph
-that followed Figure 4.1, Figure 4.3 and Figure 5.4 now sits above it so the
+that followed Figure 4.1, Figure 4.3 and Figure 5.2 now sits above it so the
 text fills the page. Two more end early before Table 3.2 and Table 3.6, at
 1.52 and 1.91 inches, and I left those: in both, the paragraph after the table
 interprets it, so moving it up would put the reading before the evidence. Say

@@ -544,9 +544,9 @@ the analysis.
 | 4.2 | `outputs/rebuild_union_edges.csv.gz`, healthy relations | `make_figures.py`, `fig_4_2_spectrum` |
 | 4.3 | `outputs/rebuild_union_edges.csv.gz`, healthy relations | `make_figures.py`, `fig_4_3_seedcorr` |
 | 5.1 | `outputs_prediction/liver_multi_kinase_spectral/results.csv.gz` and `thesis/analysis/out/null/null_spectral_seed1_results.csv.gz` | `make_figures.py`, `fig_5_1_null_vs_real` |
-| 5.2 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_2_degree_rank` |
+| 5.2 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_2_rank_sd` |
 | 5.3 | `thesis/analysis/out/popularity_baseline_trials.csv.gz` and the four model result files | `make_figures.py`, `fig_5_3_popularity` |
-| 5.4 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_4_rank_sd` |
+| 5.4 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_4_degree_rank` |
 | 5.5 | `thesis/analysis/out/test3_candidates.csv` | `make_figures.py`, `fig_5_5_test3_margins` |
 | 5.6 | `data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | `make_figures.py`, `fig_5_6_sqstm1`, after `thesis/analysis/sqstm1_lead_site.py` |
 
