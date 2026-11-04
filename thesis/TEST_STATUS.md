@@ -3,18 +3,19 @@
 Last updated 2026-11-04. Written for Dr. Ayati, who asked for three tests on
 the reconstructed graph in the 2026-10-29 meeting summary.
 
-All three tests have now run. Nothing in this file is a conclusion about
-biology. Where a run is incomplete, it says so and says what that bounds.
+All three tests have now run, and every run they call for is complete.
+Nothing in this file is a conclusion about biology. What remains is a set of
+decisions rather than a set of runs, and each is marked as one.
 
 ## Summary table
 
 | | Test 1, RokaiXplorer | Test 2, kinase filter | Test 3, rank shift |
 |---|---|---|---|
 | **what she asked for** | run RoKAI Explorer locally in R on the liver phospho data | filter for kinases expressed in the protein expression data, to avoid false positives | no cross validation; embed, train on concatenated embeddings, predict every phosphosite, compare healthy vs cancer with a KS test |
-| **status** | **run**, on the hosted RokaiXplorer application, phospho only. 96 kinases scored, 55 significant at the FDR cutoff of 0.1 | both filters prepared, neither applied | **run at all 14,930 sites** with 20 nulls at 150 sites and **5 at all sites**. Spectral kept, concat dropped |
+| **status** | **run**, on the hosted RokaiXplorer application, phospho only. 96 kinases scored, 55 significant at the FDR cutoff of 0.1 | both filters prepared, neither applied | **run at all 14,930 sites** with **20 nulls at both scales**. Spectral kept, concat dropped |
 | **headline** | 47 of the 55 are down in cancer and 8 are up. CDKL5 carries the largest activity estimate of any kinase scored | the filter as written keeps 2 of 435 kinases; the alternative keeps 108 | 62 candidates clear the null maximum by 20 ranks or more in both site sets; **7 of them agree with both other tests** |
 | **what exists** | `scripts/rokai/data/rokaixplorer_kinases.csv.csv` and `rokaixplorer_targets.csv`, 1,088 target rows | `outputs_prediction/kinase_filters/` with three CSVs and a report | `outputs_prediction/rank_shift/` and `rank_shift_allsites/`, and the 62-kinase shortlist as CSV and as `thesis/advisor_package/test3_candidates_shortlist.xlsx` |
-| **what remains open** | nothing to run. The local R route was abandoned for the hosted application and the phospho-and-protein combined mode is unavailable, because the two sheets cannot be sample-matched | **her decision**: which filter | the all-sites null sweep stands at 5 draws of the 20 intended. Every margin is therefore an upper bound |
+| **what remains open** | nothing to run. The local R route was abandoned for the hosted application and the phospho-and-protein combined mode is unavailable, because the two sheets cannot be sample-matched | **her decision**: which filter | nothing to run. The all-sites sweep finished at its full 20 draws and no candidate count moved |
 | **decision for Dr. Ayati** | none outstanding | protein-expressed or phospho-detected | whether 20 ranks is the margin she wants, and which of the 62 candidates to pursue |
 
 ---
@@ -89,7 +90,7 @@ ready to apply.
 
 ---
 
-## Test 3, kinase rank shift: run, with one sweep short
+## Test 3, kinase rank shift: run
 
 Run at 150 sites and then at all 14,930 sites. The spectral reproducibility
 defect is fixed and the fix holds at both scales.
@@ -146,11 +147,11 @@ threshold as `--excess-min` and prints the null count it read in its header.
 
 **Why the previous rule was replaced.** The z test divided by the standard
 deviation of the null's shifts, so it had to discard every kinase whose nulls
-came out identical: 205 of 432 at 150 sites and 359 of 432 at all sites. Those
+came out identical: 205 of 432 at 150 sites and 302 of 432 at all sites. Those
 were not the weak cases. A rewiring that returns the same shift on all 20
 seeds, against a real shift 100 ranks away, is strong evidence that was thrown
-out for having no variance to divide by. **51 of the 62 candidates are kinases
-the z test had discarded.** The z and empirical columns are kept for reference
+out for having no variance to divide by. **38 of the 62 candidates are kinases
+the z test discards.** The z and empirical columns are kept for reference
 and select nothing.
 
 ### The seven that agree across all three tests
@@ -193,13 +194,23 @@ beating every null rather than contradicting it, since the two statements
 describe different parts of one distribution. Those 120 are reported
 separately as suppressed by real pairing.
 
-**The candidate count is an upper bound, and by more than intended.** The
-all-sites sweep holds **5 null draws of the 20 planned**. The five are those
-of 2026-11-03 and nothing has been added since; the remaining 15 have not
-run. A maximum over more draws can only rise, so every margin here can only
-fall and the 62 can only shrink. At about 8.7 minutes a draw the remaining
-fifteen are a little over two hours of compute. The 150-site sweep has its
-full 20.
+**The sweep is complete, and the count held.** The all-sites sweep now
+holds its full **20 null draws**, the last 15 having run overnight on
+2026-11-04, and both scales are at 20. Recomputing the margins against all
+20 changes no count: 173 of 432 kinases beat every null, and 93, 62 and 21
+clear the maximum by 10, 20 and 40 ranks. Shortlist membership is identical.
+
+The extra draws moved little. The null maximum rose at all for 29 of 432
+kinases and never by more than 3 ranks, and only two candidate margins
+changed, PIK3CD from 38 to 37 and MAP3K4 from 33 to 32. That the maximum is
+this stable is itself the reason the five-draw figures were not misleading:
+302 of 432 kinases return an identical shift on all 20 rewirings, so for
+most of the population more draws add nothing to the maximum.
+
+One caveat survives, smaller than before. A maximum can still only rise with
+further draws, so the margins remain upper bounds in principle, and 12 of
+the 62 now sit within 3 ranks of the 20-rank cutoff, with TTBK2 exactly on
+it. Those 12 are the ones a 21st draw could move.
 
 **Decision needed from Dr. Ayati.** Whether 20 ranks is the margin she wants,
 with 10 and 40 reported so the effect of the choice is visible, and which of
@@ -216,4 +227,3 @@ independent of each other for the CDKL5 and MAPK group.
 | node set, union or strict | both built and reported; strict keeps 923 of 14,596 kinase-site labels. Union is used throughout the thesis and strict is reported as the alternative | **Dr. Ayati**, to confirm |
 | which of the 62 candidates to pursue experimentally | shortlist delivered as CSV and Excel | **Dr. Ayati** |
 | which Test 2 filter applies | both built | **Dr. Ayati** |
-| the remaining 15 all-sites null draws | not run | nothing but compute time |
