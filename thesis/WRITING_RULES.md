@@ -67,3 +67,13 @@ interface. Never describe it as hosted.
 ## Consistency
 
 Numbers must agree across the abstract, the chapters and the appendix.
+
+## The two experiments
+
+Experiment 1 (the original heterogeneous network, its LOO evaluation,
+stratification, KSEA and the necroptosis observation with the controls that
+tested it) and Experiment 2 (the rebuilt shared-node network) are both
+scientific content, not project history. Use only these two names for the
+phases. Call the Experiment 1 graphs Generic, Control, Cancer and Liver FC
+everywhere; do not use "context-free graph", "earlier graph", "previous
+construction", "old", "superseded" or "retired".
