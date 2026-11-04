@@ -379,11 +379,14 @@ rather than appended as a post-hoc feature.
 | Correlation edges | 0 | 961,364 | 1,015,615 | 976,855 |
 | **Total edges** | **1,095,542** | **2,095,284** | **2,149,535** | **2,110,775** |
 | Density | 0.0124 | 0.0152 | 0.0156 | 0.0153 |
-| Connected components | 1 | 1 | 1 | 1 |
+| Connected components | 1 | 92 | 86 | 98 |
+| Giant component | 13,317 | 17,550 | 17,564 | 17,540 |
 
-Each network forms a single connected component, confirming that the
-multi-layer integration succeeds in linking the curated and measured evidence
-rather than producing disjoint islands.
+Only the generic graph is a single connected component. Each liver network is
+one giant component holding about 99% of its nodes, plus a small fragmented
+remainder: 92, 86 and 98 components for control, cancer and liver fold change.
+The fragments are the phospho-only proteins that receive a `has_site` edge and
+no pathway or interaction edge, together with their sites.
 
 > **Reporting note.** Project documentation describes the liver graph as having
 > "2.1 million edges". That figure corresponds to the Liver FC variant
@@ -415,11 +418,14 @@ were already data-rich.
 
 ## 3.10 Summary
 
-The construction yields a single connected heterogeneous graph of 16,605 nodes
-in which curated kinase-substrate, phosphatase, pathway, interaction, and
+The construction yields a heterogeneous graph whose node table declares 16,605
+nodes, in which curated kinase-substrate, phosphatase, pathway, interaction and
 co-evolution evidence is combined with liver cancer phosphoproteomic
 correlations, and from which four controlled network variants can be selected
-without rebuilding. Two properties established here constrain the
+without rebuilding. The graph is not connected. It is one giant component of
+about 99% of its nodes plus a fragmented remainder, and its edges refer to
+1,133 protein nodes the node table does not declare, so the graph actually
+carried into an embedding holds 17,731 nodes. Two properties established here constrain the
 interpretation of later results: the correlation layer is built largely from
 small-sample estimates, and it attaches predominantly to unannotated regions of
 the graph. Chapter IV describes how predictions are made and evaluated on these

@@ -102,6 +102,18 @@ already filtered above the 700 cutoff used here; and it contains no non-human
 identifiers. The identifier map is taken from STRING's own distribution files,
 as Section 3.5 describes.
 
+No single source yields a connected graph, and neither assembled graph is a
+single connected component. Each is one giant component with a small
+fragmented remainder. On the rebuilt union node set the healthy graph holds 21
+components, with 19,423 of its 19,476 edge-bearing nodes in the giant one,
+99.7%, and the cancer graph holds 24 with 19,417. The liver-extended graph
+built before the rebuild is more fragmented: 122 components on its 17,731
+embedding-graph nodes, with 17,463 in the giant one, 98.5%, and 998 components
+when the correlation edges are left out. Section 3.8.2 gives the full counts,
+and Section 4.2.3 explains why the number of components, and not merely the
+presence of a giant component, decides whether the spectral embedding is
+reproducible.
+
 ### 3.2.1 The Liver Proteomics Workbook
 
 <!-- source: thesis/analysis/out/graph_protein_audit_rebuild.txt, section 5 -->
