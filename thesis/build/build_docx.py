@@ -717,7 +717,7 @@ def build(out_path: Path) -> None:
     add_markdown(doc, CH / "appendices.md", small=True)
 
     _spacer_one_inch(doc, page_break=True)
-    _heading(doc, "BIOGRAPHICAL SKETCH", 1, centered=True)
+    _heading(doc, "VITA", 1, centered=True)
     _prose_block(doc, _front_section(fbm, "VITA"))
 
     _update_fields_on_open(doc)
