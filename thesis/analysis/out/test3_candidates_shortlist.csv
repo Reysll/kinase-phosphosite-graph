@@ -5,10 +5,10 @@ AKT2,82.0,183.0,101.0,35.0,66.0,lost,False,False,False,-1.1405326853715223,0.232
 PRKCQ,80.0,132.0,52.0,9.0,43.0,lost,False,False,False,-1.1134334770177183,0.2347024298672365,yes,-0.304,-4.01,0.000231,down,3.0,yes,yes
 CDKL5,290.0,122.0,-168.0,138.0,29.0,gained,False,False,False,5.454747266507744,5.231205084075929e-07,yes,0.597,4.764,9.58e-06,up,3.0,yes,yes
 PAK1,63.0,102.0,39.0,18.0,21.0,lost,False,False,True,-3.180729693863735,0.0058761851984896,yes,-0.307,-8.274,1.07e-14,down,10.0,yes,yes
-PRKCI,305.0,333.0,28.0,6.0,21.0,lost,False,False,True,-1.0155094312712272,0.2542466076935756,yes,-0.348,-2.937,0.00741,down,4.0,yes,yes
+PRKCI,305.0,333.0,28.0,7.0,21.0,lost,False,False,True,-1.0155094312712272,0.2542466076935756,yes,-0.348,-2.937,0.00741,down,4.0,yes,yes
 GSK3A,100.0,281.0,181.0,32.0,148.0,lost,True,False,True,,,not scoreable,-0.438,-2.976,0.00667,down,3.0,yes,incomplete
 MAP2K2,85.0,279.0,194.0,57.0,137.0,lost,False,False,True,,,not scoreable,-0.2,-2.512,0.0226,down,4.0,yes,incomplete
-GAK,330.0,160.0,-170.0,69.0,100.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
+GAK,330.0,160.0,-170.0,70.0,100.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 PIK3CA,177.0,270.0,93.0,6.0,86.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 MAP3K8,138.0,234.0,96.0,16.0,79.5,lost,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 PRKCB,116.0,294.0,178.0,101.0,75.5,lost,False,False,False,,,not scoreable,-0.073,-1.022,0.387,down,7.0,yes,incomplete
@@ -19,31 +19,31 @@ FGFR3,243.0,180.0,-63.0,13.0,50.0,gained,False,False,False,,,not scoreable,,,,,,
 PINK1,334.0,251.0,-83.0,35.0,48.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 GRK2,370.0,299.0,-71.0,24.0,47.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 PRKCG,262.0,351.0,89.0,45.0,44.0,lost,False,False,False,,,not scoreable,-0.477,-4.845,6.75e-06,down,3.0,yes,incomplete
-CDK16,279.0,234.0,-45.0,1.0,43.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
+CDK16,279.0,234.0,-45.0,2.0,43.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 PRKD2,136.0,293.0,157.0,113.0,42.5,lost,False,False,True,,,not scoreable,-0.136,-1.542,0.179,down,3.0,yes,incomplete
-CSNK1G1,277.0,228.0,-49.0,7.0,41.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
+CSNK1G1,277.0,228.0,-49.0,8.0,41.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 PBK,205.0,161.0,-44.0,5.0,39.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
-PIK3CD,198.0,272.0,74.0,36.0,38.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 CDC42BPA,247.0,200.0,-47.0,10.0,37.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
+PIK3CD,198.0,272.0,74.0,37.0,37.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 ULK2,333.0,257.0,-76.0,39.0,36.5,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 FES,266.0,363.0,97.0,61.0,36.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 PIK3CG,119.0,156.0,37.0,2.0,34.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
-MAP3K4,169.0,127.0,-42.0,9.0,33.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
+MAP3K4,169.0,127.0,-42.0,10.0,32.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 CSNK1G2,322.0,241.0,-81.0,49.0,32.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
-EIF2AK3,160.0,121.0,-39.0,6.0,32.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
+EIF2AK3,160.0,121.0,-39.0,7.0,32.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 ROCK2,327.0,402.0,75.0,41.0,32.0,lost,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 LIMK1,170.0,217.0,47.0,10.0,32.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
-MAP3K11,220.0,268.0,48.0,15.0,32.0,lost,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
+MAP3K11,220.0,268.0,48.0,16.0,32.0,lost,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 TLK1,277.0,134.0,-143.0,113.0,29.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 STK38,270.0,202.0,-68.0,39.0,29.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 CDC42BPB,268.0,231.0,-37.0,7.0,29.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 MAP2K7,55.0,84.0,29.0,0.0,29.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 PIK3C3,214.0,140.0,-74.0,46.0,28.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 PIK3CB,87.0,144.0,57.0,29.0,28.0,lost,True,False,False,,,not scoreable,,,,,,not scoreable,incomplete
-TNK1,154.0,122.0,-32.0,3.0,27.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
+TNK1,154.0,122.0,-32.0,4.0,27.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 ZAP70,47.0,89.0,42.0,17.0,25.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 DYRK1B,356.0,303.0,-53.0,29.0,24.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
-MAP3K6,277.0,245.0,-32.0,8.0,23.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
+MAP3K6,277.0,245.0,-32.0,9.0,23.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 STK19,356.0,331.0,-25.0,1.0,23.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 NEK9,397.0,354.0,-43.0,19.0,23.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 HIPK3,269.0,326.0,57.0,34.0,23.0,lost,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
@@ -53,7 +53,7 @@ STK24,233.0,107.0,-126.0,104.0,22.0,gained,False,False,False,,,not scoreable,,,,
 ULK1,146.0,78.0,-68.0,47.0,21.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 CLK4,160.0,125.0,-35.0,13.0,21.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 CDK10,294.0,214.0,-80.0,59.0,21.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
-MAPK6,428.0,223.0,-205.0,183.0,21.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
+MAPK6,428.0,223.0,-205.0,184.0,21.0,gained,False,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 TTBK2,312.0,205.0,-107.0,87.0,20.0,gained,False,False,False,,,not scoreable,,,,,,not scoreable,incomplete
 PIK3C2A,147.0,122.0,-25.0,4.0,20.0,gained,True,False,True,,,not scoreable,,,,,,not scoreable,incomplete
 PRKAB1,385.0,351.0,-34.0,12.0,20.0,gained,False,False,True,0.368367124244739,0.4471212597313509,yes,-0.004,-0.058,0.96,down,3.0,no,no
