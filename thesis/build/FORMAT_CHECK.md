@@ -35,7 +35,7 @@ settled by rerunning the check rather than by reading the file again.
 | 15 | Roman numerals from the abstract at iii | **PASS** | section 1 declares lowerRoman starting at 3; the abstract renders as iii |
 | 16 | Arabic from Chapter I at 1 | **PASS** | section 10 declares decimal starting at 1; Chapter I renders as page 1 on PDF page 21 |
 | 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 8, 20, 41, 60, 85 and 96; references 103, appendices 108, vita 123 |
-| 18 | Abstract is one page, under 350 words | **PASS** | 237 words of body plus a keyword line, all on page iii, followed by a blank |
+| 18 | Abstract is one page, under 350 words | **PASS** | 225 words of body plus a keyword line, all on page iii, followed by a blank |
 | 19 | Equations converted from LaTeX | **PASS** | 5 distinct display equations, 6 placements, rendered to 300 dpi images and embedded. See note C |
 | 20 | Code listings in tables at 10 pt | **PASS** | 5 listings, each a one-cell table, every run Times New Roman 10 pt with tab-stop indentation |
 | 21 | Table of contents | **PASS** | real Word TOC field, populated at conversion to heading level 4 with page numbers, over 6 pages |
