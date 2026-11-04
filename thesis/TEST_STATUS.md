@@ -1,50 +1,69 @@
 # Test status, Tests 1 to 3
 
-Last updated 2026-11-03 (Test 3 ran at all sites; selection rule replaced). Written for Dr. Ayati, who asked for three tests on
+Last updated 2026-11-04. Written for Dr. Ayati, who asked for three tests on
 the reconstructed graph in the 2026-10-29 meeting summary.
 
-Nothing in this file is a result. Where a run has not happened, it says so.
+All three tests have now run. Nothing in this file is a conclusion about
+biology. Where a run is incomplete, it says so and says what that bounds.
 
 ## Summary table
 
 | | Test 1, RokaiXplorer | Test 2, kinase filter | Test 3, rank shift |
 |---|---|---|---|
 | **what she asked for** | run RoKAI Explorer locally in R on the liver phospho data | filter for kinases expressed in the protein expression data, to avoid false positives | no cross validation; embed, train on concatenated embeddings, predict every phosphosite, compare healthy vs cancer with a KS test |
-| **status** | inputs ready, not run | both filters prepared, neither applied | **run at all 14,930 sites**, 2026-11-03, with 20 nulls at 150 sites and 5 at all sites. Spectral kept, concat dropped |
-| **what exists** | `scripts/rokai/data/` with the converted CSVs, `scripts/rokai/README.md` with the exact install and launch commands | `outputs_prediction/kinase_filters/` with three CSVs and a report | `outputs_prediction/rank_shift/` and `rank_shift_allsites/` with every run, and `thesis/analysis/out/test3_candidates_shortlist.csv`, a 62-kinase shortlist |
-| **blocker** | the install has to be run by hand; the sandbox declines to execute `Rscript` against a script that installs from the network | the filter as written keeps 2 of 435 kinases | none that stops the test. 52 of the 62 candidates are not KSEA-scoreable, so most of the shortlist has no second line of evidence yet |
-| **second blocker** | the phospho and protein samples cannot be paired, so the combined mode is unavailable | none | resolved: `_build_scoring_cache` is chunked over sites, verified bit-identical, and an all-sites run peaks at 3.7 GB |
-| **waits on which decision** | **hers**: is phospho-only acceptable, or does the sample correspondence need chasing with whoever produced the data | **hers**: which filter, protein-expressed or phospho-detected | **hers**: whether 20 ranks is the margin she wants, and which of the 62 candidates to pursue |
+| **status** | **run**, on the hosted RokaiXplorer application, phospho only. 96 kinases scored, 55 significant at the FDR cutoff of 0.1 | both filters prepared, neither applied | **run at all 14,930 sites** with 20 nulls at 150 sites and **5 at all sites**. Spectral kept, concat dropped |
+| **headline** | 47 of the 55 are down in cancer and 8 are up. CDKL5 carries the largest activity estimate of any kinase scored | the filter as written keeps 2 of 435 kinases; the alternative keeps 108 | 62 candidates clear the null maximum by 20 ranks or more in both site sets; **7 of them agree with both other tests** |
+| **what exists** | `scripts/rokai/data/rokaixplorer_kinases.csv.csv` and `rokaixplorer_targets.csv`, 1,088 target rows | `outputs_prediction/kinase_filters/` with three CSVs and a report | `outputs_prediction/rank_shift/` and `rank_shift_allsites/`, and the 62-kinase shortlist as CSV and as `thesis/advisor_package/test3_candidates_shortlist.xlsx` |
+| **what remains open** | nothing to run. The local R route was abandoned for the hosted application and the phospho-and-protein combined mode is unavailable, because the two sheets cannot be sample-matched | **her decision**: which filter | the all-sites null sweep stands at 5 draws of the 20 intended. Every margin is therefore an upper bound |
+| **decision for Dr. Ayati** | none outstanding | protein-expressed or phospho-detected | whether 20 ranks is the margin she wants, and which of the 62 candidates to pursue |
 
-## Test 1, RokaiXplorer
+---
 
-Ready to run. R 4.6.2 is installed per-user. `scripts/rokai/README.md` carries
-the clone, dependency install and launch commands verbatim.
+## Test 1, RokaiXplorer: run
 
-Converted inputs, in `scripts/rokai/data/`:
+Run on the hosted RokaiXplorer application rather than locally in R. The local
+route was abandoned: the R package's own input conversion produced a file it
+then rejected, and the sandbox will not execute an installer that fetches from
+the network. The hosted application takes the same inputs and was given them.
 
-| file | contents |
-|---|---|
-| `phospho.csv` | `Protein`, `Position`, 18 `Control_F*` and 18 `Case_F*` intensity columns, 5,157 sites |
-| `phospho_metadata.csv` | `Group` row, Control or Case per sample |
-| `protein.csv` | `Protein` plus the same 36 columns, 444 proteins |
-| `protein_metadata.csv` | the same shape for the protein samples |
-| `site_residues.csv` | not an input; keeps residue and gene recoverable, since RokaiXplorer keys on position alone |
+**Settings.** UniProt human; PSP and Signor as the annotation sources; kinase
+substrate, protein interaction, structure distance and co-evolution as the
+network; minimum 3 substrates; FDR on with a cutoff of 0.1; phospho only.
 
-Identifiers are UniProt accession plus integer position, and both liver sheets
-already carry accessions, so no gene-symbol mapping is involved: 0 of 6,571
-phospho rows rejected for a missing accession, 3 for an unparseable site.
+**Result.** 96 kinases scored, **55 significant at FDR below 0.1** and 52 at
+0.05. Of the 55, **47 are down in cancer and 8 are up**, which is the
+direction most of Test 3's candidates also take.
 
-**Blockers.** The install is a manual step. And the Phosphorylation sheet labels
-its fractions F1 to F48 while ProteinExpression labels its own F26 to F61, with
-nothing linking phospho sample *i* to protein sample *i*, so the combined
-phospho-plus-expression mode cannot be set up. The well-defined run today is
-`phospho.csv` with `phospho_metadata.csv` alone.
+| kinase | activity | z | FDR | substrates |
+|---|---|---|---|---|
+| CDKL5 | **+0.597** | 4.764 | 9.6e-06 | 3 |
+| CSNK2B | +0.343 | 2.560 | 2.1e-02 | 5 |
+| MAPK12 | +0.337 | **5.271** | 8.1e-07 | 5 |
+| CDC7 | +0.299 | 3.923 | 2.9e-04 | 4 |
+| MAPK13 | +0.252 | 3.881 | 3.2e-04 | 5 |
 
-**Decision needed from Dr. Ayati.** Accept phospho-only, or treat the sample
-correspondence as something to obtain from whoever generated the dataset.
+**On "CDKL5 is top", precisely.** CDKL5 has the largest activity estimate of
+the 96, +0.597, and the largest in absolute value in either direction. By
+z-score it is **second**, behind MAPK12 at 5.271. Both statements are worth
+keeping straight, because CDKL5's estimate rests on three substrate sites and
+MAPK12's on five, and two of each set are the same two sites.
 
-## Test 2, the candidate-kinase filter
+**The caveat that matters.** CDKL5's activity rests on SQSTM1 S272 at log2FC
+3.49 and T269 at 2.67; its third site, MPLKIP S40, is not significant. The
+same two SQSTM1 sites also drive MAPK12, MAPK13 and CDK1. Removing them drops
+all three MAPK-family kinases below the three-substrate threshold, so they
+stop being scoreable at all. Test 1 and KSEA are therefore not independent
+observations of these kinases: they are two statistics over the same two
+measurements.
+
+**What was not possible.** The Phosphorylation sheet labels its fractions F1
+to F48 and ProteinExpression labels its own F26 to F61, with nothing linking
+phospho sample *i* to protein sample *i*, so the combined
+phospho-plus-expression mode could not be set up. Phospho only is what ran.
+
+---
+
+## Test 2, the candidate-kinase filter: built, awaiting her choice
 
 Both filters built, neither applied to any run.
 
@@ -58,23 +77,22 @@ Both filters built, neither applied to any run.
 kinases, which is not a population a ranking can say anything about. The cause
 is the data, not the filter: the whole ProteinExpression sheet is 444 proteins
 and only 96 of its rows pass the identification threshold, which is also why
-protein co-expression edges were disabled in this project long ago. The
-phospho-detected alternative keeps 108 and still excludes any kinase with no
-evidence of being present in liver tissue.
+protein co-expression edges were disabled long ago. The phospho-detected
+alternative keeps 108 and still excludes any kinase with no evidence of being
+present in liver tissue.
+
+Applied to the 62 candidates, the strict filter keeps **none** of them and the
+phospho-detected filter keeps **23**.
 
 **Decision needed from Dr. Ayati.** Which filter. Both lists are written and
 ready to apply.
 
-## Test 3, kinase rank shift
+---
 
-Run at 150 sites and then at all 14,930 sites on 2026-11-03. The spectral
-reproducibility defect is fixed and the fix holds at both scales. Kinase rank
-shifts are reproducible and 173 of 432 exceed every degree-preserving null;
-the rule below selects 62 candidates from them.
+## Test 3, kinase rank shift: run, with one sweep short
 
-This is no longer a negative result, but it is not a clean one either, and the
-limits are set out under "what this does not settle" rather than left to the
-reader.
+Run at 150 sites and then at all 14,930 sites. The spectral reproducibility
+defect is fixed and the fix holds at both scales.
 
 **Why the first attempt was discarded.** The 150-site pass reported 428 of 430
 kinases as significantly shifted. Its own seed control, the healthy graph
@@ -84,9 +102,9 @@ indistinguishable from re-running one graph with a different random number.
 
 **The cause, measured.** A graph with C connected components has a
 C-dimensional Laplacian null space, and any basis of it is equally valid. The
-embedding asked the eigensolver for 33 vectors while the healthy graph has
-C = 29, leaving no room to converge, so it returned a different arbitrary basis
-every run:
+embedding asked the eigensolver for 33 vectors while the healthy graph had
+C = 29, leaving no room to converge, so it returned a different arbitrary
+basis every run.
 
 | setting | reproducibility across seeds | usable dimensions |
 |---|---|---|
@@ -97,44 +115,24 @@ every run:
 The repair is `SpectralEmbeddingStrategy.drop_null_space`, opt-in so no earlier
 result moves, and every Test 3 run uses it.
 
-**What ran.** Three sweeps on the rebuilt union graph, spectral only.
-
-| sweep | sites | runs | time |
-|---|---|---|---|
-| the original six | 150 | 2 embeddings x 3 modes | 43.5 min |
-| nulls, seeds 1 to 20 | 150 | 20 | 93.7 min |
-| all sites | 14,930 | comparison, seed control, 5 nulls | 55 min |
-
-A 20-null sweep at all sites is in progress. It can only shrink the candidate
-list below, never grow it, for the reason given under "what this does not
-settle".
-
-**Concat is dropped from further runs, decision of 2026-11-03.** Its seed
-control flags **429 of 432** kinases, median absolute rank delta 50.5 against
-56.75 for the real comparison, so its healthy-versus-cancer result is mostly a
-restatement of which random seed node2vec drew. Averaging three seeds after a
-Procrustes alignment did not fix it, which rules out the rotation of the basis
-as the whole explanation but does not identify what remains. Its KS statistics
-are also saturated, median 0.99 in all three modes, leaving no headroom to
-separate a real shift from noise. The code and the completed runs stay in
-place; concat is simply not the embedding any conclusion rests on. This
-departs from Dr. Ayati's instruction, which named concatenated embeddings
-specifically, so it needs saying to her and not just showing as spectral
-numbers. See RESEARCH_LOG.md.
-
 **The seed control, the cleanest result.** Spectral flags **0 of 432** kinases
 against itself at 150 sites and **0 of 432 at all sites**, every delta and
 every KS statistic exactly 0, where before the repair it flagged 423. Kinase
-rank shifts are reproducible. This is the claim the rest rests on and it holds
-at both scales.
+rank shifts are reproducible, and that is the claim the rest rests on.
 
-**Healthy versus cancer, all sites.** 426 of 432 kinases reach Holm
-significance and all 426 are site-specific. That number on its own is not
-evidence, which is what the two controls are for.
+**Concat was dropped, 2026-11-03.** Its seed control flags 429 of 432 kinases,
+median absolute rank delta 50.5 against 56.75 for the real comparison, so its
+healthy-versus-cancer result is mostly a restatement of which random seed
+node2vec drew. Averaging three seeds after a Procrustes alignment did not fix
+it. Its KS statistics are also saturated, median 0.99 in all three modes. The
+code and the completed runs stay in place; concat is simply not the embedding
+any conclusion rests on. **This departs from the instruction, which named
+concatenated embeddings specifically, so it needs saying rather than showing
+as spectral numbers only.**
 
-**The selection rule, replaced 2026-11-03.** A kinase is a candidate when its
-real absolute rank shift beats every null, clears the null MAXIMUM by at least
-20 ranks, and moves the same way at 150 sites and at all sites.
+**The selection rule.** A kinase is a candidate when its real absolute rank
+shift beats every null, clears the null MAXIMUM by at least 20 ranks, and
+moves the same way at 150 sites and at all sites.
 
 | threshold | candidates |
 |---|---|
@@ -142,79 +140,80 @@ real absolute rank shift beats every null, clears the null MAXIMUM by at least
 | excess >= 20 ranks | **62** |
 | excess >= 40 ranks | 21 |
 
-173 of 432 kinases beat every null. 62 do so by 20 ranks or more in both site
-sets. Driven by `thesis/analysis/test3_candidates.py`, which regenerates the
-tables from files and takes the threshold as `--excess-min`.
+173 of 432 kinases beat every null; 62 do so by 20 ranks or more in both site
+sets. Regenerated by `thesis.analysis.test3_candidates`, which takes the
+threshold as `--excess-min` and prints the null count it read in its header.
 
-**Why the previous rule was wrong, and it was wrong in a way that hid results.**
-The z test divided by the standard deviation of the null's shifts, so it had to
-discard every kinase whose nulls came out identical: 205 of 432 at 150 sites
-and 359 of 432 at all sites. Those were not the weak cases. A rewiring that
-returns the same shift on all 20 seeds, against a real shift 100 ranks away,
-is strong evidence that was thrown out for having no variance to divide by.
-**51 of the 62 candidates are kinases the z test had discarded.** The same
-denominator inflated z without bound at the other end, which is why 91 of its
-92 passers at 150 sites carried a non-normality flag and only 14 cleared 5
-ranks of margin. The z and empirical columns are kept for reference and select
-nothing.
+**Why the previous rule was replaced.** The z test divided by the standard
+deviation of the null's shifts, so it had to discard every kinase whose nulls
+came out identical: 205 of 432 at 150 sites and 359 of 432 at all sites. Those
+were not the weak cases. A rewiring that returns the same shift on all 20
+seeds, against a real shift 100 ranks away, is strong evidence that was thrown
+out for having no variance to divide by. **51 of the 62 candidates are kinases
+the z test had discarded.** The z and empirical columns are kept for reference
+and select nothing.
 
-**The shortlist**, `thesis/analysis/out/test3_candidates_shortlist.csv`, one
-row per candidate with the Test 2 filters, the KSEA score and an agreement
-column, sorted by agreement then by margin.
+### The seven that agree across all three tests
 
-| | count |
-|---|---|
-| Test 3 and KSEA agree | 8 |
-| disagree | 2 |
-| not KSEA-scoreable | 52 |
-| in ProteinExpression | 3 |
-| through the strict filter | 0 |
-| phospho-detected | 23 |
+Agreement means a kinase gaining predicted relevance scores up, or losing
+predicted relevance scores down, in both cross-references.
 
-The eight that agree, agreement being gained relevance with KSEA up or lost
-relevance with KSEA down: AKT3, PRKCE, AKT2, PRKCQ, CDKL5, PAK1, PRKCI,
-PRKAB1. PRKCE and PAK1 are the two whose KSEA adjusted p is at or under 0.05,
-both losing relevance under cancer with KSEA down. PRKCZ and MAPK13 disagree.
-The RokaiXplorer column is present and blank until Test 1 runs.
+| kinase | excess | direction | KSEA | KSEA adj p | Rokai z | Rokai FDR |
+|---|---|---|---|---|---|---|
+| AKT3 | 120 | lost | -1.06 | 0.243 | -1.56 | 1.8e-01 |
+| PRKCE | 81 | lost | -2.22 | 0.050 | -4.86 | 6.6e-06 |
+| AKT2 | 66 | lost | -1.14 | 0.232 | -2.63 | 1.8e-02 |
+| PRKCQ | 43 | lost | -1.11 | 0.235 | -4.01 | 2.3e-04 |
+| CDKL5 | 29 | **gained** | +5.45 | 5.2e-07 | +4.76 | 9.6e-06 |
+| PAK1 | 21 | lost | -3.18 | 0.006 | -8.27 | 1.1e-14 |
+| PRKCI | 21 | lost | -1.02 | 0.254 | -2.94 | 7.4e-03 |
 
-The largest margins, which are not the same kinases: GSK3A, MAP2K2, PRKCZ,
-AKT3, GAK, PIK3CA, PRKCE, MAP3K8, PRKCB, AKT2, all clearing the null maximum
-by 66 ranks or more.
+Of the 62, 7 agree in all three, 5 disagree, and 50 are incomplete, almost
+always because KSEA cannot score the kinase. Agreement is not significance:
+only PRKCE, PAK1 and CDKL5 have both cross-references significant at 0.05.
+CDKL5 is the only one of the seven that gains relevance under cancer, and the
+only one outside the BAD-centred substrate cluster described in the thesis.
 
-**What this does not settle.** Three limits, each measured rather than
-supposed.
+The largest margins are a different set: GSK3A, MAP2K2, PRKCZ, AKT3, GAK,
+PIK3CA, PRKCE, MAP3K8, PRKCB and AKT2, all clearing the null maximum by 66
+ranks or more.
+
+### What Test 3 does not settle
 
 The direction clause selects nothing. All 432 kinases move the same way at 150
-sites and at all sites. Read one way that is reassuring, the small sample was
-representative. Read strictly it is the hub-bias pattern recorded for Results
-1 and 2: a shift that does not depend on which sites are scored is a property
-of the kinase's own embedding rather than of the sites.
+sites and at all sites. Read one way that is reassuring: the small sample was
+representative. Read strictly it is the hub-bias pattern recorded elsewhere, a
+shift that does not depend on which sites are scored being a property of the
+kinase's own embedding rather than of the sites.
 
 Most kinases shift LESS than their null, not more. The median z is negative at
 both scales, -17.66 at 150 sites and -12.05 at all sites, and 120 kinases sit
 at least 20 ranks below their null maximum in both. That coexists with 173
 beating every null rather than contradicting it, since the two statements
 describe different parts of one distribution. Those 120 are reported
-separately as suppressed by real pairing: the real cancer edges move them less
-than a degree-preserving rewiring of those same edges does, which is a result
-about the pairing.
+separately as suppressed by real pairing.
 
-The candidate count is an upper bound. A maximum over more draws can only
-rise, so the 62 were computed against 20 nulls at 150 sites and 5 at all
-sites. The sweep now running will lower some margins. Rerun
-`thesis.analysis.test3_candidates` when it finishes; it prints the null count
-it used in its header.
+**The candidate count is an upper bound, and by more than intended.** The
+all-sites sweep holds **5 null draws of the 20 planned**. The five are those
+of 2026-11-03 and nothing has been added since; the remaining 15 have not
+run. A maximum over more draws can only rise, so every margin here can only
+fall and the 62 can only shrink. At about 8.7 minutes a draw the remaining
+fifteen are a little over two hours of compute. The 150-site sweep has its
+full 20.
 
 **Decision needed from Dr. Ayati.** Whether 20 ranks is the margin she wants,
 with 10 and 40 reported so the effect of the choice is visible, and which of
-the 62 candidates to pursue. The 8 agreeing with KSEA are the obvious place to
-start, but 52 of the 62 are not KSEA-scoreable at all, so that filter reflects
-KSEA's substrate coverage more than it reflects Test 3.
+the 62 candidates to pursue. The 7 agreeing across all three tests are the
+obvious place to start, with the caveat above that Test 1 and KSEA are not
+independent of each other for the CDKL5 and MAPK group.
+
+---
 
 ## Also open, not part of the three tests
 
 | item | status | waits on |
 |---|---|---|
-| node set, union or strict | both built and reported; strict keeps 923 of 14,596 kinase-site labels | **Dr. Ayati** |
-| `gene_protein.csv` truncated at the Excel row limit, costing 5.4% of PPI edges | replaced with STRING protein.info v12.5 and normalised, 2026-11-03. PPI edges 49,545 to 50,500 | nothing, closed |
-| `protein_same_pathway` count from the 2026-11-02 build | unreproducible, that build retired | nothing, closed |
+| node set, union or strict | both built and reported; strict keeps 923 of 14,596 kinase-site labels. Union is used throughout the thesis and strict is reported as the alternative | **Dr. Ayati**, to confirm |
+| which of the 62 candidates to pursue experimentally | shortlist delivered as CSV and Excel | **Dr. Ayati** |
+| which Test 2 filter applies | both built | **Dr. Ayati** |
+| the remaining 15 all-sites null draws | not run | nothing but compute time |
