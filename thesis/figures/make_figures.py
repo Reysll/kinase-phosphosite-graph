@@ -331,13 +331,15 @@ def fig_4_2_spectrum() -> None:
     ax.annotate(
         f"first non-zero: {first_nz:.2e}",
         xy=(c + 1, max(first_nz, 1e-16)),
-        xytext=(c + 6, max(first_nz, 1e-16) * 12),
+        xytext=(c + 8, max(first_nz, 1e-16) * 1e-3),
         arrowprops=dict(arrowstyle="->", lw=0.8, color="#444444"),
         fontsize=7.5,
     )
+    # headroom, so the null-space label does not run into the title
+    ax.set_ylim(top=ax.get_ylim()[1] * 60)
     ax.text(
         c / 2 + 0.5,
-        ax.get_ylim()[1] * 0.4,
+        ax.get_ylim()[1] * 0.002,
         f"null space\nC = {c}",
         ha="center",
         fontsize=7.5,
@@ -373,7 +375,7 @@ def fig_4_3_seedcorr() -> None:
         "k = 33, drop 1\n(original)": percorr(fit(42, False), fit(7, False)),
         f"k = C + 33, drop all C\n(the repair, C = {c})": percorr(fit(42, True), fit(7, True)),
     }
-    fig, ax = plt.subplots(figsize=(6.0, 2.8))
+    fig, ax = plt.subplots(figsize=(6.8, 2.8))
     for i, ((label, v), col) in enumerate(zip(runs.items(), (C_ALT, C_MAIN))):
         ax.scatter(
             np.arange(1, len(v) + 1),
@@ -388,7 +390,9 @@ def fig_4_3_seedcorr() -> None:
     ax.set_ylim(-0.03, 1.05)
     ax.set_xlabel("embedding dimension")
     ax.set_ylabel("|corr| between seeds 42 and 7")
-    ax.legend(loc="center right")
+    ax.legend(
+        loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0, frameon=False
+    )
     ax.set_title(
         f"Current union build, {len(g):,} nodes, C = {c}. The repair fixes the "
         "remaining dimensions.",
@@ -423,7 +427,13 @@ def fig_5_1_null_vs_real() -> None:
         cmap="Blues",
         mincnt=1,
     )
-    lim = [0, max(m.max()) + 5]
+    # the limit is taken over the two rank columns only; taking it over the
+    # whole frame includes trial_index and stretches both axes to ~6,900
+    hi = max(
+        m["adjusted_held_out_rank_real"].max(),
+        m["adjusted_held_out_rank_null"].max(),
+    )
+    lim = [0, hi + 5]
     ax.plot(lim, lim, color=C_ALT, lw=0.9, ls="--")
     ax.set_xlim(lim)
     ax.set_ylim(lim)
@@ -440,7 +450,7 @@ def fig_5_1_null_vs_real() -> None:
 def fig_5_2_degree_rank() -> None:
     """Mean within-site rank against embedding-graph degree."""
     nets = ["generic", "control", "liver_fc"]
-    fig, axes = plt.subplots(1, 3, figsize=(6.4, 2.5), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.3, 2.5), sharey=True)
     summary = []
     for ax, net in zip(axes, nets):
         for emb, col, mk in (("spectral", C_MAIN, "o"), ("node2vec", C_ALT, "^")):
@@ -463,7 +473,13 @@ def fig_5_2_degree_rank() -> None:
         plt.Line2D([], [], marker="o", ls="", color=C_MAIN, label="spectral"),
         plt.Line2D([], [], marker="^", ls="", color=C_ALT, label="node2vec"),
     ]
-    axes[2].legend(handles=handles, loc="upper right")
+    axes[2].legend(
+        handles=handles,
+        loc="upper left",
+        bbox_to_anchor=(1.02, 1.0),
+        borderaxespad=0,
+        frameon=False,
+    )
     save(fig, "fig_5_2_degree_rank")
     pd.DataFrame(summary).to_csv(OUT / "fig_5_2_degree_rank.csv", index=False)
 
@@ -491,7 +507,7 @@ def fig_5_3_popularity() -> None:
                 "adjusted_held_out_rank"
             ].dropna()
 
-    fig, ax = plt.subplots(figsize=(5.2, 3.2))
+    fig, ax = plt.subplots(figsize=(6.8, 3.2))
     cols = [C_THIRD, C_GREY, C_MAIN, C_ALT]
     rows = []
     for (label, v), col in zip(series.items(), cols):
@@ -512,7 +528,7 @@ def fig_5_3_popularity() -> None:
     ax.set_xscale("log")
     ax.set_xlabel("adjusted rank of the held-out kinase (log scale)")
     ax.set_ylabel("fraction of trials at or below")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0, frameon=False)
     ax.set_title(
         "The annotation-count baseline dominates every model\n"
         "parity-corrected baseline: median 25, Hit@20 45.1%",
@@ -524,7 +540,7 @@ def fig_5_3_popularity() -> None:
 
 def fig_5_4_rank_sd() -> None:
     """Per-kinase standard deviation of within-site rank."""
-    fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.2, 3.4), sharey=True)
     rows = []
     for ax, emb in zip(axes, ("spectral", "node2vec")):
         for net, col in (("control", C_MAIN), ("liver_fc", C_ALT), ("generic", C_GREY)):
@@ -550,7 +566,12 @@ def fig_5_4_rank_sd() -> None:
             )
         ax.set_title(emb, fontsize=9)
         ax.set_xlabel("per-kinase SD of rank across sites")
-        ax.legend()
+        ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.30),
+            frameon=False,
+            fontsize=7,
+        )
     axes[0].set_ylabel("kinases")
     save(fig, "fig_5_4_rank_sd")
     pd.DataFrame(rows).to_csv(OUT / "fig_5_4_rank_sd.csv", index=False)
@@ -564,7 +585,7 @@ def fig_5_5_test3_margins() -> None:
     cand = d["is_candidate"].astype(bool)
     sup = (d["excess_150"] <= -20) & (d["excess_all"] <= -20)
 
-    fig, ax = plt.subplots(figsize=(4.6, 4.2))
+    fig, ax = plt.subplots(figsize=(5.6, 4.2))
     ax.scatter(x[~cand & ~sup], y[~cand & ~sup], s=10, color=C_GREY, alpha=0.6, label="other")
     ax.scatter(x[sup], y[sup], s=12, color="#c08a2e", alpha=0.85, label=f"suppressed ({sup.sum()})")
     ax.scatter(x[cand], y[cand], s=16, color=C_MAIN, label=f"candidates ({cand.sum()})")
@@ -575,7 +596,9 @@ def fig_5_5_test3_margins() -> None:
     ax.set_ylim(lim)
     ax.set_xlabel("maximum |shift| over the null draws")
     ax.set_ylabel("real |shift|, healthy to cancer")
-    ax.legend(loc="lower right")
+    ax.legend(
+        loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0, frameon=False
+    )
     n_nulls = int(d["n_nulls_all"].iloc[0])
     ax.set_title(f"All sites, {n_nulls} null draws. Most kinases fall below the diagonal.")
     save(fig, "fig_5_5_test3_margins")
