@@ -41,7 +41,7 @@ settings are recorded in Section A.5 and Section 4.9.1.
 Two of the raw inputs, the STRING interaction table and the STRING aliases
 file, are excluded from version control because of their size, so a fresh
 checkout must download them again before the graph can be built. Their release
-is recorded in Section 3.2.
+is recorded in Section 3.3.
 
 ## A.2 Graph Construction
 
@@ -59,14 +59,14 @@ and a git commit hash. Both builds recorded `58ec4bec...-dirty`. The marker
 appears because the build writes this metadata file into the tracked tree as it
 runs, so running a build dirties the checkout as a side effect; the graph is
 the product of that revision. The byte-identical node and edge files, whose
-checksums Section 3.8.3 gives, are the reproducibility evidence.
+checksums Section 3.9.3 gives, are the reproducibility evidence.
 
 ## A.3 Audit
 
 | Result | Command |
 |---|---|
-| audit of the rebuilt graph, Section 3.8.1 | `python -m thesis.analysis.graph_protein_audit --out thesis/analysis/out/graph_protein_audit_rebuild.txt` |
-| audit of the previous graph, Section 3.6 | the same script, output `graph_protein_audit.txt`, retained from before the rebuild |
+| audit of the rebuilt graph, Section 3.9.1 | `python -m thesis.analysis.graph_protein_audit --out thesis/analysis/out/graph_protein_audit_rebuild.txt` |
+| audit of the Experiment 1 networks, Section 3.7 | the same script, output `graph_protein_audit.txt` |
 
 ## A.4 The Validation Suite of Part A
 
@@ -537,7 +537,7 @@ the analysis.
 
 | Figure | Source file | Produced by |
 |---|---|---|
-| 3.1 | none; drawn from the relation list of Table 3.4 | `make_figures.py`, `fig_3_1_schema` |
+| 3.1 | none; drawn from the relation list of Table 3.6 | `make_figures.py`, `fig_3_1_schema` |
 | 3.2 | `outputs/rebuild_union_edges.csv.gz` | `make_figures.py`, `fig_3_2_ncommon` |
 | 3.3 | `outputs/rebuild_union_edges.csv.gz` | `make_figures.py`, `fig_3_3_components` |
 | 4.1 | none; drawn from the design of Chapter IV | `make_figures.py`, `fig_4_1_pipeline` |
@@ -574,7 +574,7 @@ the analysis.
 
 ## G.3 Raw Inputs
 
-The file behind each row of Table 3.1, as the file was received. The two
+The file behind each row of Table 3.3, as the file was received. The two
 STRING files are excluded from version control for their size, as Appendix A.1
 notes.
 
@@ -582,7 +582,7 @@ notes.
 |---|---|---|
 | PhosphoSitePlus | `Kinase_Substrate_Dataset.tsv` | as supplied |
 | DEPOD | `PPase_protSubtrates_201903.xls` | 201903, from `https://depod.zellbiologie.uni-bonn.de/download.php` |
-| MSigDB | `MsigDB.txt` | a curated-collection export held by the research group; the release was not recorded and the file carries no version row. Section 3.2 gives the evidence for the collection |
+| MSigDB | `MsigDB.txt` | a curated-collection export held by the research group; the release was not recorded and the file carries no version row. Section 3.3 gives the evidence for the collection |
 | PTMsigDB | `PTMsigDB.txt` | as supplied |
 | STRING, interactions | `high_confidence_score.csv` | filtered above the 700 confidence cutoff |
 | STRING, protein info | `9606.protein.info.v12.5.txt.gz` | 12.5 |
@@ -592,7 +592,7 @@ notes.
 
 All nine sit in `data/raw/`, except the liver workbook, which sits in
 `data/liver/`. The build reads nothing else: its own read audit, reported in
-Section 3.8.3, lists every file opened.
+Section 3.9.3, lists every file opened.
 
 The tables in Appendices B, C and F.1 to F.7 name their own source in the
 regeneration commands of Appendix A, which also give the commit each artifact

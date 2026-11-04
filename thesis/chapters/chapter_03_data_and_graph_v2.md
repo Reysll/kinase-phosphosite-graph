@@ -19,30 +19,155 @@ the eighteen tumor samples. Everything else, the curated interactions, the
 pathway memberships, the kinase and phosphatase labels and the site-to-protein
 relations, is identical by construction.
 
-The design follows from a defect in the earlier construction and not from
-an abstract preference. Previously a context-free graph was built from curated
-resources and a second, larger graph added liver-observed entities on top, so
-the two graphs differed in their node sets as well as in their edges. Any
-difference measured between them therefore confounded the effect of context
-with the effect of coverage. The rebuilt construction removes that confound by
-deriving one node set first and giving both graphs all of it.
+This chapter covers two constructions. **Experiment 1** built a curated
+network, Generic, and extended it with liver cancer phosphoproteomics into
+Control, Cancer and Liver FC. Those four networks carry every result in Part A
+of Chapter V, and Section 3.3 describes them. **Experiment 2** rebuilt the
+construction around one shared node set, because the Experiment 1 networks
+differed in their node sets as well as in their edges, so any difference
+measured between them confounded the effect of context with the effect of
+coverage. Experiment 2 removes that confound by deriving one node set first and
+giving both of its graphs all of it.
 
-This chapter describes the raw inputs in Section 3.2, the shared node set in
-Section 3.3, the edge relations in Section 3.4 and identifier handling in
-Section 3.5. Section 3.6 states the three defects of the previous builder that
-the rebuild was written to fix, which is also the argument for why a rebuild
-was necessary instead of a patch. Sections 3.7 and 3.8 cover a correction to
-the phosphatase source and the audit and reproducibility checks.
+Section 3.4 describes the raw inputs, which both experiments draw on.
+Section 3.5 gives the Experiment 2 node set, Section 3.6 its edge relations and
+Section 3.7 identifier handling. Section 3.8 states the three audit defects of
+Experiment 1 that Experiment 2 was built to fix, which is also the argument for
+why a rebuild was necessary instead of a patch. Sections 3.9 and 3.10 cover a
+correction to the phosphatase source and the audit and reproducibility checks.
 
-## 3.2 Raw Sources
+## 3.2 Experiment 1: The Original Heterogeneous Network
+
+Experiment 1 built a heterogeneous network of proteins and phosphorylation
+sites from curated resources and then extended it with liver cancer
+phosphoproteomics. It yielded the four networks that carry every result in
+Part A of Chapter V. **Generic** holds the curated relations alone.
+**Control**, **Cancer** and **Liver FC** each add one set of
+co-phosphorylation edges, computed respectively across the eighteen non-tumor
+samples, the eighteen tumor samples, and the ratio of tumor abundance to mean
+control abundance. The three liver networks share one node set and one edge
+file, so selecting a network means selecting a relation and not rebuilding a
+graph.
+
+### 3.2.1 Nodes and Their Roles
+
+The network has two node types and no others. A protein node is
+`PROTEIN:GENESYMBOL` and a phosphosite node is
+`SITE:GENESYMBOL-RESIDUEPOSITION`, so `SITE:SQSTM1-T269` denotes threonine 269
+of SQSTM1. Kinase and phosphatase identity is carried as a node attribute and
+not as a node type: a kinase is a protein node flagged as one, and so is a
+phosphatase. That choice has a consequence for every result that follows. A
+kinase is an ordinary protein in the graph structure, free to accumulate
+pathway and interaction edges like any other protein, so the candidate set for
+a prediction is a set of attributes over protein nodes and not a separate
+partition of the graph. All four networks declare the same 420 candidate
+kinases.
+
+**Table 3.1.** The four Experiment 1 networks. Nodes are as the node table
+declares them and edges as the edge file stores them. Components and the giant
+component follow the embedding-graph convention of Section 3.2.4.
+
+| Network | Declared nodes | Edges | Components | Giant component |
+|---|---|---|---|---|
+| Generic | 13,317 | 1,095,541 | 34 | 13,222 of 13,312 |
+| Control | 16,605 | 2,095,284 | 116 | 17,473 of 17,731 |
+| Cancer | 16,605 | 2,149,535 | 110 | 17,487 of 17,731 |
+| Liver FC | 16,605 | 2,110,775 | 122 | 17,463 of 17,731 |
+
+The three liver networks share 1,133,920 base edges and differ only in the
+correlation set added: 961,364 edges for Control, 1,015,615 for Cancer and
+976,855 for Liver FC. One file holds all three sets at once, 4,087,754 rows, so
+a network's edge total is the base set plus one correlation set and is never
+the row count of the file.
+
+### 3.2.2 Edge Types, Sources and Thresholds
+
+**Table 3.2.** The relations of the Generic network, with the resource each
+comes from, the rule that admits an edge and the resulting count.
+
+| Relation | Endpoints | Source | Admission rule | Edges |
+|---|---|---|---|---|
+| `protein_same_pathway` | protein, protein | MSigDB curated collection | clique over members, capped at 100 | 992,485 |
+| `ppi_high_confidence` | protein, protein | STRING | confidence at or above 701 | 36,009 |
+| `site_coevolution` | site, site | PTMcode2 | reported co-evolution between sites | 24,005 |
+| `site_same_pathway` | site, site | PTMsigDB | clique over members, capped at 50 | 17,922 |
+| `phosphorylates` | protein, site | PhosphoSitePlus | curated kinase-substrate pair | 14,596 |
+| `has_site` | protein, site | PhosphoSitePlus | the site resides on this protein | 10,195 |
+| `dephosphorylates` | protein, site | DEPOD | curated phosphatase-substrate pair | 329 |
+
+Pathway co-membership supplies **90.6%** of the Generic network's edges, which
+is the most consequential fact about its structure. A clique makes every member
+of a pathway adjacent to every other, so a protein annotated to many pathways
+acquires a very high degree for a reason unconnected to phosphorylation.
+Chapter V returns to this: graph degree is 95.5% pathway clique membership, and
+that is what the spectral embedding of Section 4.2.3 promotes when its null
+space is not discarded. The caps, 50 members for sites and 100 for proteins,
+keep a single large pathway from dominating the edge count outright.
+
+The liver networks add six correlation relations, a positive and a negative
+set for each of control, cancer and fold change. A pair of sites is correlated
+pairwise-complete over the samples in which both were quantified, requiring at
+least six overlapping measurements, and a site enters the matrix at all only if
+it was quantified in at least six of the eighteen samples. Correlations above
+the **80th percentile** of the pooled positive distribution become positive
+edges and those below the corresponding negative cut become negative edges,
+with the same percentile applied to all three types. The threshold is taken
+over all pairwise correlations pooled, with no reference to how many samples
+each rests on, and no significance test or multiple-testing correction is
+applied at any stage of edge selection. Section 6.4 records that as a
+limitation.
+
+### 3.2.3 The Node Table and the Graph an Embedding Sees
+
+The declared counts above are not the size of the graph an embedding is fit on.
+Generic declares 13,317 nodes, 10,195 sites and 3,122 proteins, and the three
+liver networks declare 16,605, namely 13,410 sites and 3,195 proteins. Every
+Generic node appears in the liver node table, so Generic is a strict subset of
+the liver networks, and all four declare the same 420 candidate kinases. The
+liver extension therefore adds 73 proteins and 3,215 sites. The 73 are the
+`ProteinExpression` genes that clear the six-sample identification filter, 95
+of them, less the 22 already present as Generic protein nodes. The 3,215 are
+phosphosites the liver data measures and PhosphoSitePlus does not name.
+
+The liver node table is incomplete with respect to its own edges. Its
+`has_site` edges refer to 1,133 parent proteins that it never declares, so
+adding those and removing the 7 declared proteins left with no edge once
+`phosphorylates` is stripped gives 16,605 plus 1,133 less 7, the 17,731 nodes
+of the liver embedding graph. That gap between a node table of 16,605 and an
+embedding graph of 17,731 is an audit defect, and Section 3.7 states it in full
+alongside the two others that Experiment 2 was built to fix.
+
+### 3.2.4 Connectivity
+
+Connectivity is reported throughout this chapter on one convention, the
+embedding graph: `phosphorylates` edges are removed, because they are the
+prediction target and no embedding is fit with them, and components are counted
+at size two and above. Under that convention no network in either experiment is
+a single connected component. Each is one giant component with a small
+fragmented remainder. Generic holds 34 components, with 13,222 of its 13,312
+nodes in the giant one; Control holds 116, with 17,473 of 17,731; Cancer holds
+110, with 17,487; and Liver FC holds 122, with 17,463. Dropping the correlation
+edges from the liver networks leaves 998 components. Generic is a single
+connected component when every edge is kept, `phosphorylates` included, and it
+is the only network here that is. Section 3.9.2 reports the Experiment 2 graphs
+on the same convention, and Section 4.2.3 explains why the number of
+components, and not merely the presence of a giant component, decides whether
+the spectral embedding is reproducible.
+
+<!-- source: thesis/analysis/out/graph_protein_audit.txt sections 1 and 4,
+     regenerated 2026-11-04; edge counts per relation and per network from
+     outputs/{nodes,edges}.csv.gz and outputs/Liver_network_edges.csv.gz;
+     Generic all-edge connectivity from the same files -->
+
+## 3.3 Raw Sources
 
 <!-- source: data/raw/, row counts recomputed 2026-11-03 -->
 
 Six curated resources and one proteomics workbook supply the graphs. A seventh
 curated resource, PTMcode2, is read and counted but is not enabled by default,
-for the reason given in Section 3.4.
+for the reason given in Section 3.5.
 
-**Table 3.1.** Raw sources, with the row count of each as supplied and
+**Table 3.3.** Raw sources, with the row count of each as supplied and
 the contribution each makes to the graphs.
 
 | Source | Rows | Contributes |
@@ -71,12 +196,12 @@ its substrate row is usable, which gives **435** kinases.
 
 DEPOD (Damle & Köhn, 2019) supplies dephosphorylation. The file is the
 phosphatase to protein-substrate table of the 2019 release, version 201903.
-Section 3.7 describes a correction applied to one of its rows and the
+Section 3.8 describes a correction applied to one of its rows and the
 multi-site expansion that raised its edge count.
 
 MSigDB (Liberzon et al., 2011) and PTMsigDB (Krug et al., 2019) supply pathway
 co-membership at the protein and the site level respectively. Both are expanded
-into cliques, subject to the size limits in Section 3.4. The MSigDB file is a
+into cliques, subject to the size limits in Section 3.5. The MSigDB file is a
 curated-collection export of 4,762 gene sets. Of these, 1,273 carry the name of
 a source pathway database, 674 from Reactome (Milacic et al., 2024), 217 from
 BioCarta, 196 from the Pathway Interaction Database and 186 from KEGG, and the
@@ -100,29 +225,9 @@ STRING's format for human Ensembl proteins; its confidence column runs from 701
 to 999 across all 472,000 rows with no value at or below 700, so the file is
 already filtered above the 700 cutoff used here; and it contains no non-human
 identifiers. The identifier map is taken from STRING's own distribution files,
-as Section 3.5 describes.
+as Section 3.6 describes.
 
-Connectivity is reported throughout this chapter on one convention, the
-embedding graph: `phosphorylates` edges are removed, because they are the
-prediction target and no embedding is fit with them, and components are
-counted at size two and above. Under that convention no graph in either
-construction is a single connected component. Each is one giant component with
-a small fragmented remainder. The context-free graph holds 34 components, with
-13,222 of its 13,312 nodes in the giant one; the control graph holds 116, with
-17,473 of 17,731; and the liver fold-change graph holds 122, with 17,463 of
-17,731. Dropping the correlation edges from the liver-extended graph leaves
-998 components. The context-free graph is a single connected component when
-every edge is kept, `phosphorylates` included, and it is the only graph here
-that is. Section 3.8.2 reports the rebuilt graphs on the same convention, and
-Section 4.2.3 explains why the number of components, and not merely the
-presence of a giant component, decides whether the spectral embedding is
-reproducible.
-
-<!-- source: thesis/analysis/out/graph_protein_audit.txt section 4, regenerated
-     2026-11-04; generic all-edge connectivity computed from
-     outputs/{nodes,edges}.csv.gz -->
-
-### 3.2.1 The Liver Proteomics Workbook
+### 3.3.1 The Liver Proteomics Workbook
 
 <!-- source: thesis/analysis/out/graph_protein_audit_rebuild.txt, section 5 -->
 
@@ -164,7 +269,7 @@ directly requires centering first.
 
 <!-- source: thesis/analysis/out/diffsites/normalization_check.txt -->
 
-## 3.3 The Shared Node Set
+## 3.4 Experiment 2: The Shared Node Set
 
 The node set is derived once and is identical in both graphs. Two variants were
 built and both are retained.
@@ -180,13 +285,12 @@ strict variant retains only **923 of the 14,596** known kinase-site labels,
 which is 6.3%, and only 503 of its 5,126 sites carry any known kinase at all.
 A graph with 923 positive labels cannot support the evaluation in Chapter IV:
 it leaves 40 kinases with five or more labels, against 275 in the union
-variant. The union variant also closes the coverage gap in the direction that
-the rebuild was asked to close it, by adding to the smaller graph instead of
-by cutting the larger one.
+variant. The union variant also closes the coverage gap between the two
+graphs by adding to the smaller graph instead of by cutting the larger one.
 
 <!-- source: outputs/rebuild_strict_meta.json, outputs/rebuild_union_meta.json -->
 
-**Table 3.2.** The two node-set variants compared. Union is used throughout
+**Table 3.4.** The two node-set variants compared. Union is used throughout
 this thesis; strict is retained for reference.
 
 | | strict | union |
@@ -198,7 +302,7 @@ this thesis; strict is retained for reference.
 | sites carrying at least one label | 503 | 10,146 |
 | kinases with five or more labels | 40 | 275 |
 
-**Table 3.3.** Composition of the union node set, from the node table itself.
+**Table 3.5.** Composition of the union node set, from the node table itself.
 
 | Node type | Count |
 |---|---|
@@ -222,7 +326,7 @@ variant closes the gap between the two graphs by adding to the smaller graph
 instead of cutting the larger one, and so keeps all 14,596 labels. Both
 variants are built, so the alternative can be inspected.
 
-## 3.4 Edge Construction
+## 3.5 Edge Construction
 
 <!-- source: outputs/rebuild_union_meta.json -->
 
@@ -231,7 +335,7 @@ co-phosphorylation sets that distinguish them. All of them live in one edge
 file, so a downstream experiment selects its graph by naming the relations it
 admits and the graph is never rebuilt per experiment.
 
-**Table 3.4.** Relation counts in the union build. The healthy graph is the
+**Table 3.6.** Relation counts in the union build. The healthy graph is the
 shared block plus the two control correlation sets; the cancer graph is the
 shared block plus the two cancer sets.
 
@@ -258,7 +362,7 @@ stripped before any embedding is computed, for the reason given in Section 4.3.
 
 **Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and phosphosite, with the relations drawn as labeled edges, co-phosphorylation distinguished as the only difference between the two graphs, and `phosphorylates` marked as the prediction target.
 
-### 3.4.1 Co-Phosphorylation Edges
+### 3.5.1 Co-Phosphorylation Edges
 
 The two correlation sets are built identically and differ only in which
 eighteen channels they read. For each condition the phosphorylation sheet is
@@ -309,7 +413,7 @@ when the two sites rest on exactly the same peptide measurements. In all, **618*
 were removed on this ground, against 4.9 million retained, so the concern was
 real but the magnitude is negligible.
 
-### 3.4.2 Pathway Cliques and Their Size Limits
+### 3.5.2 Pathway Cliques and Their Size Limits
 
 A pathway row is expanded into a clique over its members that are present in
 the node set. Two caps apply, `MAX_SITE_CLIQUE = 50` for PTMsigDB and
@@ -322,7 +426,7 @@ The caps have a consequence that is easy to misread and is therefore recorded.
 Pathway edge counts are **not monotone in the node set**. Adding one member to
 a pathway that sits just under its cap pushes it over, and every edge that
 pathway contributed is then lost. This was observed directly: enabling the
-phosphatase multi-site expansion of Section 3.7 adds 113 sites and 3 proteins
+phosphatase multi-site expansion of Section 3.8 adds 113 sites and 3 proteins
 to the node set, and `site_same_pathway` falls by 703 edges while
 `protein_same_pathway` falls by 932, because exactly one row crosses each cap.
 The three proteins responsible are HIST1H3A, RHO and SLC9A3R1. A future reader
@@ -330,7 +434,7 @@ comparing two builds should not read a fall in pathway edges as a loss of data.
 
 <!-- source: thesis/RESEARCH_LOG.md, 2026-11-03 later, step 3 -->
 
-### 3.4.3 Relations Not Enabled
+### 3.5.3 Relations Not Enabled
 
 PTMcode2 site-site co-evolution (Minguez et al., 2015) is read and its edge
 count is reported, 30,793 edges available in the union node set, but it is not
@@ -338,9 +442,9 @@ enabled in the builds used in this thesis. Both graphs are built from one
 relation set and co-evolution lies outside it, so enabling it would add a
 source to both graphs without bearing on the comparison between them. The
 relation remains available for a later study. Protein co-expression edges are
-not built at all, for the reason in Section 3.2.1.
+not built at all, for the reason in Section 3.3.1.
 
-## 3.5 Identifier Handling
+## 3.6 Identifier Handling
 
 Two kinds of identifier work are needed. STRING names proteins by Ensembl
 protein identifier, so an interaction edge cannot be attached to a graph node
@@ -348,13 +452,13 @@ without a map from `9606.ENSP...` to a gene symbol. And three sources name the
 same protein by different symbols, so a decision is needed about which symbol
 the graph uses.
 
-### 3.5.1 The Identifier Map
+### 3.6.1 The Identifier Map
 
 The map was previously a spreadsheet export, which was
 **silently truncated at 1,048,576 lines**, exactly the row limit of the
 spreadsheet application that produced it. The consequence was measured on the
-earlier graph: 1,664 of 16,185 PPI proteins were unmapped, 10.3%, costing 6,960
-of 472,000 candidate interaction rows, 1.5%.
+Experiment 1 networks: 1,664 of 16,185 PPI proteins were unmapped, 10.3%,
+costing 6,960 of 472,000 candidate interaction rows, 1.5%.
 
 <!-- source: thesis/GRAPH_WALKTHROUGH.md section 3.5 -->
 
@@ -370,7 +474,7 @@ Replacing the map recovered **955** interaction edges, raising
 that were already declared as nodes and whose identifiers the truncated file
 could not resolve.
 
-### 3.5.2 Symbol Normalization
+### 3.6.2 Symbol Normalization
 
 The convention adopted is that the graph uses the gene symbol PhosphoSitePlus
 uses for a protein, and where PhosphoSitePlus has no entry, the symbol implied
@@ -380,7 +484,7 @@ protein is consulted and not only the first one found, so an identifier whose
 accessions disagree is reported as ambiguous instead of resolving to whichever
 the file happened to list first.
 
-**Table 3.5.** Symbol resolution over the STRING protein set.
+**Table 3.7.** Symbol resolution over the STRING protein set.
 
 | | Count |
 |---|---|
@@ -423,10 +527,11 @@ PhosphoSitePlus labeled substrate as their source. A rename only ever moves a
 STRING endpoint onto an existing node identifier; it never moves a node
 identifier off itself.
 
-## 3.6 What the Rebuild Fixed
+## 3.7 Experiment 2: What the Rebuild Fixed
 
-The previous construction is described here only as the motivation for the
-rebuild. Three defects were found by audit, and all three are structural rather
+Section 3.3 describes the Experiment 1 networks and reports their results in
+their own right. This section states the three defects an audit of them found,
+each of which Experiment 2 was built to fix. All three are structural rather
 than marginal.
 
 **The protein node set and the edge set disagreed.** Protein nodes were drawn
@@ -442,25 +547,6 @@ interaction edges at all. Their median degree was 1, mean 1.6 and maximum 21, ag
 leaves with no pathway and no interaction context, and they were the parents
 of 1,859 of that graph's 13,410 sites, 13.9%.
 
-The two graphs of that construction were nested. The context-free graph
-declared 13,317 nodes, 10,195 sites and 3,122 proteins, and the liver-extended
-graph declared 16,605, namely 13,410 sites and 3,195 proteins. Every
-context-free node appears in the liver-extended node table, so the smaller
-graph is a strict subset of the larger, and both declare the same 420
-candidate kinases. The liver extension therefore added 73 proteins and 3,215
-sites. The 73 are the `ProteinExpression` genes that clear the six-sample
-identification filter, 95 of them, less the 22 already present as
-context-free protein nodes. The 3,215 are phosphosites the liver data measures
-and PhosphoSitePlus does not name.
-
-Those declared counts are not the size of the graph an embedding sees. Adding
-the 1,133 undeclared parents and removing the 7 declared proteins that carry
-no edge once `phosphorylates` is stripped gives 16,605 plus 1,133 less 7, which
-is the 17,731 nodes of the liver-extended embedding graph. The gap between a
-node table of 16,605 and an embedding graph of 17,731 is the defect itself, and
-the rebuild closes it: its node table declares every endpoint its edges use,
-which Section 3.8.1 reports at zero undeclared nodes.
-
 **A missing gene symbol became a node.** A blank cell arrived as the string
 `"nan"`, which passed an emptiness guard, creating a node called `PROTEIN:nan`
 carrying 21 sites and roughly 26,900 correlation edges.
@@ -469,11 +555,11 @@ carrying 21 sites and roughly 26,900 correlation edges.
 localised phosphosite was skipped entirely instead of expanded, so the sites
 on it were absent from the graph.
 
-**Table 3.6.** The three defects before and after. The previous column is the
-audit of the earlier liver graph; the rebuilt column is the same audit rerun
-against the union build.
+**Table 3.8.** The three defects before and after. The Experiment 1 column is
+the audit of the Liver FC network; the Experiment 2 column is the same audit
+rerun against the union build.
 
-| Check | Previous graph | Rebuilt |
+| Check | Experiment 1 | Experiment 2 |
 |---|---|---|
 | `has_site` parents missing from the node table | 1,133 | **0** |
 | proteins at degree 1 or below | 1,133 of 3,195, median degree 1 | 33 of 4,550, median degree 525 |
@@ -495,12 +581,12 @@ connected components, so a graph with 122 components and a graph with 21 are
 not merely cosmetically different; the first makes the embedding
 irreproducible and the second does not.
 
-The rebuild was written as a new module instead of as a patch to the previous
-builder because fixing the first defect requires deriving the protein node set
-after the site parents are known, which reverses the order the previous builder
-is organized around.
+Experiment 2 was written as a new module instead of as a patch, because fixing
+the first defect requires deriving the protein node set after the site parents
+are known, which reverses the order the Experiment 1 builder is organized
+around.
 
-## 3.7 The Phosphatase Source: A Correction and an Expansion
+## 3.8 The Phosphatase Source: A Correction and an Expansion
 
 Two changes were made to the DEPOD input, both of which affect a relation that
 is 946 of 4.9 million edges and neither of which can change any measured
@@ -536,11 +622,11 @@ reproducible from this file.
 
 <!-- source: thesis/RESEARCH_LOG.md 2026-11-02; src/builders/ppase_substrate.py -->
 
-## 3.8 Audit and Reproducibility
+## 3.9 Audit and Reproducibility
 
-### 3.8.1 Referential Integrity
+### 3.9.1 Referential Integrity
 
-The audit that found the defects in Section 3.6 was rerun against the rebuilt
+The audit that found the defects in Section 3.7 was rerun against the rebuilt
 graph. All four conditions hold.
 
 | Check | Result |
@@ -552,7 +638,7 @@ graph. All four conditions hold.
 
 <!-- source: thesis/analysis/out/graph_protein_audit_rebuild.txt -->
 
-### 3.8.2 Component Counts
+### 3.9.2 Component Counts
 
 Component counts are reported on the 19,476 nodes carrying at least one edge;
 four nodes carry none.
@@ -567,7 +653,7 @@ four nodes carry none.
 
 **Figure 3.3.** Component-size distribution of the three embedding graphs, on log axes, showing the giant component and the small remainder.
 
-### 3.8.3 Reproducibility
+### 3.9.3 Reproducibility
 
 The union graph was built twice from the same inputs. Every relation count is
 identical, and the check is stronger than counts: the two builds are
@@ -589,13 +675,13 @@ in both builds.
 
 <!-- source: outputs/rebuild_union_meta.json; thesis/RESEARCH_LOG.md 2026-11-03 later, step 3 -->
 
-## 3.9 Summary
+## 3.10 Summary
 
 The two graphs used in this thesis share 19,480 nodes and 1,396,759 edges and
 differ only in which eighteen samples their co-phosphorylation edges are
 computed from, 1,674,351 edges for the healthy graph against 1,832,766 for the
 cancer graph. All 14,596 known kinase-site labels are retained. The three
-structural defects of the previous construction are fixed and verified at zero,
+structural defects found in Experiment 1 are fixed and verified at zero,
 the identifier map is no longer truncated, the interaction source is identified
 and the phosphatase source is corrected. The build is byte-reproducible and
 records what it read.

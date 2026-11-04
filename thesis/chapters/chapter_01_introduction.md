@@ -48,6 +48,15 @@ sample of the underlying biology, dense where the literature is dense and empty
 where it is not. Any method trained on such a resource inherits the bias, and
 any method evaluated on it is rewarded for reproducing it.
 
+Because that bias is a gradient and not a binary, this thesis stratifies
+kinases by how much is already known about them. A kinase is **poor** if
+PhosphoSitePlus records five or fewer substrates for it, **average** at six to
+twenty and **rich** above twenty, which divides the 420 candidate kinases into
+166, 133 and 121. The strata carry through the whole evaluation, because a
+method that helps only where annotation is already dense does not address the
+gap the streetlight effect describes. Section 4.6.4 gives the ranking rule that
+follows from them.
+
 That observation has a methodological consequence which this thesis takes
 seriously and which the field often does not. A model that learns how
 well-studied each kinase is will score well against a curated benchmark, and it
@@ -124,10 +133,10 @@ the results.
 **A reproducible two-graph construction on one shared node set.** Both the
 healthy and the disease graph are built in one pass over 19,480 nodes and share
 every edge except co-phosphorylation, which removes the coverage confound that
-made the earlier four-network comparison uninterpretable. All 14,596
+made the Experiment 1 comparison uninterpretable. All 14,596
 known kinase-substrate labels are retained, the referential-integrity audit
 returns zero on all four of its conditions, and repeated builds are
-byte-identical. Three structural defects in the previous construction were
+byte-identical. Three structural defects in Experiment 1 were
 found by audit and fixed, including 1,133 proteins referenced by edges but
 never declared as nodes.
 
@@ -181,15 +190,15 @@ practice.
 
 **Chapter III** describes the data sources and the construction of the two
 graphs, including the identifier work, the corrections applied to the
-phosphatase source, and the audit of the previous construction that motivated
-the rebuild.
+phosphatase source, and the audit of Experiment 1 that motivated the
+rebuild.
 
 **Chapter IV** describes the methods: the embeddings and the null-space repair,
 the leakage guard, the pair features, the classifier and its negative sampler,
 the two evaluation regimes, the four controls and the three validation tests.
 
 **Chapter V** reports the results in four parts: the validation framework
-applied to the original pipeline, the rebuilt graphs and the verified repair,
+applied to Experiment 1, the Experiment 2 graphs and the verified repair,
 the three tests, and the candidate.
 
 **Chapter VI** discusses what the controls revealed, traces the mechanism by

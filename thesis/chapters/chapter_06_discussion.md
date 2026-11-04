@@ -72,7 +72,7 @@ design.
 The spectral embedding was not reproducible across seeds, and the reason was a
 single line of indexing. The normalized Laplacian of a graph with C connected
 components has a C-dimensional null space, and the implementation discarded one
-eigenvector where it should discard C. On the earlier graphs, with 122
+eigenvector where it should discard C. On the Experiment 1 networks, with 122
 components, that shipped between a third and a half of the embedding as the
 square root of the degree sequence at an R squared of 1.0000.
 
@@ -162,8 +162,8 @@ as such in Section 7.3.
 
 The deeper issue sits one level further back. Expanding a pathway into a clique
 encodes a set membership as pairwise evidence, so one annotation of a pathway
-with n members becomes n choose 2 edges. With 90.6% of the earlier
-graph's edges and 95.5% of kinase degree coming from that expansion,
+with n members becomes n choose 2 edges. With 90.6% of the Generic
+network's edges and 95.5% of kinase degree coming from that expansion,
 the graph is mostly a re-encoding of pathway annotation. The size caps in
 Chapter III limit the worst cases and do not change the character of the
 representation. A construction that encoded pathway membership as a typed node

@@ -28,7 +28,7 @@ difference between two graphs is a property of the biology those graphs encode
 rather than of the embedding, the classifier, the sampler or the random seed.
 
 Section 4.8 describes the four controls that test that claim, and Chapter V
-reports that two of them failed on the original pipeline. The methods are
+reports that two of them failed on Experiment 1. The methods are
 presented with their defects in place, because the defects are findings.
 
 **Figure 4.1.** The pipeline as a flow diagram: graph, strip the target, embed, pair features, train, score, rank, with the two evaluation regimes as branches and the four controls attached to the branch each one tests.
@@ -91,7 +91,7 @@ correct only when C = 1. Two consequences follow, and both were measured.
 The first is that the retained dimensions are not informative. Any orthonormal
 basis of the null space is a valid answer, and on a graph with C components the
 null vectors restricted to a component are scalar multiples of the square root
-of the degree. On the earlier graphs, which had 34, 116 and 122 components of
+of the degree. On the Experiment 1 networks, which have 34, 116 and 122 components of
 size two or more, 13 to 18 of the 33 computed eigenvalues were numerically zero
 at about 1.7e-08, and the shipped null dimensions regressed on the square root
 of degree at **R-squared = 1.0000**, against 0.0011 for the informative
@@ -272,6 +272,10 @@ and not a judgement that the defect does not matter.
 
 ## 4.6 Leave-One-Out Evaluation
 
+The leave-one-out evaluation of this section is run on the four Experiment 1
+networks that Section 3.2 describes, Generic, Control, Cancer and Liver FC.
+Every figure it produces is reported in Part A of Chapter V.
+
 ### 4.6.1 The Frozen Trial Set
 
 Trials are frozen to a file before any run, so that every experiment evaluates
@@ -280,8 +284,8 @@ attention to sites with more than one known kinase, giving **6,909 trials over
 2,459 sites**. Fifteen trials are unrankable in every run, because the held-out
 kinase has no embedding, so all metrics are computed over **n = 6,894**. The
 candidate list holds 420 kinases of which **415** are scored in every run, the
-other five lacking an embedding. Integrity was verified across the eight runs
-of the earlier phase: identical trial indices, identical held-out kinase per
+other five lacking an embedding. Integrity was verified across the eight
+Experiment 1 runs: identical trial indices, identical held-out kinase per
 index, identical unrankable set and 355 distinct held-out kinases.
 
 <!-- source: thesis/analysis/out/verify_tests.txt, section V5 -->
@@ -636,4 +640,4 @@ the classifier a per-kinase constant that the context embeddings leave almost
 nothing else to work with.
 
 Four controls are defined, and they are reported in Chapter V whether they
-passed or failed. Two of them failed on the original pipeline.
+passed or failed. Two of them failed on Experiment 1.

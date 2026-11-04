@@ -90,7 +90,7 @@ block (Milacic et al., 2024).
 between proteins, and also supplies the identifier map from Ensembl protein
 identifiers to gene symbols (Szklarczyk et al., 2023). The interaction file is
 identified as STRING from its own contents, which carry STRING's human Ensembl
-identifier format and a confidence score bounded below at 701. Section 3.2
+identifier format and a confidence score bounded below at 701. Section 3.3
 gives the evidence.
 
 **PTMcode2** provides evidence of co-evolution between modification sites, which
@@ -268,7 +268,7 @@ tissue. The dataset is a processed subset of 18 tumor and 18 matched adjacent
 non-tumor samples from the integrated proteogenomic characterization of
 HBV-related hepatocellular carcinoma reported by Gao et al. (2019), selected
 and preprocessed by Dr. Marzieh Ayati before this work began, from a published
-cohort of 159 patients. Section 3.2 gives the full description of the file as
+cohort of 159 patients. Section 3.3 gives the full description of the file as
 received.
 
 ## 2.7 Inferring Kinase Activity from Phosphoproteomics

@@ -5,10 +5,10 @@
 > came from in an HTML comment. Where a figure does not yet exist it is marked
 > and its data source is named.
 
-This chapter has four parts. Part A evaluates the original pipeline and reports
-the controls it failed, which is retained as a validation study because it is
-the finding that reorganized the project. Part B reports the rebuilt graphs and
-the reproducibility work that made a sound comparison possible. Part C reports
+This chapter has four parts. Part A evaluates Experiment 1 and reports the
+controls it failed, which stands as a validation study in its own right.
+Part B reports the Experiment 2 graphs and the reproducibility work that made a
+sound comparison possible. Part C reports
 the three validation tests. Part D reports the single candidate the pipeline
 nominates and what that candidate rests on.
 
@@ -17,11 +17,11 @@ is labeled as such, and Chapter VI carries the extended discussion.
 
 ---
 
-# PART A. EVALUATION OF THE ORIGINAL PIPELINE
+# PART A. EVALUATION OF EXPERIMENT 1
 
-Part A applies the validation suite of Section 4.8 to the earlier
-four-network design, in which a context-free generic graph was compared with
-three liver-derived variants built from the control samples, the tumor
+Part A applies the validation suite of Section 4.8 to the four Experiment 1
+networks of Section 3.2, in which the curated Generic network is compared with
+the three liver-derived networks built from the control samples, the tumor
 samples and their fold-change ratio. All runs use the frozen multi-kinase
 trial set of 6,909 trials over 2,459 sites, of which 6,894 are rankable in
 every run. Eight runs were produced, four networks by two embeddings, and
@@ -312,7 +312,7 @@ rows giving a healthy graph of 3,071,110 edges and a cancer graph of 3,229,525
 sharing 1,396,759. All 14,596 known kinase-site labels are retained, over
 10,146 labeled sites, and 275 kinases carry five or more labels.
 
-The audit that found the previous builder's defects returns zero on all four
+The audit that found the Experiment 1 defects returns zero on all four
 of its conditions: no edge-referenced undeclared nodes, no missing `has_site`
 parents, no sites without a parent edge and no nan-like identifier anywhere.
 Component counts fall from 122 to 21 for the healthy graph and 24 for the
@@ -843,5 +843,5 @@ opposite group covered.
 | Question | Answer |
 |---|---|
 | Does adding liver co-phosphorylation change the predicted ranking? | Yes, measurably and reproducibly after the spectral repair. 419 of 432 kinases shift significantly at 150 sites and the shift replicates across site sets in direction for all 432. |
-| Does any such change survive a degree-preserving null? | **No.** In the original pipeline the null reproduces 96% of ranks and 100% of the one coherent cluster. In the rebuilt pipeline the real shift is significantly **smaller** than the null's. |
+| Does any such change survive a degree-preserving null? | **No.** In Experiment 1 the null reproduces 96% of ranks and 100% of the one coherent cluster. In Experiment 2 the real shift is significantly **smaller** than the null's. |
 | Can the pipeline nominate validation candidates? | One, with its caveats measured. SQSTM1 T269/S272 and CDKL5, resting on two measurements, one acquisition batch and four annotated kinases of which none is detected in the liver data. |

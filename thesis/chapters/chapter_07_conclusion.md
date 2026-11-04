@@ -9,14 +9,14 @@ for a phosphosite?** Yes, measurably and, after the spectral repair,
 reproducibly. On the rebuilt graphs 419 of 432 kinases shift significantly
 between the healthy and the cancer graph at 150 sites, and the direction of
 every one of the 432 agrees between the 150-site and the all-sites run. On the
-earlier four-network design the trial-level median adjusted rank improves from
-79 to 74 under the spectral embedding across all three context variants.
+four Experiment 1 networks the trial-level median adjusted rank improves from
+79 to 74 under the spectral embedding across all three context networks.
 
 <!-- source: Chapter V, sections 5.1.1, 5.10, 5.14.4 -->
 
 **RQ2. Does any such change survive a degree-preserving null?** The change is
 carried by the degree sequence and not by the pairing, and establishing
-that is the principal finding. In the original pipeline the null reproduces
+that is the principal finding. In Experiment 1 the null reproduces
 95.8 to 96.2% of trial ranks exactly, reproduces the generic-to-liver
 improvement to three decimal places, and reproduces 100% of the one
 biologically coherent cluster identified earlier in this work; under the
@@ -126,9 +126,9 @@ control removes only 13% of edges. This recommendation is measured on
 the embeddings and is untested on held-out ranks.
 
 **Do not expand pathway membership into unweighted cliques.** One annotation of
-an n-member pathway becomes n choose 2 edges, which made 90.6% of the
-earlier graph's edges and 95.5% of kinase degree a re-encoding of
-pathway annotation. Encoding the pathway as a typed node, or weighting clique
+an n-member pathway becomes n choose 2 edges, which made 90.6% of the Generic
+network's edges and 95.5% of kinase degree a re-encoding of pathway
+annotation. Encoding the pathway as a typed node, or weighting clique
 edges by the inverse of the pathway size, would carry the same information
 without letting annotation breadth dominate every degree-sensitive quantity.
 This was not tested here.
