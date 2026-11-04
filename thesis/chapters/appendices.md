@@ -28,6 +28,11 @@ Every command below is run from the repository root with that interpreter. The
 bare `python` on this machine is a different installation and lacks the
 dependencies.
 
+Two of the raw inputs, the STRING interaction table and the STRING aliases
+file, are excluded from version control because of their size, so a fresh
+checkout must download them again before the graph can be built. Their release
+is recorded in Section 3.2.
+
 ## A.2 Graph Construction
 
 | Result | Command | Commit |
@@ -401,33 +406,3 @@ built, scored and discarded in chunks of 500 sites.
 Measured peak working set is flat in the site count, 3.27 GiB at 150 sites,
 3.26 at 2,000 and 3.32 at 6,000, because the peak is set by loading the
 3-million-edge graph. The all-sites runs peaked between 3.41 and 3.72 GB.
-
-Peak memory is measured by the process asking Windows for its own high-water
-mark through `GetProcessMemoryInfo`, rather than by polling from outside.
-PowerShell's `PeakWorkingSet64` reads zero once a process has exited, and
-polling from the parent misses a short run's peak. The `argtypes` on that call
-are load-bearing: without them the process handle is marshalled as a 32-bit
-integer, the call fails on 64-bit Python and the result is a silent zero.
-
-## E.4 Windows and PowerShell Constraints
-
-Three constraints of the environment affected how analyses were written rather
-than what they computed, and they are recorded because a reader reproducing
-this work on another platform will not meet them.
-
-The shell is Windows PowerShell 5.1, which has no `&&` or `||` chain operators,
-no ternary and no null-coalescing operator, so the run scripts use explicit
-`if ($?)` blocks. Redirecting a native executable's standard error inside
-PowerShell wraps each line in an error record and sets the success variable to
-false even on a zero exit code, so the run scripts do not redirect it.
-
-Two files in `data/raw/` are gitignored because of their size, the STRING
-interaction table and the STRING aliases file, so a clean checkout cannot
-rebuild the graph without downloading them again. Their release is recorded in
-Section 3.2.
-
-The repository lives inside a synchronized cloud folder. One edit to
-`CLAUDE.md` was lost during this project because the synchronization service
-restored an older copy of the file while the edit was pending. Nothing in
-`outputs/` or `thesis/analysis/out/` was affected, but it is the reason some
-project notes record a correction twice.
