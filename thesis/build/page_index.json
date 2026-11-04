@@ -3,26 +3,33 @@
     "Figure 3.1": 36,
     "Figure 3.2": 36,
     "Figure 3.3": 37,
-    "Figure 4.1": 56,
-    "Figure 4.2": 56,
-    "Figure 4.3": 57,
-    "Figure 5.1": 84,
-    "Figure 5.2": 85,
-    "Figure 5.3": 85,
-    "Figure 5.4": 86,
-    "Figure 5.5": 87,
-    "Figure 5.6": 88
+    "Figure 4.1": 57,
+    "Figure 4.2": 57,
+    "Figure 4.3": 58,
+    "Figure 5.1": 85,
+    "Figure 5.2": 86,
+    "Figure 5.3": 86,
+    "Figure 5.4": 87,
+    "Figure 5.5": 88,
+    "Figure 5.6": 89
+  },
+  "FrontPages": {
+    "ABSTRACT": 1,
+    "ACKNOWLEDGMENTS": 1,
+    "LIST OF FIGURES": 1,
+    "LIST OF TABLES": 1,
+    "TABLE OF CONTENTS": 7
   },
   "Table": {
     "Table 3.1": 22,
     "Table 3.2": 25,
-    "Table 3.3": 25,
+    "Table 3.3": 26,
     "Table 3.4": 26,
     "Table 3.5": 30,
     "Table 3.6": 32,
-    "Table 4.1": 42,
-    "Table 4.2": 49,
-    "Table 5.1": 83,
-    "Table 5.2": 83
+    "Table 4.1": 43,
+    "Table 4.2": 50,
+    "Table 5.1": 84,
+    "Table 5.2": 84
   }
 }
