@@ -87,18 +87,17 @@ Pathway Interaction Database and KEGG; the Reactome sets are the single largest
 block (Milacic et al., 2024).
 
 **STRING** supplies physical and high-confidence functional associations
-between proteins, and since 2026-11-03 also supplies the identifier map from
-Ensembl protein identifiers to gene symbols (Szklarczyk et al., 2023). The
-interaction file's provenance was recorded as unknown in the October draft of
-this chapter. It is now established from the file itself, which carries
-STRING's own human Ensembl identifier format and a confidence score bounded
-below at 701, and Section 3.2 gives the evidence.
+between proteins, and also supplies the identifier map from Ensembl protein
+identifiers to gene symbols (Szklarczyk et al., 2023). The interaction file is
+identified as STRING from its own contents, which carry STRING's human Ensembl
+identifier format and a confidence score bounded below at 701. Section 3.2
+gives the evidence.
 
 **PTMcode2** provides evidence of co-evolution between modification sites, which
 captures functional coupling not visible in interaction or pathway data
 (Minguez et al., 2015).
 
-These resources are complementary rather than redundant: each supplies a
+These resources are complementary, not redundant: each supplies a
 different kind of evidence about how proteins and sites relate, which is the
 premise of the heterogeneous graph described in Chapter III.
 
@@ -123,7 +122,7 @@ kinases that matter most.
 Structure-aware approaches model the physical compatibility between a kinase
 catalytic domain and a candidate substrate peptide. These methods can in
 principle generalize to kinases with few known substrates, since they rely on
-structural rather than statistical evidence. They are limited by the
+structural and not statistical evidence. They are limited by the
 availability and accuracy of structural models and by the computational cost of
 modeling every kinase-site pair.
 
@@ -203,16 +202,15 @@ When C is large, the retained coordinates are substantially a rescaling of the
 degree sequence, which inverts the property the method was chosen for.
 
 A second consequence concerns determinism. Spectral embedding is deterministic
-given the graph, which is often cited as an advantage over random-walk methods
-and was so cited in the October draft. That holds for eigenvectors with
-distinct eigenvalues. Any orthonormal basis of a degenerate eigenspace is an
+given the graph, which is often cited as an advantage over random-walk
+methods. That holds for eigenvectors with distinct eigenvalues. Any orthonormal basis of a degenerate eigenspace is an
 equally valid answer, so when C exceeds one and the solver is given no room
 above the null space, the basis it returns depends on its starting vector. The
 embedding is then as seed-dependent as node2vec, for a different reason.
 Section 5.10 measures this on a real graph and Section 4.2.3 gives the repair.
 
 Finally, because only the leading eigenvectors are retained, spectral embedding
-represents **global** community structure rather than local neighborhood
+represents **global** community structure instead of local neighborhood
 detail. Section 5.6.1 reports the consequence on these graphs: when enough
 edges are added that the spectral gap closes, the low-frequency structure
 becomes nearly degenerate and site-level coordinates collapse toward a common
@@ -223,7 +221,7 @@ vector.
 Degree bias in graph embeddings is a recognized issue, and the standard
 diagnostic is to compare a model against a null graph in which degrees are
 preserved but edges are rewired. If performance survives randomization, the
-model is responding to the degree sequence rather than to the specific pattern
+model is responding to the degree sequence and not to the specific pattern
 of connections. This thesis applies that diagnostic directly in Chapter V,
 using double-edge-swap randomization that preserves each node's degree exactly.
 
@@ -292,7 +290,7 @@ a smaller standard error.
 KSEA and network-based ranking answer different questions. Ranking asks which
 kinase is structurally most plausible for a given site; KSEA asks which kinases
 show coordinated substrate-level change. Whether the two nominate the same
-kinases was computed directly rather than assumed, over the 64 kinases both
+kinases was computed directly and not assumed, over the 64 kinases both
 methods can score, comparing the 12 kinases significant under two-tailed KSEA
 against the kinases the predict-all pass ranks highest by median rank.
 
@@ -333,13 +331,12 @@ by annotation count. Chapter V shows that this baseline beats every model
 evaluated here on the global metric, which changes the interpretation of the
 headline results rather than qualifying it.
 
-Two design requirements follow and both were violated by the first version of
-the baseline built here. A baseline must be given the same
-information the model has, not more: counting substrates over all known edges
-rather than over the model's training edges gave the first version a 2.11-fold
-advantage. And it must rank the same candidate set, since a model that scores
-415 kinases and a baseline that scores 420 are not answering the same question.
-Section 4.8.3 records both corrections.
+Two design requirements follow, and both are easy to violate. A baseline must
+be given the same information the model has, not more: counting substrates over
+all known edges, instead of over the edges the model trains on, confers a
+2.11-fold advantage. And it must rank the same candidate set, since a model
+that scores 415 kinases and a baseline that scores 420 are not answering the
+same question. Section 4.8.3 records how both are enforced.
 
 **Seed controls.** A fourth aspect, absent from most reported evaluations and
 from the evaluations reported here before the controls of Section 4.8 were

@@ -19,7 +19,7 @@ the eighteen tumor samples. Everything else, the curated interactions, the
 pathway memberships, the kinase and phosphatase labels and the site-to-protein
 relations, is identical by construction.
 
-The design follows from a defect in the earlier construction rather than from
+The design follows from a defect in the earlier construction and not from
 an abstract preference. Previously a context-free graph was built from curated
 resources and a second, larger graph added liver-observed entities on top, so
 the two graphs differed in their node sets as well as in their edges. Any
@@ -31,7 +31,7 @@ This chapter describes the raw inputs in Section 3.2, the shared node set in
 Section 3.3, the edge relations in Section 3.4 and identifier handling in
 Section 3.5. Section 3.6 states the three defects of the previous builder that
 the rebuild was written to fix, which is also the argument for why a rebuild
-was necessary rather than a patch. Sections 3.7 and 3.8 cover a correction to
+was necessary instead of a patch. Sections 3.7 and 3.8 cover a correction to
 the phosphatase source and the audit and reproducibility checks.
 
 ## 3.2 Raw Sources
@@ -89,20 +89,18 @@ source-database and author-named sets given above is that of MSigDB's curated
 collection and of no other. The set count does not fix the release, since
 4,762 matches no published total for that collection, the nearest being 4,722
 at release 4.0. The gene symbols date it approximately: 75 rows carry the
-superseded symbol `PKM2` and others carry provisional `LOC` identifiers, which
+obsolete symbol `PKM2` and others carry provisional `LOC` identifiers, which
 place the export in the early 2010s. Reactome is therefore cited by its
-resource paper rather than by a version.
+resource paper and not by a version.
 
-The interaction source is STRING (Szklarczyk et al., 2023). Its provenance was
-recorded as unknown in earlier documentation of this work, with
-an instruction not to cite it as STRING. That instruction is withdrawn, on
-three pieces of evidence from the file itself: its identifiers are of the form
-`9606.ENSP00000337194`, which is STRING's own format for human Ensembl
-proteins; its `confidence_score` column runs from 701 to 999 across all 472,000
-rows with no value at or below 700, so the file is already filtered above the
-700 cutoff that was asked for; and it contains no non-human identifiers. The
-identifier map used to be a spreadsheet export that was silently truncated, and
-Section 3.5 describes its replacement by STRING's own distribution files.
+The interaction source is STRING (Szklarczyk et al., 2023). The file carries
+no version header, so it is identified from its own contents, on three pieces
+of evidence: its identifiers are of the form `9606.ENSP00000337194`, which is
+STRING's format for human Ensembl proteins; its confidence column runs from 701
+to 999 across all 472,000 rows with no value at or below 700, so the file is
+already filtered above the 700 cutoff used here; and it contains no non-human
+identifiers. The identifier map is taken from STRING's own distribution files,
+as Section 3.5 describes.
 
 ### 3.2.1 The Liver Proteomics Workbook
 
@@ -136,7 +134,7 @@ their original captions, "Table S4 Detailed information of unique proteins
 identified in HCC tumour tissues" and "Table S11 Identified and quantified
 phosphopeptides, phosphosites and corresponding phosphoproteins in HCC tumour
 and adjacent non-tumour tissues". The published cohort is 159 patients, so the
-eighteen pairs here are a subset of it rather than the whole study. Every
+eighteen pairs here are a subset of it and not the whole study. Every
 result in this thesis is computed over the 36 channels the workbook holds, and
 none is generalized to the published cohort.
 
@@ -157,13 +155,13 @@ expanded, the protein each of those sites resides on, all human kinases named
 in PhosphoSitePlus and all phosphatases named in DEPOD. The **union** variant
 adds the PhosphoSitePlus substrate sites and their parent proteins.
 
-Union was chosen, and the reason is a measurement rather than a preference. The
+Union was chosen, and the reason is a measurement and not a preference. The
 strict variant retains only **923 of the 14,596** known kinase-site labels,
 which is 6.3%, and only 503 of its 5,126 sites carry any known kinase at all.
 A graph with 923 positive labels cannot support the evaluation in Chapter IV:
 it leaves 40 kinases with five or more labels, against 275 in the union
 variant. The union variant also closes the coverage gap in the direction that
-the rebuild was asked to close it, by adding to the smaller graph rather than
+the rebuild was asked to close it, by adding to the smaller graph instead of
 by cutting the larger one.
 
 <!-- source: outputs/rebuild_strict_meta.json, outputs/rebuild_union_meta.json -->
@@ -197,14 +195,12 @@ the project convention, `PROTEIN:GENESYMBOL` for proteins and
 `SITE:GENESYMBOL-RESIDUEPOSITION` for sites, so `SITE:SQSTM1-T269` denotes
 threonine 269 of SQSTM1.
 
-Keeping the PhosphoSitePlus sites is a design decision and is recorded as
-one. Taken literally, the instruction that prompted the rebuild restricts the
-nodes to liver-detected sites, which is the strict variant. The union variant
-departs from that reading, and the reason is the label count above: the stated
-problem was that the context-free graph was missing nodes, so the gap is
-closed by adding to the smaller graph rather than by cutting the larger one,
-which keeps all 14,596 labels instead of 923. The strict variant is built and
-retained so the alternative can be inspected rather than argued about.
+Keeping the PhosphoSitePlus sites is a design decision, and the reason is the
+label count above. Restricting the nodes to liver-detected sites gives the
+strict variant, which retains 923 of the 14,596 kinase-site labels. The union
+variant closes the gap between the two graphs by adding to the smaller graph
+instead of cutting the larger one, and so keeps all 14,596 labels. Both
+variants are built, so the alternative can be inspected.
 
 ## 3.4 Edge Construction
 
@@ -259,7 +255,7 @@ positive and a negative relation.
 <!-- source: src/graph/rebuild_network.py, defaults min_identified=6, min_common=6, percentile=80.0 -->
 
 Two properties of this construction matter for Chapter VI and are stated here
-rather than there.
+and not there.
 
 First, the threshold is a percentile of the pooled distribution and takes no
 account of how many channels each correlation rests on. A correlation of 0.9
@@ -298,7 +294,7 @@ real but the magnitude is negligible.
 A pathway row is expanded into a clique over its members that are present in
 the node set. Two caps apply, `MAX_SITE_CLIQUE = 50` for PTMsigDB and
 `MAX_PROTEIN_CLIQUE = 100` for MSigDB, and a row whose membership exceeds its
-cap is dropped whole rather than truncated.
+cap is dropped whole and not truncated.
 
 <!-- source: src/core/config.py -->
 
@@ -318,10 +314,11 @@ comparing two builds should not read a fall in pathway edges as a loss of data.
 
 PTMcode2 site-site co-evolution (Minguez et al., 2015) is read and its edge
 count is reported, 30,793 edges available in the union node set, but it is not
-enabled in the builds used in this thesis. It was absent from the relation list
-the rebuild was specified against, and it is left as a command-line option so
-the decision is visible rather than buried. Protein co-expression edges are not
-built at all, for the reason in Section 3.2.1.
+enabled in the builds used in this thesis. Both graphs are built from one
+relation set and co-evolution lies outside it, so enabling it would add a
+source to both graphs without bearing on the comparison between them. The
+relation remains available for a later study. Protein co-expression edges are
+not built at all, for the reason in Section 3.2.1.
 
 ## 3.5 Identifier Handling
 
@@ -341,13 +338,12 @@ of 472,000 candidate interaction rows, 1.5%.
 
 <!-- source: thesis/GRAPH_WALKTHROUGH.md section 3.5 -->
 
-That file was archived rather than deleted and replaced
-by STRING's own distribution files for release 12.5, `protein.info` with 19,699
-human proteins and `protein.aliases` with 3,889,207 rows. The aliases file is
-used in addition to the instruction's requirement because `protein.info` has no
-accession column, and deciding whether two gene symbols name the same protein
-requires one. It supplies a UniProt accession for 19,399 of the 19,699
-proteins.
+That file is replaced by STRING's own distribution files for release 12.5, a
+protein information file with 19,699 human proteins and an alias file with
+3,889,207 rows. The alias file is used as well because the protein information
+file carries no accession column, and deciding whether two gene symbols name
+the same protein requires one. It supplies a UniProt accession for 19,399 of
+the 19,699 proteins.
 
 Replacing the map recovered **955** interaction edges, raising
 `ppi_high_confidence` from 49,545 to 50,500. These are edges between proteins
@@ -360,7 +356,7 @@ The convention adopted is that the graph uses the gene symbol PhosphoSitePlus
 uses for a protein, and where PhosphoSitePlus has no entry, the symbol implied
 by the liver data's UniProt accession. Resolution is always by accession and
 never by matching symbol strings. Every accession attached to an Ensembl
-protein is consulted rather than the first one found, so an identifier whose
+protein is consulted and not only the first one found, so an identifier whose
 accessions disagree is reported as ambiguous instead of resolving to whichever
 the file happened to list first.
 
@@ -379,8 +375,8 @@ the file happened to list first.
 <!-- source: src/core/gene_symbols.py; thesis/RESEARCH_LOG.md 2026-11-03 later, step 2 -->
 
 Of the 53 renames, 29 resolve to a PhosphoSitePlus symbol and 24 to a liver
-symbol. Where the retired map and the new STRING file disagree on a symbol,
-261 cases, 221 resolve to the STRING symbol, 36 to the retired file's symbol
+symbol. Where the spreadsheet map and the STRING file disagree on a symbol,
+261 cases, 221 resolve to the STRING symbol, 36 to the spreadsheet symbol
 and 4 to a third symbol that neither file proposes. Only 6 of the 221 are
 confirmed by an accession lookup; the remaining 215 keep STRING's symbol by
 default because no PhosphoSitePlus or liver accession reaches them, which is to
@@ -391,7 +387,7 @@ uses, which is the symbol the graph already used, so their interaction edges
 now attach to the existing kinase nodes instead of to a near-miss variant.
 `ENSP00000337194` resolves from `PRP4K` to `PRPF4B`, `ENSP00000349458` from
 `ICK` to `CILK1`, and `ENSP00000483989` keeps `CSNK2B-2`. That last one is a
-loose end rather than a success: it is a separate STRING protein whose only
+loose end and not a success: it is a separate STRING protein whose only
 accession is not carried by PhosphoSitePlus, so it cannot be merged onto
 `CSNK2B` without guessing, and as an undeclared node its interaction edges are
 dropped as they always were. The single ambiguous case is `UBA52`, which
@@ -399,18 +395,13 @@ resolves to both `UBA52` and `UBA52-RPS27A-UBB-UBC`, the second being a merged
 gene-symbol cell in the liver data of the kind that arises when a peptide is
 shared between ubiquitin genes.
 
-A check rather than an assertion: **no kinase and no labeled site moves.**
+**No kinase and no labeled site moves.**
 Kinase and labeled-site node identifiers are built from PhosphoSitePlus
-directly rather than through the STRING map, so the swap cannot rename them. Of
+directly and not through the STRING map, so the swap cannot rename them. Of
 the 53 renames, 0 have a PhosphoSitePlus kinase as their source and 0 have a
 PhosphoSitePlus labeled substrate as their source. A rename only ever moves a
 STRING endpoint onto an existing node identifier; it never moves a node
 identifier off itself.
-
-That check caught a defect in the resolver's first version, which read
-PhosphoSitePlus's display-name column rather than its gene-symbol column and so
-proposed renaming 174 kinases away from the symbols the graph uses. The count
-of renames whose source is a kinase was 174 and is now 0.
 
 ## 3.6 What the Rebuild Fixed
 
@@ -436,7 +427,7 @@ of 1,859 of that graph's 13,410 sites, 13.9%.
 carrying 21 sites and roughly 26,900 correlation edges.
 
 **Only single-site peptides were parsed.** A peptide carrying more than one
-localised phosphosite was skipped entirely rather than expanded, so the sites
+localised phosphosite was skipped entirely instead of expanded, so the sites
 on it were absent from the graph.
 
 **Table 3.6.** The three defects before and after. The previous column is the
@@ -465,7 +456,7 @@ connected components, so a graph with 122 components and a graph with 21 are
 not merely cosmetically different; the first makes the embedding
 irreproducible and the second does not.
 
-The rebuild was written as a new module rather than as a patch to the previous
+The rebuild was written as a new module instead of as a patch to the previous
 builder because fixing the first defect requires deriving the protein node set
 after the site parents are known, which reverses the order the previous builder
 is organized around.
@@ -545,17 +536,12 @@ identical, and the check is stronger than counts: the two builds are
 for the node file and `75a91dbbbc9ecda7650a0adbfba9f257` for the edge file in
 both runs.
 
-The build records its own provenance in a metadata file, including the node set
-selected, the options in force, every relation count and a git commit hash.
-Two caveats attach to that record. Both builds reported the commit hash with a
-`-dirty` marker, correctly, because an analysis script unrelated to the build
-was modified and uncommitted at the time; the graph is the product of that
-commit exactly, but the hash alone does not say so, which is what the marker is
-for. And the metadata file is itself tracked and is written by the build, so a
-build dirties the working tree as a side effect of running and the next build
-will report `-dirty` even from a clean checkout. The marker on a second build
-therefore carries no information and should be read against the file hashes
-above, which are the reproducibility evidence.
+The build records its own provenance in a metadata file, including the node
+set selected, the settings in force, every relation count and the revision of
+the code that produced it. That record identifies the code behind a given
+graph, but it cannot on its own establish that two graphs are identical,
+because the build writes the metadata file as it runs. The file hashes above
+are the reproducibility evidence.
 
 The build also records a read audit, a list of every file it opened, which
 confirms that no cached intermediate is consulted and that the graph is a

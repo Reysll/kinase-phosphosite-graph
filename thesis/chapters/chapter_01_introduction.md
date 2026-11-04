@@ -105,12 +105,12 @@ site at all?
 
 **RQ3.** Can the resulting pipeline nominate kinases, substrates or
 kinase-substrate pairs that an experimental collaborator can test, with the
-strength of each nomination quantified rather than asserted?
+strength of each nomination quantified and not asserted?
 
 RQ1 is a question about measurement, RQ2 about validity and RQ3 about output,
 and the work answers all three. Adding the evidence changes the ranking
 measurably. The controls establish that in the original design the change
-acted through node degree rather than through which sites the added edges
+acted through node degree and not through which sites the added edges
 connect, and they identify the two mechanisms that made it do so, both of
 which this thesis addresses: a construction that encoded pathway annotation
 breadth as degree, and an embedding defect that promoted degree into a third
@@ -154,9 +154,8 @@ seed noise exceeds the context effect, the baseline reaches a median adjusted
 rank of 25.0 against the model's 74.0, and kinase identity accounts for 99.97% of rank variance across 3,228 sites. The framework also supplies the
 mechanism behind those numbers: graph degree is 95.5% pathway clique
 membership, the undiscarded null space promotes degree into the embedding, and
-the ranking is degree-ordered at Spearman -0.9995. Eight claims reported
-earlier in this work are withdrawn on this evidence and listed in Section
-7.1.2.
+the ranking is degree-ordered at Spearman -0.9995. Eight claims do not survive
+this evidence and are listed in Section 7.1.2.
 
 **Two deliverables that do not depend on the graph or the model.** A candidate
 phosphosite pair, SQSTM1 T269 and S272, elevated in tumor by about +3.1 to
@@ -170,9 +169,8 @@ alone.
 
 Every number in this thesis is traceable to the output file that produced it,
 and an effect size accompanies every p-value, because several results here are
-significant and negligible at the same time. Claims made earlier in the
-project that the controls did not support are withdrawn in one place, Section
-7.1.2, rather than quietly dropped.
+significant and negligible at the same time. The claims the controls do not
+support are collected in one place, Section 7.1.2.
 
 ## 1.7 Thesis Structure
 

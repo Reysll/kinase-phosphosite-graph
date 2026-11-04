@@ -5,9 +5,10 @@ personally, and the decisions that are mine rather than yours.
 
 **Document:** `thesis/build/thesis.pdf`, 139 pages, of which **119 are
 numbered body pages**, 14 are roman front matter and 6 are unnumbered. Rebuilt
-2026-11-04 after the Test 3 null sweep finished and after Test 1 was corrected
-to a local run. Formatting is checked rule by rule in `FORMAT_CHECK.md`
-against `UTRGV_FORMAT_GUIDE.md`: 29 rules, none failed, none unverifiable.
+2026-11-04 after the Test 3 null sweep finished, after Test 1 was corrected to
+a local run, and after a writing-rules pass over every chapter. Formatting is
+checked rule by rule in `FORMAT_CHECK.md` against `UTRGV_FORMAT_GUIDE.md`: 29
+rules, none failed, none unverifiable.
 
 ---
 
@@ -107,7 +108,59 @@ cited, which is the superseded report. The all-sites Test 3 row still read
 
 ---
 
-## 4. What changed in the final draft fixes
+## 4. The writing rules, and what they changed
+
+`thesis/WRITING_RULES.md` now states the rules the chapter sources follow:
+the thesis addresses a reader and not the author or the build, it carries no
+project history and no debugging history of helper scripts, software internals
+belong to the appendix and the code listings, and the reference list is the
+heading and the entries alone.
+
+Applying them changed 61 passages across the abstract, all seven chapters, the
+appendices, the front matter and the reference list. The full list is in the
+commit message. The four largest groups:
+
+**Project history left the body.** Chapter II's two "October draft" sentences,
+Chapter III's "since 2026-11-03", its STRING "instruction is withdrawn"
+passage, its union node-set paragraph and the symbol resolver's first-version
+defect, Chapter IV's replacement date for the selection rule and its "earlier
+project documentation" on metric labels, and the "earlier versions of this
+work" framing in Chapters I, V and VII. Where a design was tried and dropped,
+the text now says what was measured. Concat is "evaluated and dropped" in
+Sections 4.2.4, 5.11 and 6.4, with its seed control flagging 429 of 432
+kinases as the reason.
+
+**Debugging history left the body**, in the four places the rules name as not
+scientific findings: the symbol resolver reading the wrong column, the Holm
+helper computing Benjamini-Hochberg under the Holm name, the significance gate
+on the informative flag, and the input conversion that mapped gene symbols for
+48.4% coverage. The four defects the rules keep are untouched, and all four
+are still reported in full: the spectral null space, the negative sampler
+truncation, the popularity-baseline parity requirement and the graph builder's
+audit defects.
+
+**Software internals left the body.** Section 3.8.3 no longer explains the
+`-dirty` marker, Section 4.1 no longer names the worker and batch-size
+defaults, and the appendix keeps both facts where the rules allow them.
+
+**Section 7.1.2 is now "Claims the Controls Do Not Support"**, and all eight
+claims are still listed there, with the two spectral-embedding statements
+after them. Nothing was dropped from that section; only its framing changed.
+
+**"Rather than" went from 114 occurrences in the chapter sources to 21**, of
+which 19 render, at most three in any chapter. Two of the remainder sit in the
+Appendix D.1 code listing.
+
+**One number was made consistent.** The abstract said the two graphs hold
+19,476 nodes and Chapters III and V say 19,480; the abstract now says 19,480.
+The two figures are both correct and measure different things, 19,480 nodes in
+the graph and 19,476 carrying at least one edge, so the three places that
+labeled 19,476 as the node count, Table 4.1 and one sentence in Section 5.10,
+now say "edge-bearing". No number changed.
+
+---
+
+## 5. What changed in the final draft fixes
 
 **White space.** Every page of Chapters I to VII was measured. Four exceed one
 third blank and all four are chapter ends, which you said is fine. Three
@@ -141,14 +194,14 @@ too; the paragraph states both outcomes in its own words immediately after.
 
 ---
 
-## 5. The page count
+## 6. The page count
 
 **119 numbered pages.** The table pagination rules had taken it to 120;
 correcting Test 1 returned the page, because the account of the input
 conversion is shorter than the account of an abandoned run that it replaced.
 Accepted per your instruction; no content was cut.
 
-## 6. Claims to verify personally
+## 7. Claims to verify personally
 
 **The dataset attribution rests on your word, not on evidence in the
 repository.** Gao et al. (2019) verifies cleanly as a publication: 27 authors,
@@ -202,7 +255,7 @@ and 7.3.1, explicitly as a run that does not exist.
 
 ---
 
-## 7. Decisions I made that are yours to overrule
+## 8. Decisions I made that are yours to overrule
 
 **The MSigDB sentence is not the one you supplied.** Section 1 above gives the
 reason: the file is not the Reactome canonical pathway collection. This is the
@@ -247,7 +300,7 @@ departs from the design Dr. Ayati specified.
 
 ---
 
-## 8. What is in the repository that is not in the thesis
+## 9. What is in the repository that is not in the thesis
 
 - The eight retracted claims, listed in Section 7.1.2 and in `thesis/STATE.md`.
 - The hepatocellular carcinoma necroptosis references, three entries, not

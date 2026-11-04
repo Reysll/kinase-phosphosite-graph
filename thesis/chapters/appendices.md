@@ -34,9 +34,8 @@ Test 1 is the one result not produced by that interpreter. RokaiXplorer v1.0.0
 was cloned from its public repository, its dependencies installed by the
 `install_dependencies.R` that it ships, and the application launched with
 `shiny::runApp` under R 4.6.2 on this same workstation, served on the local
-loopback address. It is therefore a local run and not a hosted one, which
-matters for reproducibility: the version is pinned to a checkout rather than
-to whatever a public deployment serves on a given day. Its two inputs and its
+loopback address. Running it locally matters for reproducibility: the version is pinned to a
+checkout and not to whatever a public deployment serves on a given day. Its two inputs and its
 settings are recorded in Section A.5 and Section 4.9.1.
 
 Two of the raw inputs, the STRING interaction table and the STRING aliases
@@ -56,9 +55,11 @@ is recorded in Section 3.2.
 
 The build writes `outputs/rebuild_union_meta.json`, which records the node set,
 the options in force, every relation count, a read audit of every file opened
-and a git commit hash. Both builds recorded `58ec4bec...-dirty`; Section 3.8.3
-states why the marker appears and why the graph is nonetheless the product of
-that commit.
+and a git commit hash. Both builds recorded `58ec4bec...-dirty`. The marker
+appears because the build writes this metadata file into the tracked tree as it
+runs, so running a build dirties the checkout as a side effect; the graph is
+the product of that revision. The byte-identical node and edge files, whose
+checksums Section 3.8.3 gives, are the reproducibility evidence.
 
 ## A.3 Audit
 
@@ -132,7 +133,7 @@ is the script to rerun when an input changes. It prints the number of null
 files it read in its header, so its output always states what it was computed
 from. Rerun it when more nulls finish, when RokaiXplorer is rerun, or when the
 KSEA or filter tables are rebuilt. A null sweep writing into the directory
-while the script runs is handled rather than fatal: an unreadable file is
+while the script runs is handled and not fatal: an unreadable file is
 skipped and named in a warning, and the null count in the header will be lower
 than expected.
 
@@ -224,7 +225,7 @@ over further draws can only rise; see Section 5.14.4.
 **Reading the table.** Agreement does not require significance. Of the seven
 kinases agreeing in all three tests, only PRKCE, PAK1 and CDKL5 have both
 cross-references significant at 0.05. 52 of the 62 candidates are not
-KSEA-scoreable at all, which reflects KSEA's substrate coverage rather than
+KSEA-scoreable at all, which reflects KSEA's substrate coverage and not
 Test 3. And 0 of the 62 pass the protein expression sheet's identification
 rule.
 
@@ -378,7 +379,7 @@ df["is_candidate"] = (
 )
 ```
 
-The margin is taken against the maximum rather than the mean, which is what
+The margin is taken against the maximum and not the mean, which is what
 makes the rule applicable to a degenerate null: with identical draws the
 maximum equals the mean, and no kinase is excluded for lacking variance to
 divide by.
@@ -407,7 +408,7 @@ result anywhere in this thesis.
 | Test 3, 20 nulls at 150 sites | 93.7 min |
 | Test 3 at all 14,930 sites, seven runs | 55 min |
 
-The leave-one-out cost is dominated by the trial loop rather than by the
+The leave-one-out cost is dominated by the trial loop and not by the
 embedding, which is fitted once per run. The Test 3 cost is the opposite: the
 site count is nearly free, since scoring 150 sites takes 0.5 seconds, and the
 work is the fixed cost of loading the graph, fitting the embedding and fitting
@@ -525,9 +526,7 @@ and carried forward in Section 7.2.
 
 Every figure and every numbered table in this thesis, with the file its
 numbers come from and the script that produced them. Paths are relative to the
-repository root and the interpreter is the one in Appendix A.1. This table
-replaces the per-figure source notes that earlier drafts carried in the
-captions.
+repository root and the interpreter is the one in Appendix A.1.
 
 ## G.1 Figures
 

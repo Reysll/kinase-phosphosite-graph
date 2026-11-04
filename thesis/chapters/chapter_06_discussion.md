@@ -9,7 +9,7 @@
 The central result of this thesis is about method rather than about biology.
 A pipeline that produced a statistically significant, biologically plausible
 and internally consistent set of findings turned out to be producing them
-through node degree rather than through the hypothesis it was built to test.
+through node degree and not through the hypothesis it was built to test.
 Four controls established that, and each identified a specific part of the
 pipeline as the source, which is what made the rebuild in Part B possible.
 They are taken in the order they were applied.
@@ -41,13 +41,13 @@ precisely so it would be visible.
 
 **The popularity baseline removed the claim of utility.** Ranking kinases by
 substrate count with no graph, no embedding and no classifier reaches a median
-adjusted rank of 25.0 against the best model's 74.0, and a Hit@20 of 45.1% against 22.0. The baseline was built at parity, counting substrates over
-the same training edges and ranking the same candidate set, after an earlier
-version of it was found to hold a 2.11-fold information advantage. The models
-retain an advantage in one place, the poor substrate-count category, with
-rank-biserial between +0.48 and +0.81, and that is the part of the problem the
-motivation in Chapter I actually cares about. It is a narrow result and it is
-the honest version of what the pipeline contributes.
+adjusted rank of 25.0 against the best model's 74.0, and a Hit@20 of 45.1%
+against 22.0. The baseline is built at parity, counting substrates over the
+same training edges and ranking the same candidate set, which removes a
+2.11-fold information advantage. The models retain an advantage in one place,
+the poor substrate-count category, with rank-biserial between +0.48 and +0.81,
+and that is the part of the problem the motivation in Chapter I actually cares
+about. It is a narrow result, and it is what the pipeline contributes.
 
 **The site-dependence check removed the interpretation.** With kinase identity
 accounting for 99.97% of the variance in within-site rank, and the
@@ -204,7 +204,7 @@ The agreement across three tests is also less than it appears. CDKL5's KSEA
 score rests on three sites, two of which are this pair, and its RokaiXplorer
 activity rests on the same three. Removing the pair drops CDKL5, MAPK12 and
 MAPK13 below KSEA's three-substrate threshold entirely, so they stop being
-scoreable rather than merely scoring lower. Two tests agreeing on one pair of
+scoreable and not merely scoring lower. Two tests agreeing on one pair of
 measurements is one observation counted twice. The same structure holds across
 the rest of the shortlist and concentrates on a different protein: BAD S118
 carries five of the seven kinases agreeing in all three tests and BAD S75
@@ -240,7 +240,7 @@ acting on SQSTM1 under proteasomal stress instead. Thinwa et al. (2024) report
 that CDKL5 binds p62 directly and phosphorylates it at T269/S272, in antiviral
 autophagy in neurons. For MAPK12 no primary report isolating it as a direct
 kinase at these sites was found, so Section 5.16 treats its annotation as an
-annotation rather than as an assayed association.
+annotation and not as an assayed association.
 
 No source connects T269/S272 phosphorylation to liver cancer. The site
 literature is mitosis, amino acid sensing, proteasomal stress and antiviral
@@ -250,7 +250,7 @@ activity (Zhang et al., 2022), which is a mechanism that could matter in a
 disease where autophagy is dysregulated, but the inference from that to liver
 cancer is unsupported by anything cited here. A claim that the pair matters in
 hepatocellular carcinoma would be new, and the experiment in Section 7.3 is
-designed to be the first step toward testing it rather than the evidence for
+designed to be the first step toward testing it and not the evidence for
 it.
 
 ## 6.4 Limitations
@@ -286,16 +286,15 @@ three ranks and changed no count, though twelve of the sixty-two sit within
 three ranks of the cutoff. Every run used one workstation, and the cluster
 runs written for an earlier plan were incomplete and are excluded.
 
-**The concatenated embedding could not be evaluated.** It was specified for
-this phase and its seed control reproduces 429 of 432 kinases, so the design
-cannot be assessed in either direction with the tools available. Averaging over
-three seeds with Procrustes alignment did not fix it and did not identify the
-remaining cause.
+**The concatenated embedding could not be evaluated.** Its seed control
+reproduces 429 of 432 kinases, so the design cannot be assessed in either
+direction with the tools available. Averaging over three seeds with Procrustes
+alignment did not fix it and did not identify the remaining cause.
 
-**Test 2 is not satisfiable as specified.** Requiring a candidate kinase to
-appear in the protein expression sheet and survive its identification rule
-leaves two kinases of 435. This is a property of a 444-row sheet rather than of
-the filter, and the alternative reading, requiring the kinase to be
+**Test 2 is not satisfiable in its stricter form.** Requiring a candidate
+kinase to appear in the protein expression sheet and survive its identification
+rule leaves two kinases of 435. This is a property of a 444-row sheet and not
+of the filter, and the weaker form, requiring the kinase to be
 phospho-detected, keeps 108.
 
 ### 6.4.1 Known Defects Left in Place
@@ -308,7 +307,7 @@ earlier correlation threshold applies a pooled percentile with no significance
 control and no account of how many channels each correlation rests on. And the
 previously truncated identifier map cost 1.5% of candidate interaction
 rows in every result produced before the rebuild. Each is reported with its
-blast radius rather than with an assurance that it does not matter.
+blast radius and not with an assurance that it does not matter.
 
 ## 6.5 Threats to Validity
 
@@ -327,7 +326,7 @@ status. A weaker null preserving degree within node type would be a reasonable
 check and was not run.
 
 If the spectral repair changes the ranking as well as its reproducibility, Part
-A's conclusions are about a defective embedding rather than about spectral
+A's conclusions are about a defective embedding and not about spectral
 embeddings. This is likely true and is stated as such: only the embeddings were
 measured after the repair, not held-out ranks. Part A should be read as an
 evaluation of the pipeline as it existed, which is what it is labeled, and the
@@ -354,6 +353,6 @@ co-phosphorylation edges and nothing else.
 Three outputs stand on their own. A control suite that any context-aware
 network comparison can be run through, and which should be run before such a
 comparison is believed. A phosphosite pair nominated for experimental
-follow-up with its weaknesses quantified rather than asserted. And a set of
+follow-up with its weaknesses quantified and not asserted. And a set of
 differential phosphosites computed from the measurements alone, independent of
 the graph and the model.

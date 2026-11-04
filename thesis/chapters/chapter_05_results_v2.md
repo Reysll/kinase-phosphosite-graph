@@ -40,8 +40,7 @@ detailed tables behind each measurement.
 <!-- source: thesis/analysis/out/stat_tests.txt sections 1 and 2; stat_tests_trial_level.csv; stat_tests_kinase_level.csv; t12_spearman.csv; t12_top10_overlap.csv -->
 
 At the trial level all ten paired contrasts in the family reach significance
-after Holm correction over the 6,894 trials, and these are the results the
-earlier versions of this work reported. Adding liver context improves the
+after Holm correction over the 6,894 trials. Adding liver context improves the
 median adjusted rank, from 188.0 under the generic network to 165.0 under
 liver fold change with node2vec, and the spectral embedding improves it by
 more than context does, from 188.0 to 79.0 on the generic network alone. Under
@@ -77,9 +76,9 @@ produced six different top-ranked kinases, each taking the top position in
 the large majority of its own trials. Appendix Table F.2 gives the five
 contrasts.
 
-**Reading.** A single-seed node2vec comparison on these data is not
-interpretable on its own, and the hub-monopoly tables reported earlier
-describe a property of seed 42 rather than of the method.
+A single-seed node2vec comparison on these data is therefore not interpretable
+on its own, and the hub-monopoly tables describe a property of one seed and not
+of the method.
 
 ## 5.3 The Degree-Preserving Null
 
@@ -105,7 +104,7 @@ and the residual difference, though significant, is computed over the 4% of
 trials that differ at all. The agreement holds inside every
 substrate-count category, where null and liver fold change give the same
 median in all three and both make average and poor kinases worse than the
-generic network rather than better. Appendix Table F.3 gives the categories.
+generic network instead of better. Appendix Table F.3 gives the categories.
 
 **Figure 5.1.** Rank agreement between the real liver network and the degree-preserving null, as a two-dimensional histogram of adjusted rank under each over the 6,894 trials, with the identity line drawn and the tie fraction annotated.
 
@@ -113,7 +112,7 @@ The one biologically coherent finding the earlier work produced was a cluster
 of kinases gaining predicted relevance under the liver networks, IRAK4,
 RIPK1, RIPK3, TRPM7 and MLKL, of which three are the core necroptosis
 pathway. Scored against the null, **100% of that shift is
-reproduced**, so the cluster follows from those kinases' degree rather than
+reproduced**, so the cluster follows from those kinases' degree and not
 from which sites the correlation edges connect. One kinase, TTK, was reported
 as an exception the null did not reproduce; its shift was one rank, a median
 of 6 to 7, which is too small to evaluate against a null, and the exception
@@ -145,9 +144,9 @@ under control, hold the same rank at essentially every site. Node2vec's
 per-kinase rank standard deviations are eight to ten positions. Appendix
 Table F.4 gives all six network and embedding combinations.
 
-**Reading.** The spectral model on a context network is producing one global
+The spectral model on a context network is therefore producing one global
 ordering of kinases and applying it at every site. Its median adjusted rank of
-74 is the quality of that single ordering rather than of a per-site
+74 measures the quality of that single ordering and not of a per-site
 prediction. Node2vec's ranks vary more, but Section 5.2 places part of that
 spread inside seed noise, so a claim that node2vec is more site-aware is not
 established here.
@@ -177,7 +176,7 @@ against generic node2vec, all four significant at a Holm-adjusted p of zero to
 machine precision. Appendix Table F.5 gives the pairings. The pre-parity
 variant is listed because it is the one whose per-trial ranks were saved and
 therefore the one Figure 5.3 plots; it had a 2.11-fold information advantage,
-counting substrates over all 14,596 known edges rather than the 6,909 training
+counting substrates over all 14,596 known edges and not the 6,909 training
 edges, and is nonetheless the weaker of the two.
 
 **Figure 5.3.** Distribution of adjusted rank for the popularity baseline and for each model, as empirical cumulative distribution functions over the 6,894 trials, with the Hit@20 cutoff marked.
@@ -258,7 +257,7 @@ carries this forward as a recommendation.
 
 <!-- source: thesis/analysis/out/negative_sampling_audit.txt, negative_sampling_audit.csv; random_negatives/randneg_compare.txt, randneg_vs_original.csv, randneg_context_effect.csv, randneg_site_dependence.csv, randneg_vs_popularity.csv -->
 
-The negative sampler truncates an ordered candidate list rather than sampling
+The negative sampler truncates an ordered candidate list instead of sampling
 it, so only **55 of 420** candidate kinases are ever used as a negative and
 87.0% of those scored never are. A rerun with uniform random
 negatives, six runs and 10.4 hours of compute, settles what that costs. With
@@ -268,7 +267,7 @@ effect shrinks from +0.380 to +0.283, site invariance gets **worse** with eta
 squared rising from 0.9997 to 1.0000, and the baseline's global advantage is
 unchanged at -0.742 against -0.758.
 
-**Reading.** Four results are therefore known not to be sampler artifacts: the
+Four results are therefore known not to be sampler artifacts: the
 fixed global ordering, the baseline's strength, the models' advantage on poor
 kinases and the trial-level context effect. The sampler defect is real and it
 is not the explanation for anything in Part A.
@@ -276,7 +275,7 @@ is not the explanation for anything in Part A.
 ## 5.8 Part A Summary
 
 Of the four controls defined in Section 4.8, two failed outright and one
-returned a result that removes the interpretation rather than supporting it.
+returned a result that removes the interpretation instead of supporting it.
 
 | Control | Outcome |
 |---|---|
@@ -285,14 +284,13 @@ returned a result that removes the interpretation rather than supporting it.
 | popularity baseline | **model loses.** Median 25.0 against 74.0, Hit@20 45.1 against 22.0% |
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
-Eight claims reported in earlier versions of this work are withdrawn on this
-evidence,
-including the node2vec single-seed comparisons, the hub-monopoly tables, the
+Eight claims do not survive this evidence and are not made in this thesis.
+They include the node2vec single-seed comparisons, the hub-monopoly tables, the
 necroptosis cluster as a liver-specific result and the statement that the
 spectral embedding fixes node2vec's hub bias. Section 7.1.2 lists them.
 
 The four controls agree on one reading, and Section 5.6 identifies the
-mechanism behind it: the context edges acted through node degree rather than
+mechanism behind it: the context edges acted through node degree and not
 through which sites they connect, and degree reached the ranking through the
 undiscarded Laplacian null space. Both halves of that mechanism are
 addressable. Part B reports the repair of the embedding defect and the rebuilt
@@ -323,7 +321,7 @@ holds 19,423 of 19,476 edge-bearing nodes.
 
 Both builds of the union graph are **byte-identical once decompressed**.
 
-The strict node-set variant is reported as the alternative rather than used.
+The strict node-set variant is reported as the alternative and not used.
 It retains 923 of the 14,596 labels, 6.3%, leaving 40 kinases with five
 or more labels against 275, which is why the union variant is the design
 choice.
@@ -344,8 +342,8 @@ embeddings produced under seeds 42 and 7 of the healthy graph has a median of
 discarded, and 1.0000 with **32 of 32** when the whole null space is
 discarded. Both halves of the repair are required.
 
-Those figures are from the earlier union build, which had 19,358 nodes and 29
-components. Recomputed on the current build, which has 19,476 nodes and **21**
+Those figures are from the earlier union build, which had 19,358 edge-bearing nodes and 29
+components. Recomputed on the current build, which has 19,476 edge-bearing nodes and **21**
 components, the original configuration is much less badly affected, at a median
 of 1.0000 with 25 of 32 dimensions above 0.9, while the repair again gives 32
 of 32. The reason is that the solver is asked for 33 vectors whatever C is, so
@@ -377,8 +375,8 @@ makes the comparison in Part C interpretable at all.
 
 <!-- source: thesis/analysis/out/test3_rule_concat.csv; thesis/RESEARCH_LOG.md 2026-11-03 -->
 
-The concatenated embedding was specified for this phase and is reported as
-dropped.
+The concatenated embedding was evaluated and dropped, for the reason this
+section reports.
 
 | Mode | Concat, Holm significant | Median absolute shift | Median KS |
 |---|---|---|---|
@@ -398,8 +396,8 @@ are saturated at a median of 0.99 in all three modes, so the statistic has no
 headroom to separate a shift from noise and only the median rank difference
 carries information. Spectral's medians, 0.73, 0.00 and 0.80, do separate.
 
-**Reading.** A comparison whose seed control reproduces 429 of 432 kinases
-cannot answer the question asked of it in either direction. All code for the
+A comparison whose seed control reproduces 429 of 432 kinases cannot answer
+the question asked of it in either direction. All code for the
 concatenated embedding and all three completed runs are retained, so the
 comparison can be repeated if the node2vec instability is ever diagnosed.
 
@@ -431,21 +429,18 @@ count is relevant to Part D.
 
 <!-- source: scripts/rokai/data/mapping_report.txt -->
 
-The input conversion was redone before this run. Its first version mapped gene
-symbols onto UniProt accessions through PhosphoSitePlus and reported site
-coverage of 48.4%, but both liver sheets carry accessions directly, so that
-mapping step was removed and coverage is essentially complete. Of 6,571
-phosphopeptide rows none lack an accession and three carry no parseable site,
-giving 8,149 site rows and 5,157 distinct sites once duplicate measurements
-are averaged. The 48.4% figure belongs to the superseded conversion and is not
-used anywhere in this thesis.
+Site coverage of the input is essentially complete, because both liver sheets
+carry UniProt accessions directly and no mapping through gene symbols is
+required. Of 6,571 phosphopeptide rows none lack an accession and three carry
+no parseable site, giving 8,149 site rows and 5,157 distinct sites once
+duplicate measurements are averaged.
 
 ## 5.13 Test 2: Presence in the Liver Data
 
 <!-- source: outputs_prediction/kinase_filters/kinase_filters_report.txt, kinases_all.csv -->
 
-Two readings of the instruction to filter candidate kinases by expression were
-computed and neither was applied to any run.
+Two ways of filtering candidate kinases by expression were computed, and
+neither was applied to any run.
 
 | Filter | Kinases retained | Share of 435 |
 |---|---|---|
@@ -454,14 +449,14 @@ computed and neither was applied to any run.
 | B, the kinase is itself phospho-detected | 108 | 24.8% |
 | in both A unfiltered and B | 3 | |
 
-**Reading.** Filter A as specified is not satisfiable. The protein expression
+Filter A is not satisfiable. The protein expression
 sheet holds 444 rows in total and 96 pass the identification rule, so requiring
 a candidate kinase to appear in it leaves two kinases, which is below the point
 at which a ranking exists. This is a property of the dataset and not of the
 pipeline, and it is the same scarcity that caused protein co-expression edges
 to be disabled in Chapter III. Filter B keeps a usable set and still excludes
 kinases with no evidence of being present in liver tissue. The choice between
-them is recorded here as open rather than resolved, because each answers a
+them is recorded here as open and not resolved, because each answers a
 different question about presence in liver tissue.
 
 ## 5.14 Test 3: The Healthy-Versus-Cancer Rank Shift
@@ -506,11 +501,11 @@ Two further checks agree. The Spearman correlation of the shift between the two
 embeddings is **0.134**, p = 0.005, so the embeddings barely agree on which
 kinases move. And of the 56 kinases passing in both embeddings, 23, or 41%, are pushed in opposite directions.
 
-**Reading.** At 150 sites, under this design, the healthy-versus-cancer rank
-shift does not survive its own degree-preserving null in either embedding. The
-seed control is clean for spectral, so the obstacle is no longer
-reproducibility. It is that the shift is carried by the degree sequence of the
-added correlation edges rather than by which sites those edges connect.
+At 150 sites, under this design, the healthy-versus-cancer rank shift does not
+survive its own degree-preserving null in either embedding. The seed control is
+clean for spectral, so the obstacle is no longer reproducibility. It is that
+the shift is carried by the degree sequence of the added correlation edges and
+not by which sites those edges connect.
 
 ### 5.14.3 Twenty Nulls at 150 Sites
 
@@ -550,7 +545,7 @@ than 1/21 = 0.048, so unlike the five-draw sweep this one is reportable: under
 Benjamini-Hochberg over 432 kinases an FDR below 0.10 is reachable, but it
 requires at least 206 kinases to beat all 20 draws and only 174 do, so the
 empirical test passes nothing. The margin-based rule of Section 5.14.5 is used
-for selection instead, for the reason given there rather than for want of
+for selection instead, for the reason given there and not for want of
 draws.
 
 Every all-sites quantity in this chapter is computed against N = 20. The
@@ -586,7 +581,7 @@ of the site set is not responding to the sites.
 
 The standardized statistic was replaced as the primary rule because it must
 discard every kinase with a zero-variance null, 205 of 432 at 150 sites and 302
-of 432 at all sites, and those are often the clearest cases rather than the
+of 432 at all sites, and those are often the clearest cases, not the
 weakest. The replacement takes the margin against the null maximum, which
 treats a degenerate null on the same footing as any other.
 

@@ -54,19 +54,18 @@ precomputation. Settings are 32 dimensions, walk length 10, 25 walks per node,
 window 5 and minimum count 1, on the directed graph.
 
 Two settings differ between callers and the difference is not cosmetic. The
-class defaults are 8 workers and a `batch_words` of 4, while every run script
-of the earlier phase passes 4 workers and 10,000. `batch_words` changes how
-the corpus is batched into the training routine and therefore changes the
-result, not only the runtime, so a run that does not pass it explicitly is not
-comparable with one that does. One null run was quarantined for exactly this
-reason.
+implementation's own defaults for thread count and for training batch size are
+not the values the prediction runs use. Batch size changes how the corpus is
+fed to the training routine and therefore changes the result, not only the
+runtime, so a run that does not set it explicitly is not comparable with one
+that does. One null run was quarantined for exactly this reason.
 
 <!-- source: src_prediction/embeddings/embedding_strategy.py; thesis/STATE.md, Quarantined -->
 
 `SeedAveragedNode2VecStrategy` averages node2vec over seeds 42, 7 and 13. A
 plain mean of three fits would be wrong, because the node2vec objective is
 invariant to rotation and each fit lands in its own arbitrary orthogonal basis,
-so averaging raw vectors cancels structure rather than reinforcing it. Each run
+so averaging raw vectors cancels structure instead of reinforcing it. Each run
 is therefore rotated onto the first seed's basis by an orthogonal Procrustes
 solution before averaging. This reduces seed variance and does not remove it:
 the rotation is fitted on the nodes the runs share, so a node whose
@@ -108,9 +107,9 @@ when 29 of them must span a degenerate eigenspace leaves the solver no room, so
 it returns a differently converged basis for each starting vector.
 
 **The repair** has two halves, and both are necessary. Give the solver a buffer
-by requesting `C + dimensions + 1` vectors, and discard one vector per
-component rather than exactly one. C is taken from the graph by counting
-connected components rather than from an eigenvalue threshold, because the
+by requesting `C + dimensions + 1` vectors, and discard one vector per component instead of
+exactly one. C is taken from the graph by counting
+connected components and not from an eigenvalue threshold, because the
 solver does not resolve the degenerate eigenvalues to better than about 1e-6
 even with the buffer.
 
@@ -120,11 +119,11 @@ produced under seeds 42 and 7, so 1.0 means the dimension is reproducible.
 
 | Build | Configuration | Median correlation | Dimensions above 0.9 |
 |---|---|---|---|
-| earlier, 19,358 nodes, C = 29 | `k = 33`, drop 1 (original) | 0.0009 | 2 of 32 |
-| earlier, 19,358 nodes, C = 29 | `k = C + 33`, drop 1 | 1.0000 | 21 of 32 |
-| earlier, 19,358 nodes, C = 29 | `k = C + 33`, drop all C (the repair) | **1.0000** | **32 of 32** |
-| current, 19,476 nodes, C = 21 | `k = 33`, drop 1 (original) | 1.0000 | 25 of 32 |
-| current, 19,476 nodes, C = 21 | `k = C + 33`, drop all C (the repair) | **1.0000** | **32 of 32** |
+| earlier, 19,358 edge-bearing, C = 29 | `k = 33`, drop 1 (original) | 0.0009 | 2 of 32 |
+| earlier, 19,358 edge-bearing, C = 29 | `k = C + 33`, drop 1 | 1.0000 | 21 of 32 |
+| earlier, 19,358 edge-bearing, C = 29 | `k = C + 33`, drop all C (the repair) | **1.0000** | **32 of 32** |
+| current, 19,476 edge-bearing, C = 21 | `k = 33`, drop 1 (original) | 1.0000 | 25 of 32 |
+| current, 19,476 edge-bearing, C = 21 | `k = C + 33`, drop all C (the repair) | **1.0000** | **32 of 32** |
 
 <!-- source: earlier build from src_prediction/embeddings/embedding_strategy.py,
      SpectralEmbeddingStrategy comment block, measured 2026-11-03. Current build
@@ -157,15 +156,13 @@ The repair is opt-in, controlled by a `drop_null_space` flag that defaults to
 false, so every result produced before it reproduces unchanged. All Test 3 runs
 in this thesis have it on. Section 5.9 reports its verification.
 
-Two claims about spectral embeddings that appear in the source comments of
-the implementation used here
-comments and documentation are withdrawn here, because they are not merely
-unsupported but inverted on this data. The claim that high-degree nodes are
-penalized by construction is correct for the non-trivial eigenvectors and false
-for the null space the original code failed to discard. The claim that spectral
-embeddings do not share node2vec's hub bias is contradicted by Section 5.6,
-where the spectral ranking correlates with graph degree at Spearman -0.9995
-against node2vec's -0.4362.
+Two properties that a spectral embedding might be expected to have do not
+hold on this graph, where they are inverted. High-degree nodes are penalized by
+construction for the non-trivial eigenvectors but not for the null space, which
+is one reason discarding the null space matters. And the spectral embedding
+does share node2vec's hub bias here: Section 5.6 reports its ranking
+correlating with graph degree at Spearman -0.9995, against node2vec's
+-0.4362.
 
 ### 4.2.4 Concatenation, and Why It Is Not Used
 
@@ -174,21 +171,20 @@ fitting node2vec on the directed graph it is given and spectral on an explicit
 undirected copy, since each sub-strategy requires its own appropriately
 directed graph.
 
-It is retained in the code and is not used for any conclusion in this thesis.
-The reason is a control failure reported in Section 5.10: scoring the same
-healthy graph twice under different embedding seeds reproduces almost the
-entire healthy-versus-cancer result, flagging 429 of 432 kinases where the real
-comparison flags 428. Averaging node2vec over three seeds with Procrustes
-alignment did not fix it. A comparison whose seed control reproduces 429 of 432
-kinases cannot answer the question asked of it in either direction. Dropping it
-is a departure from the design this phase was specified against, and it is
-recorded as a departure rather than presented as a result.
+The concatenated embedding was evaluated and dropped, and no conclusion in
+this thesis rests on it. The reason is a control failure reported in Section
+5.10: scoring the same healthy graph twice under different embedding seeds
+reproduces almost the entire healthy-versus-cancer result, flagging 429 of 432
+kinases where the real comparison flags 428. Averaging node2vec over three
+seeds with Procrustes alignment did not fix it. A comparison whose seed control
+reproduces 429 of 432 kinases cannot answer the question asked of it in either
+direction.
 
 ### 4.2.5 Dimensions
 
 All embeddings in this thesis use 32 dimensions per sub-embedding, giving 64
-for the concatenated variant. Earlier cluster runs used 64, so feature counts
-quoted in older project notes are double those in Section 4.4.
+for the concatenated variant, and the feature counts that follow in Section 4.4
+are those of a 32-dimensional sub-embedding.
 
 ## 4.3 The Leakage Guard
 
@@ -224,7 +220,7 @@ per-kinase base rate that is added at every site. Under the context networks
 the Hadamard block is largely constant too: the median share of the product
 vector that is a per-kinase constant no weight vector can make site-dependent
 is **95%** for the liver graph, 88% for control and 47% for generic. That is a
-property of the embeddings rather than of the feature layout, and Section 5.6
+property of the embeddings and not of the feature layout, and Section 5.6
 gives the mechanism.
 
 <!-- source: thesis/analysis/out/relational_only/embedding_geometry.txt -->
@@ -272,7 +268,7 @@ baseline's advantage unchanged.
 The head-slice sampler remains the project default. Every run reported in
 Chapter V uses it except those explicitly labeled random-negative, and the
 reason for not adopting the fix is comparability with the frozen trial set
-rather than a judgement that the defect does not matter.
+and not a judgement that the defect does not matter.
 
 ## 4.6 Leave-One-Out Evaluation
 
@@ -305,7 +301,7 @@ The primary per-trial metric is the **adjusted** rank. Before the held-out
 kinase is ranked, every other known true kinase for that site is removed from
 the scored list. Without this adjustment a co-kinase whose edge was not held
 out can outrank the held-out kinase and inflate its position, which measures
-the co-kinase's edge rather than the prediction. The unadjusted rank is
+the co-kinase's edge and not the prediction. The unadjusted rank is
 retained in the output for backward compatibility and is not used for any
 conclusion.
 
@@ -316,7 +312,7 @@ kinase with three annotated substrates competing against one with seventy is
 not being asked a fair question. Kinases are therefore assigned to three
 categories by their global PhosphoSitePlus substrate count, **poor** at five or
 fewer, **average** at six to twenty and **rich** above twenty, which splits the
-420 candidates into 166, 133 and 121. The count is global rather than
+420 candidates into 166, 133 and 121. The count is global, not
 post-filter, so a kinase is not called poor merely because most of its
 substrates fall outside the evaluated set. Within-category rank then ranks a
 kinase only against the members of its own category, which reduces the
@@ -342,7 +338,7 @@ single global model trained on all known edges, there being nothing to leak for
 a pair that was never a positive label. This masking is controlled by a flag.
 Test 3 passes it **off**, deliberately: the specification asked for no cross
 validation and for the trained data itself to be ranked, because the quantity
-of interest is the shift between two graphs rather than held-out accuracy.
+of interest is the shift between two graphs and not held-out accuracy.
 Section 4.9.3 states that choice as a limitation.
 
 <!-- source: src_prediction/engine/inference_all.py -->
@@ -358,9 +354,9 @@ on a machine with 15.9 GiB that also has to hold the graph, the embeddings, a
 The cache is therefore built, scored and discarded one chunk of sites at a
 time, 500 sites per chunk by default, with only the sites carrying a known
 positive retained for the masked tier. The loop iterates the chunk's site list
-rather than the chunk's dictionary, which is what preserves emission order.
+and not the chunk's dictionary, which is what preserves emission order.
 
-Chunking was verified identical rather than assumed equivalent. A 150-site run
+Chunking was verified identical and not assumed equivalent. A 150-site run
 at a chunk size of 40, four chunks instead of one, reproduces the stored
 unchunked run **bit for bit**: 64,800 rows each, scores exactly equal with a
 maximum absolute difference of zero, ranks equal on every row and the row order
@@ -368,7 +364,7 @@ unchanged. This is expected from the construction, since the feature builder is
 row-wise, but it was checked because the alternative was to trust it.
 
 Peak memory is measured by the process asking the operating system for its own
-high-water mark rather than by polling from outside, which misses a short run's
+high-water mark and not by polling from outside, which misses a short run's
 peak. Measured peaks are flat in the site count, 3.27 GiB at 150 sites, 3.26 at
 2,000 and 3.32 at 6,000, because the peak is set by loading the graph. All-sites
 runs peaked at 3.41 to 3.72 GB.
@@ -385,7 +381,7 @@ or failed.
 
 | Control | Construction | Rules out |
 |---|---|---|
-| degree-preserving null | rewire the added correlation edges, preserving every node's degree | that the effect is the degree sequence rather than the pairing |
+| degree-preserving null | rewire the added correlation edges, preserving every node's degree | that the effect is the degree sequence and not the pairing |
 | seed control | score the same graph twice, changing only the embedding seed | that the effect is embedding randomness |
 | popularity baseline | rank kinases by substrate count, no embedding at all | that the model adds anything over an annotation prior |
 | site-dependence check | variance decomposition of rank across sites within a kinase | that the model is answering the per-site question at all |
@@ -421,12 +417,12 @@ of the implementation as much as of the result.
 
 The baseline ranks kinases by their substrate count with no embedding, no
 features and no classifier, breaking ties by identifier to match the scoring
-code, and applying the same adjusted-rank rule. Parity with the models is
-enforced on two points that an earlier version of the baseline got wrong.
-Substrate counts are taken over the 6,909 training edges rather than all 14,596
-known edges, which removes a 2.11-fold information advantage, and the baseline
-ranks the same 415 kinases the models score. Both variants are computed so the
-effect of the correction is visible.
+code, and applying the same adjusted-rank rule. Parity with the models
+requires two conditions, and both are easy to miss. Substrate counts are taken
+over the 6,909 training edges and not over all 14,596 known edges, which
+removes a 2.11-fold information advantage, and the baseline ranks the same 415
+kinases the models score. Both variants are computed so the size of that
+advantage is visible.
 
 <!-- source: thesis/analysis/popularity_baseline.py; out/popularity_baseline.txt -->
 
@@ -482,9 +478,9 @@ needed in Section 5.16.
 
 <!-- source: src_prediction/runners/run_kinase_filters.py; thesis/analysis/test2_lookup.py -->
 
-Filter A as specified is barely usable, and that is a result rather than an
-implementation problem: the protein expression sheet holds 444 rows in total,
-so almost no kinase survives it. Section 5.12 gives the counts.
+Filter A is barely usable, and that is a property of the data and not of its
+implementation: the protein expression sheet holds 444 rows in total, so almost
+no kinase survives it. Section 5.12 gives the counts.
 
 ### 4.9.3 Test 3: The Healthy-Versus-Cancer Rank Shift
 
@@ -499,24 +495,22 @@ Three runs are made per embedding: the real comparison, the seed control and
 the null. Sites are sampled with a fixed seed for the 150-site smoke runs and
 the full set is used for the all-sites runs.
 
-A caveat applies to the KS statistic and is carried in the output rather than
+A caveat applies to the KS statistic and is carried in the output and not
 left for the reader. Within one graph most kinases' within-site rank is nearly
 constant across sites, so a one-rank shift yields a KS statistic near 1.0
 trivially. Each kinase therefore also carries its within-graph rank standard
 deviation and an `informative` flag at a threshold of 1.0. Significance is the
 Holm-adjusted p-value alone, and the flag is descriptive, because a uniform
-shift is a real shift and is what the test asks for. An earlier version of the
-analysis used the flag to gate significance, which discarded a synthetic case
-with a genuine five-rank shift at p = 7e-23.
+shift is a real shift and is what the test asks for. Gating significance on the
+flag would discard a uniform shift of five ranks at p = 7e-23.
 
-**The selection rule.** The rule that turns Test 3 into a candidate list was
-replaced on 2026-11-03. The previous rule standardized each kinase's shift by
-the standard deviation of its null shifts, which forces the exclusion of every
-kinase whose null draws come out identical, 205 of 432 at 150 sites and 302 of
-432 at all sites. Those are often the clearest cases rather than the weakest: a
-rewiring that returns the same shift on all twenty draws, against a real shift
-a hundred ranks away, is strong evidence discarded for having no variance to
-divide by. The same denominator inflates the statistic without bound at the
+**The selection rule.** Two rules were considered for turning Test 3 into a
+candidate list. Standardizing each kinase's shift by the standard deviation of
+its null shifts forces the exclusion of every kinase whose null draws come out
+identical, 205 of 432 at 150 sites and 302 of 432 at all sites. Those are often
+the clearest cases, not the weakest: a rewiring that returns the same shift on
+all twenty draws, against a real shift a hundred ranks away, is strong evidence
+discarded for having no variance to divide by. The same denominator inflates the statistic without bound at the
 other end.
 
 The replacement takes the margin against the null **maximum**:
@@ -540,12 +534,12 @@ rewiring of those same edges does, which is a result about the pairing.
 
 <!-- source: thesis/analysis/test3_candidates.py; test3_null_fdr.py -->
 
-Two limitations of Test 3 as specified. Nothing is held out, so the ranks of
+Test 3 carries two limitations by design. Nothing is held out, so the ranks of
 known edges are produced by a model that trained on them; this is deliberate
 and is sound for a between-graph comparison but means no Test 3 number is a
 held-out accuracy. And the margin is an **upper bound** at the null count used,
-because a maximum over more draws can only rise. The script prints the number
-of null files it read in its header for this reason. The margins in Chapter V
+because a maximum over more draws can only rise, so every reported margin
+carries the count it was computed against. The margins in Chapter V
 are computed against twenty draws at both site sets, and the effect of the
 count was measured: raising the all-sites sweep from five draws to twenty
 lifted the maximum for 29 of 432 kinases, never by more than three ranks, and
@@ -556,7 +550,7 @@ changed no candidate count.
 A candidate's direction under Test 3 is compared with the sign of its KSEA
 score and with the sign of its RokaiXplorer activity. Agreement means a kinase
 gaining predicted relevance scores up, or losing predicted relevance scores
-down. Agreement is three-valued rather than binary: a kinase a test cannot
+down. Agreement is three-valued, not binary: a kinase a test cannot
 score carries no evidence either way, which is a weaker objection than one
 scored in the opposite direction, so it is ordered between agreement and
 disagreement.
@@ -565,7 +559,7 @@ Because both cross-references score a kinase from its annotated substrates
 measured in this dataset, two tests agreeing is not two independent
 observations. A companion analysis lists, for every kinase agreeing in all
 three tests, the sites each score rests on and groups the kinases that share
-them, over all scored kinases rather than only the agreeing ones.
+them, over all scored kinases and not only the agreeing ones.
 
 <!-- source: thesis/analysis/test3_substrate_overlap.py -->
 
@@ -580,7 +574,7 @@ $$\text{score}_k = (\bar{s}_k - \bar{p})\,\frac{\sqrt{m_k}}{\delta}$$
 where the bar terms are the substrate and global mean log2 fold change, m is
 the number of substrates present and delta is the global standard deviation.
 The square root of m belongs in the numerator, so larger substrate sets are
-rewarded through a lower standard error rather than penalized.
+rewarded through a lower standard error and not penalized.
 
 Two implementation notes bear on Chapter V. The fold change is computed as the
 log2 of the ratio of means across conditions, which is not the same quantity as
@@ -603,19 +597,16 @@ in this thesis, with 17 of 64 cited once as the original convention.
 
 Ranking is reported as the median adjusted rank and as Hit@10 and Hit@20, the
 fraction of trials whose adjusted rank is at most 10 or 20. These are absolute
-cutoffs, not percentiles. Earlier project documentation labels them "top-10%"
-and "top-20%", which wrongly implies a percentile, and that labeling is not
-used here.
+cutoffs, not percentiles. They are not labeled "top-10%" or "top-20%", which
+would wrongly imply a percentile.
 
 Paired comparisons between runs over the same trial set use the Wilcoxon signed
 rank test with the rank-biserial correlation as the effect size, and every
 p-value is reported with its effect size. Families of tests are corrected by
 Holm where the question is which individual members are significant, and by
 Benjamini-Hochberg where the question is the proportion of discoveries. The
-Holm implementation was checked against an independent implementation on random
-families after an earlier version of it was found to be computing
-Benjamini-Hochberg under the Holm name; the shared helper was correct, so no
-earlier result was affected.
+Holm implementation was verified against an independent implementation on
+random families.
 
 Empirical p-values against N null draws use the add-one form,
 

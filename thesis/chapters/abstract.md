@@ -5,13 +5,13 @@ kinase-substrate associations depend on tissue and disease state, adding
 tissue-specific measurements to a curated knowledge graph is an appealing way
 to close that gap. This thesis builds that resource and the means to judge it.
 
-Two heterogeneous graphs of 19,476 nodes are constructed in one pass over a
+Two heterogeneous graphs of 19,480 nodes are constructed in one pass over a
 shared node set, identical except for co-phosphorylation edges computed from
 18 hepatocellular carcinoma samples in one and 18 adjacent non-tumor samples
 in the other. The build retains all 14,596 curated labels and repeats
 byte-identically. A defect in the spectral embedding is then diagnosed and
 repaired: the normalized Laplacian of a graph with C components has a
-C-dimensional null space, and discarding one eigenvector rather than C shipped
+C-dimensional null space, and discarding one eigenvector instead of C shipped
 node degree as a third of the embedding. The repair takes a seed control from
 423 of 432 kinases flagged to zero.
 

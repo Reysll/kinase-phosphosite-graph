@@ -15,7 +15,7 @@ earlier four-network design the trial-level median adjusted rank improves from
 <!-- source: Chapter V, sections 5.1.1, 5.10, 5.14.4 -->
 
 **RQ2. Does any such change survive a degree-preserving null?** The change is
-carried by the degree sequence rather than by the pairing, and establishing
+carried by the degree sequence and not by the pairing, and establishing
 that is the principal finding. In the original pipeline the null reproduces
 95.8 to 96.2% of trial ranks exactly, reproduces the generic-to-liver
 improvement to three decimal places, and reproduces 100% of the one
@@ -57,7 +57,7 @@ collaborator.
 
 ### 7.1.1 What Was Contributed
 
-Four things, stated at the size they are.
+Four things.
 
 A reproducible two-graph construction on one shared node set, which removes the
 coverage confound in the earlier design, retains all 14,596 known
@@ -71,16 +71,16 @@ to **0 of 432**.
 
 A validation framework consisting of a degree-preserving null, a seed control,
 a parity-corrected annotation-count baseline and a site-dependence
-decomposition, applied to a complete pipeline rather than to a toy, together
+decomposition, applied to a complete pipeline and not to a toy, together
 with the traced mechanism it identified.
 
 A candidate phosphosite pair with a designed first experiment, and a
 graph-independent set of 1,548 differential phosphosites.
 
-### 7.1.2 What Was Retracted
+### 7.1.2 Claims the Controls Do Not Support
 
-Eight claims reported earlier in this work do not hold and are withdrawn
-in this thesis: the node2vec single-seed network comparisons, the top-one
+Eight claims do not hold under the controls of Chapter V and are not made in
+this thesis: the node2vec single-seed network comparisons, the top-one
 hub-monopoly tables, the necroptosis cluster as a liver-specific result, the
 statement that the spectral embedding halves the median rank as a per-kinase
 effect, the KSEA figure of 17 of 64 significant kinases under a one-tailed
@@ -91,16 +91,14 @@ null failed to reproduce.
 
 <!-- source: thesis/STATE.md, Retracted or reframed claims -->
 
-Two statements in the source comments and documentation of this work are also
-withdrawn: that the normalized Laplacian penalizes high-degree nodes by
-construction, which holds for the non-trivial eigenvectors and not for the null
-space the code failed to discard, and that spectral embeddings do not share
-node2vec's hub bias, which is inverted on this data.
+Two further statements about spectral embedding do not hold here: that the
+normalized Laplacian penalizes high-degree nodes by construction, which holds
+for the non-trivial eigenvectors and not for the null space, and that spectral
+embeddings do not share node2vec's hub bias, which is inverted on these data.
 
 ## 7.2 Methodological Recommendations
 
-Five recommendations follow directly from measurements in this thesis rather
-than from preference. They are ordered by how much evidence supports them.
+Five recommendations follow directly from measurements in this thesis and not from preference. They are ordered by how much evidence supports them.
 
 **Discard the entire Laplacian null space, not one eigenvector.** Requesting
 `dimensions + 1` eigenvectors and dropping one is correct only on a connected
@@ -112,14 +110,14 @@ an embedding that is reproducible across seeds and one that is not.
 **Report a degree baseline beside every result.** Node degree, with no
 embedding and no model, predicted the ranking at Spearman -0.9995 here. A
 degree baseline is cheaper to compute than any model in this thesis and would
-have detected the problem at the first reported result rather than after
+have detected the problem at the first reported result and not after
 eighteen months.
 
 **Report a seed control beside every comparison that uses a stochastic
 embedding.** Scoring the same graph twice under two seeds is one extra run, and
 on this data it exceeded the effect being reported.
 
-**Threshold correlation edges by magnitude rather than by sample count or false
+**Threshold correlation edges by magnitude and not by sample count or false
 discovery rate.** Measured on the site-embedding collapse, taking the top
 quarter by absolute correlation moves the common-magnitude share from 0.89 to
 0.37 and more than doubles the spectral gap while retaining all 3,228 sites,
@@ -141,7 +139,7 @@ This was not tested here.
 
 The highest-value next experiment is also the cheapest. Every result in Part A
 was produced by the unrepaired spectral embedding, so Part A evaluates the
-pipeline as it existed rather than the method as such. Rerunning the
+pipeline as it existed and not the method as such. Rerunning the
 four-network leave-one-out comparison with the null space discarded would
 establish whether the context effect, the popularity baseline's advantage and
 the site invariance are properties of the defect or of the approach. Measured

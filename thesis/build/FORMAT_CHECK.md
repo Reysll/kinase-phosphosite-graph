@@ -1,7 +1,7 @@
 # Format check
 
-`thesis/build/thesis.pdf`, rebuilt 2026-11-04 after the Test 3 null-sweep
-update and the correction of Test 1 to a local run, from
+`thesis/build/thesis.pdf`, rebuilt 2026-11-04 after the writing-rules pass
+over every chapter, from
 `thesis/build/thesis.docx` by `thesis/build/build_docx.py` and converted with
 Microsoft Word through `docx2pdf`.
 
@@ -46,7 +46,7 @@ settled by rerunning the check rather than by reading the file again.
 | 26 | One font throughout | **PASS** | same evidence as rule 2 |
 | 27 | The final page is headed VITA | **PASS** | arabic page 119 |
 | 28 | A table under 10 rows is held on one page; a longer one repeats its header | **PASS** | every row carries `cantSplit` and every header row `tblHeader`; tables under ten body rows additionally tie each row to the next. Every page that continues a table was checked and all of them open with the repeated header row: arabic 74, 106, 107, 109, 114 and 117. See note F |
-| 29 | No page left substantially blank | **PASS** | measured as the gap between the lowest content on the page and the bottom margin. Across the 98 pages of Chapters I to VII, three exceed one third, and all three are chapter ends. See note E |
+| 29 | No page left substantially blank | **PASS** | measured as the gap between the lowest content on the page and the bottom margin. Across the 98 pages of Chapters I to VII, four exceed one third, and all four are chapter ends. See note E |
 
 No rule failed and nothing is unverifiable.
 
@@ -82,10 +82,11 @@ resolve correctly to the in-text pages.
 
 **E. White space.** Every page of Chapters I to VII was measured as the gap
 between the lowest piece of content on it, text, image or table rule, and the
-bottom text margin. Three pages exceed one third, and all three are the last
-page of a chapter: arabic 7, 19 and 55, at 7.28, 5.36 and 3.82 inches. Arabic
-98, the end of Chapter VII, was 3.06 inches in an earlier build and now falls
-under the threshold.
+bottom text margin. Four pages exceed one third, and all four are the last
+page of a chapter: arabic 7, 19, 36 and 55, at 7.28, 6.12, 4.97 and 5.74
+inches. The writing-rules pass shortened prose in every chapter, so chapter
+ends carry more trailing space than before. No page that is not a chapter end
+exceeds the threshold.
 
 This round introduced and then removed one such page. Lengthening the Test 3
 limitation in Chapter VI pushed the last two lines of the chapter onto a page
@@ -118,13 +119,26 @@ the helper's matcher is what needs widening.
 
 ## Length
 
-**119 numbered pages.** Recomputing Test 3 against the full twenty null draws
-changed wording and six numbers but no page boundary. Correcting Test 1 to a
-local run then returned one page: Section 5.12's account of the input
-conversion is shorter than the account of an abandoned run that it replaced,
-and the saving falls inside the appendices, which is why every chapter still
-opens on the page it opened on before and only the vita and the two landscape
-pages move down by one.
+**119 numbered pages**, unchanged by the writing-rules pass. Removing project
+history, debugging history and software internals from the body shortened
+prose in every chapter without crossing a page boundary: the chapters still
+open on arabic 1, 8, 20, 37, 56, 81 and 92, the references on 99, the
+appendices on 104 and the vita on 119.
+
+## Writing rules
+
+`thesis/WRITING_RULES.md` governs the chapter sources. The rendered PDF text
+was searched for every term the rules ban and none appears: no "October
+draft", "earlier draft", "earlier version", "earlier documentation", "earlier
+project", "instruction", "specified against", "departure", "as specified",
+"superseded", "retired", "first version", "withdrawn", "Reading.", "hosted",
+"honest version" or "stated at the size", no PMC identifier, and no em dash.
+The reference list carries the heading and the entries alone. "Rather than"
+appears 19 times in the rendered text, at most three in any chapter.
+
+Two software internals remain, both inside the appendix reproducibility
+section where the rules permit them: a commit hash with its `-dirty` marker in
+Appendix A.2, and the solver variable names in the Appendix D.1 code listing.
 
 ## Rebuilding
 
