@@ -102,17 +102,25 @@ already filtered above the 700 cutoff used here; and it contains no non-human
 identifiers. The identifier map is taken from STRING's own distribution files,
 as Section 3.5 describes.
 
-No single source yields a connected graph, and neither assembled graph is a
-single connected component. Each is one giant component with a small
-fragmented remainder. On the rebuilt union node set the healthy graph holds 21
-components, with 19,423 of its 19,476 edge-bearing nodes in the giant one,
-99.7%, and the cancer graph holds 24 with 19,417. The liver-extended graph
-built before the rebuild is more fragmented: 122 components on its 17,731
-embedding-graph nodes, with 17,463 in the giant one, 98.5%, and 998 components
-when the correlation edges are left out. Section 3.8.2 gives the full counts,
-and Section 4.2.3 explains why the number of components, and not merely the
+Connectivity is reported throughout this chapter on one convention, the
+embedding graph: `phosphorylates` edges are removed, because they are the
+prediction target and no embedding is fit with them, and components are
+counted at size two and above. Under that convention no graph in either
+construction is a single connected component. Each is one giant component with
+a small fragmented remainder. The context-free graph holds 34 components, with
+13,222 of its 13,312 nodes in the giant one; the control graph holds 116, with
+17,473 of 17,731; and the liver fold-change graph holds 122, with 17,463 of
+17,731. Dropping the correlation edges from the liver-extended graph leaves
+998 components. The context-free graph is a single connected component when
+every edge is kept, `phosphorylates` included, and it is the only graph here
+that is. Section 3.8.2 reports the rebuilt graphs on the same convention, and
+Section 4.2.3 explains why the number of components, and not merely the
 presence of a giant component, decides whether the spectral embedding is
 reproducible.
+
+<!-- source: thesis/analysis/out/graph_protein_audit.txt section 4, regenerated
+     2026-11-04; generic all-edge connectivity computed from
+     outputs/{nodes,edges}.csv.gz -->
 
 ### 3.2.1 The Liver Proteomics Workbook
 
@@ -433,6 +441,25 @@ interaction edges at all. Their median degree was 1, mean 1.6 and maximum 21, ag
 `has_site` edges and nothing else, so they entered the graph as degree-one
 leaves with no pathway and no interaction context, and they were the parents
 of 1,859 of that graph's 13,410 sites, 13.9%.
+
+The two graphs of that construction were nested. The context-free graph
+declared 13,317 nodes, 10,195 sites and 3,122 proteins, and the liver-extended
+graph declared 16,605, namely 13,410 sites and 3,195 proteins. Every
+context-free node appears in the liver-extended node table, so the smaller
+graph is a strict subset of the larger, and both declare the same 420
+candidate kinases. The liver extension therefore added 73 proteins and 3,215
+sites. The 73 are the `ProteinExpression` genes that clear the six-sample
+identification filter, 95 of them, less the 22 already present as
+context-free protein nodes. The 3,215 are phosphosites the liver data measures
+and PhosphoSitePlus does not name.
+
+Those declared counts are not the size of the graph an embedding sees. Adding
+the 1,133 undeclared parents and removing the 7 declared proteins that carry
+no edge once `phosphorylates` is stripped gives 16,605 plus 1,133 less 7, which
+is the 17,731 nodes of the liver-extended embedding graph. The gap between a
+node table of 16,605 and an embedding graph of 17,731 is the defect itself, and
+the rebuild closes it: its node table declares every endpoint its edges use,
+which Section 3.8.1 reports at zero undeclared nodes.
 
 **A missing gene symbol became a node.** A blank cell arrived as the string
 `"nan"`, which passed an emptiness guard, creating a node called `PROTEIN:nan`
