@@ -1,11 +1,12 @@
 # APPENDICES
 
-Five appendices. A gives the command that reproduces every result, with the
+Seven appendices. A gives the command that reproduces every result, with the
 commit the artefact was produced at. B gives the full candidate shortlist. C
 describes the differential phosphosite deliverable. D lists the code that
 implements the decisions discussed in Chapters III and IV. E records the
-hardware and the operating-system constraints, which affected the design of two
-analyses.
+hardware and the measured runtimes. F holds the detailed tables behind Chapter
+V Part A. G records, for every figure and every numbered table, the file its
+numbers come from and the script that produced them.
 
 Tables, figures and code listings in these appendices are set at 10 point.
 
@@ -515,3 +516,83 @@ and carried forward in Section 7.2.
 | **top 25 per cent by absolute r** | **0.3685** | **8.08e-03** | 127 | **3,228** |
 | all 18 channels | 0.1622 | 1.14e-02 | 667 | 2,529 |
 | no correlation edges | 0.0588 | 3.02e-02 | 998 | **1,860** |
+
+---
+
+# APPENDIX G: DATA PROVENANCE
+
+Every figure and every numbered table in this thesis, with the file its
+numbers come from and the script that produced them. Paths are relative to the
+repository root and the interpreter is the one in Appendix A.1. This table
+replaces the per-figure source notes that earlier drafts carried in the
+captions.
+
+## G.1 Figures
+
+All twelve figures are produced by one script, `thesis/figures/make_figures.py`,
+which writes both the PNG at 300 dpi and a CSV of the plotted values beside it.
+The figure can therefore be checked against its own numbers without rerunning
+the analysis.
+
+| Figure | Source file | Produced by |
+|---|---|---|
+| 3.1 | none; drawn from the relation list of Table 3.4 | `make_figures.py`, `fig_3_1_schema` |
+| 3.2 | `outputs/rebuild_union_edges.csv.gz` | `make_figures.py`, `fig_3_2_ncommon` |
+| 3.3 | `outputs/rebuild_union_edges.csv.gz` | `make_figures.py`, `fig_3_3_components` |
+| 4.1 | none; drawn from the design of Chapter IV | `make_figures.py`, `fig_4_1_pipeline` |
+| 4.2 | `outputs/rebuild_union_edges.csv.gz`, healthy relations | `make_figures.py`, `fig_4_2_spectrum` |
+| 4.3 | `outputs/rebuild_union_edges.csv.gz`, healthy relations | `make_figures.py`, `fig_4_3_seedcorr` |
+| 5.1 | `outputs_prediction/liver_multi_kinase_spectral/results.csv.gz` and `thesis/analysis/out/null/null_spectral_seed1_results.csv.gz` | `make_figures.py`, `fig_5_1_null_vs_real` |
+| 5.2 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_2_degree_rank` |
+| 5.3 | `thesis/analysis/out/popularity_baseline_trials.csv.gz` and the four model result files | `make_figures.py`, `fig_5_3_popularity` |
+| 5.4 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_4_rank_sd` |
+| 5.5 | `thesis/analysis/out/test3_candidates.csv` | `make_figures.py`, `fig_5_5_test3_margins` |
+| 5.6 | `data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | `make_figures.py`, `fig_5_6_sqstm1`, after `thesis/analysis/sqstm1_lead_site.py` |
+
+## G.2 Tables
+
+| Table | Source file | Produced by |
+|---|---|---|
+| 3.1 | the seven files of `data/raw/` and the liver workbook, as supplied | counted directly |
+| 3.2 | `outputs/rebuild_strict_meta.json`, `outputs/rebuild_union_meta.json` | `src/graph/rebuild_network.py` |
+| 3.3 | `outputs/rebuild_union_nodes.csv.gz` | `src/graph/rebuild_network.py` |
+| 3.4 | `outputs/rebuild_union_meta.json` | `src/graph/rebuild_network.py` |
+| 3.5 | `src/core/gene_symbols.py`, applied to the STRING protein set | `thesis/analysis/symbol_normalization_report.py` |
+| 3.6 | `thesis/analysis/out/graph_protein_audit.txt` and `graph_protein_audit_rebuild.txt` | `thesis/analysis/graph_protein_audit.py` |
+| 4.1 | `thesis/figures/fig_4_3_seedcorr.csv`, and the earlier build measured in place | `make_figures.py`, `fig_4_3_seedcorr` |
+| 4.2 | none; the control definitions of Section 4.8 | written in place |
+| 5.1 | the four control outputs named in Appendix A.4 | see Appendix A.4 |
+| 5.2 | Chapter V Parts A to D, as cited in each row | see Appendix A.4 and A.5 |
+| F.1 | `thesis/analysis/out/stat_tests_trial_level.csv` | `thesis/analysis/stat_tests.py` |
+| F.2 | `thesis/analysis/out/seedvar_compare.csv` | `thesis/analysis/seedvar_compare.py` |
+| F.3 | `thesis/analysis/out/null_compare.csv` | `thesis/analysis/null_compare.py` |
+| F.4 | `thesis/analysis/out/site_dependence.csv` | `thesis/analysis/site_dependence.py` |
+| F.5 | `thesis/analysis/out/popularity_baseline_tests.csv` | `thesis/analysis/popularity_baseline.py` |
+| F.6 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `thesis/analysis/degree_rank.py` |
+| F.7 | `thesis/analysis/out/relational_only/corr_edge_variants.txt` | `thesis/analysis/corr_edge_variants.py --k 96` |
+
+## G.3 Raw Inputs
+
+The file behind each row of Table 3.1, as the file was received. The two
+STRING files are excluded from version control for their size, as Appendix A.1
+notes.
+
+| Source | File | Release |
+|---|---|---|
+| PhosphoSitePlus | `Kinase_Substrate_Dataset.tsv` | as supplied |
+| DEPOD | `PPase_protSubtrates_201903.xls` | 201903, from `https://depod.zellbiologie.uni-bonn.de/download.php` |
+| MSigDB | `MsigDB.txt` | not recorded in the file; see Section 3.2 and Appendix A.7 |
+| PTMsigDB | `PTMsigDB.txt` | as supplied |
+| STRING, interactions | `high_confidence_score.csv` | filtered above the 700 confidence cutoff |
+| STRING, protein info | `9606.protein.info.v12.5.txt.gz` | 12.5 |
+| STRING, aliases | `9606.protein.aliases.v12.5.txt.gz` | 12.5 |
+| PTMcode2 | `PTMcode2_associations_between_proteins.txt.gz` | as supplied, not enabled |
+| Liver proteomics | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | a processed subset of Gao et al. (2019) |
+
+All nine sit in `data/raw/`, except the liver workbook, which sits in
+`data/liver/`. The build reads nothing else: its own read audit, reported in
+Section 3.8.3, lists every file opened.
+
+The tables in Appendices B, C and F.1 to F.7 name their own source in the
+regeneration commands of Appendix A, which also give the commit each artefact
+was produced at.

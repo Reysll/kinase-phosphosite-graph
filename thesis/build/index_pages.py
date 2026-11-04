@@ -24,7 +24,7 @@ from pathlib import Path
 from pypdf import PdfReader
 
 BUILD = Path("thesis/build")
-CAP_RE = re.compile(r"\b(Table|Figure)\s+(\d+)\.(\d+)\.")
+CAP_RE = re.compile(r"\b(Table|Figure)\s+([A-Z]|\d+)\.(\d+)\.")
 # the footer is the last standalone number on the page
 FOOT_RE = re.compile(r"(?:^|\n)\s*(\d{1,3})\s*$")
 # front-matter sections whose length decides a blank page, plus the first body

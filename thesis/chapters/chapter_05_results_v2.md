@@ -107,7 +107,7 @@ substrate-count category, where null and liver fold change give the same
 median in all three and both make average and poor kinases worse than the
 generic network rather than better. Appendix Table F.3 gives the categories.
 
-**Figure 5.1** shows the trial-by-trial agreement.
+**Figure 5.1.** Rank agreement between the real liver network and the degree-preserving null, as a two-dimensional histogram of adjusted rank under each over the 6,894 trials, with the identity line drawn and the tie fraction annotated.
 
 The one biologically coherent finding the earlier work produced was a cluster
 of kinases gaining predicted relevance under the liver networks, IRAK4,
@@ -145,7 +145,7 @@ under control, hold the same rank at essentially every site. Node2vec's
 per-kinase rank standard deviations are eight to ten positions. Appendix
 Table F.4 gives all six network and embedding combinations.
 
-**Figure 5.4** shows the per-kinase distributions.
+**Figure 5.4.** Per-kinase standard deviation of within-site rank, as histograms by embedding and network, with the median annotated.
 
 **Reading.** The spectral model on a context network is producing one global
 ordering of kinases and applying it at every site. Its median adjusted rank of
@@ -180,7 +180,7 @@ therefore the one Figure 5.3 plots; it had a 2.11-fold information advantage,
 counting substrates over all 14,596 known edges rather than the 6,909 training
 edges, and is nonetheless the weaker of the two.
 
-**Figure 5.3** shows the four rank distributions.
+**Figure 5.3.** Distribution of adjusted rank for the popularity baseline and for each model, as empirical cumulative distribution functions over the 6,894 trials, with the Hit@20 cutoff marked.
 
 Stratifying by substrate-count category reverses the direction for poor
 kinases on global rank, with rank-biserial between +0.48 and +0.81 in the
@@ -203,7 +203,7 @@ not the annotation prior but a connectivity prior that resembles one. Under
 node2vec the same correlations are -0.32 to -0.44. Appendix Table F.6 gives
 all six combinations.
 
-**Figure 5.2** shows rank against degree for all three networks.
+**Figure 5.2.** Mean within-site rank against embedding-graph degree, one panel per network, spectral and node2vec overlaid, with the Spearman coefficient annotated per panel.
 
 Degree enters the embedding through the defect described in Section 4.2.3. The
 implementation requested 33 eigenvectors and discarded one, which is correct
@@ -628,6 +628,8 @@ The ten largest margins, with ranks from the all-sites run:
 | PRKCB | 116 | 294 | +178 | 103 | 75.5 | lost |
 | AKT2 | 82 | 183 | +101 | 35 | 66 | lost |
 
+**Figure 5.5.** Test 3 margins: each kinase's real absolute shift against its null maximum, with the diagonal marked, the 20-rank margin band shaded, the 62 candidates highlighted and the 120 suppressed kinases marked.
+
 ### 5.14.7 Cross-Referencing the Three Tests
 
 <!-- source: thesis/analysis/out/test3_candidates_shortlist.csv -->
@@ -681,6 +683,8 @@ The batch-aware model is significant for both sites, T269 at p = 3.0e-08 with a
 standard error of 0.54 and S272 at p = 1.2e-06 with 0.62. The pair is elevated
 in tumour by about three to four on a log2 scale under every estimator except
 the ratio of means, which is inflated by one batch.
+
+**Figure 5.6.** SQSTM1 T269 and S272 per-channel abundance, control and tumour, grouped by acquisition batch on a log axis, with the F22-F24 and F46-F48 batches labelled.
 
 ### 5.15.2 One Batch Carries the Magnitude and Another Opposes It
 
@@ -843,34 +847,3 @@ opposite group covered.
 | Does adding liver co-phosphorylation change the predicted ranking? | Yes, measurably and reproducibly after the spectral repair. 419 of 432 kinases shift significantly at 150 sites and the shift replicates across site sets in direction for all 432. |
 | Does any such change survive a degree-preserving null? | **No.** In the original pipeline the null reproduces 96 per cent of ranks and 100 per cent of the one coherent cluster. In the rebuilt pipeline the real shift is significantly **smaller** than the null's. |
 | Can the pipeline nominate validation candidates? | One, with its caveats measured. SQSTM1 T269/S272 and CDKL5, resting on two measurements, one acquisition batch and four annotated kinases of which none is detected in the liver data. |
-
-## 5.21 Figures
-
-**Figure 5.1.** Rank agreement between the real liver network and the
-degree-preserving null, as a two-dimensional histogram of adjusted rank under
-each over the 6,894 trials, with the identity line drawn and the tie fraction
-annotated. Data: `thesis/analysis/out/null_compare.csv`.
-
-**Figure 5.2.** Mean within-site rank against embedding-graph degree, one panel
-per network, spectral and node2vec overlaid, with the Spearman coefficient
-annotated per panel. Data:
-`thesis/analysis/out/relational_only/degree_rank_{network}.csv`.
-
-**Figure 5.3.** Distribution of adjusted rank for the popularity baseline and
-for each model, as empirical cumulative distribution functions over the 6,894
-trials, with the Hit@20 cutoff marked. Data:
-`thesis/analysis/out/popularity_baseline_trials.csv.gz`.
-
-**Figure 5.4.** Per-kinase standard deviation of within-site rank, as
-histograms by embedding and network, with the median annotated. Data:
-`thesis/analysis/out/site_dependence.csv`.
-
-**Figure 5.5.** Test 3 margins: each kinase's real absolute shift against its
-null maximum, with the diagonal marked, the 20-rank margin band shaded, the 62
-candidates highlighted and the 120 suppressed kinases marked. Data:
-`thesis/analysis/out/test3_candidates.csv`.
-
-**Figure 5.6.** SQSTM1 T269 and S272 per-channel abundance, control and tumour,
-grouped by acquisition batch on a log axis, with the F22-F24 and F46-F48
-batches labelled. Data: `data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx`
-through `thesis/analysis/sqstm1_lead_site.py`.

@@ -26,6 +26,8 @@ happened to be held out.
 The chapter is organised around a claim it has to earn: that a measured
 difference between two graphs is a property of the biology those graphs encode
 rather than of the embedding, the classifier, the sampler or the random seed.
+
+**Figure 4.1.** The pipeline as a flow diagram: graph, strip the target, embed, pair features, train, score, rank, with the two evaluation regimes as branches and the four controls attached to the branch each one tests.
 Section 4.8 describes the four controls that test that claim, and Chapter V
 reports that two of them failed on the original pipeline. The methods are
 presented with their defects in place, because the defects are findings.
@@ -96,6 +98,8 @@ of degree at **R-squared = 1.0000**, against 0.0011 for the informative
 dimensions. So between a third and a half of the embedding was the degree
 sequence rescaled.
 
+**Figure 4.2.** The eigenvalue spectrum of the normalized Laplacian for the rebuilt healthy graph, the lowest 60 eigenvalues on a log scale, with the C-dimensional null space shaded and the first genuinely non-zero eigenvalue marked.
+
 <!-- source: thesis/analysis/out/relational_only/spectral_spectrum.txt, spectral_nullspace.txt -->
 
 The second is that the embedding is not reproducible. Asking for 33 vectors
@@ -139,6 +143,8 @@ nearly sound on another, which is exactly the kind of failure that survives
 casual testing. And even on the favourable build the original configuration
 leaves 7 of 32 dimensions irreproducible, where the repair leaves none. The
 repair is therefore worth applying at any C.
+
+**Figure 4.3.** Per-dimension correlation between seeds 42 and 7 under the configurations of Table 4.1, as overlaid strips of 32 points.
 
 Dropping the whole null space also removes the degree channel. Keeping only
 eigenvectors whose eigenvalue exceeds 1e-6 leaves **0 of 32** dimensions
@@ -615,29 +621,7 @@ stated so that a zero count from the empirical test is not read as a finding.
 
 <!-- source: thesis/analysis/test3_null_fdr.py; thesis/analysis/stat_tests.py -->
 
-## 4.11 Figures and Tables
-
-**Figure 4.1.** The pipeline as a flow diagram: graph, strip the target, embed,
-pair features, train, score, rank, with the two evaluation regimes as branches
-and the four controls attached to the branch each one tests. Source: this
-chapter.
-
-**Figure 4.2.** The eigenvalue spectrum of the normalized Laplacian for the
-healthy graph, the lowest 60 eigenvalues on a log scale, with the
-C-dimensional null space shaded and the first genuinely non-zero eigenvalue
-marked. Source: `thesis/analysis/out/relational_only/spectral_spectrum.txt`.
-[TODO: recompute the spectrum on the rebuilt healthy graph; the values quoted
-in Section 4.2.3 are from the earlier graphs.]
-
-**Figure 4.3.** Per-dimension correlation between seeds 42 and 7 under the
-three configurations of Table 4.1, as three overlaid strips of 32 points.
-Source: Table 4.1.
-
-Tables 4.1 and 4.2 are given in place above. Two further tables are proposed:
-a feature-layout table giving the four blocks and their dimensions, and a table
-of the three tests with their inputs, outputs and what each one cannot answer.
-
-## 4.12 Summary
+## 4.11 Summary
 
 The pipeline is a logistic regression over pair features built from node
 embeddings of a graph that has had the prediction target removed. Two

@@ -75,8 +75,8 @@ CHAPTERS = [
     (CH / "chapter_07_conclusion.md", "CHAPTER VII"),
 ]
 
-FIG_RE = re.compile(r"\*\*Figure\s+(\d+)\.(\d+)\.?\*\*")
-TABLE_CAP_RE = re.compile(r"\*\*Table\s+(\d+)\.(\d+)\.?\*\*")
+FIG_RE = re.compile(r"\*\*Figure\s+([A-Z]|\d+)\.(\d+)\.?\*\*")
+TABLE_CAP_RE = re.compile(r"\*\*Table\s+([A-Z]|\d+)\.(\d+)\.?\*\*")
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 EQ_RE = re.compile(r"^\$\$(.+?)\$\$$", re.S)
 
@@ -653,7 +653,7 @@ def _caption_index(kind: str):
     if idx_path.exists():
         pages = json.loads(idx_path.read_text(encoding="utf-8")).get(kind, {})
 
-    pat = re.compile(r"\*\*" + kind + r"\s+(\d+)\.(\d+)\.?\*\*\s*(.*)")
+    pat = re.compile(r"\*\*" + kind + r"\s+([A-Z]|\d+)\.(\d+)\.?\*\*\s*(.*)")
     out = []
     seen = set()
     for path in CAPTION_SOURCES:

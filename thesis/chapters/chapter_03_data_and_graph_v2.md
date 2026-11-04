@@ -42,20 +42,20 @@ Six curated resources and one proteomics workbook supply the graphs. A seventh
 curated resource, PTMcode2, is read and counted but is not enabled by default,
 for the reason given in Section 3.4.
 
-**Table 3.1.** Raw sources, with the row count of each file as supplied and
+**Table 3.1.** Raw sources, with the row count of each as supplied and
 the contribution each makes to the graphs.
 
-| Source | File | Rows | Contributes |
-|---|---|---|---|
-| PhosphoSitePlus | `Kinase_Substrate_Dataset.tsv` | 23,820 | kinase-substrate edges, kinase labels, substrate site definitions |
-| DEPOD | `PPase_protSubtrates_201903.xls` | 1,000 | phosphatase-substrate edges, phosphatase labels |
-| MSigDB | `MsigDB.txt` | 4,762 | protein-level pathway co-membership |
-| PTMsigDB | `PTMsigDB.txt` | 688 | site-level pathway co-membership |
-| STRING, interactions | `high_confidence_score.csv` | 472,000 | protein-protein interaction edges |
-| STRING, protein info | `9606.protein.info.v12.5.txt.gz` | 19,699 | identifier map, Ensembl protein to gene symbol |
-| STRING, aliases | `9606.protein.aliases.v12.5.txt.gz` | 3,889,207 | UniProt accessions for symbol resolution |
-| PTMcode2 | `PTMcode2_associations_between_proteins.txt.gz` | not enabled | site-site co-evolution, 30,793 edges available |
-| Liver proteomics | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | 444 + 6,571 | the node set, co-phosphorylation edges |
+| Source | Rows | Contributes |
+|---|---|---|
+| PhosphoSitePlus | 23,820 | kinase-substrate edges, kinase labels, substrate site definitions |
+| DEPOD, version 201903 | 1,000 | phosphatase-substrate edges, phosphatase labels |
+| MSigDB | 4,762 | protein-level pathway co-membership |
+| PTMsigDB | 688 | site-level pathway co-membership |
+| STRING, interactions | 472,000 | protein-protein interaction edges |
+| STRING, protein info, release 12.5 | 19,699 | identifier map, Ensembl protein to gene symbol |
+| STRING, aliases, release 12.5 | 3,889,207 | UniProt accessions for symbol resolution |
+| PTMcode2 | not enabled | site-site co-evolution, 30,793 edges available |
+| Liver proteomics | 444 + 6,571 | the node set, co-phosphorylation edges |
 
 PhosphoSitePlus (Hornbeck et al., 2012) supplies both the prediction target and
 the kinase vocabulary. Of its 23,820 rows, 14,676 have a human kinase acting on
@@ -70,9 +70,8 @@ its substrate row is usable, which gives **435** kinases.
 <!-- source: data/raw/Kinase_Substrate_Dataset.tsv; src/graph/rebuild_network.py:all_kinases -->
 
 DEPOD (Damle & Köhn, 2019) supplies dephosphorylation. The file is the
-phosphatase to protein-substrate table of the 2019 release, downloaded from
-`https://depod.zellbiologie.uni-bonn.de/download.php` and named for its version,
-`201903`. Section 3.7 describes a correction applied to one of its rows and the
+phosphatase to protein-substrate table of the 2019 release, version 201903.
+Section 3.7 describes a correction applied to one of its rows and the
 multi-site expansion that raised its edge count.
 
 MSigDB (Liberzon et al., 2011) and PTMsigDB (Krug et al., 2019) supply pathway
@@ -238,6 +237,8 @@ shared block plus the two cancer sets.
 as numerous as the sites. `phosphorylates` is the prediction target and is
 stripped before any embedding is computed, for the reason given in Section 4.3.
 
+**Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and phosphosite, with the relations drawn as labelled edges, co-phosphorylation distinguished as the only difference between the two graphs, and `phosphorylates` marked as the prediction target.
+
 ### 3.4.1 Co-Phosphorylation Edges
 
 The two correlation sets are built identically and differ only in which
@@ -276,6 +277,8 @@ range, so the filter does not preferentially admit low-count pairs, which was
 a concern raised earlier in the project and is not supported. What it does do
 is treat a correlation from six observations as equally trustworthy as one
 from eighteen. Figure 3.2 gives the full distribution.
+
+**Figure 3.2.** Distribution of the number of channels in common behind each stored co-phosphorylation edge, over six to eighteen, with the mean absolute correlation per bucket overlaid on a second axis. The mean is flat while the mass sits at the low end.
 
 <!-- source: thesis/figures/fig_3_2_ncommon_counts.csv, fig_3_2_ncommon_meanr.csv,
      computed from outputs/rebuild_union_edges.csv.gz -->
@@ -327,7 +330,7 @@ the graph uses.
 
 ### 3.5.1 The Identifier Map
 
-The map was previously a spreadsheet export, `gene_protein.csv`, which was
+The map was previously a spreadsheet export, which was
 **silently truncated at 1,048,576 lines**, exactly the row limit of the
 spreadsheet application that produced it. The consequence was measured on the
 earlier graph: 1,664 of 16,185 PPI proteins were unmapped, 10.3%, costing 6,960
@@ -335,7 +338,7 @@ of 472,000 candidate interaction rows, 1.5%.
 
 <!-- source: thesis/GRAPH_WALKTHROUGH.md section 3.5 -->
 
-That file was retired to `data/raw/archive/` rather than deleted and replaced
+That file was archived rather than deleted and replaced
 by STRING's own distribution files for release 12.5, `protein.info` with 19,699
 human proteins and `protein.aliases` with 3,889,207 rows. The aliases file is
 used in addition to the instruction's requirement because `protein.info` has no
@@ -529,6 +532,8 @@ four nodes carry none.
 
 <!-- source: thesis/analysis/out/graph_protein_audit_rebuild.txt, section 4 -->
 
+**Figure 3.3.** Component-size distribution of the three embedding graphs, on log axes, showing the giant component and the small remainder.
+
 ### 3.8.3 Reproducibility
 
 The union graph was built twice from the same inputs. Every relation count is
@@ -550,37 +555,13 @@ therefore carries no information and should be read against the file hashes
 above, which are the reproducibility evidence.
 
 The build also records a read audit, a list of every file it opened, which
-confirms that nothing under `data/processed/` is consulted and that the graph
-is a function of `data/raw/` and the liver workbook alone. The audit is clean
+confirms that no cached intermediate is consulted and that the graph is a
+function of the raw sources and the liver workbook alone. The audit is clean
 in both builds.
 
 <!-- source: outputs/rebuild_union_meta.json; thesis/RESEARCH_LOG.md 2026-11-03 later, step 3 -->
 
-## 3.9 Figures and Tables
-
-Figures to be produced for this chapter.
-
-**Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and
-phosphosite, with the relations drawn as labelled edges, co-phosphorylation
-distinguished as the only difference between the two graphs, and
-`phosphorylates` marked as the prediction target. Source:
-`thesis/figures/fig_3_1_schema.png`, drawn from Table 3.4.
-
-**Figure 3.2.** Distribution of the number of channels in common behind each
-stored co-phosphorylation edge, as a histogram over six to eighteen, with the
-mean absolute correlation per bucket overlaid on a second axis. The point of
-the figure is that the mean is flat while the mass sits at the low end. Source:
-`thesis/figures/fig_3_2_ncommon.png`, computed from the rebuilt edge file.
-
-**Figure 3.3.** Component-size distribution of the three embedding graphs of
-Section 3.8.2, on log axes, showing the giant component and the small
-remainder. Source: `thesis/figures/fig_3_3_components.png` and its CSV,
-recomputed from the edge file; the component counts agree with
-`graph_protein_audit_rebuild.txt` section 4 at 70, 21 and 24.
-
-Tables 3.1 to 3.6 are given in place above.
-
-## 3.10 Summary
+## 3.9 Summary
 
 The two graphs used in this thesis share 19,480 nodes and 1,396,759 edges and
 differ only in which eighteen samples their co-phosphorylation edges are
