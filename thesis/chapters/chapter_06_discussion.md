@@ -28,8 +28,7 @@ the first lesson: a stochastic embedding needs a seed control reported beside
 every comparison that uses it, not a sensitivity check deferred to the end.
 
 **The degree-preserving null removed the spectral results.** Rewiring the liver
-correlation edges while preserving every node's degree left 95.8 to 96.2 per
-cent of trials at an identical rank, reproduced the generic-to-liver
+correlation edges while preserving every node's degree left 95.8 to 96.2% of trials at an identical rank, reproduced the generic-to-liver
 improvement exactly, and reproduced 100% of the one biologically
 coherent cluster the project had found. The within-category metric adopted to
 replace prediction performance behaves the same way: 184 of 415 kinases differ
@@ -41,8 +40,7 @@ precisely so it would be visible.
 
 **The popularity baseline removed the claim of utility.** Ranking kinases by
 substrate count with no graph, no embedding and no classifier reaches a median
-adjusted rank of 25.0 against the best model's 74.0, and a Hit@20 of 45.1 per
-cent against 22.0. The baseline was built at parity, counting substrates over
+adjusted rank of 25.0 against the best model's 74.0, and a Hit@20 of 45.1% against 22.0. The baseline was built at parity, counting substrates over
 the same training edges and ranking the same candidate set, after an earlier
 version of it was found to hold a 2.11-fold information advantage. The models
 retain an advantage in one place, the poor substrate-count category, with
@@ -146,8 +144,7 @@ embedding then says little more than that it is a site.
 <!-- source: Chapter V, section 5.6.1 -->
 
 Four alternative thresholds were measured and they do not behave alike. A
-false-discovery control removes only 13% of edges, because 86.7 per
-cent of an already-thresholded pool passes it, and barely moves the collapse.
+false-discovery control removes only 13% of edges, because 86.7% of an already-thresholded pool passes it, and barely moves the collapse.
 Requiring a minimum number of shared channels works well on the collapse, 0.22,
 but it discriminates against sites detected in few samples, which are
 systematically the low-abundance ones, and at the strictest setting it strands
@@ -273,8 +270,7 @@ tumor channel. Every comparison in this thesis is therefore unpaired, which
 costs power and, more importantly, means within-patient variation cannot be
 separated from between-patient variation.
 
-**No change is protein-corrected.** The protein expression sheet is 91.7 per
-cent empty, two of its rows have six or more measurements in both groups, and
+**No change is protein-corrected.** The protein expression sheet is 91.7% empty, two of its rows have six or more measurements in both groups, and
 zero of the 659 shortlisted differential sites have usable protein data. Every
 phosphosite change reported here, the candidate included, is uncorrected for
 the abundance of its protein.

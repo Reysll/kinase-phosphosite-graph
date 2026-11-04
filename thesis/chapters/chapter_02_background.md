@@ -232,15 +232,13 @@ Three points about the diagnostic are worth stating in advance, because this
 thesis is largely an account of what it returned.
 
 The diagnostic is cheap and decisive. One rewiring plus one rerun costs the
-same as the result it tests, and on the data here it returned 95.8 to 96.2 per
-cent identical ranks, which is not a borderline outcome requiring careful
+same as the result it tests, and on the data here it returned 95.8 to 96.2% identical ranks, which is not a borderline outcome requiring careful
 interpretation.
 
 It is also not a substitute for asking what degree **is**. In a graph built by
 expanding pathway memberships into cliques, a node's degree is close to a count
 of how many annotated pathways it belongs to, so degree bias and annotation
-bias are the same bias wearing two names. Section 5.6 reports that 95.5 per
-cent of the degree of a candidate kinase in these graphs comes from one
+bias are the same bias wearing two names. Section 5.6 reports that 95.5% of the degree of a candidate kinase in these graphs comes from one
 relation, pathway co-membership.
 
 And a degree-preserving null is a strong control, strong enough that it removes

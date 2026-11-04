@@ -502,8 +502,7 @@ are the upper tail of a distribution that sits below its own null.
 
 Two further checks agree. The Spearman correlation of the shift between the two
 embeddings is **0.134**, p = 0.005, so the embeddings barely agree on which
-kinases move. And of the 56 kinases passing in both embeddings, 23, or 41 per
-cent, are pushed in opposite directions.
+kinases move. And of the 56 kinases passing in both embeddings, 23, or 41%, are pushed in opposite directions.
 
 **Reading.** At 150 sites, under this design, the healthy-versus-cancer rank
 shift does not survive its own degree-preserving null in either embedding. The
