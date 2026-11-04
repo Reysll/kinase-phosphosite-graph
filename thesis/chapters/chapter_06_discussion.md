@@ -92,7 +92,7 @@ starting vector.
 
 ## 6.2 Why Context Entered Through Degree
 
-<!-- source: Chapter V, sections 5.6 and 5.6.3 -->
+<!-- source: Chapter V, section 5.6 -->
 
 The failures of Section 6.1 have one mechanical cause, and tracing it is more
 useful than cataloguing the failures separately.
@@ -143,7 +143,7 @@ embedding then says little more than that it is a site.
 
 ### 6.2.2 Why a Magnitude Threshold Is the Right Filter
 
-<!-- source: Chapter V, section 5.6.3 -->
+<!-- source: Chapter V, section 5.6.1 -->
 
 Four alternative thresholds were measured and they do not behave alike. A
 false-discovery control removes only 13 per cent of edges, because 86.7 per

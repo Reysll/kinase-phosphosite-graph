@@ -19,112 +19,67 @@ is labelled as such, and Chapter VI carries the extended discussion.
 
 # PART A. EVALUATION OF THE ORIGINAL PIPELINE
 
-Part A concerns the earlier four-network design, in which a context-free
-generic graph was compared with three liver-derived variants built from the
-control samples, the tumour samples and their fold-change ratio. All runs use
-the frozen multi-kinase trial set of 6,909 trials over 2,459 sites, of which
-6,894 are rankable in every run. Eight runs were produced, four networks by two
-embeddings, and their integrity was verified before any comparison: identical
-trial indices, identical held-out kinase per index, identical unrankable set of
-fifteen, and 355 distinct held-out kinases.
+Part A applies the validation suite of Section 4.8 to the earlier
+four-network design, in which a context-free generic graph was compared with
+three liver-derived variants built from the control samples, the tumour
+samples and their fold-change ratio. All runs use the frozen multi-kinase
+trial set of 6,909 trials over 2,459 sites, of which 6,894 are rankable in
+every run. Eight runs were produced, four networks by two embeddings, and
+their integrity was verified before any comparison: identical trial indices,
+identical held-out kinase per index, identical unrankable set of fifteen, and
+355 distinct held-out kinases.
 
 <!-- source: thesis/analysis/out/verify_tests.txt, section V5 -->
 
+The four controls are reported in the order that makes the mechanism legible,
+and Section 5.6 traces that mechanism to its origin. Appendix F holds the
+detailed tables behind each measurement.
+
 ## 5.1 The Four-Network Comparison
 
-### 5.1.1 Trial Level
+<!-- source: thesis/analysis/out/stat_tests.txt sections 1 and 2; stat_tests_trial_level.csv; stat_tests_kinase_level.csv; t12_spearman.csv; t12_top10_overlap.csv -->
 
-<!-- source: thesis/analysis/out/stat_tests.txt, section 1; stat_tests_trial_level.csv -->
-
-All ten paired contrasts in the family reach significance after Holm
-correction over the 6,894 trials.
-
-| Contrast | Median A | Median B | Paired diff | Rank-biserial | p (Holm) |
-|---|---|---|---|---|---|
-| Generic vs Control, node2vec | 188.0 | 166.5 | 16.0 | +0.175 | 5.53e-36 |
-| Generic vs Cancer, node2vec | 188.0 | 174.0 | 2.0 | +0.037 | 0.0085 |
-| Generic vs Liver FC, node2vec | 188.0 | 165.0 | 7.0 | +0.249 | 3.21e-70 |
-| Generic vs Control, spectral | 79.0 | 74.0 | 6.0 | +0.391 | 1.95e-172 |
-| Generic vs Cancer, spectral | 79.0 | 74.0 | 6.0 | +0.380 | 6.77e-163 |
-| Generic vs Liver FC, spectral | 79.0 | 74.0 | 6.0 | +0.380 | 1.40e-162 |
-| Generic node2vec vs Generic spectral | 188.0 | 79.0 | 81.5 | +0.508 | 1.08e-291 |
-| Control node2vec vs Control spectral | 166.5 | 74.0 | 73.0 | +0.626 | 0.0 |
-| Cancer node2vec vs Cancer spectral | 174.0 | 74.0 | 92.0 | +0.640 | 0.0 |
-| Liver FC node2vec vs Liver FC spectral | 165.0 | 74.0 | 67.0 | +0.583 | 0.0 |
-
-Taken at face value these are the results the project reported for most of its
-duration. Adding liver context improves the median adjusted rank, and the
-spectral embedding improves it by more than context does. Under the spectral
-embedding the three context networks are indistinguishable from each other, all
-at a median of 74.
-
-### 5.1.2 Kinase Level
-
-<!-- source: thesis/analysis/out/stat_tests.txt, section 2; stat_tests_kinase_level.csv -->
+At the trial level all ten paired contrasts in the family reach significance
+after Holm correction over the 6,894 trials, and these are the results the
+project reported for most of its duration. Adding liver context improves the
+median adjusted rank, from 188.0 under the generic network to 165.0 under
+liver fold change with node2vec, and the spectral embedding improves it by
+more than context does, from 188.0 to 79.0 on the generic network alone. Under
+the spectral embedding the three context networks are indistinguishable, all
+at a median of 74.0, their rank orderings correlating at Spearman 0.999.
+Correlation type, which was the variable the four-network design was built to
+study, does not differentiate the result. Appendix Table F.1 gives all ten
+contrasts.
 
 Aggregating each held-out kinase's trials to one value per kinase, n = 355,
 changes the picture. None of the three node2vec context contrasts is
 significant, with Holm-adjusted p at 1.0000 in all three and rank-biserial
-between +0.007 and +0.022. The three spectral context contrasts are
-significant and point the other way, favouring the **generic** network with
-rank-biserial between -0.232 and -0.247. None of the four embedding contrasts
-is significant at the kinase level.
-
-The two levels answer different questions. The trial level asks whether a
-randomly chosen trial does better, and is dominated by the kinases with the
-most trials. The kinase level asks whether a randomly chosen kinase does
-better, and weights a kinase with three trials the same as one with two
-hundred. They are complementary rather than contradictory, and no claim in this
-thesis rests on the trial-level result alone.
-
-### 5.1.3 How Similar Are the Context Networks?
-
-<!-- source: thesis/analysis/out/t12_spearman.csv, t12_top10_overlap.csv -->
-
-Under the spectral embedding the three context networks produce rank orderings
-that correlate at Spearman 0.999, and their per-site top-ten leaderboards
-agree on 57 to 99 per cent of entries depending on the pair. Correlation type,
-which was the variable the four-network design was built to study, does not
-differentiate the result.
+between +0.007 and +0.022, and the three spectral context contrasts are
+significant in the opposite direction, favouring the generic network at
+rank-biserial -0.232 to -0.247. The two levels answer different questions. The
+trial level asks whether a randomly chosen trial does better and is dominated
+by the kinases with the most trials; the kinase level weights a kinase with
+three trials the same as one with two hundred. No claim in this thesis rests
+on the trial-level result alone.
 
 ## 5.2 Seed Variance Exceeds the Effect
 
-<!-- source: thesis/analysis/out/seedvar_compare.txt, seedvar_compare.csv -->
+<!-- source: thesis/analysis/out/seedvar_compare.txt, seedvar_compare.csv, seed_averaged.txt, seed_averaged_top1.csv, seed_averaged_medians.csv -->
 
-Node2vec is refitted under three seeds, 42, 7 and 13, and the resulting
-contrasts are placed beside the context contrast they are supposed to support.
+Node2vec was refitted under three seeds, 42, 7 and 13, and the resulting
+contrasts placed beside the context contrast they are supposed to support.
+The largest effect attributable to the seed alone is a rank-biserial of 0.373
+and a median paired difference of 17 ranks, against 0.249 and 7 ranks for the
+context effect. Changing nothing but the seed moves the generic network
+further than switching to the liver network does. Across the three seeds that
+network's median adjusted rank spans 40 ranks, 188 to 148, and six runs
+produced six different top-ranked kinases, each taking the top position in
+the large majority of its own trials. Appendix Table F.2 gives the five
+contrasts.
 
-| Family | Contrast | Median A | Median B | Paired diff | Rank-biserial |
-|---|---|---|---|---|---|
-| context effect | Generic seed 42 vs Liver FC seed 42 | 188.0 | 165.0 | 7.0 | **+0.249** |
-| seed noise | Generic seed 42 vs Generic seed 13 | 188.0 | 148.0 | 17.0 | **+0.373** |
-| seed noise | Generic seed 42 vs Generic seed 7 | 188.0 | 177.0 | 4.0 | +0.071 |
-| seed noise | Liver FC seed 42 vs seed 13 | 165.0 | 153.0 | -3.0 | -0.020 |
-| seed noise | Liver FC seed 42 vs seed 7 | 165.0 | 157.0 | 8.0 | +0.117 |
-
-The largest effect attributable to the random seed alone is a rank-biserial of
-0.373 and a median paired difference of 17 ranks. The context effect it is
-meant to be compared against is 0.249 and 7 ranks. Changing nothing but the
-seed moves the generic network further than switching to the liver network
-does.
-
-<!-- source: thesis/analysis/out/seed_averaged.txt, seed_averaged_top1.csv, seed_averaged_medians.csv -->
-
-Across the three seeds the generic network's median adjusted rank spans 40
-ranks, 188 to 148, with a standard deviation of 20.7 between the medians. The
-per-trial standard deviation of rank across seeds has a median of 38.7 in the
-generic network and 35.5 in the liver network, with maxima near 190.
-
-The identity of the most-predicted kinase is not stable either. Six runs
-produced six different top-ranked kinases, and in each case that kinase took
-the top position in the large majority of trials: ULK1 at 76.5 per cent and
-YES1 at 98.7 per cent and WNK4 at 80.9 per cent in the generic network under
-seeds 42, 7 and 13, and ULK1 at 100 per cent, WEE1 at 96.7 per cent and ZAP70
-at 91.2 per cent in the liver network under the same seeds.
-
-**Reading.** Any single-seed node2vec comparison in this project is
-uninterpretable, and the hub-monopoly tables reported earlier describe a
-property of seed 42 rather than of the method.
+**Reading.** A single-seed node2vec comparison in this project is not
+interpretable on its own, and the hub-monopoly tables reported earlier
+describe a property of seed 42 rather than of the method.
 
 ## 5.3 The Degree-Preserving Null
 
@@ -132,7 +87,7 @@ property of seed 42 rather than of the method.
 
 The null replaces the liver correlation edges with random edges of identical
 degree sequence, which destroys about 99.9 per cent of the original pairings.
-The comparison is run at two rewiring seeds.
+The comparison was run at two rewiring seeds.
 
 | Contrast | Median A | Median B | Paired diff | Rank-biserial | Ties | p (Holm) |
 |---|---|---|---|---|---|---|
@@ -142,187 +97,126 @@ The comparison is run at two rewiring seeds.
 | Generic vs Null, seed 2 | 79.0 | 74.0 | 6.0 | +0.380 | 0.70% | 8.15e-163 |
 | Null seed 2 vs Liver FC | 74.0 | 74.0 | 0.0 | +0.317 | **96.17%** | 4.41e-07 |
 
-The first two rows are identical to three decimal places. The randomized
+The first two rows are identical to three decimal places: the randomized
 network improves on the generic network by exactly as much as the real one
-does. Comparing the real and the null network directly, 95.75 per cent of
-trials receive an identical rank at the first rewiring seed and 96.17 per cent
-at the second. The residual difference is statistically significant but it is
-computed over the four per cent of trials that differ at all.
+does. Comparing the two directly, 95.75 per cent of trials receive an
+identical rank at the first rewiring seed and 96.17 per cent at the second,
+and the residual difference, though significant, is computed over the four
+per cent of trials that differ at all. The agreement holds inside every
+substrate-count category, where null and liver fold change give the same
+median in all three and both make average and poor kinases worse than the
+generic network rather than better. Appendix Table F.3 gives the categories.
 
-The agreement holds inside every substrate-count category.
-
-| Category | n | Generic | Null | Liver FC |
-|---|---|---|---|---|
-| rich | 5,872 | 69.0 | **53.0** | **53.0** |
-| average | 824 | 209.0 | **212.0** | **212.0** |
-| poor | 198 | 231.0 | **272.5** | **272.5** |
-
-Null and Liver FC are identical in all three categories, and both make average
-and poor kinases worse than the generic network rather than better.
-
-### 5.3.1 The Necroptosis Cluster
-
-<!-- source: thesis/analysis/out/null_casestudy.txt, null_casestudy_ks.csv, null_casestudy_medians.csv -->
+**Figure 5.1** shows the trial-by-trial agreement.
 
 The one biologically coherent finding the earlier work produced was a cluster
-of kinases gaining predicted relevance under the liver networks, IRAK4, RIPK1,
-RIPK3, TRPM7 and MLKL, of which three are the core necroptosis pathway. Scored
-against the degree-preserving null, **100 per cent of that shift is
-reproduced**. The cluster is a consequence of those kinases' degree in the
-liver graph and not of which sites the liver correlation edges connect.
+of kinases gaining predicted relevance under the liver networks, IRAK4,
+RIPK1, RIPK3, TRPM7 and MLKL, of which three are the core necroptosis
+pathway. Scored against the null, **100 per cent of that shift is
+reproduced**, so the cluster follows from those kinases' degree rather than
+from which sites the correlation edges connect. One kinase, TTK, was reported
+as an exception the null did not reproduce; its shift was one rank, a median
+of 6 to 7, which is too small to evaluate against a null, and the exception
+is retracted.
 
-One kinase, TTK, was reported as an exception the null did not reproduce. That
-is retracted. Its shift from the control to the liver network was **one rank**,
-a median of 6 to 7, and a null failing to reproduce a one-rank shift is noise
-rather than evidence. The correct statement is that TTK's shift was too small
-to evaluate against the null.
-
-### 5.3.2 Within-Category Ranking Against the Null
-
-<!-- source: thesis/analysis/out/withincat_null.txt, withincat_null_per_kinase.csv, withincat_null_ks.csv -->
-
-Within-category ranking was adopted as the headline metric on the advisor's
-direction, because it removes the unfairness of making a kinase with three
-known substrates compete against one with seventy. It does fix the denominator
-problem: a poor kinase's median moves from a global 231 to a within-category
-75. It does not rescue the context effect.
-
-Of 415 scored kinases, **184, or 44.3 per cent**, have a liver within-category
-rank distribution that differs from the null at Benjamini-Hochberg FDR below
-0.05. That significance is a sample-size artefact. Each kinase is tested across
-3,228 sites, so the Kolmogorov-Smirnov test resolves differences far below one
-rank position. Among those 184 kinases, **159 have a median shift of exactly
-zero ranks**, 23 have one, one has two, and none exceeds two. Across all 415
-kinases the liver shift and the null shift correlate at **r = 0.9944**,
-Spearman 0.9600, and the median gap between them is zero. Control against
-Liver FC is significant for 75.9 per cent of kinases and Control against Null
-for 74.9 per cent, which are the same number within noise.
+Within-category ranking, adopted as the headline metric on the advisor's
+direction, removes the unfairness of making a kinase with three known
+substrates compete against one with seventy, and it does fix the denominator:
+a poor kinase's median moves from a global 231 to a within-category 75. It
+does not separate the context effect from the null. Of 415 scored kinases,
+184 have a liver within-category rank distribution differing from the null at
+Benjamini-Hochberg FDR below 0.05, but **159 of those 184 have a median shift
+of exactly zero ranks** and none exceeds two, because each kinase is tested
+across 3,228 sites and the Kolmogorov-Smirnov test resolves differences far
+below one rank position. Across all 415 kinases the liver shift and the null
+shift correlate at **r = 0.9944**.
 
 ## 5.4 Site Invariance
 
 <!-- source: thesis/analysis/out/site_dependence.txt, site_dependence.csv -->
 
 A model that answers "which kinase phosphorylates this site" must produce
-ranks that depend on the site. The variance of a kinase's within-site rank is
-decomposed into a between-kinase and a within-kinase part.
+ranks that depend on the site. Decomposing the variance of a kinase's
+within-site rank, kinase identity accounts for **99.97 per cent** of it under
+the spectral embedding on either context network, and the median kinase holds
+its rank to within about one position across 3,228 sites, 1.05 for control
+and 1.18 for liver fold change. Just under half the kinases, 48.2 per cent
+under control, hold the same rank at essentially every site. Node2vec's
+per-kinase rank standard deviations are eight to ten positions. Appendix
+Table F.4 gives all six network and embedding combinations.
 
-| Embedding | Network | Sites | eta squared | Median per-kinase rank SD | Kinases with SD at most 1 |
-|---|---|---|---|---|---|
-| spectral | Generic | 391 | 0.9886 | 4.93 | 6.0% |
-| spectral | Control | 3,228 | **0.9997** | **1.05** | 48.2% |
-| spectral | Liver FC | 3,228 | **0.9997** | **1.18** | 42.2% |
-| node2vec | Generic | 391 | 0.9879 | 10.20 | 2.4% |
-| node2vec | Control | 3,228 | 0.9903 | 9.08 | 3.4% |
-| node2vec | Liver FC | 3,228 | 0.9920 | 8.20 | 3.9% |
-
-Under the spectral embedding on the context networks, kinase identity accounts
-for 99.97 per cent of the variance in within-site rank, and the median kinase
-holds its rank to within about one position across 3,228 sites. Just under half
-the kinases hold the same rank at essentially every site.
+**Figure 5.4** shows the per-kinase distributions.
 
 **Reading.** The spectral model on a context network is producing one global
 ordering of kinases and applying it at every site. Its median adjusted rank of
-74 is the quality of that single ordering, not of a per-site prediction.
-Node2vec's ranks vary by eight to ten positions, which is more, but Section 5.2
-places part of that spread inside seed noise, so "node2vec is more site-aware"
-is not established here. What stands is that spectral's ranks barely move.
+74 is the quality of that single ordering rather than of a per-site
+prediction. Node2vec's ranks vary more, but Section 5.2 places part of that
+spread inside seed noise, so a claim that node2vec is more site-aware is not
+established here.
 
 ## 5.5 The Popularity Baseline
 
-<!-- source: thesis/analysis/out/popularity_baseline.txt, popularity_baseline_global.csv, popularity_baseline_tests.csv -->
+<!-- source: thesis/analysis/out/popularity_baseline.txt, popularity_baseline_global.csv, popularity_baseline_tests.csv, popularity_parity_stratified.csv, popularity_parity_within-category.csv -->
 
 The baseline ranks kinases by substrate count with no embedding, no features
 and no classifier, at parity with the models on training information and
 candidate set.
 
-| Method | n | Median adjusted rank | Mean | Hit@10 | Hit@20 |
-|---|---|---|---|---|---|
-| **Popularity baseline, parity-corrected** | 6,894 | **25.0** | 54.9 | **33.4%** | **45.1%** |
-| Popularity baseline, pre-parity variant | 6,894 | 26.0 | 57.5 | 32.6% | 44.5% |
-| Generic, spectral | 6,894 | 79.0 | | | 10.6% |
-| Liver FC, spectral | 6,894 | 74.0 | | | 22.0% |
-| Generic, node2vec seed-averaged | 6,894 | 174.3 | | | |
-| Liver FC, node2vec seed-averaged | 6,894 | 158.3 | | | |
+| Method | n | Median adjusted rank | Hit@20 |
+|---|---|---|---|
+| **Popularity baseline, parity-corrected** | 6,894 | **25.0** | **45.1%** |
+| Popularity baseline, pre-parity variant | 6,894 | 26.0 | 44.5% |
+| Generic, spectral | 6,894 | 79.0 | 10.6% |
+| Liver FC, spectral | 6,894 | 74.0 | 22.0% |
+| Generic, node2vec seed-averaged | 6,894 | 174.3 | |
+| Liver FC, node2vec seed-averaged | 6,894 | 158.3 | |
 
-Paired against each model over the same trials, the baseline wins decisively.
+Paired against each model over the same trials the baseline wins decisively,
+at rank-biserial from -0.686 against liver fold-change spectral to -0.873
+against generic node2vec, all four significant at a Holm-adjusted p of zero to
+machine precision. Appendix Table F.5 gives the pairings. The pre-parity
+variant is listed because it is the one whose per-trial ranks were saved and
+therefore the one Figure 5.3 plots; it had a 2.11-fold information advantage,
+counting substrates over all 14,596 known edges rather than the 6,909 training
+edges, and is nonetheless the weaker of the two.
 
-| Contrast | Median A | Median B | Rank-biserial | Baseline wins | Model wins |
-|---|---|---|---|---|---|
-| Popularity vs Generic spectral | 25.0 | 79.0 | **-0.758** | 5,775 | 949 |
-| Popularity vs Liver FC spectral | 25.0 | 74.0 | **-0.686** | 5,271 | 1,513 |
-| Popularity vs Generic node2vec | 25.0 | 174.3 | -0.873 | 6,159 | 734 |
-| Popularity vs Liver FC node2vec | 25.0 | 158.3 | -0.863 | 6,039 | 847 |
-
-All four contrasts are significant at a Holm-adjusted p of zero to machine
-precision.
-
-The pre-parity variant is shown because it is the one whose per-trial ranks
-were saved, and therefore the one Figure 5.3 plots. It counted substrates over
-all 14,596 known edges rather than the 6,909 training edges and ranked 420
-candidates rather than 415, which is a 2.11-fold information advantage, and it
-is nonetheless the **weaker** of the two. Correcting the parity made the
-baseline better, not worse.
-
-### 5.5.1 Where the Models Do Win
-
-<!-- source: thesis/analysis/out/popularity_parity_stratified.csv, popularity_parity_within-category.csv -->
+**Figure 5.3** shows the four rank distributions.
 
 Stratifying by substrate-count category reverses the direction for poor
 kinases on global rank, with rank-biserial between +0.48 and +0.81 in the
-models' favour. The baseline's advantage comes from rich kinases, which is what
-a substrate-count prior is built to be good at, and the models retain an
-advantage precisely where the annotation prior has nothing to say.
-
-**Reading.** Taken together with Section 5.4, the trained models on the
-context networks are reproducing an annotation-breadth prior less accurately
-than the prior itself, except for the understudied kinases, which is the part
-of the problem that matters for the motivation in Chapter I.
+models' favour. The baseline's advantage comes from rich kinases, which is
+what a substrate-count prior is built to be good at, and the models retain an
+advantage precisely where the annotation prior has nothing to say, which is
+the part of the problem that matters for the motivation in Chapter I.
 
 ## 5.6 The Mechanism: The Ranking Is Graph Degree
 
-<!-- source: thesis/analysis/out/relational_only/degree_rank.txt, degree_rank_{network}.csv -->
+<!-- source: thesis/analysis/out/relational_only/degree_rank.txt, degree_rank_{network}.csv, spectral_spectrum.txt, spectral_nullspace.txt, spectral_fix.txt, degree_composition.csv -->
 
-A kinase's mean within-site rank is regressed on its degree in the embedding
+A kinase's mean within-site rank was regressed on its degree in the embedding
 graph, which excludes the `phosphorylates` relation and therefore carries no
-direct label information.
+direct label information. Under the spectral embedding on a context network,
+degree predicts the rank almost exactly, at Spearman **-0.9995** for control
+and -0.9973 for liver fold change, with R squared above 0.96, while substrate
+count, the baseline's only input, reaches only -0.44. The ranking is therefore
+not the annotation prior but a connectivity prior that resembles one. Under
+node2vec the same correlations are -0.32 to -0.44. Appendix Table F.6 gives
+all six combinations.
 
-| Network | Embedding | Degree rho | Degree R squared | Substrate-count rho | Median rank SD |
-|---|---|---|---|---|---|
-| generic | spectral | -0.9387 | 0.8546 | -0.3272 | 4.93 |
-| control | spectral | **-0.9995** | **0.9707** | -0.4382 | 1.05 |
-| liver FC | spectral | **-0.9973** | 0.9669 | -0.4483 | 1.18 |
-| generic | node2vec | -0.3206 | 0.1070 | -0.0285 | 10.20 |
-| control | node2vec | -0.4362 | 0.1949 | -0.1227 | 9.08 |
-| liver FC | node2vec | -0.3594 | 0.1354 | -0.1788 | 8.20 |
+**Figure 5.2** shows rank against degree for all three networks.
 
-Under the spectral embedding on a context network, graph degree predicts the
-rank almost exactly. Substrate count, which is the popularity baseline's only
-input, reaches only -0.44. So the ranking is not the annotation prior; it is a
-connectivity prior that happens to resemble one.
+Degree enters the embedding through the defect described in Section 4.2.3. The
+implementation requested 33 eigenvectors and discarded one, which is correct
+only for a connected graph, and the embedding graphs had 34, 116 and 122
+connected components of size two or more, so 13, 18 and 17 of the 33 computed
+eigenvalues were numerically zero at about 1.7e-08. Null vectors restricted to
+the giant component are scalar multiples of the square root of degree, and the
+shipped null dimensions regress on it at **R squared = 1.0000**, against
+0.0011 for generic's informative dimensions. Retaining only eigenvectors with
+eigenvalue above 1e-6 leaves **0 of 32** dimensions correlated with degree.
 
-### 5.6.1 Why the Spectral Embedding Carries Degree
-
-<!-- source: thesis/analysis/out/relational_only/spectral_spectrum.txt, spectral_nullspace.txt, spectral_fix.txt -->
-
-The mechanism is the defect described in Section 4.2.3. The embedding requested
-33 eigenvectors and discarded one, which is correct only for a connected graph.
-The embedding graphs had 34, 116 and 122 connected components of size two or
-more, so 13, 18 and 17 of the 33 computed eigenvalues were numerically zero at
-about 1.7e-08, and the first genuinely non-zero eigenvalue was 3.53e-02 for
-generic against 3.65e-03 and 3.68e-03 for the context networks. Null vectors
-restricted to the giant component are scalar multiples of the square root of
-degree, and the shipped null dimensions regress on it at **R squared =
-1.0000**, against 0.0011 for generic's informative dimensions. For the control
-network the median R squared **over all 32 shipped dimensions** is 1.0000.
-
-Retaining only eigenvectors with eigenvalue above 1e-6 leaves **0 of 32**
-dimensions correlated with degree.
-
-### 5.6.2 What Degree Is Made Of
-
-<!-- source: thesis/analysis/out/relational_only/degree_composition.csv -->
-
-Of the edges touching a candidate kinase, excluding the prediction target:
+Degree itself is pathway annotation. Of the edges touching a candidate kinase,
+excluding the prediction target:
 
 | Relation | Edges | Share |
 |---|---|---|
@@ -331,64 +225,48 @@ Of the edges touching a candidate kinase, excluding the prediction target:
 | `has_site` | 1,824 | 0.6% |
 | `dephosphorylates` | 1 | 0.0% |
 
-A kinase's degree is, to 95.5 per cent, the number of MSigDB pathway cliques it
-appears in. The chain is therefore complete: pathway annotation breadth
-determines degree, degree is shipped as a third to a half of the spectral
-embedding through the undiscarded null space, and the resulting ranking is
-degree-ordered. That single mechanism accounts for the null reproducing the
-result, for site invariance, for the popularity baseline's strength and for the
-hub behaviour reported earlier as a finding.
+The chain is therefore complete: pathway annotation breadth determines degree,
+degree is shipped as a third to a half of the spectral embedding through the
+undiscarded null space, and the resulting ranking is degree-ordered. That
+single mechanism accounts for the null reproducing the result, for site
+invariance, for the popularity baseline's strength and for the hub behaviour
+reported earlier as a finding.
 
-### 5.6.3 The Site Embeddings Are Collapsed
+### 5.6.1 The Site Embeddings Are Collapsed
 
 <!-- source: thesis/analysis/out/relational_only/embedding_geometry.txt, corr_edge_variants.txt -->
 
 A second measurement explains why no feature layout can recover site
-specificity from these embeddings. The share of site-embedding magnitude common
-to all 3,228 sites is **0.9160** under the liver network against 0.1239 under
-generic, and the median share of the Hadamard feature block that is a
-per-kinase constant is **95 per cent** under liver, 88 under control and 47
-under generic. The collapse survives both repairs applied to the null space,
-leaving liver at 0.8882.
+specificity from these embeddings. The share of site-embedding magnitude
+common to all 3,228 sites is **0.9160** under the liver network against 0.1239
+under generic, and the median share of the Hadamard feature block that is a
+per-kinase constant is 95 per cent under liver against 47 under generic. The
+collapse survives both repairs applied to the null space, leaving liver at
+0.8882.
 
-The cause is the correlation edges and it is reversible. Varying the
-correlation threshold:
-
-| Variant | Site commonality | Spectral gap | Components | Sites kept |
-|---|---|---|---|---|
-| current, 80th percentile | 0.8882 | 3.68e-03 | 122 | 3,228 |
-| FDR below 0.05 | 0.8462 | 3.93e-03 | 122 | 3,228 |
-| at least 12 channels in common | 0.2244 | 5.53e-03 | 338 | 3,228 |
-| **top 25 per cent by absolute r** | **0.3685** | **8.08e-03** | 127 | **3,228** |
-| all 18 channels | 0.1622 | 1.14e-02 | 667 | 2,529 |
-| no correlation edges | 0.0588 | 3.02e-02 | 998 | **1,860** |
-
-A magnitude threshold is the right filter. A sample-size floor strands sites
-detected in few samples, dropping 699 sites at the strictest setting, and a
-false discovery control removes only 13 per cent of edges because 86.7 per cent
-of the already-thresholded pool passes it.
+The cause is the correlation edges and it is reversible. Varying the threshold
+moves site commonality from 0.8882 at the current 80th percentile to **0.3685**
+at the top quarter by absolute correlation, while keeping all 3,228 sites and
+widening the spectral gap from 3.68e-03 to 8.08e-03. A magnitude threshold is
+the right filter: a sample-size floor strands sites detected in few samples,
+dropping 699 at the strictest setting, and a false discovery control removes
+only 13 per cent of edges because 86.7 per cent of the already-thresholded
+pool passes it. Appendix Table F.7 gives the six variants, and Section 7.2
+carries this forward as a recommendation.
 
 ## 5.7 Negative Sampling
 
-<!-- source: thesis/analysis/out/negative_sampling_audit.txt, negative_sampling_audit.csv -->
+<!-- source: thesis/analysis/out/negative_sampling_audit.txt, negative_sampling_audit.csv; random_negatives/randneg_compare.txt, randneg_vs_original.csv, randneg_context_effect.csv, randneg_site_dependence.csv, randneg_vs_popularity.csv -->
 
 The negative sampler truncates an ordered candidate list rather than sampling
 it, so only **55 of 420** candidate kinases are ever used as a negative and
-**361 of the 415 scored, 87.0 per cent**, never are. The local consequence,
-whether the 55 are pushed down relative to the rest, is not detected, with p
-between 0.060 and 0.840 across six tests.
-
-<!-- source: thesis/analysis/out/random_negatives/randneg_compare.txt, randneg_vs_original.csv, randneg_context_effect.csv, randneg_site_dependence.csv, randneg_vs_popularity.csv -->
-
-A rerun with uniform random negatives, six runs and 10.4 hours of compute,
-settles the global question. With all 420 kinases used as negatives the generic
-network moves from a median adjusted rank of 79 to 74, rank-biserial +0.68 and
-stable across three sampler seeds, while the liver network barely moves. The
-context effect shrinks from +0.380 to +0.283. Site invariance gets **worse**,
-with eta squared rising from 0.9997 to 1.0000, the median per-kinase rank
-standard deviation falling from 1.05 to 0.16 and the share of kinases holding
-rank to within one position rising from 48.2 to 93.3 per cent. The popularity
-baseline's global advantage is unchanged, -0.758 to -0.742.
+87.0 per cent of those scored never are. A rerun with uniform random
+negatives, six runs and 10.4 hours of compute, settles what that costs. With
+all 420 kinases used as negatives the generic network moves from a median
+adjusted rank of 79 to 74 and the liver network barely moves, the context
+effect shrinks from +0.380 to +0.283, site invariance gets **worse** with eta
+squared rising from 0.9997 to 1.0000, and the baseline's global advantage is
+unchanged at -0.742 against -0.758.
 
 **Reading.** Four results are therefore known not to be sampler artefacts: the
 fixed global ordering, the baseline's strength, the models' advantage on poor
@@ -407,10 +285,19 @@ returned a result that removes the interpretation rather than supporting it.
 | popularity baseline | **model loses.** Median 25.0 against 74.0, Hit@20 45.1 against 22.0 per cent |
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
-Eight claims the project had reported are retracted on this evidence, including
-the node2vec single-seed comparisons, the hub-monopoly tables, the necroptosis
-cluster as a liver-specific result and the statement that the spectral
-embedding fixes node2vec's hub bias.
+Eight claims the project had reported are retracted on this evidence,
+including the node2vec single-seed comparisons, the hub-monopoly tables, the
+necroptosis cluster as a liver-specific result and the statement that the
+spectral embedding fixes node2vec's hub bias. Section 7.1.2 lists them.
+
+The four controls agree on one reading, and Section 5.6 identifies the
+mechanism behind it: the context edges acted through node degree rather than
+through which sites they connect, and degree reached the ranking through the
+undiscarded Laplacian null space. Both halves of that mechanism are
+addressable. Part B reports the repair of the embedding defect and the rebuilt
+graphs that make a clean comparison possible, and Section 7.2 carries the
+magnitude threshold of Section 5.6.1 forward as the change the geometry says
+to make next.
 
 ---
 

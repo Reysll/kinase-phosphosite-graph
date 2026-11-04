@@ -68,16 +68,16 @@ and `outputs/`, and writes only into `thesis/analysis/out/`.
 | seed variance | 5.2 | `python -m thesis.analysis.seedvar_compare` |
 | seed-averaged node2vec | 5.2 | `python -m thesis.analysis.seed_averaged` |
 | degree-preserving null, leave-one-out | 5.3 | `python -m thesis.analysis.null_compare` |
-| the necroptosis case study | 5.3.1 | `python -m thesis.analysis.null_casestudy` |
-| within-category ranking against the null | 5.3.2 | `python -m thesis.analysis.withincat_null` |
+| the necroptosis case study | 5.3 | `python -m thesis.analysis.null_casestudy` |
+| within-category ranking against the null | 5.3 | `python -m thesis.analysis.withincat_null` |
 | site dependence | 5.4 | `python -m thesis.analysis.site_dependence` |
 | popularity baseline | 5.5 | `python -m thesis.analysis.popularity_baseline` |
 | degree against rank | 5.6 | `python -m thesis.analysis.degree_rank` |
 | eigenvalue spectrum | 5.6.1 | `python -m thesis.analysis.spectral_spectrum` |
 | null-space composition | 5.6.1 | `python -m thesis.analysis.spectral_nullspace` |
 | the repair measured | 5.6.1 | `python -m thesis.analysis.spectral_fix` |
-| embedding geometry | 5.6.3 | `python -m thesis.analysis.embedding_geometry` |
-| correlation threshold variants | 5.6.3 | `python -m thesis.analysis.corr_edge_variants --k 96` |
+| embedding geometry | 5.6.1 | `python -m thesis.analysis.embedding_geometry` |
+| correlation threshold variants | 5.6.1 | `python -m thesis.analysis.corr_edge_variants --k 96` |
 | negative sampling audit | 5.7 | `python -m thesis.analysis.negative_sampling_audit` |
 | random-negative rerun | 5.7 | `python -m thesis.analysis.random_negatives --mode loo --network <net> --seed <n>`, then `python -m thesis.analysis.randneg_compare` |
 | KSEA two-tailed | 5.18 | `python -m thesis.analysis.ksea_twotailed` |
@@ -422,3 +422,96 @@ built, scored and discarded in chunks of 500 sites.
 Measured peak working set is flat in the site count, 3.27 GiB at 150 sites,
 3.26 at 2,000 and 3.32 at 6,000, because the peak is set by loading the
 3-million-edge graph. The all-sites runs peaked between 3.41 and 3.72 GB.
+
+---
+
+# APPENDIX F: SUPPORTING TABLES FOR CHAPTER V PART A
+
+The detailed tables behind the four controls. Each is referenced from the
+section of Part A that reports its headline number.
+
+**Table F.1.** All ten paired contrasts in the four-network family, over the
+6,894 rankable trials, Holm-corrected. Reported in Section 5.1.
+
+| Contrast | Median A | Median B | Paired diff | Rank-biserial | p (Holm) |
+|---|---|---|---|---|---|
+| Generic vs Control, node2vec | 188.0 | 166.5 | 16.0 | +0.175 | 5.53e-36 |
+| Generic vs Cancer, node2vec | 188.0 | 174.0 | 2.0 | +0.037 | 0.0085 |
+| Generic vs Liver FC, node2vec | 188.0 | 165.0 | 7.0 | +0.249 | 3.21e-70 |
+| Generic vs Control, spectral | 79.0 | 74.0 | 6.0 | +0.391 | 1.95e-172 |
+| Generic vs Cancer, spectral | 79.0 | 74.0 | 6.0 | +0.380 | 6.77e-163 |
+| Generic vs Liver FC, spectral | 79.0 | 74.0 | 6.0 | +0.380 | 1.40e-162 |
+| Generic node2vec vs Generic spectral | 188.0 | 79.0 | 81.5 | +0.508 | 1.08e-291 |
+| Control node2vec vs Control spectral | 166.5 | 74.0 | 73.0 | +0.626 | 0.0 |
+| Cancer node2vec vs Cancer spectral | 174.0 | 74.0 | 92.0 | +0.640 | 0.0 |
+| Liver FC node2vec vs Liver FC spectral | 165.0 | 74.0 | 67.0 | +0.583 | 0.0 |
+
+**Table F.2.** The seed control. Node2vec refitted under seeds 42, 7 and 13,
+with the context contrast placed beside the seed contrasts. Reported in
+Section 5.2.
+
+| Family | Contrast | Median A | Median B | Paired diff | Rank-biserial |
+|---|---|---|---|---|---|
+| context effect | Generic seed 42 vs Liver FC seed 42 | 188.0 | 165.0 | 7.0 | **+0.249** |
+| seed noise | Generic seed 42 vs Generic seed 13 | 188.0 | 148.0 | 17.0 | **+0.373** |
+| seed noise | Generic seed 42 vs Generic seed 7 | 188.0 | 177.0 | 4.0 | +0.071 |
+| seed noise | Liver FC seed 42 vs seed 13 | 165.0 | 153.0 | -3.0 | -0.020 |
+| seed noise | Liver FC seed 42 vs seed 7 | 165.0 | 157.0 | 8.0 | +0.117 |
+
+**Table F.3.** Median adjusted rank by substrate-count category under the
+generic network, the degree-preserving null and the real liver network.
+Reported in Section 5.3.
+
+| Category | n | Generic | Null | Liver FC |
+|---|---|---|---|---|
+| rich | 5,872 | 69.0 | **53.0** | **53.0** |
+| average | 824 | 209.0 | **212.0** | **212.0** |
+| poor | 198 | 231.0 | **272.5** | **272.5** |
+
+**Table F.4.** Variance decomposition of within-site rank. Reported in
+Section 5.4.
+
+| Embedding | Network | Sites | eta squared | Median per-kinase rank SD | Kinases with SD at most 1 |
+|---|---|---|---|---|---|
+| spectral | Generic | 391 | 0.9886 | 4.93 | 6.0% |
+| spectral | Control | 3,228 | **0.9997** | **1.05** | 48.2% |
+| spectral | Liver FC | 3,228 | **0.9997** | **1.18** | 42.2% |
+| node2vec | Generic | 391 | 0.9879 | 10.20 | 2.4% |
+| node2vec | Control | 3,228 | 0.9903 | 9.08 | 3.4% |
+| node2vec | Liver FC | 3,228 | 0.9920 | 8.20 | 3.9% |
+
+**Table F.5.** The popularity baseline paired against each model over the
+same trials. All four reach a Holm-adjusted p of zero to machine precision.
+Reported in Section 5.5.
+
+| Contrast | Median A | Median B | Rank-biserial | Baseline wins | Model wins |
+|---|---|---|---|---|---|
+| Popularity vs Generic spectral | 25.0 | 79.0 | **-0.758** | 5,775 | 949 |
+| Popularity vs Liver FC spectral | 25.0 | 74.0 | **-0.686** | 5,271 | 1,513 |
+| Popularity vs Generic node2vec | 25.0 | 174.3 | -0.873 | 6,159 | 734 |
+| Popularity vs Liver FC node2vec | 25.0 | 158.3 | -0.863 | 6,039 | 847 |
+
+**Table F.6.** Mean within-site rank regressed on embedding-graph degree and
+on substrate count. Reported in Section 5.6.
+
+| Network | Embedding | Degree rho | Degree R squared | Substrate-count rho | Median rank SD |
+|---|---|---|---|---|---|
+| generic | spectral | -0.9387 | 0.8546 | -0.3272 | 4.93 |
+| control | spectral | **-0.9995** | **0.9707** | -0.4382 | 1.05 |
+| liver FC | spectral | **-0.9973** | 0.9669 | -0.4483 | 1.18 |
+| generic | node2vec | -0.3206 | 0.1070 | -0.0285 | 10.20 |
+| control | node2vec | -0.4362 | 0.1949 | -0.1227 | 9.08 |
+| liver FC | node2vec | -0.3594 | 0.1354 | -0.1788 | 8.20 |
+
+**Table F.7.** Site-embedding commonality, spectral gap, component count and
+sites retained under six correlation-edge variants. Reported in Section 5.6.1
+and carried forward in Section 7.2.
+
+| Variant | Site commonality | Spectral gap | Components | Sites kept |
+|---|---|---|---|---|
+| current, 80th percentile | 0.8882 | 3.68e-03 | 122 | 3,228 |
+| FDR below 0.05 | 0.8462 | 3.93e-03 | 122 | 3,228 |
+| at least 12 channels in common | 0.2244 | 5.53e-03 | 338 | 3,228 |
+| **top 25 per cent by absolute r** | **0.3685** | **8.08e-03** | 127 | **3,228** |
+| all 18 channels | 0.1622 | 1.14e-02 | 667 | 2,529 |
+| no correlation edges | 0.0588 | 3.02e-02 | 998 | **1,860** |

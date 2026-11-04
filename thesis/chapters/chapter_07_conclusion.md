@@ -25,7 +25,7 @@ direction from support: the real healthy-to-cancer shift is significantly
 **smaller** than the null's, at a paired Wilcoxon p of 6.5e-06, and only 41.0
 per cent of kinases exceed their own null where chance alone gives 50.
 
-<!-- source: Chapter V, sections 5.3, 5.3.2, 5.14.2 -->
+<!-- source: Chapter V, sections 5.3, 5.14.2 -->
 
 The mechanism is identified rather than inferred. Graph degree is 95.5 per cent
 MSigDB pathway clique membership, the undiscarded Laplacian null space ships
@@ -34,7 +34,7 @@ the resulting ranking is degree-ordered at Spearman -0.9995 with kinase
 identity explaining 99.97 per cent of rank variance. The correlation edges
 changed the degree sequence, and the degree sequence is what the model used.
 
-<!-- source: Chapter V, sections 5.4, 5.6, 5.6.1, 5.6.2 -->
+<!-- source: Chapter V, sections 5.4 and 5.6 -->
 
 **RQ3. Can the pipeline nominate validation candidates a collaborator can
 test?** One, with its weaknesses quantified. SQSTM1 T269 and S272 are elevated

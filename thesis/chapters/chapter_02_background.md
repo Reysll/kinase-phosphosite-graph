@@ -214,7 +214,7 @@ Section 5.10 measures this on a real graph and Section 4.2.3 gives the repair.
 
 Finally, because only the leading eigenvectors are retained, spectral embedding
 represents **global** community structure rather than local neighbourhood
-detail. Section 5.6.3 reports the consequence on these graphs: when enough
+detail. Section 5.6.1 reports the consequence on these graphs: when enough
 edges are added that the spectral gap closes, the low-frequency structure
 becomes nearly degenerate and site-level coordinates collapse toward a common
 vector.
@@ -239,7 +239,7 @@ interpretation.
 It is also not a substitute for asking what degree **is**. In a graph built by
 expanding pathway memberships into cliques, a node's degree is close to a count
 of how many annotated pathways it belongs to, so degree bias and annotation
-bias are the same bias wearing two names. Section 5.6.2 reports that 95.5 per
+bias are the same bias wearing two names. Section 5.6 reports that 95.5 per
 cent of the degree of a candidate kinase in these graphs comes from one
 relation, pathway co-membership.
 
