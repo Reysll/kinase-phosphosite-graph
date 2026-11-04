@@ -381,15 +381,3 @@ two outcomes is traced to pathway clique expansion by way of a defect in the
 spectral embedding.
 
 Chapter III describes the data and graph construction.
-
-## References Cited in This Chapter
-
-The full verification record, including every DOI and PMC identifier, is in
-`thesis/references.md`. The sources cited above are Damle and Köhn (2019),
-Deznabi et al. (2020), Gao et al. (2019), Grover and Leskovec (2016), Hornbeck
-et al. (2012), Krug et al. (2019), Liberzon et al. (2011), Milacic et al.
-(2024), Minguez et al. (2015), Ng et al. (2002), Perozzi et al. (2014), Shi and
-Malik (2000), Szklarczyk et al. (2023), von Luxburg (2007) and Wiredja et al.
-(2017). All are verified. Ng et al.
-(2002) predates DOI assignment for its proceedings and is cited with a freely
-accessible publisher link, which is flagged in the verification record.

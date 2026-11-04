@@ -653,32 +653,3 @@ nothing else to work with.
 
 Four controls are defined, and they are reported in Chapter V whether they
 passed or failed. Two of them failed on the original pipeline.
-
-## References Cited in This Chapter
-
-Grover, A., & Leskovec, J. (2016). node2vec: Scalable feature learning for
-networks. *Proceedings of the 22nd ACM SIGKDD International Conference on
-Knowledge Discovery and Data Mining*, 855-864.
-https://doi.org/10.1145/2939672.2939754
-
-Perozzi, B., Al-Rfou, R., & Skiena, S. (2014). DeepWalk: Online learning of
-social representations. *Proceedings of the 20th ACM SIGKDD International
-Conference on Knowledge Discovery and Data Mining*, 701-710.
-https://doi.org/10.1145/2623330.2623732
-
-von Luxburg, U. (2007). A tutorial on spectral clustering. *Statistics and
-Computing, 17*(4), 395-416. https://doi.org/10.1007/s11222-007-9033-z
-
-Wiredja, D. D., Koyutürk, M., & Chance, M. R. (2017). The KSEA App: A web-based
-tool for kinase activity inference from quantitative phosphoproteomics.
-*Bioinformatics, 33*(21), 3489-3491.
-https://doi.org/10.1093/bioinformatics/btx415
-
-Yılmaz, S., Ayati, M., Schlatzer, D., Çiçek, A. E., Chance, M. R., & Koyutürk,
-M. (2021). Robust inference of kinase activity using functional networks.
-*Nature Communications, 12*, 1177. https://doi.org/10.1038/s41467-021-21211-6
-
-Yılmaz, S., Blasco Tavares Pereira Lopes, F., Schlatzer, D., Ayati, M., Chance,
-M. R., & Koyutürk, M. (2024). Making proteomics accessible: RokaiXplorer for
-interactive analysis of phospho-proteomic data. *Bioinformatics Advances,
-4*(1), vbae077. https://doi.org/10.1093/bioadv/vbae077

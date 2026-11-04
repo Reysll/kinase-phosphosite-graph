@@ -225,14 +225,29 @@ it is not a finding about liver cancer.
 p62 abundance in hepatocellular carcinoma is established. Umemura et al. (2016)
 show p62 is necessary and sufficient for tumour induction in mice and that high
 p62 in non-tumour liver predicts faster recurrence after ablation, acting
-through NRF2 and mTORC1. That makes the protein-level confound in Section 6.3
-substantive rather than pro forma: a rise in phosphosite abundance tracking a
-rise in p62 is the expected observation in this disease, and SQSTM1's absence
-from the protein sheet means this dataset cannot separate the two.
+through NRF2 and mTORC1, and Taniguchi et al. (2016) review the same protein's
+dual role in protecting against oxidative stress while promoting liver cancer.
+That makes the protein-level confound in Section 6.3 substantive rather than
+pro forma: a rise in phosphosite abundance tracking a rise in p62 is the
+expected observation in this disease, and SQSTM1's absence from the protein
+sheet means this dataset cannot separate the two.
+
+Three of the four kinases annotated to the pair are supported by a direct
+assay and the fourth is not. Linares et al. (2011) report that CDK1
+phosphorylates p62 at T269 and S272 and that the pair accounts for most of
+p62's phosphorylation by CDK1 in mitosis. Linares et al. (2015) call p38delta,
+the product of MAPK13, a direct T269/S272 kinase and place the pair in amino
+acid signalling to mTORC1, and Zhang et al. (2018) report the same kinase
+acting on SQSTM1 under proteasomal stress instead. Thinwa et al. (2024) report
+that CDKL5 binds p62 directly and phosphorylates it at T269/S272, in antiviral
+autophagy in neurons. For MAPK12 no primary report isolating it as a direct
+kinase at these sites was found, so Section 5.16 treats its annotation as an
+annotation rather than as an assayed association.
 
 No source connects T269/S272 phosphorylation to liver cancer. The site
 literature is mitosis, amino acid sensing, proteasomal stress and antiviral
-autophagy. Phosphorylation at the pair inhibits p62's autophagic receptor
+autophagy, and none of those settings is liver or cancer. Phosphorylation at
+the pair inhibits p62's autophagic receptor
 activity (Zhang et al., 2022), which is a mechanism that could matter in a
 disease where autophagy is dysregulated, but the inference from that to liver
 cancer is unsupported by anything cited here. A claim that the pair matters in
@@ -340,24 +355,3 @@ The most useful output of this work is not a prediction. It is a control suite
 and a mechanism, and a demonstration that a context-aware network comparison
 reported without a degree-preserving null and a seed control should not be
 believed, including when the person reporting it is the author.
-
-## References Cited in This Chapter
-
-Gao, Q., Zhu, H., Dong, L., Shi, W., Chen, R., Song, Z., Huang, C., Li, J.,
-Dong, X., Zhou, Y., Liu, Q., Ma, L., Wang, X., Zhou, J., Liu, Y., Boja, E.,
-Robles, A. I., Ma, W., Wang, P., ... Fan, J. (2019). Integrated proteogenomic
-characterization of HBV-related hepatocellular carcinoma. *Cell, 179*(2),
-561-577.e22. https://doi.org/10.1016/j.cell.2019.08.052
-
-Umemura, A., He, F., Taniguchi, K., Nakagawa, H., Yamachika, S., Font-Burgada,
-J., Zhong, Z., Subramaniam, S., Raghunandan, S., Duran, A., Linares, J. F.,
-Reina-Campos, M., Umemura, S., Valasek, M. A., Seki, E., Yamaguchi, K., Koike,
-K., Itoh, Y., Diaz-Meco, M. T., ... Karin, M. (2016). p62, upregulated during
-preneoplasia, induces hepatocellular carcinogenesis by maintaining survival of
-stressed HCC-initiating cells. *Cancer Cell, 29*(6), 935-948.
-https://doi.org/10.1016/j.ccell.2016.04.006
-
-Zhang, C., Huang, C., Xia, H., Xu, H., Tang, Q., & Bi, F. (2022). Autophagic
-sequestration of SQSTM1 disrupts the aggresome formation of ubiquitinated
-proteins during proteasome inhibition. *Cell Death & Disease, 13*(7), 615.
-https://doi.org/10.1038/s41419-022-05061-8

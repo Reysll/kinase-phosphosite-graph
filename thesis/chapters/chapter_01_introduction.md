@@ -205,33 +205,3 @@ evidence for, and lists the limitations and the threats to validity.
 **Chapter VII** answers the research questions, gives five methodological
 recommendations and sets out the experiments that would settle what remains
 open.
-
-## References Cited in This Chapter
-
-Deznabi, I., Arabaci, B., Koyutürk, M., & Tastan, O. (2020). DeepKinZero:
-Zero-shot learning for predicting kinase-phosphosite associations involving
-understudied kinases. *Bioinformatics, 36*(12), 3652-3661.
-https://doi.org/10.1093/bioinformatics/btaa013
-
-Hornbeck, P. V., Kornhauser, J. M., Tkachev, S., Zhang, B., Skrzypek, E.,
-Murray, B., Latham, V., & Sullivan, M. (2012). PhosphoSitePlus: A comprehensive
-resource for investigating the structure and function of experimentally
-determined post-translational modifications in man and mouse. *Nucleic Acids
-Research, 40*(D1), D261-D270. https://doi.org/10.1093/nar/gkr1122
-
-Maier, B. D., Petursson, B., Lussana, A., & Petsalaki, E. (2025). Data-driven
-extraction of human kinase-substrate relationships from omics datasets.
-*Molecular & Cellular Proteomics, 24*(8), 100994.
-https://doi.org/10.1016/j.mcpro.2025.100994
-
-Needham, E. J., Parker, B. L., Burykin, T., James, D. E., & Humphrey, S. J.
-(2019). Illuminating the dark phosphoproteome. *Science Signaling, 12*(565),
-eaau8645. https://doi.org/10.1126/scisignal.aau8645
-
-Umemura, A., He, F., Taniguchi, K., Nakagawa, H., Yamachika, S., Font-Burgada,
-J., Zhong, Z., Subramaniam, S., Raghunandan, S., Duran, A., Linares, J. F.,
-Reina-Campos, M., Umemura, S., Valasek, M. A., Seki, E., Yamaguchi, K., Koike,
-K., Itoh, Y., Diaz-Meco, M. T., Moscat, J., & Karin, M. (2016). p62, upregulated
-during preneoplasia, induces hepatocellular carcinogenesis by maintaining
-survival of stressed HCC-initiating cells. *Cancer Cell, 29*(6), 935-948.
-https://doi.org/10.1016/j.ccell.2016.04.006
