@@ -5,16 +5,17 @@
 Formatting follows the UTRGV Graduate College rules as enumerated in the
 project instruction:
 
-  letter page, Times New Roman 12 pt black, 10 pt permitted in tables,
-  figures and appendices; double-spaced body with indented first lines; no
-  space before or after on preliminary pages; bold only on heading levels 1
-  to 4; a two-inch top margin on any page carrying a section header and one
-  inch elsewhere; page numbers centred half an inch from the bottom; no
-  number on the title, committee, copyright or blank pages; lower-case roman
-  from the abstract at iii; arabic from Chapter I at 1; each chapter starting
-  a new page.
+  letter page, Times New Roman 12 pt black throughout including code
+  listings, 10 pt permitted in tables, figures and appendices; double-spaced
+  body with indented first lines; no space before or after on preliminary
+  pages; bold only on heading levels 1 to 4; a two-inch top margin on any page
+  carrying a section header and one inch elsewhere; page numbers centred half
+  an inch from the bottom; no number on the title, committee, copyright or
+  blank pages; lower-case roman from the abstract at iii; arabic from Chapter
+  I at 1; each chapter starting a new page; and the page order and blank pages
+  of UTRGV_FORMAT_GUIDE.md.
 
-Two implementation notes, both recorded in FORMAT_CHECK.md as well.
+Three implementation notes, all recorded in FORMAT_CHECK.md as well.
 
 The two-inch top margin is produced by a spacer paragraph of exactly one inch
 above the first heading of a section-header page, on top of the one-inch page
@@ -25,6 +26,13 @@ only the first.
 The table of contents and the two lists are inserted as Word field codes with
 updateFields set, so Word populates them with real page numbers when the file
 is opened or converted. They are empty until then.
+
+A blank page carries no page number, and in Word a footer belongs to a section,
+so every blank page in the numbered front matter is its own section with
+numbering suppressed. Whether a blank page is needed depends on how many pages
+the preceding section occupies, which is not known until the document has been
+rendered, so those counts come from the previous pass's PDF through
+`page_index.json`. Build, convert, index, then build and convert again.
 """
 
 from __future__ import annotations
@@ -50,8 +58,11 @@ EQDIR = BUILD / "equations"
 BODY_PT = 12
 SMALL_PT = 10
 FONT = "Times New Roman"
-MONO = "Courier New"
+# The guide asks for one font throughout, code listings included, so `mono`
+# selects a size and a tab-stop layout rather than a second typeface.
+MONO = FONT
 BLACK = RGBColor(0, 0, 0)
+CODE_TAB_IN = 0.25
 
 # chapters in document order: (path, chapter label or None, starts a section-header page)
 CHAPTERS = [
@@ -148,6 +159,59 @@ def _spacer_one_inch(doc, page_break=False):
     return p
 
 
+ROMAN = "lowerRoman"
+
+# the front-matter sections that take a blank page when their length is odd,
+# in document order, as UTRGV_FORMAT_GUIDE.md lists them
+FRONT_SECTIONS = [
+    "ABSTRACT",
+    "ACKNOWLEDGMENTS",
+    "TABLE OF CONTENTS",
+    "LIST OF TABLES",
+    "LIST OF FIGURES",
+]
+
+
+def _blank_unnumbered(doc):
+    """A blank page inside the region that prints no page numbers at all."""
+    p = doc.add_paragraph()
+    p.paragraph_format.page_break_before = True
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    _run(p, "", size=BODY_PT)
+
+
+def _blank_numbered(doc):
+    """A blank page in the numbered front matter, carrying no page number.
+
+    A footer belongs to a Word section, so suppressing the number on one page
+    means giving that page its own section. The page still consumes a number in
+    the sequence; it simply does not print one.
+    """
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    _set_margins(sec, top=1.0)
+    _page_numbering(sec, show=False)
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    _run(p, "", size=BODY_PT)
+
+
+def _front_page_counts():
+    """How many pages each front-matter section took in the previous pass.
+
+    Read from `page_index.json`, written by `index_pages.py`. Absent on a first
+    build, in which case every section is assumed to be one page, which is the
+    common case and is corrected on the next pass.
+    """
+    import json
+
+    path = BUILD / "page_index.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("FrontPages", {})
+
+
 def _heading(doc, text, level, *, centered=False):
     p = doc.add_paragraph()
     pf = p.paragraph_format
@@ -165,14 +229,6 @@ def _heading(doc, text, level, *, centered=False):
     ol.set(qn("w:val"), str(level - 1))
     ppr.append(ol)
     return p
-
-
-def _page_break(doc):
-    from docx.enum.text import WD_BREAK
-
-    p = doc.add_paragraph()
-    p.paragraph_format.space_after = Pt(0)
-    p.add_run().add_break(WD_BREAK.PAGE)
 
 
 def _field(p, instr):
@@ -323,8 +379,29 @@ def _add_table(doc, rows):
     _para(doc, double=False, indent=False, space=6)
 
 
+def _code_tabs(p, depth):
+    """Left tab stops every quarter inch, so indentation survives a
+    proportional font."""
+    if depth <= 0:
+        return
+    ppr = p._element.get_or_add_pPr()
+    tabs = OxmlElement("w:tabs")
+    for i in range(1, depth + 1):
+        tab = OxmlElement("w:tab")
+        tab.set(qn("w:val"), "left")
+        tab.set(qn("w:pos"), str(int(i * CODE_TAB_IN * 1440)))
+        tabs.append(tab)
+    ppr.append(tabs)
+
+
 def _add_code(doc, code_lines):
-    """Code listing in a one-cell table at 10 pt, per the instruction."""
+    """Code listing in a one-cell table at 10 pt, per the instruction.
+
+    Leading spaces are converted to tab stops at quarter-inch intervals, four
+    spaces to the stop, because Times New Roman is proportional and a run of
+    spaces no longer holds a column. Everything past the first non-space
+    character is left as written.
+    """
     t = doc.add_table(rows=1, cols=1)
     t.style = "Table Grid"
     cell = t.cell(0, 0)
@@ -337,7 +414,10 @@ def _add_code(doc, code_lines):
         pf.line_spacing = 1.0
         pf.space_before = Pt(0)
         pf.space_after = Pt(0)
-        _run(p, line if line else " ", size=SMALL_PT, mono=True)
+        body = line.lstrip(" ")
+        depth = (len(line) - len(body)) // 4
+        _code_tabs(p, depth)
+        _run(p, "\t" * depth + (body if body else " "), size=SMALL_PT, mono=True)
     _para(doc, double=False, indent=False, space=6)
 
 
@@ -510,6 +590,19 @@ def _centered_block(doc, lines, *, blank_before=0, page_break=False):
             _run(p, "", size=BODY_PT)
 
 
+def _prose_block(doc, lines):
+    """Render blank-line separated prose as paragraphs, not line by line."""
+    buf: list[str] = []
+    for ln in list(lines) + [""]:
+        if ln.strip():
+            buf.append(ln.strip())
+            continue
+        if buf:
+            p = _para(doc)
+            _add_inline(p, " ".join(buf))
+            buf = []
+
+
 def _front_section(md_path: Path, name: str) -> list[str]:
     """Pull one '## NAME' block out of front_back_matter.md."""
     text = HTML_COMMENT_RE.sub("", md_path.read_text(encoding="utf-8"))
@@ -538,54 +631,45 @@ def build(out_path: Path) -> None:
 
     fbm = CH / "front_back_matter.md"
 
-    # ---- SECTION 1: title, committee, copyright. No page numbers. ----------
+    counts = _front_page_counts()
+
+    # ---- SECTION 1: title, committee, copyright, each followed by a blank. --
+    # Nothing in this region prints a page number, so the blanks need no
+    # section of their own.
     s1 = doc.sections[0]
     _set_margins(s1, top=1.0)
     _page_numbering(s1, show=False)
 
     _spacer_one_inch(doc)
     _centered_block(doc, _front_section(fbm, "TITLE PAGE"))
+    _blank_unnumbered(doc)
 
     _spacer_one_inch(doc, page_break=True)
     _centered_block(doc, _front_section(fbm, "COMMITTEE PAGE"))
+    _blank_unnumbered(doc)
 
     _centered_block(
         doc, _front_section(fbm, "COPYRIGHT PAGE"), blank_before=14, page_break=True
     )
+    _blank_unnumbered(doc)
 
-    # ---- SECTION 2: abstract onward, roman from iii ------------------------
-    s2 = doc.add_section(WD_SECTION.NEW_PAGE)
-    _set_margins(s2, top=1.0)
-    _page_numbering(s2, fmt="lowerRoman", start=3, show=True)
+    # ---- The numbered front matter, roman from iii. ------------------------
+    # One Word section per part, so that the blank page after a part of odd
+    # length can suppress its own page number. There is no dedication: the
+    # guide marks it optional and the author omitted it.
+    def _abstract():
+        add_markdown(doc, CH / "abstract.md")
 
-    _spacer_one_inch(doc)
-    add_markdown(doc, CH / "abstract.md")
+    def _acknowledgments():
+        _heading(doc, "ACKNOWLEDGMENTS", 1, centered=True)
+        _prose_block(doc, _front_section(fbm, "ACKNOWLEDGMENTS"))
 
-    _spacer_one_inch(doc, page_break=True)
-    _heading(doc, "DEDICATION", 1, centered=True)
-    for ln in _front_section(fbm, "DEDICATION"):
-        p = _para(doc)
-        _add_inline(p, ln)
+    def _contents():
+        _heading(doc, "TABLE OF CONTENTS", 1, centered=True)
+        p = _para(doc, indent=False)
+        _field(p, r'TOC \o "1-4" \h \z \u')
 
-    _spacer_one_inch(doc, page_break=True)
-    _heading(doc, "ACKNOWLEDGMENTS", 1, centered=True)
-    for ln in _front_section(fbm, "ACKNOWLEDGMENTS"):
-        if ln.startswith("- "):
-            p = _para(doc, indent=False)
-            p.paragraph_format.left_indent = Inches(0.5)
-            p.paragraph_format.first_line_indent = Inches(-0.25)
-            _add_inline(p, "•  " + ln[2:])
-        else:
-            p = _para(doc)
-            _add_inline(p, ln)
-
-    _spacer_one_inch(doc, page_break=True)
-    _heading(doc, "TABLE OF CONTENTS", 1, centered=True)
-    p = _para(doc, indent=False)
-    _field(p, r'TOC \o "1-4" \h \z \u')
-
-    for title, kind in (("LIST OF TABLES", "Table"), ("LIST OF FIGURES", "Figure")):
-        _spacer_one_inch(doc, page_break=True)
+    def _caption_list(title, kind):
         _heading(doc, title, 1, centered=True)
         entries = _caption_index(kind)
         if not entries:
@@ -599,6 +683,23 @@ def build(out_path: Path) -> None:
             _run(p, f"{label}: ", size=BODY_PT)
             _run(p, caption, size=BODY_PT)
             _run(p, "\t" + (str(page) if page else "[TODO]"), size=BODY_PT)
+
+    renderers = {
+        "ABSTRACT": _abstract,
+        "ACKNOWLEDGMENTS": _acknowledgments,
+        "TABLE OF CONTENTS": _contents,
+        "LIST OF TABLES": lambda: _caption_list("LIST OF TABLES", "Table"),
+        "LIST OF FIGURES": lambda: _caption_list("LIST OF FIGURES", "Figure"),
+    }
+
+    for idx, key in enumerate(FRONT_SECTIONS):
+        sec = doc.add_section(WD_SECTION.NEW_PAGE)
+        _set_margins(sec, top=1.0)
+        _page_numbering(sec, fmt=ROMAN, start=3 if idx == 0 else None, show=True)
+        _spacer_one_inch(doc)
+        renderers[key]()
+        if counts.get(key, 1) % 2 == 1:
+            _blank_numbered(doc)
 
     # ---- SECTION 3: body, arabic from 1 ------------------------------------
     s3 = doc.add_section(WD_SECTION.NEW_PAGE)
@@ -617,9 +718,7 @@ def build(out_path: Path) -> None:
 
     _spacer_one_inch(doc, page_break=True)
     _heading(doc, "BIOGRAPHICAL SKETCH", 1, centered=True)
-    for ln in _front_section(fbm, "VITA"):
-        p = _para(doc)
-        _add_inline(p, ln)
+    _prose_block(doc, _front_section(fbm, "VITA"))
 
     _update_fields_on_open(doc)
     out_path.parent.mkdir(parents=True, exist_ok=True)
