@@ -277,13 +277,14 @@ zero of the 659 shortlisted differential sites have usable protein data. Every
 phosphosite change reported here, the candidate included, is uncorrected for
 the abundance of its protein.
 
-**The all-sites null count is five.** The Test 3 margins rest on five rewirings
-at all sites and twenty at 150 sites. Five draws resolve an empirical p no
-finer than 0.167, which cannot reach any conventional false discovery threshold
-over 432 kinases. The margin rule is used instead, and because a maximum over
-more draws can only rise, every candidate count reported is an upper bound.
-Every run reported in this thesis was executed on one workstation, and the
-cluster runs written for an earlier plan were incomplete and are excluded.
+**The margins are upper bounds, though a tested one.** The Test 3 margins
+rest on twenty rewirings at both site sets, an empirical p no finer than
+0.048, which passes no kinase, so the margin rule selects instead. A maximum
+over further draws can only rise, so the counts stay upper bounds, but going
+from five to twenty draws lifted the maximum for 29 of 432 kinases by at most
+three ranks and changed no count, though twelve of the sixty-two sit within
+three ranks of the cutoff. Every run used one workstation, and the cluster
+runs written for an earlier plan were incomplete and are excluded.
 
 **The concatenated embedding could not be evaluated.** It was specified for
 this phase and its seed control reproduces 429 of 432 kinases, so the design

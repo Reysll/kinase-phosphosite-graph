@@ -474,10 +474,10 @@ different question about presence in liver tissue.
 |---|---|---|---|
 | the original six | 150 | 2 embeddings by 3 modes | 43.5 min |
 | nulls, seeds 1 to 20 | 150 | 20 | 93.7 min |
-| all sites | 14,930 | comparison, seed control, 5 nulls | 55 min |
+| all sites | 14,930 | comparison, seed control, 20 nulls | 205 min |
 
 All-sites runs took 5.7 to 5.8 minutes for the comparison and the seed control
-and 8.7 to 8.8 minutes per null, with peak memory between 3.41 and 3.72 GB
+and 8.7 to 10.6 minutes per null at a median of 9.7, with peak memory between 3.41 and 3.72 GB
 against a 12 GB ceiling. The site count is nearly free: scoring 150 sites takes
 0.5 seconds, so the cost is almost entirely the fixed work of loading the
 graph, fitting the embedding and fitting the model.
@@ -544,36 +544,38 @@ new units: the typical kinase's real shift is far below its null mean.
 
 <!-- source: thesis/analysis/out/test3_null_fdr_allsites.txt -->
 
-The all-sites sweep expands from 150 to all 14,930 sites with **five** null
-draws. Five draws resolve an empirical p no finer than 1/6 = 0.167, which under
-Benjamini-Hochberg over 432 kinases cannot reach any conventional FDR
-threshold at all, so the empirical test is not reportable at this null count
-and the margin-based rule of Section 5.14.5 is used instead. Every all-sites
-margin in this chapter is therefore computed against five draws and is an upper
-bound, because a maximum over more draws can only rise.
+The all-sites sweep expands from 150 to all 14,930 sites at the same **20**
+null draws used at 150 sites. Twenty draws resolve an empirical p no finer
+than 1/21 = 0.048, so unlike the five-draw sweep this one is reportable: under
+Benjamini-Hochberg over 432 kinases an FDR below 0.10 is reachable, but it
+requires at least 206 kinases to beat all 20 draws and only 174 do, so the
+empirical test passes nothing. The margin-based rule of Section 5.14.5 is used
+for selection instead, for the reason given there rather than for want of
+draws.
 
-The null count reported here is the number of all-sites null files on disk,
-N = 5, and every all-sites quantity in this chapter is computed against that
-number. The regeneration script prints the count it read in its own header, so
-a later run at a higher count identifies itself, and the candidate counts in
-Section 5.15 can then only fall.
+Every all-sites quantity in this chapter is computed against N = 20. The
+regeneration script prints the count it read in its own header, so a run at a
+different count identifies itself. A maximum over further draws could still
+only rise, so the margins remain upper bounds in principle; in practice the
+step from 5 draws to 20 raised the maximum for 29 of 432 kinases and never by
+more than 3 ranks, and changed no count in Section 5.15.
 
 | Quantity | Value |
 |---|---|
-| degenerate null, zero variance | **359 of 432** |
-| in the standardized-statistic family | 73 |
-| median standardized statistic | -12.05 |
-| passing both FDR thresholds | 27 |
-| kinases beating every null draw | 175 |
-| non-normal nulls | 67 |
+| degenerate null, zero variance | **302 of 432** |
+| in the standardized-statistic family | 130 |
+| median standardized statistic | -13.89 |
+| passing both FDR thresholds | 51 |
+| kinases beating every null draw | 174 |
+| non-normal nulls | 128 |
 
-The 150-site result replicates. Of the 27 kinases passing the standardized test
-at all sites, 23 are among the 92 that passed at 150 sites, all 23 in the same
-direction with shifts agreeing to within about two ranks, and 173 of the 175
+The 150-site result replicates. Of the 51 kinases passing the standardized test
+at all sites, 44 are among the 92 that passed at 150 sites, all 44 in the same
+direction and with shifts agreeing to within two ranks, and 173 of the 174
 kinases beating every null are the same in both site sets. **Every one of the
 432 kinases moves in the same direction in both site sets.**
 
-The number of degenerate nulls rises from 205 to 359 as the site set grows,
+The number of degenerate nulls rises from 205 to 302 as the site set grows,
 which sharpens rather than relieves the concern of Section 5.4: a kinase whose
 shift is identical across twenty rewirings and across a hundredfold expansion
 of the site set is not responding to the sites.
@@ -583,7 +585,7 @@ of the site set is not responding to the sites.
 <!-- source: thesis/analysis/out/test3_candidates.txt, test3_candidates.csv -->
 
 The standardized statistic was replaced as the primary rule because it must
-discard every kinase with a zero-variance null, 205 of 432 at 150 sites and 359
+discard every kinase with a zero-variance null, 205 of 432 at 150 sites and 302
 of 432 at all sites, and those are often the clearest cases rather than the
 weakest. The replacement takes the margin against the null maximum, which
 treats a degenerate null on the same footing as any other.
@@ -597,9 +599,9 @@ treats a degenerate null on the same footing as any other.
 | **excess at least 20 ranks in both** | **62** |
 | excess at least 40 ranks in both | 21 |
 
-**51 of the 62 candidates are kinases the standardized statistic had
-discarded** for lacking null variance, and 16 of its 27 all-sites passers are
-not candidates, so the change of rule is substantive rather than cosmetic.
+**38 of the 62 candidates are kinases the standardized statistic discards**
+for lacking null variance, and 27 of its 51 all-sites passers are not
+candidates, so the change of rule is substantive rather than cosmetic.
 
 Two properties of the rule are reported with it. The direction clause selects
 nothing, because all 432 kinases move the same way in both site sets. Read one

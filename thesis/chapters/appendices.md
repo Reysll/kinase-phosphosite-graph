@@ -137,8 +137,9 @@ null maximum are from the all-sites run. `Excess` is the smaller of the two
 site sets' margins. Source:
 `thesis/analysis/out/test3_candidates_shortlist.csv`.
 
-All-sites margins were computed against **five** null draws and are therefore
-upper bounds; see Section 5.14.4.
+All-sites margins were computed against **twenty** null draws, as were the
+150-site margins. They remain upper bounds in principle, because a maximum
+over further draws can only rise; see Section 5.14.4.
 
 :::landscape
 

@@ -115,9 +115,11 @@ healthy and cancer correlation graphs.
 - **None of the four kinases is detected in the liver data.** Neither sheet
   carries a row for CDKL5, MAPK12, MAPK13 or CDK1, so Test 2 removes all four
   under either filter (`thesis/analysis/test2_lookup.py`).
-- **The all-sites nulls are 5, not 20.** The margins above are upper bounds. A
-  maximum over more draws can only rise, so CDKL5's +29 and MAPK13's +21 can
-  only fall when the longer sweep finishes.
+- **The all-sites nulls are now 20.** The sweep finished on 2026-11-04 and
+  the margins above did not move: CDKL5 holds +29 and MAPK13 +21. They are
+  still upper bounds, because a maximum over further draws can only rise, but
+  the step from 5 draws to 20 raised the maximum for only 29 of 432 kinases
+  and never by more than 3 ranks.
 
 ## Literature, checked against DOIs
 

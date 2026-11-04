@@ -1,6 +1,7 @@
 # Format check
 
-`thesis/build/thesis.pdf`, rebuilt 2026-11-03 after the final draft fixes, from
+`thesis/build/thesis.pdf`, rebuilt 2026-11-04 after the Test 3 null-sweep
+update, from
 `thesis/build/thesis.docx` by `thesis/build/build_docx.py` and converted with
 Microsoft Word through `docx2pdf`.
 
@@ -44,8 +45,8 @@ settled by rerunning the check rather than by reading the file again.
 | 25 | Title page carries the major subject and the graduation date | **PASS** | "Major Subject: Computer Science" and "December 2026" |
 | 26 | One font throughout | **PASS** | same evidence as rule 2 |
 | 27 | The final page is headed VITA | **PASS** | arabic page 120 |
-| 28 | A table under 10 rows is held on one page; a longer one repeats its header | **PASS** | every row carries `cantSplit` and every header row `tblHeader`; tables under ten body rows additionally tie each row to the next. Six tables are long enough to break, and every continuation page was checked: pages 74, 106, 110, 115 and the two landscape pages all open with the repeated header row |
-| 29 | No page left substantially blank | **PASS** | measured as the gap between the lowest content on the page and the bottom margin. Across the 98 pages of Chapters I to VII, four exceed one third, and all four are chapter ends. See note E |
+| 28 | A table under 10 rows is held on one page; a longer one repeats its header | **PASS** | every row carries `cantSplit` and every header row `tblHeader`; tables under ten body rows additionally tie each row to the next. Every page that continues a table was checked and all of them open with the repeated header row: arabic 74, 106, 107, 110, 115 and 118. See note F |
+| 29 | No page left substantially blank | **PASS** | measured as the gap between the lowest content on the page and the bottom margin. Across the 98 pages of Chapters I to VII, three exceed one third, and all three are chapter ends. See note E |
 
 No rule failed and nothing is unverifiable.
 
@@ -81,9 +82,17 @@ resolve correctly to the in-text pages.
 
 **E. White space.** Every page of Chapters I to VII was measured as the gap
 between the lowest piece of content on it, text, image or table rule, and the
-bottom text margin. Four pages exceed one third, and all four are the last
-page of a chapter: arabic 7, 19, 55 and 98, at 7.28, 5.36, 4.59 and 3.06
-inches. No other page in the body exceeds 0.28 of its text column.
+bottom text margin. Three pages exceed one third, and all three are the last
+page of a chapter: arabic 7, 19 and 55, at 7.28, 5.36 and 4.59 inches. Arabic
+98, the end of Chapter VII, was 3.06 inches in the previous build and now
+falls under the threshold.
+
+This round introduced and then removed one such page. Lengthening the Test 3
+limitation in Chapter VI pushed the last two lines of the chapter onto a page
+of their own, leaving arabic 92 with a single line of text and 8.43 inches
+blank, and the document 141 pages. Compressing that paragraph to its earlier
+length pulled the lines back and returned the document to 140 pages. The
+paragraph keeps every fact it carried.
 
 Four pages ended early because a figure or a table would not fit below them.
 The three figure cases are fixed by the method asked for: the paragraph that
@@ -98,11 +107,20 @@ In each the paragraph that follows the table interprets it, so moving that
 paragraph above the table would put the reading before the evidence. This is a
 judgment, not an oversight, and reversing it is two paragraph moves.
 
+**F. The table-continuation check.** The helper that verifies repeated header
+rows matches the first two words of a page's opening line against a list of
+known headers. In this build Word's text extraction places each header cell on
+its own line, so the two-word match fails and the helper reports no repeats
+rather than reporting a failure. Each of the seven continuation pages was
+therefore read directly: all open with their header row, and arabic 116 opens
+with the caption of a new table rather than a continuation. The rule passes;
+the helper's matcher is what needs widening.
+
 ## Length
 
-**120 numbered pages**, accepted by the author for this draft. The previous
-build was 119; holding short tables together and repeating the headers of long
-ones costs one page, which is the trade the pagination rules make.
+**120 numbered pages**, unchanged from the previous build and accepted by the
+author for this draft. Recomputing Test 3 against the full twenty null draws
+changed wording and six numbers but no page boundary.
 
 ## Rebuilding
 

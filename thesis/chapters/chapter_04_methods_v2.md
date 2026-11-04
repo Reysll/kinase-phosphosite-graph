@@ -508,7 +508,7 @@ with a genuine five-rank shift at p = 7e-23.
 **The selection rule.** The rule that turns Test 3 into a candidate list was
 replaced on 2026-11-03. The previous rule standardized each kinase's shift by
 the standard deviation of its null shifts, which forces the exclusion of every
-kinase whose null draws come out identical, 205 of 432 at 150 sites and 359 of
+kinase whose null draws come out identical, 205 of 432 at 150 sites and 302 of
 432 at all sites. Those are often the clearest cases rather than the weakest: a
 rewiring that returns the same shift on all twenty draws, against a real shift
 a hundred ranks away, is strong evidence discarded for having no variance to
@@ -541,8 +541,11 @@ known edges are produced by a model that trained on them; this is deliberate
 and is sound for a between-graph comparison but means no Test 3 number is a
 held-out accuracy. And the margin is an **upper bound** at the null count used,
 because a maximum over more draws can only rise. The script prints the number
-of null files it read in its header for this reason. The all-sites margins in
-Chapter V are computed against five draws, so they can only fall.
+of null files it read in its header for this reason. The margins in Chapter V
+are computed against twenty draws at both site sets, and the effect of the
+count was measured: raising the all-sites sweep from five draws to twenty
+lifted the maximum for 29 of 432 kinases, never by more than three ranks, and
+changed no candidate count.
 
 ### 4.9.4 Cross-Referencing the Three Tests
 

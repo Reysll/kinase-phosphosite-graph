@@ -156,11 +156,15 @@ keeping only the absolute difference and the product, would test directly
 whether the classifier's reliance on a per-kinase base rate is removable. No
 such run exists and nothing in this thesis depends on one.
 
-### 7.3.2 Finish the Test 3 Null Sweep
+### 7.3.2 Extend the Test 3 Null Sweep
 
-The all-sites margins rest on five rewirings. Twenty at all sites costs about
-three hours at the measured 8.7 minutes per null run, and the candidate counts
-can only fall.
+The all-sites sweep reached its full twenty rewirings, at which point no
+candidate count moved and the null maximum rose for 29 of 432 kinases by at
+most three ranks. A margin against a maximum can still only fall as draws
+accumulate, and twelve of the sixty-two candidates sit within three ranks of
+the cutoff. Extending the sweep beyond twenty would settle those twelve at
+about ten minutes per draw, and would leave the rest of the list untouched on
+the evidence so far.
 
 ### 7.3.3 Validate SQSTM1 T269/S272
 

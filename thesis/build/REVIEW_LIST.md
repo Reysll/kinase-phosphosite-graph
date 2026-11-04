@@ -5,9 +5,9 @@ personally, and the decisions that are mine rather than yours.
 
 **Document:** `thesis/build/thesis.pdf`, 140 pages, of which **120 are
 numbered body pages**, 14 are roman front matter and 6 are unnumbered. Rebuilt
-2026-11-03 after the final draft fixes. Formatting is checked rule by rule in
-`FORMAT_CHECK.md` against `UTRGV_FORMAT_GUIDE.md`: 29 rules, none failed, none
-unverifiable.
+2026-11-04 after the Test 3 null sweep finished. Formatting is checked rule by
+rule in `FORMAT_CHECK.md` against `UTRGV_FORMAT_GUIDE.md`: 29 rules, none
+failed, none unverifiable. The page count did not move.
 
 ---
 
@@ -39,7 +39,37 @@ one place I did not follow the wording as given.**
 
 ---
 
-## 2. What changed in the final draft fixes
+## 2. The Test 3 null sweep finished, and the candidate list held
+
+The all-sites sweep reached its full twenty draws on 2026-11-04. Recomputing
+the selection against all twenty changes **no count**: 173 of 432 kinases beat
+every null, and 93, 62 and 21 clear the maximum by 10, 20 and 40 ranks. The
+shortlist is the same 62 kinases and the seven agreeing across all three tests
+all survive. Two margins fell by one rank, PIK3CD 38 to 37 and MAP3K4 33 to 32.
+
+This is worth a moment because it was not the expected outcome. The margins
+were reported as upper bounds on the argument that a maximum can only rise.
+It can, but it barely did: the null maximum moved at all for 29 of 432 kinases
+and never by more than three ranks, because 302 of the 432 return an identical
+shift on all twenty rewirings. The caveat survives in a smaller form, and the
+thesis now states it that way: twelve of the sixty-two sit within three ranks
+of the cutoff, with TTBK2 exactly on it, and those twelve are what a further
+draw could move.
+
+The companion z test gained resolution rather than candidates. Its degenerate
+count fell from 359 to 302 of 432, so its family grew from 73 kinases to 130
+and its passes from 27 to 51. Chapter V's Section 5.14.4 table, its
+replication paragraph and Section 5.14.5 carry the new numbers, and the count
+of candidates the z test cannot reach fell from 51 to 38 of the 62. **None of
+this changes a candidate, a direction or the nominated site.**
+
+One sentence in Chapter VII changed status rather than content: Section 7.3.2
+was "Finish the Test 3 Null Sweep" and is now "Extend" it, since finishing it
+is done.
+
+---
+
+## 3. What changed in the final draft fixes
 
 **White space.** Every page of Chapters I to VII was measured. Four exceed one
 third blank and all four are chapter ends, which you said is fine. Three
@@ -73,12 +103,12 @@ too; the paragraph states both outcomes in its own words immediately after.
 
 ---
 
-## 3. The page count
+## 4. The page count
 
 **120 numbered pages**, up one from 119 because of the table pagination rules.
 Accepted per your instruction; no content was cut.
 
-## 4. Claims to verify personally
+## 5. Claims to verify personally
 
 **The dataset attribution rests on your word, not on evidence in the
 repository.** Gao et al. (2019) verifies cleanly as a publication: 27 authors,
@@ -113,7 +143,7 @@ ones that carry the most weight:
 | degree against rank, Spearman -0.9995 | `out/relational_only/degree_rank.txt` |
 | degree is 95.5% pathway cliques | `out/relational_only/degree_composition.csv` |
 | seed control 0 of 432, and 423 before the repair | `out/test3_shortlist.txt` |
-| 62 candidates, 51 of them discarded by the old rule | `out/test3_candidates.txt` |
+| 62 candidates, 38 of them outside the z test's reach | `out/test3_candidates.txt` |
 | SQSTM1 four estimators, +6.94 to +2.67 | `out/sqstm1_lead_site.txt` |
 | 14,596 labels reconciling to the edge count | `data/raw/Kinase_Substrate_Dataset.tsv` |
 
@@ -132,7 +162,7 @@ and 7.3.1, explicitly as a run that does not exist.
 
 ---
 
-## 5. Decisions I made that are yours to overrule
+## 6. Decisions I made that are yours to overrule
 
 **The MSigDB sentence is not the one you supplied.** Section 1 above gives the
 reason: the file is not the Reactome canonical pathway collection. This is the
@@ -177,7 +207,7 @@ departs from the design Dr. Ayati specified.
 
 ---
 
-## 6. What is in the repository that is not in the thesis
+## 7. What is in the repository that is not in the thesis
 
 - The eight retracted claims, listed in Section 7.1.2 and in `thesis/STATE.md`.
 - The hepatocellular carcinoma necroptosis references, three entries, not
