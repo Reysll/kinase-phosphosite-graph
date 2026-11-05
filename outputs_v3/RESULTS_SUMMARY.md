@@ -56,23 +56,23 @@ The rule is the same as before: a kinase beats every null and its margin over th
 
 Candidates are kinases. Test 3 has no kinase-site candidate list.
 
-| # | kinase | delta | null max | margin | Holm p | stratum | Test 2 |
-|---|---|---|---|---|---|---|---|
-| 1 | MAP3K20 | +376 | 158 | 218 | 0 | average | both |
-| 2 | GAK | +197 | 28 | 169 | 0 | poor | both |
-| 3 | TAOK1 | +176 | 29 | 147 | 0 | average | both |
-| 4 | TAOK2 | +201 | 60 | 141 | 0 | poor | both |
-| 5 | MYLK | -190 | 56 | 134 | 0 | poor | both |
-| 6 | PRKAG2 | -158 | 40 | 118 | 0 | average | both |
-| 7 | MAP3K11 | +115 | 12 | 103 | 0 | average | both |
-| 8 | ABL2 | +116 | 19 | 97 | 0 | rich | both |
-| 9 | GRK2 | +150 | 55 | 95 | 0 | rich | both |
-| 10 | BMP2K | -131 | 44 | 87 | 0 | poor | both |
-| 11 | DCLK1 | -90 | 3 | 87 | 0 | poor | both |
-| 12 | PIM1 | -108 | 26 | 82 | 0 | rich | none |
-| 13 | CLK1 | -89 | 8 | 81 | 0 | average | phospho |
-| 14 | STK39 | -104 | 23 | 81 | 0 | average | both |
-| 15 | SIK3 | -96 | 28 | 68 | 0 | poor | phospho |
+| # | kinase | delta | null max | margin | Holm p | stratum | Test 2 | catalytic |
+|---|---|---|---|---|---|---|---|---|
+| 1 | MAP3K20 | +376 | 158 | 218 | 0 | average | both | yes |
+| 2 | GAK | +197 | 28 | 169 | 0 | poor | both | yes |
+| 3 | TAOK1 | +176 | 29 | 147 | 0 | average | both | yes |
+| 4 | TAOK2 | +201 | 60 | 141 | 0 | poor | both | yes |
+| 5 | MYLK | -190 | 56 | 134 | 0 | poor | both | yes |
+| 6 | PRKAG2 | -158 | 40 | 118 | 0 | average | both | no |
+| 7 | MAP3K11 | +115 | 12 | 103 | 0 | average | both | yes |
+| 8 | ABL2 | +116 | 19 | 97 | 0 | rich | both | yes |
+| 9 | GRK2 | +150 | 55 | 95 | 0 | rich | both | yes |
+| 10 | BMP2K | -131 | 44 | 87 | 0 | poor | both | yes |
+| 11 | DCLK1 | -90 | 3 | 87 | 0 | poor | both | yes |
+| 12 | PIM1 | -108 | 26 | 82 | 0 | rich | none | yes |
+| 13 | CLK1 | -89 | 8 | 81 | 0 | average | phospho | yes |
+| 14 | STK39 | -104 | 23 | 81 | 0 | average | both | yes |
+| 15 | SIK3 | -96 | 28 | 68 | 0 | poor | phospho | yes |
 
 Reading the table:
 
@@ -82,12 +82,12 @@ Reading the table:
 
 **Kinases asked about:**
 
-| kinase | delta | margin | status | Test 2 |
-|---|---|---|---|---|
-| CDKL5 | +86 (lost relevance) | +46 | **candidate #27** | phospho |
-| MAPK13 | -13 | -68 | not a candidate | protein |
-| CDK1 | +4 | -17 | not a candidate | protein |
-| MAPK12 | -10 | -51 | not a candidate | none |
+| kinase | delta | margin | status | Test 2 | catalytic |
+|---|---|---|---|---|---|
+| CDKL5 | +86 (lost relevance) | +46 | **candidate #27** | phospho | yes |
+| MAPK13 | -13 | -68 | not a candidate | protein | yes |
+| CDK1 | +4 | -17 | not a candidate | protein | yes |
+| MAPK12 | -10 | -51 | not a candidate | none | yes |
 
 On the old data KSEA scored CDKL5 as up in tumour. Here Test 3 has it losing predicted relevance. KSEA has not been run on CoPheeMap, so the two cannot yet be compared.
 
@@ -100,7 +100,7 @@ On the old data KSEA scored CDKL5 as up in tumour. Here Test 3 has it losing pre
 | MAPK13 | 216, 187 | 217, 185 |
 | CDKL5 | 307, 339 | 313, 340 |
 
-These per-site shifts have no null of their own, because the null runs keep only per-kinase tables.
+Section 10 compares these per-site shifts with the 20 nulls. (An earlier version of this file said the null runs kept only per-kinase tables. That was wrong: they saved full per-site ranks.)
 
 ## 4. Annotation strata
 
@@ -144,15 +144,15 @@ The input was built by Patch E (`scripts/rokai/data_v3/`): Uniprot Human, phosph
 
 The largest |ZScore| at minsubs 2:
 
-| kinase | ZScore | direction | Test 3 delta |
-|---|---|---|---|
-| CDK6 | 26.67 | up | -44 |
-| CDKL5 | 24.15 | up | +86 |
-| RPS6KA2 | 21.30 | up | -97 |
-| PRKAG2 | 12.81 | up | -158 |
-| GTF2F1 | 12.46 | up | -60 |
-| MARK3 | -11.81 | down | -54 |
-| CLK1 | 11.21 | up | -89 |
+| kinase | ZScore | direction | Test 3 delta | catalytic |
+|---|---|---|---|---|
+| CDK6 | 26.67 | up | -44 | yes |
+| CDKL5 | 24.15 | up | +86 | yes |
+| RPS6KA2 | 21.30 | up | -97 | yes |
+| PRKAG2 | 12.81 | up | -158 | no |
+| GTF2F1 | 12.46 | up | -60 | no |
+| MARK3 | -11.81 | down | -54 | yes |
+| CLK1 | 11.21 | up | -89 | yes |
 
 At minsubs 1, BRSK1 (23.32, up), DAPK1 (-12.28, down) and MAP3K2 (-10.93, down) are added. The four poor kinases at minsubs 2 are GTF2F1, MAP2K2, HIPK1 and PKN3. At minsubs 1 they are joined by BCR, MAP3K2, TAF1, MARK4 and FLT4. The full lists are in `outputs_v3/test3/test3_v3_additions.txt`.
 
@@ -179,29 +179,30 @@ With about 155 samples per group, most sites reach BH < 0.05. The fold-change cu
 3. 36 pairs remain where the site's direction agrees with the kinase's RokaiXplorer activity. They cover 18 kinases.
 4. The kept pairs are ordered by rank gain, then |log2FC|, then |ZScore|.
 
-| # | kinase | site | healthy | cancer | log2FC | BH | ZScore | dir | Test 2 | stratum |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | PKN1 | PAICS-S27 | 418 | 79 | 1.71 | 4.6e-39 | 4.00 | up | both | average |
-| 2 | PRKAG2 | GRIPAP1-S241 | 396 | 69 | 1.20 | 3.6e-18 | 12.81 | up | both | average |
-| 3 | PRKAG2 | ATXN2L-S339 | 384 | 57 | 1.08 | 4.6e-51 | 12.81 | up | both | average |
-| 4 | BCR | IL32-S88 | 379 | 73 | 1.33 | 4.7e-09 | 8.96 | up | both | poor |
-| 5 | BCR | ANAPC1-S731 | 379 | 76 | 1.12 | 3.3e-35 | 8.96 | up | both | poor |
-| 6 | BCR | GZF1-S265 | 377 | 75 | 1.26 | 4.9e-35 | 8.96 | up | both | poor |
-| 7 | CSNK1D | CAP2-S257 | 399 | 99 | 3.15 | 7.1e-75 | 11.13 | up | both | rich |
-| 8 | CSNK1D | MKI67-S308 | 384 | 84 | 1.07 | 1.5e-32 | 11.13 | up | both | rich |
-| 9 | PRKAA2 | PDZK1-T517 | 361 | 63 | 1.24 | 8.6e-12 | 6.07 | up | both | rich |
-| 10 | CSNK1D | GTF2I-T558 | 375 | 80 | 1.52 | 6.2e-45 | 11.13 | up | both | rich |
-| 11 | CSNK1D | RANBP2-S3207 | 371 | 87 | 1.45 | 1.1e-40 | 11.13 | up | both | rich |
-| 12 | LATS1 | CKAP4-S17 | 424 | 149 | 1.85 | 1.5e-48 | 6.08 | up | phospho | rich |
-| 13 | ILK | ACACB-S1408 | 380 | 116 | -1.82 | 2.0e-38 | -0.43 | down | both | average |
-| 14 | DAPK1 | ACSL1-S410 | 377 | 129 | -2.26 | 3.1e-46 | -12.28 | down | phospho | rich |
-| 15 | PBK | ARID3A-S101 | 390 | 143 | 1.89 | 2.2e-20 | 8.38 | up | protein | average |
+| # | kinase | site | healthy | cancer | log2FC | BH | ZScore | dir | Test 2 | stratum | catalytic |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | PKN1 | PAICS-S27 | 418 | 79 | 1.71 | 4.6e-39 | 4.00 | up | both | average | yes |
+| 2 | PRKAG2 | GRIPAP1-S241 | 396 | 69 | 1.20 | 3.6e-18 | 12.81 | up | both | average | no |
+| 3 | PRKAG2 | ATXN2L-S339 | 384 | 57 | 1.08 | 4.6e-51 | 12.81 | up | both | average | no |
+| 4 | BCR | IL32-S88 | 379 | 73 | 1.33 | 4.7e-09 | 8.96 | up | both | poor | no |
+| 5 | BCR | ANAPC1-S731 | 379 | 76 | 1.12 | 3.3e-35 | 8.96 | up | both | poor | no |
+| 6 | BCR | GZF1-S265 | 377 | 75 | 1.26 | 4.9e-35 | 8.96 | up | both | poor | no |
+| 7 | CSNK1D | CAP2-S257 | 399 | 99 | 3.15 | 7.1e-75 | 11.13 | up | both | rich | yes |
+| 8 | CSNK1D | MKI67-S308 | 384 | 84 | 1.07 | 1.5e-32 | 11.13 | up | both | rich | yes |
+| 9 | PRKAA2 | PDZK1-T517 | 361 | 63 | 1.24 | 8.6e-12 | 6.07 | up | both | rich | yes |
+| 10 | CSNK1D | GTF2I-T558 | 375 | 80 | 1.52 | 6.2e-45 | 11.13 | up | both | rich | yes |
+| 11 | CSNK1D | RANBP2-S3207 | 371 | 87 | 1.45 | 1.1e-40 | 11.13 | up | both | rich | yes |
+| 12 | LATS1 | CKAP4-S17 | 424 | 149 | 1.85 | 1.5e-48 | 6.08 | up | phospho | rich | yes |
+| 13 | ILK | ACACB-S1408 | 380 | 116 | -1.82 | 2.0e-38 | -0.43 | down | both | average | yes |
+| 14 | DAPK1 | ACSL1-S410 | 377 | 129 | -2.26 | 3.1e-46 | -12.28 | down | phospho | rich | yes |
+| 15 | PBK | ARID3A-S101 | 390 | 143 | 1.89 | 2.2e-20 | 8.38 | up | protein | average | yes |
 
 Caveats:
 
 - **No known pairs.** None of the 36 kept pairs is a known PhosphoSitePlus pair, so all are predictions.
 - **Cancer ranks are mid-list.** The large gains move a kinase from near the bottom (about 360 to 424 of 435) only to ranks 57 to 149 in cancer.
-- **No per-site null.** The null runs keep only per-kinase tables, so these site-level shifts have no null of their own.
+- **Per-site null.** Section 10 compares each pair's rank gain with the 20 nulls at the same site; 35 of the 36 kept pairs beat all of them.
+- **Non-catalytic kinases.** 5 of the 36 kept pairs, all in the top 15, belong to kinases without a kinase domain: PRKAG2 (2) and BCR (3). See section 9.
 - **ILK's activity is weak.** Its |ZScore| is 0.43, and it is kept on direction alone.
 
 The outputs are in `outputs_v3/site_candidates/`.
@@ -228,6 +229,98 @@ The two tests measure different things:
 
 Even in the healthy graph, the model ranks CDKL5 at about 211 to 342 for its own known substrates. The site-level model does not favour it at these sites in either graph.
 
+## 9. Non-catalytic kinases
+
+A candidate kinase is catalytic when its reviewed UniProt entry (release 2026_04) has one of the following:
+
+- Pfam PF00069 or PF07714;
+- the keyword Kinase together with a kinase domain feature. That is a DOMAIN note containing "kinase", or "PI3K/PI4K catalytic" or "PIPK".
+
+The last two are included because they are the catalytic domains of ATM, ATR, MTOR, PRKDC, SMG1, the PI3Ks and PIP4K2A. Without them those kinases would read as non-catalytic. The downloaded reference proteome has no domain or Pfam data, so a domain table was downloaded from UniProt. The source and command are in `scripts/copheemap/catalytic_v3.py`.
+
+Gene names were matched to UniProt as follows:
+
+- **Lookup order:** primary gene name, then synonym, then the reference proteome's ID mapping. PRPF4B is matched only through the ID mapping, to Q13523.
+- **Fusions:** BCR/ABL and NPM/ALK are catalytic through their ABL1 and ALK partners.
+
+| | count |
+|---|---|
+| candidate kinases | 435 |
+| catalytic yes | 407 |
+| catalytic no | **28** |
+
+The 28 marked no:
+
+- **No Kinase keyword, no kinase domain (14):** BLVRA, BRD4, CERT1, CSNK2B, ENPP3, GTF2F1, HSPA5, JMJD6, PHKA1, PIK3R1, PRKAB1, PRKAG2, STK19, TGM2.
+- **Kinase keyword but no kinase domain feature (14):**
+  - metabolic kinases: AK2, KHK, NME1, NME2, PCK1, PFKFB3, PFKP, PGK1, PKM, PMVK;
+  - proteins with reported protein kinase activity and no recognised kinase domain: BAZ1B, BCR, DCAF1, FAM20C.
+
+Several of these flags are open to question:
+
+- **FAM20C** is a genuine secreted-pathway protein kinase. The rule marks it no only because UniProt annotates no domain for it.
+- **ILK** passes through Pfam PF07714, although it is often described as a pseudokinase.
+- **CKB** passes through its "Phosphagen kinase" domain, although it is a creatine kinase, not a protein kinase.
+
+Where the non-catalytic kinases fall:
+
+| set | non-catalytic |
+|---|---|
+| Test 3 candidates (66) | **6**: BCR, BLVRA, GTF2F1, PFKFB3, PFKP, PRKAG2 |
+| top 15 Test 3 candidates | 1: PRKAG2 (#6) |
+| kept site pairs (36) | 5 |
+| top 15 site pairs | **5**: PRKAG2 at GRIPAP1-S241 and ATXN2L-S339, BCR at IL32-S88, ANAPC1-S731 and GZF1-S265 |
+
+The table is `outputs_v3/catalytic/kinases_catalytic.csv`. A `catalytic` column has been added to `test3_v3_kinases.csv`, `site_candidates.csv` and the tables above.
+
+## 10. Per-site null
+
+For each kinase-site pair:
+
+- the real gain is the healthy rank minus the cancer rank;
+- the null gain is the same quantity with the cancer graph replaced by each of the 20 degree-preserving rewirings;
+- the margin is the real gain minus the largest null gain at that site.
+
+The null runs of 2026-11-05 already saved full per-site ranks (`outputs_v3/rank_shift/nulls/ranks_*_nullseedNN.csv.gz`), so no new run was needed. The real gains recomputed from those files match `top10_per_kinase.csv` for all 320 pairs.
+
+| pairs | n | beat all 20 nulls | median margin |
+|---|---|---|---|
+| top 10 per kinase | 320 | 306 | 76 |
+| kept (differential, direction agrees) | 36 | **35** | **99.5** |
+
+The one kept pair that fails is ARAF at U2SURP-T919: gain 98, null max 104. ARAF's other two kept pairs clear the null maximum by only 10 and 2 ranks.
+
+The largest margins among kept pairs:
+
+| kinase | site | gain | null max | margin |
+|---|---|---|---|---|
+| PBK | IGF2BP2-T550 | 246 | -5 | +251 |
+| PBK | ARID3A-S101 | 247 | 28 | +219 |
+| PRKAG2 | GRIPAP1-S241 | 327 | 122 | +205 |
+| CLK1 | RRBP1-T225 | 213 | 21 | +192 |
+| CLK1 | DDX20-S714 | 218 | 48 | +170 |
+
+Of the previous top 5 site pairs:
+
+- PKN1 at PAICS-S27 has a margin of +109.
+- BCR at IL32-S88 has +50.
+- CSNK1D at CAP2-S257 has +33.
+
+**Selection caveat.** Each pair was chosen because its real gain is among that kinase's 10 largest. The null gain at the same site was not selected that way, so the comparison favours the real side. A stricter test would compare each kinase's 10th-largest real gain with the 10th-largest gain within each null.
+
+**Watched pairs at SQSTM1** (gain, then null range):
+
+| kinase | T269 | S272 |
+|---|---|---|
+| CDK1 | 0 (nulls -20 to -18) | 0 (nulls -20 to -18) |
+| MAPK12 | -22 (nulls 7 to 8) | -19 (nulls 11 to 12) |
+| MAPK13 | +29 (nulls 173 to 176) | +32 (nulls 175 to 178) |
+| CDKL5 | -32 (nulls 39 to 63) | -27 (nulls 45 to 62) |
+
+At both SQSTM1 sites, every null raises CDKL5's rank by 39 to 63, while the real cancer graph lowers it by 27 and 32. Its loss there therefore lies outside the null range. CDKL5's other RokaiXplorer targets are in `site_null_report.txt`.
+
+The output is `outputs_v3/site_null/`. `scripts/copheemap/run_overnight_sitenull.ps1` would rerun the real comparison and the 20 nulls and save smaller per-kinase rank files. Its results would be the same, because the spectral pipeline is deterministic.
+
 ## Files
 
 - `outputs_v3/test3/test3_null_fdr.{txt,csv}`
@@ -235,3 +328,5 @@ Even in the healthy graph, the model ranks CDKL5 at about 211 to 342 for its own
 - `outputs_v3/test3/test3_v3_additions.txt` and `test3_v3_kinases.csv`: strata, Holm, Test 2 labels and the SQSTM1 ranks
 - `outputs_v3/diffsites/diffsites_all.csv` and `diffsites_report.txt`: section 6, from `.venv312/Scripts/python -m scripts.copheemap.diffsites_v3`
 - `outputs_v3/site_candidates/site_candidates.{txt,csv}` and `top10_per_kinase.csv`: sections 7 and 8, from `.venv312/Scripts/python -m scripts.copheemap.site_candidates_v3`, run after the other two
+- `outputs_v3/catalytic/kinases_catalytic.csv` and `catalytic_report.txt`: section 9, from `.venv312/Scripts/python -I scripts/copheemap/catalytic_v3.py`, run before `run_test3_v3`
+- `outputs_v3/site_null/site_null_pairs.csv` and `site_null_report.txt`: section 10, from `.venv312/Scripts/python -m scripts.copheemap.site_null_v3 --real outputs_v3/rank_shift --nulls outputs_v3/rank_shift/nulls` (with no flags it reads `outputs_v3/rank_shift_sitenull/`)

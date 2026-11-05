@@ -28,7 +28,9 @@ selected nothing either (every kinase agreed).
      PhosphoSitePlus substrate sites, counted from the graph's phosphorylates
      edges, the thresholds of src_prediction.data_prep.kinase_categories);
    - the top 15 candidates with the Test 2 label;
-   - SQSTM1 T269 and S272: per-site ranks of CDKL5, MAPK13, CDK1 and MAPK12.
+   - SQSTM1 T269 and S272: per-site ranks of CDKL5, MAPK13, CDK1 and MAPK12;
+   - catalytic yes / no from outputs_v3/catalytic/kinases_catalytic.csv
+     (run scripts/copheemap/catalytic_v3.py first).
 
 Writes outputs_v3/test3/.
 """
@@ -52,6 +54,7 @@ NULLS = RS / "nulls"
 SEED = RS / "ks_seedcontrol.csv"
 EDGES = Path("outputs_v3/graph/copheemap_edges.csv.gz")
 FILTERS = Path("outputs_v3/kinase_filters/kinases_all.csv")
+CATALYTIC = Path("outputs_v3/catalytic/kinases_catalytic.csv")
 ROKAI = {
     m: Path(f"scripts/rokai/data_v3/rokaixplorer_kinases_minsubs{m}.csv") for m in (2, 1)
 }
@@ -173,6 +176,11 @@ def main() -> None:
     df["n_psp_substrates"] = n_sub.reindex(df.index).fillna(0).astype(int)
     df["stratum"] = df["n_psp_substrates"].map(_stratum)
     df["test2"] = [_label(filt.loc[k]) if k in filt.index else "none" for k in df.index]
+    if not CATALYTIC.exists():
+        raise SystemExit(
+            f"{CATALYTIC} not found. Run: .venv312/Scripts/python -I scripts/copheemap/catalytic_v3.py"
+        )
+    df["catalytic"] = pd.read_csv(CATALYTIC, index_col="kinase")["catalytic"].reindex(df.index)
     df["p_z"] = z["p_z"].reindex(df.index)
     df["fdr_z"] = z["fdr_z"].reindex(df.index)
     df["holm_z"] = np.nan
@@ -213,6 +221,13 @@ def main() -> None:
     say("{:<52}{:>8}".format("z family (non-degenerate null)", int(ok.sum())))
     say("{:<52}{:>8}".format("  z test BH-FDR < 0.05", int((df["fdr_z"] < 0.05).sum())))
     say("{:<52}{:>8}".format("  z test Holm < 0.05", int((df["holm_z"] < 0.05).sum())))
+    nc = df["catalytic"] == "no"
+    say("{:<52}{:>8}".format("non-catalytic, tested", int(nc.sum())))
+    say("{:<52}{:>8}".format("non-catalytic, candidates", int((nc & df["is_candidate"]).sum())))
+    say(
+        "  candidates: "
+        + (", ".join(sorted(df.index[nc & df["is_candidate"]])) or "none")
+    )
 
     say("")
     say("Strata (distinct PhosphoSitePlus substrate sites in the graph):")
@@ -247,13 +262,14 @@ def main() -> None:
     say("Top 15 candidates by excess over the null maximum:")
     say("")
     say(
-        "{:>3} {:<10}{:>8}{:>9}{:>9}{:>10}{:>9}{:>6}  {}".format(
+        "{:>3} {:<10}{:>8}{:>9}{:>9}{:>10}{:>9}{:>6}  {:<8}".format(
             "#", "kinase", "delta", "null max", "excess", "Holm p", "stratum", "PSP", "Test 2"
         )
+        + "  catalytic"
     )
     for k, r in top.head(15).iterrows():
         say(
-            "{:>3} {:<10}{:>8.1f}{:>9.1f}{:>9.1f}{:>10.2g}{:>9}{:>6}  {}".format(
+            "{:>3} {:<10}{:>8.1f}{:>9.1f}{:>9.1f}{:>10.2g}{:>9}{:>6}  {:<8}".format(
                 int(r["candidate_rank"]),
                 k,
                 r["delta_all"],
@@ -264,6 +280,7 @@ def main() -> None:
                 int(r["n_psp_substrates"]),
                 r["test2"],
             )
+            + "  {}".format(r["catalytic"])
         )
     say("")
     say("Holm p is the per-kinase KS test of the real comparison over 22,445")
@@ -291,14 +308,14 @@ def main() -> None:
                 int((inr["stratum"] == "poor").sum()), int(agree.sum()),
             )
         )
-        say("  {:<10}{:>8}{:>9}{:>9}{:>6}{:>9}  {}".format(
-            "kinase", "delta", "ZScore", "Activity", "dir", "stratum", "Test 2"))
+        say("  {:<10}{:>8}{:>9}{:>9}{:>6}{:>9}  {:<8}  {}".format(
+            "kinase", "delta", "ZScore", "Activity", "dir", "stratum", "Test 2", "catalytic"))
         for k, x in inr.reindex(
             inr[f"rokai{m}_zscore"].abs().sort_values(ascending=False).index
         ).iterrows():
-            say("  {:<10}{:>8.1f}{:>9.3f}{:>9.3f}{:>6}{:>9}  {}".format(
+            say("  {:<10}{:>8.1f}{:>9.3f}{:>9.3f}{:>6}{:>9}  {:<8}  {}".format(
                 k, x["delta_all"], x[f"rokai{m}_zscore"], x[f"rokai{m}_activity"],
-                x[f"rokai{m}_direction"], x["stratum"], x["test2"]))
+                x[f"rokai{m}_direction"], x["stratum"], x["test2"], x["catalytic"]))
 
     # ---- SQSTM1 ------------------------------------------------------------
     say("")
@@ -344,8 +361,8 @@ def main() -> None:
             else "not a candidate"
         )
         say(
-            "  {:<8} delta {:+.1f}, excess {:+.1f}, {}, {}, Test 2 {}".format(
-                k, r["delta_all"], r["excess_all"], pos, r["stratum"], r["test2"]
+            "  {:<8} delta {:+.1f}, excess {:+.1f}, {}, {}, Test 2 {}, catalytic {}".format(
+                k, r["delta_all"], r["excess_all"], pos, r["stratum"], r["test2"], r["catalytic"]
             )
         )
 

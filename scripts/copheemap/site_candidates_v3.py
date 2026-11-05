@@ -19,7 +19,9 @@ are ordered by rank gain, then |log2FC|, then |ZScore|.
 Also reports CDKL5: Test 3 shift and margin, its RokaiXplorer targets at
 minsubs 2 with their differential result, and its ranks at those sites.
 
-Writes outputs_v3/site_candidates/.
+Writes outputs_v3/site_candidates/, including sitenull_kinases.txt: the
+kinases used plus CDKL5, CDK1, MAPK12 and MAPK13, one node id per line, the
+list run_overnight_sitenull.ps1 passes to run_rank_shift --site-rank-kinases.
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ KINASES = Path("outputs_v3/test3/test3_v3_kinases.csv")
 DIFF = Path("outputs_v3/diffsites/diffsites_all.csv")
 ROKAI2 = Path("scripts/rokai/data_v3/rokaixplorer_kinases_minsubs2.csv")
 OUT = Path("outputs_v3/site_candidates")
+WATCH = ("CDKL5", "CDK1", "MAPK12", "MAPK13")
 TOP_PER_KINASE = 10
 TOP_PAIRS = 15
 
@@ -85,6 +88,7 @@ def main() -> None:
     top["rokai_direction"] = top["kinase"].map(sel["rokai1_direction"])
     top["test2"] = top["kinase"].map(sel["test2"])
     top["stratum"] = top["kinase"].map(sel["stratum"])
+    top["catalytic"] = top["kinase"].map(sel["catalytic"])
     top["test3_delta"] = top["kinase"].map(sel["delta_all"])
     top["direction_agrees"] = top["direction"] == top["rokai_direction"]
     keep = top.loc[top["differential"] & top["direction_agrees"]].copy()
@@ -106,6 +110,7 @@ def main() -> None:
         "rokai_direction",
         "test2",
         "stratum",
+        "catalytic",
         "test3_delta",
         "is_true_kinase",
     ]
@@ -139,6 +144,17 @@ def main() -> None:
             "  kept pairs that are known PhosphoSitePlus pairs", int(keep["is_true_kinase"].sum())
         )
     )
+    say(
+        "{:<58}{:>6}".format(
+            "  kept pairs whose kinase is non-catalytic", int((keep["catalytic"] == "no").sum())
+        )
+    )
+    say(
+        "{:<58}{:>6}".format(
+            "  top {} pairs whose kinase is non-catalytic".format(TOP_PAIRS),
+            int((keep.head(TOP_PAIRS)["catalytic"] == "no").sum()),
+        )
+    )
     say("")
     say("Top {} pairs (rank gain, then |log2FC|, then |ZScore|):".format(TOP_PAIRS))
     say("")
@@ -157,6 +173,7 @@ def main() -> None:
             "Test 2",
             "stratum",
         )
+        + "  catalytic"
     )
     for i, x in keep.head(TOP_PAIRS).iterrows():
         say(
@@ -174,6 +191,7 @@ def main() -> None:
                 x["test2"],
                 x["stratum"],
             )
+            + "  {}".format(x["catalytic"])
         )
 
     # ---- 4. CDKL5 ----------------------------------------------------------
@@ -235,6 +253,11 @@ def main() -> None:
                     "yes" if known else "no",
                 )
             )
+
+    sitenull = sorted(set(sel.index) | set(WATCH))
+    (OUT / "sitenull_kinases.txt").write_text(
+        "\n".join(f"PROTEIN:{x}" for x in sitenull) + "\n", encoding="utf-8"
+    )
 
     (OUT / "site_candidates.txt").write_text("\n".join(_LINES) + "\n", encoding="utf-8")
     print("\nwrote {}".format(OUT))
