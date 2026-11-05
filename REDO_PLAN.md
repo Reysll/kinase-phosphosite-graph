@@ -1,11 +1,17 @@
 # Redo plan: CoPheeMap HCC data
 
-Prepared 2026-11-04. Nothing in this plan has been built or run beyond the
-three scripts in `scripts/copheemap/`, which read the data and write tables.
-No thesis file, old workbook or existing output was changed. New products go
-to `data/processed/copheemap/` and `outputs_v3/`.
+Prepared 2026-11-04, updated 2026-11-05. No thesis file, old workbook or
+existing output was changed. New products go to `data/processed/copheemap/`
+and `outputs_v3/`.
+
+Status on 2026-11-05: patches B, A, C and D are committed, the two graphs are
+built and Test 2 has run. The Test 3 comparison, seed control and 20 nulls
+are left to `scripts/copheemap/run_overnight.ps1`, which has not been
+started. Patch E (RokaiXplorer) is not done.
 
 ## 1. Decisions in force
+
+Decided 2026-11-05 by the student; Dr. Ayati to confirm.
 
 - Data: CoPheeMap HCC, Zenodo 10.5281/zenodo.14553766, `copheemap_hcc.tar.gz`,
   md5 `6b67ac84db568b9fc6b77950d7f06a70` (verified). Normal and Tumor files.
@@ -14,10 +20,23 @@ to `data/processed/copheemap/` and `outputs_v3/`.
   The tumor-only variant reproduces the advisor's counts exactly (13,130 sites,
   8,370 proteins); variant (b), passing within Normal and within Tumor
   separately, keeps 13,117 and 8,368.
-- Test 2: a kinase passes when it is in the filtered protein expression table
-  OR has at least one filtered phosphosite. RNA-seq is not used.
 - Graph: every measured phosphosite and protein, plus PhosphoSitePlus kinases
   and substrate sites and DEPOD phosphatases and their sites.
+- Co-phosphorylation rule: **98th percentile**. Positive edges at or above the
+  98th percentile of positive r, negative edges at or below the 2nd percentile
+  of negative r. Normal samples for the healthy graph, Tumor samples for the
+  cancer graph.
+- Test 2: a kinase passes when it is in the filtered protein expression table
+  OR has at least one filtered phosphosite (299 of 435). RNA-seq is not used.
+  **Test 2 labels results; it does not restrict the ranking.** Every one of
+  the 435 candidate kinases is scored and ranked at every site in Test 3, and
+  the KS table carries each kinase's Test 2 result as the column
+  `test2_protein_or_phospho`. Restricting would change the ranks themselves,
+  since a kinase's rank at a site depends on which other kinases compete;
+  labelling leaves the ranking identical and lets the 299 be read off it.
+- Test 3 ranks **every graph site** (22,445), measured or not.
+- No patient pairing. The Normal/Tumor sample numbering suggests pairs (see
+  section 2), but it is not used.
 
 ## 2. Data facts that the code depends on
 
@@ -69,48 +88,75 @@ Overlap, counted on site node identifiers (`SITE:<SYMBOL>-<residue><position>`):
 Counted on the window itself, which does not depend on numbering or on gene
 symbols, 926 measured sites equal a PhosphoSitePlus human kinase-substrate
 window (of 9,943 such windows). The gap of 21 between 905 and 926 is symbol
-naming: site nodes still carry STRING's symbol, and the builder's symbol
-resolver (patch A) applies on top. The full PhosphoSitePlus site list
-(`Phosphorylation_site_dataset`) is not in `data/raw`, so overlap with all
-PhosphoSitePlus sites, rather than those with a known kinase, is not reported.
+naming: these site nodes still carry STRING's symbol. The full
+PhosphoSitePlus site list (`Phosphorylation_site_dataset`) is not in
+`data/raw`, so overlap with all PhosphoSitePlus sites, rather than those with
+a known kinase, is not reported.
 
-## 4. Projected node set
+## 4. The built graphs
+
+Built 2026-11-05 by `src.graph.build_copheemap_network` at commit `eefa029`
+in 2.6 min. Files: `outputs_v3/graph/copheemap_{nodes,edges}.csv.gz` and
+`copheemap_meta.json`.
+
+The builder resolves every CoPheeMap symbol through `build_symbol_aliases`
+(PhosphoSitePlus symbol for the same UniProt accession, else UniProt's gene
+name): 153 STRING symbols are renamed, 147 site rows change name, one symbol
+is ambiguous and left as is. Three site names merge, so the graph has 3 sites
+fewer than the projection of 2026-11-04.
 
 | | count |
 |---|---|
-| measured sites (UniProt positions) | 13,051 |
-| PhosphoSitePlus substrate sites | 10,146 |
-| DEPOD sites | 418 |
-| **sites, union** | **22,448** |
-| proteins: site parents 6,043, measured 8,315, kinases 435, phosphatases 114 | |
-| **proteins, union** | **10,085** |
-| **nodes** | **32,533** (current graph 19,480) |
+| nodes | **32,523** |
+| sites (13,051 measured, the rest PhosphoSitePlus or DEPOD) | 22,445 |
+| proteins (8,315 measured) | 10,078 |
+| edges in the file | 5,533,218 |
 
-Shared (non-correlation) edges on that node set, counted today with the
-existing builders: MSigDB `protein_same_pathway` 1,929,730; PTMsigDB
-`site_same_pathway` 20,001; STRING PPI 144,970 (before the project symbol
-resolver, so approximate); `has_site` 22,448; `phosphorylates` 14,596;
-`dephosphorylates` 946. About 2.13 million in total.
+| relation | edges |
+|---|---|
+| protein_same_pathway (MSigDB) | 1,922,579 |
+| site_corr_ctrl_pos / neg (healthy) | 849,090 / 854,066 |
+| site_corr_cancer_pos / neg (cancer) | 841,756 / 861,401 |
+| ppi_high_confidence (STRING) | 146,338 |
+| has_site | 22,445 |
+| site_same_pathway (PTMsigDB) | 20,001 |
+| phosphorylates (PhosphoSitePlus) | 14,596 |
+| dephosphorylates (DEPOD) | 946 |
 
-Test 2 on the same tables: protein expression 262, phospho-detected 206,
-**protein OR phospho 299**, both 169, of 435 candidate kinases.
+Cut-offs: healthy r >= 0.476 or r <= -0.414; cancer r >= 0.428 or r <= -0.372.
+Every one of the 85,157,775 site pairs has at least 6 shared samples in both
+conditions.
 
-## 5. Co-phosphorylation edge rules
+Connectivity on the embedding-graph convention (`phosphorylates` removed,
+undirected, components of two or more nodes):
+
+| graph | nodes | edge rows | components | giant component |
+|---|---|---|---|---|
+| healthy | 32,384 | 3,815,465 | 15 | 32,348 |
+| cancer | 32,384 | 3,815,466 | 15 | 32,348 |
+
+The embedding itself reports 3,757,943 and 3,757,936 edges, because pairs
+joined by more than one relation collapse to one edge there. 139 declared
+nodes have no edge other than `phosphorylates` and are outside both
+embedding graphs.
+
+Test 2 on the graph's node table: protein expression 262, phospho-detected
+206, both 169, **protein OR phospho 299** of 435
+(`outputs_v3/kinase_filters/`).
+
+## 5. Co-phosphorylation edge rules considered
 
 Script: `scripts/copheemap/edge_rule_table.py`. Table:
-`outputs_v3/edge_rules/edge_rule_table.{csv,txt}`. Full Pearson matrix per
-condition over the 13,051 site nodes (rows mapping to one node averaged),
-pairwise-complete, at least 6 shared samples; computed blockwise and held as
-float32 (0.68 GB). It matches pandas `DataFrame.corr(min_periods=6)` in its
-missing-pair pattern and to 3e-8 in value (checked on 400 sites). Every one of
-the 85,157,775 pairs has at least 6 shared samples in both conditions. Shared
-edges are the same site pair in both graphs, sign not compared.
+`outputs_v3/edge_rules/edge_rule_table.{csv,txt}`. Computed over the 13,051
+site nodes before the symbol resolver; the counts are those the build
+reproduced at p98. Shared edges are the same site pair in both graphs, sign
+not compared.
 
 | rule | Normal edges | Normal cut-off | Normal sites with an edge | Tumor edges | Tumor cut-off | Tumor sites with an edge | shared | Jaccard |
 |---|---|---|---|---|---|---|---|---|
 | p95 | 4,257,893 | r >= 0.393, r <= -0.350 | 13,038 | 4,257,890 | r >= 0.351, r <= -0.314 | 13,049 | 1,119,148 | 0.151 |
 | p97 | 2,554,734 | r >= 0.441, r <= -0.387 | 12,997 | 2,554,734 | r >= 0.395, r <= -0.347 | 13,032 | 623,093 | 0.139 |
-| p98 | 1,703,156 | r >= 0.476, r <= -0.414 | 12,834 | 1,703,157 | r >= 0.428, r <= -0.372 | 12,968 | 395,623 | 0.131 |
+| **p98 (chosen)** | 1,703,156 | r >= 0.476, r <= -0.414 | 12,834 | 1,703,157 | r >= 0.428, r <= -0.372 | 12,968 | 395,623 | 0.131 |
 | p99 | 851,579 | r >= 0.533, r <= -0.457 | 12,058 | 851,580 | r >= 0.484, r <= -0.411 | 12,600 | 185,313 | 0.122 |
 | p99.5 | 425,791 | r >= 0.584, r <= -0.496 | 10,543 | 425,791 | r >= 0.538, r <= -0.446 | 11,647 | 88,228 | 0.116 |
 | top25 | 283,502 | \|r\| >= 0.247 (median 25th \|r\| 0.519) | 13,051 | 275,440 | \|r\| >= 0.247 (median 0.473) | 13,051 | 31,976 | 0.061 |
@@ -119,87 +165,51 @@ edges are the same site pair in both graphs, sign not compared.
 
 pXX keeps positive edges at or above the XXth percentile of positive r and
 negative edges at or below the (100 - XX)th percentile of negative r, as the
-current builder does at 80. topK keeps an edge when it is among the K largest
-|r| of either endpoint. For reference, the current 80th percentile rule keeps
-20% of all pairs, about 17.0 million edges per graph.
+old builder does at 80. topK keeps an edge when it is among the K largest
+|r| of either endpoint. The old 80th percentile rule would keep 20% of all
+pairs, about 17.0 million edges per graph.
 
-The rule is not yet chosen. Under every percentile rule the Normal cut-off is
-higher than the Tumor one, as it was in the old data. Percentile rules leave
-some sites with no correlation edge (from 13 at p95 to 2,508 at p99.5 in
-Normal); top-k rules connect every site by construction.
+At p98, 217 measured sites have no healthy correlation edge and 83 no cancer
+one; all of them keep their `has_site` edge.
 
-## 6. Builder change: correlation edges built blockwise
+## 6. Blockwise correlation edges (patch B)
 
-The current path (`liver_network._build_corr_edges_from_fc_matrix`, called by
-`rebuild_network._cophosphorylation_edges`) cannot run at 13,051 sites:
+The old path (`liver_network._build_corr_edges_from_fc_matrix`) cannot run at
+13,051 sites: it stacks all 85 million pairs with string labels, beyond 15.9
+GB of RAM, and computes `n_common` with one pandas lookup per kept edge.
 
-1. `upper.stack().reset_index()` materialises all 85 million pairs with string
-   labels, well beyond 15.9 GB of RAM.
-2. `n_common` is computed by one pandas `.loc` pair per selected edge, which at
-   millions of edges would take hours.
+`src/graph/blockwise_corr.py` computes pairwise-complete Pearson r and the
+shared-sample count from five matrix products per block of 512 rows, in two
+passes (cut-off, then emission), with a percentile or a top-k rule. No
+site-by-site matrix and no per-pair list is held. It keeps the existing
+relation names, so `HEALTHY_RELATIONS`, `CANCER_RELATIONS` and every loader
+are unchanged.
 
-Replacement, in a new module `src/graph/blockwise_corr.py`:
+Verified on the old liver workbook at the 80th percentile
+(`scripts/copheemap/verify_blockwise_corr.py`): it reproduces the correlation
+edges of `outputs/rebuild_union_edges.csv.gz` exactly, 1,674,351 healthy and
+1,832,766 cancer edges with the same ordered pairs and relation names,
+weights within 2e-11 and identical `n_common`. The same-peptide filter does
+not apply to CoPheeMap, which is site-level.
 
-- `corr_blockwise(x, min_common)`, as in `edge_rule_table.py`: per block of
-  512 rows, five matrix products give the pairwise-complete count, sums, sums
-  of squares and cross-products, hence r and `n_common` together. Output is a
-  float32 matrix (0.68 GB) and nothing per pair.
-- thresholds: percentile rules from the upper-triangle values collected row by
-  row; top-k from `np.partition` per row.
-- `emit_edges(r, cnt, rule)`: walks the blocks again and emits only passing
-  pairs as `source, target, relation, weight, n_common`, with the existing
-  relation names (`site_corr_ctrl_pos/neg`, `site_corr_cancer_pos/neg`), so
-  `HEALTHY_RELATIONS` and `CANCER_RELATIONS` stay valid and every downstream
-  loader is unchanged.
-- verification: on the old liver workbook at the 80th percentile, the new
-  function must return exactly the edge set the current builder wrote to
-  `outputs/rebuild_union_edges.csv.gz`, before it is pointed at CoPheeMap.
+## 7. Patches
 
-The same-peptide filter does not apply: CoPheeMap is site-level and carries no
-peptide provenance.
+Each is one commit and writes only to new paths.
 
-## 7. Code changes as separate reviewable patches
+| patch | what | commit |
+|---|---|---|
+| B | blockwise correlation edges, verified on the old data | `b98a161` |
+| A | `src/graph/build_copheemap_network.py`; `build_symbol_aliases` takes the data's accession-to-symbol map (`accession_symbols`) instead of the workbook, existing calls unchanged | `eefa029` |
+| C | `run_kinase_filters --source copheemap`: flags from the graph's node table, adds `protein_or_phospho`, writes `outputs_v3/kinase_filters/` | `20c1be5` |
+| D | `run_rank_shift --kinase-filters`: Test 2 as a label column in the KS table; CoPheeMap command in the docstring | `4b82602` |
+| E | RokaiXplorer, minimum substrates 2 and 1 | not done |
 
-Each patch is one commit, writes only to new paths and leaves the old
-pipeline reproducible.
+Patch D needed no change to site selection: `--all-sites` already scores
+every site node in the graph. A 50-site smoke run on the new graph ran end to
+end in 1.9 min (embedding 25 s per graph, model fit 17 s, peak working set
+3.45 GiB). Its output was deleted.
 
-**Patch A, graph builder input.** New module
-`src/graph/build_copheemap_network.py`, reusing the existing edge builders.
-`rebuild_network.py` is left as it is.
-- Inputs: `data/processed/copheemap/filtered/{phospho_sites_uniprot,
-  protein_ids,phospho_Normal,phospho_Tumor}.tsv.gz` in place of the workbook.
-- Node set as in section 4, with a `measured` column (1 for the 13,051 sites
-  and 8,315 proteins in the data).
-- `has_site` from the site mapping.
-- Symbol resolver: `build_symbol_aliases` currently takes its second
-  accession-to-symbol source from the old workbook. Add an optional
-  `accession_symbols` argument fed from the UniProt accessions of the site
-  mapping and the reference proteome's `GN=` names; apply the resulting
-  aliases to CoPheeMap symbols as well as to STRING's.
-- Correlation edges through patch B with the chosen rule, Normal for the
-  healthy graph and Tumor for the cancer graph.
-- Output: `outputs_v3/graph/copheemap_{nodes,edges}.csv.gz` and
-  `copheemap_meta.json`.
-
-**Patch B, blockwise correlation edges.** Section 6. Lands before A is run.
-
-**Patch C, Test 2 protein OR phospho.** `run_kinase_filters.py` gains
-`--source copheemap`, reading `protein_ids.tsv.gz` and
-`phospho_sites_uniprot.tsv.gz`. `kinases_all.csv` keeps its existing columns
-(`in_protein_expression`, `in_protein_expression_filtered`,
-`phospho_detected`) so `test3_candidates.py` reads it unchanged, and gains
-`protein_or_phospho`. Output: `outputs_v3/kinase_filters/`. Expected: 299.
-
-**Patch D, Test 3 ranking every measured site.** `run_rank_shift.py --all-sites`
-already scores every site node in the graph (14,930 of 14,930 in the logged
-run), and `--nodes`, `--edges` and `--out-dir` already exist. Add
-`--measured-only`, which restricts the target sites to nodes with
-`measured == 1` (13,051), and pass the new graph and `outputs_v3/rank_shift/`
-through the `-Nodes`, `-Edges` and `-OutDir` parameters of
-`thesis/analysis/run_test3_allsites.ps1`. Whether Test 2's 299 kinases
-restrict the ranking or only annotate the shortlist, as now, is open.
-
-**Patch E, RokaiXplorer minimum substrates 2 and 1.**
+Patch E, still to do:
 - `run_rokai_prep.py` gains `--source copheemap`: `Protein` is the UniProt
   accession and `Position` the canonical position from the site mapping
   (unmapped rows dropped, duplicates averaged); 165 `Control` columns (Normal)
@@ -213,45 +223,47 @@ restrict the ranking or only annotate the shortlist, as now, is open.
   `scripts/rokai/data_v3/rokaixplorer_kinases_minsubs{2,1}.csv`.
 - `test3_candidates.py --rokai` then points at either export.
 
-## 8. Runtime estimates
+## 8. The overnight run
 
-Measured today on this machine: preprocessing 52 s; site mapping 11 s;
-edge-rule table about 1 min (15 s correlation plus 16 s rules per condition).
-Logged on the current 19,480-node graph: an all-sites Test 3 comparison about
-6 min (spectral embedding 18 to 22 s per graph, scoring 51 to 63 s per graph);
-each null 8.6 to 10.5 min; the 20 nulls of 2026-11-03/04 about 3.2 h of run
-time. `run_test3_allsites.ps1` documents the cost model behind those numbers:
-about 110 s fixed plus 17 ms per site, and 3.3 min of edge rewiring per null
-over 1.83 million cancer co-phosphorylation edges.
+`scripts/copheemap/run_overnight.ps1` runs, in order: the build, Test 2, the
+Test 3 comparison on all 22,445 sites, the seed control and 20
+degree-preserving nulls, into `outputs_v3/rank_shift/` (nulls in
+`nulls/`). Spectral embedding, site chunk 500. It skips any step whose final
+output exists (the build's meta file, Test 2's report, a run's summary file),
+stops at the first failure, and resumes from there when rerun. Each step
+logs to its own timestamped file in `outputs_v3/logs/`.
 
-The estimates below extrapolate that model linearly. The fixed 110 s will grow
-with the larger embedding, so treat them as lower bounds.
+Start it in PowerShell:
 
-| step | who starts it | estimate |
-|---|---|---|
-| patches A to E, Test 2, regenerating tables | Claude | minutes each |
-| build the two graphs (patch A) | **you, PowerShell** | not logged. Parts measured today: PPI 28 s, MSigDB 3 s, PTMsigDB under 1 s, correlation 30 s per condition. PTMcode2 parsing and writing the edge file are unmeasured. A few minutes expected |
-| embedding | inside each Test 3 run | about 20 s per graph logged; larger graph, roughly 30 to 60 s |
-| Test 3 comparison, measured sites (13,051) | **you, PowerShell** | 110 s + 13,051 x 17 ms, about 5.5 min |
-| Test 3 comparison, every graph site (22,448) | **you, PowerShell** | about 8 min |
-| seed control | **you, PowerShell** | same as one comparison |
-| 20 nulls, measured sites | **you, PowerShell** | 20 x (5.5 min + rewiring): p99 about 2.3 h, p97 about 3.4 h, p95 about 4.4 h, top50 about 2.2 h |
-| RokaiXplorer, minimum 2 and 1 | **you, R Shiny** | interactive; upload of about 13,000 sites x 330 samples |
-| `test3_candidates` | Claude | seconds |
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'C:\Users\chavy\OneDrive\python\Kinase_Substrate_HGN\scripts\copheemap\run_overnight.ps1'"
+```
 
-Rewiring per null scales with the cancer co-phosphorylation edge count:
-p95 7.7 min, p97 4.6, p98 3.1, p99 1.5, p99.5 0.8, top25 0.5, top50 1.0,
-top100 1.9. Peak memory of the logged all-sites run was 3.46 GiB at 14,930
-sites; at 22,448 sites expect about 5 GiB.
+Runtime estimate. The 2026-11-03/04 all-sites runs fit about 110 s fixed plus
+17 ms per site, plus 3.3 min of rewiring per null over 1.83 million edges;
+the smoke run on the new graph took 113 s at 50 sites, so the fixed cost has
+not grown. With the graph and Test 2 already built (both skipped):
 
-## 9. Open questions for Dr. Ayati
+| step | estimate |
+|---|---|
+| Test 3 comparison, 22,445 sites | 113 s + 22,445 x 17 ms, about 8.3 min |
+| seed control | about 8.3 min |
+| each null | 8.3 min + 3.1 min of rewiring over 1.70M edges, about 11.4 min |
+| 20 nulls | about 3.8 h |
+| **total** | **about 4.1 h** |
 
-1. Which co-phosphorylation rule replaces the 80th percentile (section 5).
-2. Test 3 site set: the 13,051 measured sites, which matches "every identified
-   phosphosite", or all 22,448 graph sites.
-3. Whether Test 2's 299 kinases restrict the Test 3 ranking or annotate it.
-4. Whether to use the Normal/Tumor pairing implied by the sample numbering
-   (for example, as a patient row in RokaiXplorer's metadata).
+Peak memory: about 4 GiB. The smoke run peaked at 3.45 GiB on this graph,
+and the logged all-sites runs grew about 15 MB per 1,000 sites (3.26 GiB at
+2,000 sites, 3.46 GiB at 14,930), against 15.9 GiB of RAM.
+
+After it finishes: the z test (`thesis.analysis.test3_null_fdr`) and
+`thesis.analysis.test3_candidates`, pointed at `outputs_v3/rank_shift/`.
+Both take seconds and are not in the script.
+
+## 9. Open for Dr. Ayati
+
+The decisions in section 1 await her confirmation: the 98th percentile,
+ranking all graph sites, Test 2 as a label and no pairing.
 
 ## 10. Files
 
@@ -259,8 +271,12 @@ sites; at 22,448 sites expect about 5 GiB.
 |---|---|
 | `scripts/copheemap/preprocess_copheemap.py` | coverage filter and STRING symbol mapping |
 | `scripts/copheemap/map_sites_uniprot.py` | window mapping to UniProt canonical |
-| `scripts/copheemap/edge_rule_table.py` | blockwise correlation and edge-rule table |
-| `data/processed/copheemap/archive/` | the Zenodo archive (gitignored) |
-| `data/processed/copheemap/uniprot/` | UP000005640 FASTA and ID mapping, release 2026_03 (gitignored) |
-| `data/processed/copheemap/filtered/` | filtered tables, ID maps, reports (gitignored) |
+| `scripts/copheemap/edge_rule_table.py` | edge-rule table |
+| `scripts/copheemap/verify_blockwise_corr.py` | patch B check against the old edges |
+| `scripts/copheemap/run_overnight.ps1` | the overnight run |
+| `src/graph/blockwise_corr.py` | blockwise correlation edges |
+| `src/graph/build_copheemap_network.py` | the CoPheeMap graph builder |
+| `data/processed/copheemap/` | archive, UniProt files, filtered tables (gitignored) |
 | `outputs_v3/edge_rules/` | the edge-rule table |
+| `outputs_v3/graph/` | the two graphs and their meta file |
+| `outputs_v3/kinase_filters/` | Test 2 |
