@@ -35,6 +35,15 @@ Smoke run first (per Salvador, 2026-11-02: small batches, not 6,909):
 Full run:
 
     .venv312/Scripts/python -m src_prediction.runners.run_rank_shift --all-sites
+
+CoPheeMap graph (2026-11-05): every graph site is ranked, measured or not, and
+Test 2's protein-OR-phospho flag is attached to each kinase as a label only:
+
+    .venv312/Scripts/python -m src_prediction.runners.run_rank_shift --all-sites \\
+        --nodes outputs_v3/graph/copheemap_nodes.csv.gz \\
+        --edges outputs_v3/graph/copheemap_edges.csv.gz \\
+        --kinase-filters outputs_v3/kinase_filters/kinases_all.csv \\
+        --out-dir outputs_v3/rank_shift --embedding spectral
 """
 
 from __future__ import annotations
@@ -375,6 +384,13 @@ def main() -> None:
     ap.add_argument("--nodes", type=Path, default=REBUILD_NODES)
     ap.add_argument("--edges", type=Path, default=REBUILD_EDGES)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    ap.add_argument(
+        "--kinase-filters",
+        type=Path,
+        default=None,
+        help="Test 2 kinases_all.csv with protein_or_phospho; adds it to the KS "
+        "table as a label. No kinase is dropped.",
+    )
     args = ap.parse_args()
 
     if not args.nodes.exists() or not args.edges.exists():
@@ -480,6 +496,11 @@ def main() -> None:
     c = ranks[b_name].loc[ranks[b_name]["site_node_id"].isin(shared)]
 
     ks = _ks_table(h, c)
+    if not ks.empty and args.kinase_filters is not None:
+        # a label only: every kinase stays in the ranking and the table
+        f = pd.read_csv(args.kinase_filters)
+        passing = set(f.loc[f["protein_or_phospho"].astype(bool), "node_id"].astype(str))
+        ks["test2_protein_or_phospho"] = ks["kinase_node_id"].astype(str).isin(passing)
     if not ks.empty:
         write_csv_gz(ks, args.out_dir / f"ks_{tag}.csv.gz")
         ks.to_csv(args.out_dir / f"ks_{tag}.csv", index=False)
@@ -490,8 +511,9 @@ def main() -> None:
     print(text)
     peak = peak_working_set_gib()
     if peak:
-        print(f"[rank-shift] peak working set: {peak:.2f} GiB"
-              f"  (site chunk {args.site_chunk_size:,})")
+        print(
+            f"[rank-shift] peak working set: {peak:.2f} GiB  (site chunk {args.site_chunk_size:,})"
+        )
 
 
 if __name__ == "__main__":
