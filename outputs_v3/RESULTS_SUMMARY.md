@@ -127,8 +127,111 @@ The share of each stratum that becomes a candidate:
 
 Poorly annotated kinases are not under-represented among candidates. Six of the top 15 are poor, including SIK3 with no PhosphoSitePlus substrate in the graph.
 
+## 5. RokaiXplorer on CoPheeMap
+
+The input was built by Patch E (`scripts/rokai/data_v3/`): Uniprot Human, phospho only, with 165 Control and 165 Case samples. The kinase tables were exported at minimum substrates 2 (162 kinases) and 1 (234 kinases).
+
+- The minsubs 1 export lists RET twice: P07949 and the isoform "Ret iso3", Q15300. The row with more substrates is kept.
+- At minsubs 2, 148 of 162 kinases are significant at FDR 0.1, so `isSignificant` does not discriminate. Kinases are read by ZScore and Activity instead.
+- "Agree" means a Test 3 gain in relevance with activity up in tumor, or a loss with activity down.
+
+| | minsubs 2 | minsubs 1 |
+|---|---|---|
+| Test 3 candidates scored by RokaiXplorer | **25** of 66 | **40** of 66 |
+| up in tumor / down | 21 / 4 | 33 / 7 |
+| poor kinases among them | **4** | **9** |
+| direction agrees with Test 3 | 12 | 18 |
+
+The largest |ZScore| at minsubs 2:
+
+| kinase | ZScore | direction | Test 3 delta |
+|---|---|---|---|
+| CDK6 | 26.67 | up | -44 |
+| CDKL5 | 24.15 | up | +86 |
+| RPS6KA2 | 21.30 | up | -97 |
+| PRKAG2 | 12.81 | up | -158 |
+| GTF2F1 | 12.46 | up | -60 |
+| MARK3 | -11.81 | down | -54 |
+| CLK1 | 11.21 | up | -89 |
+
+At minsubs 1, BRSK1 (23.32, up), DAPK1 (-12.28, down) and MAP3K2 (-10.93, down) are added. The four poor kinases at minsubs 2 are GTF2F1, MAP2K2, HIPK1 and PKN3. At minsubs 1 they are joined by BCR, MAP3K2, TAF1, MARK4 and FLT4. The full lists are in `outputs_v3/test3/test3_v3_additions.txt`.
+
+## 6. Differential phosphorylation, unpaired
+
+Each measured site gets a Welch t-test on log2 values, Tumor against Normal. BH correction runs across all 13,051 measured graph sites. log2FC is the Tumor mean minus the Normal mean. The site nodes are built exactly as in the graph builder, and the site set matches the graph's measured flag exactly. The p values match `scipy.stats.ttest_ind` to within 1e-12.
+
+| | sites |
+|---|---|
+| tested | 13,051 |
+| BH < 0.05 | 10,663 |
+| **BH < 0.05 and \|log2FC\| >= 1** | **1,854** (742 up, 1,112 down) |
+
+With about 155 samples per group, most sites reach BH < 0.05. The fold-change cutoff is what selects. The output is `outputs_v3/diffsites/diffsites_all.csv`.
+
+## 7. Site-level candidates
+
+**Kinases used:** Test 3 candidates that RokaiXplorer scores at minsubs 1 and that have a Test 2 label other than none. That is 32 kinases.
+
+**Pairs:**
+
+1. For each kinase, take its 10 measured sites with the largest rank gain in cancer (healthy rank minus cancer rank). Only measured sites have a differential result, so the selection is made among them. Ties are broken by |log2FC|. This gives 320 pairs.
+2. 74 of those pairs are at a differential site.
+3. 36 pairs remain where the site's direction agrees with the kinase's RokaiXplorer activity. They cover 18 kinases.
+4. The kept pairs are ordered by rank gain, then |log2FC|, then |ZScore|.
+
+| # | kinase | site | healthy | cancer | log2FC | BH | ZScore | dir | Test 2 | stratum |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | PKN1 | PAICS-S27 | 418 | 79 | 1.71 | 4.6e-39 | 4.00 | up | both | average |
+| 2 | PRKAG2 | GRIPAP1-S241 | 396 | 69 | 1.20 | 3.6e-18 | 12.81 | up | both | average |
+| 3 | PRKAG2 | ATXN2L-S339 | 384 | 57 | 1.08 | 4.6e-51 | 12.81 | up | both | average |
+| 4 | BCR | IL32-S88 | 379 | 73 | 1.33 | 4.7e-09 | 8.96 | up | both | poor |
+| 5 | BCR | ANAPC1-S731 | 379 | 76 | 1.12 | 3.3e-35 | 8.96 | up | both | poor |
+| 6 | BCR | GZF1-S265 | 377 | 75 | 1.26 | 4.9e-35 | 8.96 | up | both | poor |
+| 7 | CSNK1D | CAP2-S257 | 399 | 99 | 3.15 | 7.1e-75 | 11.13 | up | both | rich |
+| 8 | CSNK1D | MKI67-S308 | 384 | 84 | 1.07 | 1.5e-32 | 11.13 | up | both | rich |
+| 9 | PRKAA2 | PDZK1-T517 | 361 | 63 | 1.24 | 8.6e-12 | 6.07 | up | both | rich |
+| 10 | CSNK1D | GTF2I-T558 | 375 | 80 | 1.52 | 6.2e-45 | 11.13 | up | both | rich |
+| 11 | CSNK1D | RANBP2-S3207 | 371 | 87 | 1.45 | 1.1e-40 | 11.13 | up | both | rich |
+| 12 | LATS1 | CKAP4-S17 | 424 | 149 | 1.85 | 1.5e-48 | 6.08 | up | phospho | rich |
+| 13 | ILK | ACACB-S1408 | 380 | 116 | -1.82 | 2.0e-38 | -0.43 | down | both | average |
+| 14 | DAPK1 | ACSL1-S410 | 377 | 129 | -2.26 | 3.1e-46 | -12.28 | down | phospho | rich |
+| 15 | PBK | ARID3A-S101 | 390 | 143 | 1.89 | 2.2e-20 | 8.38 | up | protein | average |
+
+Caveats:
+
+- **No known pairs.** None of the 36 kept pairs is a known PhosphoSitePlus pair, so all are predictions.
+- **Cancer ranks are mid-list.** The large gains move a kinase from near the bottom (about 360 to 424 of 435) only to ranks 57 to 149 in cancer.
+- **No per-site null.** The null runs keep only per-kinase tables, so these site-level shifts have no null of their own.
+- **ILK's activity is weak.** Its |ZScore| is 0.43, and it is kept on direction alone.
+
+The outputs are in `outputs_v3/site_candidates/`.
+
+## 8. CDKL5: RokaiXplorer up, Test 3 down
+
+- **Test 3:** median rank goes from 277 in healthy to 363 in cancer, a delta of +86, so CDKL5 loses relevance. The null maximum is 40, giving a margin of +46. It is candidate #27.
+- **RokaiXplorer, minsubs 2:** it is the top kinase, with Activity +0.448 and ZScore 24.15 from 5 substrates.
+
+All five of its RokaiXplorer targets are up in tumor, and all five are known CDKL5 sites in PhosphoSitePlus:
+
+| target | log2FC | BH | CDKL5 rank, healthy | CDKL5 rank, cancer |
+|---|---|---|---|---|
+| RBMX S261 | 0.41 | 5.9e-09 | 211 | 304 |
+| **SQSTM1 T269** | **1.94** | **3.1e-37** | 307 | 339 |
+| **SQSTM1 S272** | **1.58** | **2.9e-30** | 313 | 340 |
+| ELOA S285 | 0.20 | 1.1e-02 | 306 | 374 |
+| MPLKIP S40 | 0.60 | 5.7e-18 | 342 | 291 |
+
+The two tests measure different things:
+
+- **RokaiXplorer** reads CDKL5's activity from its substrates' abundance, which rises.
+- **Test 3** reads where the cancer co-phosphorylation network places CDKL5 among 435 kinases at each site, and that position worsens at four of the five targets.
+
+Even in the healthy graph, the model ranks CDKL5 at about 211 to 342 for its own known substrates. The site-level model does not favour it at these sites in either graph.
+
 ## Files
 
 - `outputs_v3/test3/test3_null_fdr.{txt,csv}`
 - `outputs_v3/test3/test3_candidates.{txt,csv}` and `test3_candidates_shortlist.csv`
 - `outputs_v3/test3/test3_v3_additions.txt` and `test3_v3_kinases.csv`: strata, Holm, Test 2 labels and the SQSTM1 ranks
+- `outputs_v3/diffsites/diffsites_all.csv` and `diffsites_report.txt`: section 6, from `.venv312/Scripts/python -m scripts.copheemap.diffsites_v3`
+- `outputs_v3/site_candidates/site_candidates.{txt,csv}` and `top10_per_kinase.csv`: sections 7 and 8, from `.venv312/Scripts/python -m scripts.copheemap.site_candidates_v3`, run after the other two

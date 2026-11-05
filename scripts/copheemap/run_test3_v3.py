@@ -52,7 +52,9 @@ NULLS = RS / "nulls"
 SEED = RS / "ks_seedcontrol.csv"
 EDGES = Path("outputs_v3/graph/copheemap_edges.csv.gz")
 FILTERS = Path("outputs_v3/kinase_filters/kinases_all.csv")
-ROKAI = Path("scripts/rokai/data_v3/rokaixplorer_kinases_minsubs2.csv")
+ROKAI = {
+    m: Path(f"scripts/rokai/data_v3/rokaixplorer_kinases_minsubs{m}.csv") for m in (2, 1)
+}
 OUT = Path("outputs_v3/test3")
 
 SITES = ("SITE:SQSTM1-T269", "SITE:SQSTM1-S272")
@@ -83,6 +85,19 @@ def holm(p: np.ndarray) -> np.ndarray:
 def _label(f: pd.Series) -> str:
     prot, phos = bool(f["in_protein_expression"]), bool(f["phospho_detected"])
     return "both" if prot and phos else "protein" if prot else "phospho" if phos else "none"
+
+
+def _rokai(path: Path) -> pd.DataFrame | None:
+    """A RokaiXplorer kinase export, one row per gene.
+
+    The minsubs 1 export lists RET twice (P07949 and the isoform "Ret iso3",
+    Q15300). The row with more substrates is kept, so a gene index is unique.
+    """
+    if not path.exists():
+        return None
+    r = pd.read_csv(path)
+    r = r.sort_values("NumSubs", ascending=False, kind="stable")
+    return r.drop_duplicates("Gene").set_index("Gene")
 
 
 def _stratum(n: int) -> str:
@@ -118,10 +133,19 @@ def main() -> None:
         "--nulls-all",
         str(NULLS),
         "--rokai",
-        str(ROKAI),
+        str(ROKAI[2]),
         "--out",
         str(OUT / "test3_candidates.txt"),
     ]
+    # test3_candidates indexes the export by gene, so give it unique genes
+    read_rokai = tc._read_rokai
+    tc._read_rokai = lambda path: (
+        None
+        if (r := read_rokai(path)) is None
+        else r.sort_values("rokai_n_substrates", ascending=False, kind="stable").loc[
+            lambda x: ~x.index.duplicated()
+        ]
+    )
     tc.main()
 
     # ---- 3. additions -----------------------------------------------------
@@ -156,6 +180,18 @@ def main() -> None:
     df.loc[ok, "holm_z"] = holm(df.loc[ok, "p_z"].to_numpy())
     df["seed_abs_delta"] = seed["abs_delta"].reindex(df.index)
     df["seed_significant"] = seed["significant"].reindex(df.index)
+    rokai = {m: _rokai(path) for m, path in ROKAI.items()}
+    for m, r in rokai.items():
+        if r is None:
+            continue
+        df[f"rokai{m}_n_substrates"] = r["NumSubs"].reindex(df.index)
+        df[f"rokai{m}_activity"] = r["Activity"].reindex(df.index)
+        df[f"rokai{m}_zscore"] = r["ZScore"].reindex(df.index)
+        df[f"rokai{m}_direction"] = np.where(
+            df[f"rokai{m}_activity"].isna(),
+            "",
+            np.where(df[f"rokai{m}_activity"] > 0, "up", "down"),
+        )
 
     say("")
     say("=" * 76)
@@ -232,6 +268,37 @@ def main() -> None:
     say("")
     say("Holm p is the per-kinase KS test of the real comparison over 22,445")
     say("sites; at that size it underflows to 0 for nearly every kinase.")
+
+    # ---- RokaiXplorer --------------------------------------------------------
+    say("")
+    say("RokaiXplorer, Test 3 candidates. Nearly every scored kinase is")
+    say("significant at FDR 0.1, so ZScore and Activity are reported, not")
+    say("isSignificant. 'agree' is gained relevance with activity up, or lost")
+    say("relevance with activity down.")
+    cands = df.loc[df["is_candidate"]]
+    for m, r in rokai.items():
+        if r is None:
+            say("  minsubs {}: {} missing".format(m, ROKAI[m]))
+            continue
+        inr = cands.loc[cands[f"rokai{m}_activity"].notna()]
+        up = inr[f"rokai{m}_activity"] > 0
+        agree = (inr["delta_all"] < 0) == up
+        say("")
+        say(
+            "minsubs {}: {} kinases scored; {} of {} candidates present, "
+            "{} up / {} down, {} poor, {} agree with Test 3".format(
+                m, len(r), len(inr), len(cands), int(up.sum()), int((~up).sum()),
+                int((inr["stratum"] == "poor").sum()), int(agree.sum()),
+            )
+        )
+        say("  {:<10}{:>8}{:>9}{:>9}{:>6}{:>9}  {}".format(
+            "kinase", "delta", "ZScore", "Activity", "dir", "stratum", "Test 2"))
+        for k, x in inr.reindex(
+            inr[f"rokai{m}_zscore"].abs().sort_values(ascending=False).index
+        ).iterrows():
+            say("  {:<10}{:>8.1f}{:>9.3f}{:>9.3f}{:>6}{:>9}  {}".format(
+                k, x["delta_all"], x[f"rokai{m}_zscore"], x[f"rokai{m}_activity"],
+                x[f"rokai{m}_direction"], x["stratum"], x["test2"]))
 
     # ---- SQSTM1 ------------------------------------------------------------
     say("")
