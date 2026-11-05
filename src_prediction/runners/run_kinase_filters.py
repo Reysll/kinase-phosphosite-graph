@@ -10,6 +10,16 @@ Both filters are produced here and neither is applied. The choice is hers.
 
     .venv312/Scripts/python -m src_prediction.runners.run_kinase_filters
 
+CoPheeMap (2026-11-05): with --source copheemap the two flags are read from
+the CoPheeMap graph's node table instead of the workbook, and the filter in
+force is protein expression OR phospho detection. It labels results only; no
+ranking is restricted by it.
+
+    .venv312/Scripts/python -m src_prediction.runners.run_kinase_filters --source copheemap
+
+writes outputs_v3/kinase_filters/ with the same files and columns plus
+protein_or_phospho.
+
 Writes outputs_prediction/kinase_filters/
     kinases_all.csv                  every candidate kinase, with both flags
     kinases_protein_expressed.csv    filter A
@@ -33,6 +43,8 @@ from src_prediction.core.io_utils import write_text
 
 LIVER_XLSX = Path("data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx")
 OUT_DIR = PRED_OUTPUTS_DIR / "kinase_filters"
+COPHEEMAP_NODES = Path("outputs_v3/graph/copheemap_nodes.csv.gz")
+COPHEEMAP_OUT = Path("outputs_v3/kinase_filters")
 MIN_IDENTIFIED = 6
 _ABUNDANCE_RE = re.compile(r"control|sample|tumou?r|case", re.I)
 
@@ -45,11 +57,82 @@ def _genes(df: pd.DataFrame, col: str = "Gene Symbol") -> set[str]:
     return {g for g in (_clean_gene(v) for v in df[col]) if g}
 
 
+def _copheemap(nodes_path: Path, out_dir: Path) -> None:
+    """Test 2 on the CoPheeMap graph: protein expression OR phospho detection.
+
+    Read from the node table so the symbols are exactly the graph's. A kinase
+    is in the protein expression data when its node is `measured` (a row of the
+    70%-filtered protein table) and phospho-detected when it has at least one
+    measured site (`has_measured_site`). The coverage filter is already
+    applied, so both protein columns hold the same flag; both are kept so
+    test3_candidates.py reads the file unchanged.
+    """
+    kinases = sorted(k.split(":", 1)[1] for k in all_kinases(KINASE_SUBSTRATE_FILE))
+    nodes = pd.read_csv(nodes_path).set_index("node_id")
+    rows = []
+    for k in kinases:
+        nid = f"PROTEIN:{k}"
+        prot = bool(nid in nodes.index and nodes.at[nid, "measured"] == 1)
+        phos = bool(nid in nodes.index and nodes.at[nid, "has_measured_site"] == 1)
+        rows.append(
+            {
+                "kinase": k,
+                "node_id": nid,
+                "in_protein_expression": prot,
+                "in_protein_expression_filtered": prot,
+                "phospho_detected": phos,
+                "protein_or_phospho": prot or phos,
+            }
+        )
+    allk = pd.DataFrame(rows)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    allk.to_csv(out_dir / "kinases_all.csv", index=False)
+    allk.loc[allk["in_protein_expression"]].to_csv(
+        out_dir / "kinases_protein_expressed.csv", index=False
+    )
+    allk.loc[allk["phospho_detected"]].to_csv(out_dir / "kinases_phospho_detected.csv", index=False)
+    keep = allk.loc[allk["protein_or_phospho"]]
+    keep.to_csv(out_dir / "kinases_protein_or_phospho.csv", index=False)
+
+    n = len(allk)
+    prot, phos = allk["in_protein_expression"], allk["phospho_detected"]
+    lines = [
+        "Test 2: candidate-kinase filter, CoPheeMap HCC",
+        "=" * 64,
+        "",
+        f"graph node table : {nodes_path}",
+        f"candidate kinases (all human kinases in PhosphoSitePlus): {n:,}",
+        "",
+        f"in protein expression (70% pooled coverage) : {int(prot.sum()):,}",
+        f"phospho-detected (>= 1 measured site)       : {int(phos.sum()):,}",
+        f"both                                        : {int((prot & phos).sum()):,}",
+        f"PROTEIN OR PHOSPHO (the filter in force)    : {len(keep):,} of {n:,}"
+        f"  ({len(keep) / n:.1%})",
+        "",
+        "RNA-seq is not used. The filter labels results only: no ranking is",
+        "restricted by it.",
+        "",
+        f"members ({len(keep)}):",
+    ]
+    names = keep["kinase"].tolist()
+    for i in range(0, len(names), 10):
+        lines.append("  " + ", ".join(names[i : i + 10]))
+    text = "\n".join(lines)
+    write_text(text, out_dir / "kinase_filters_report.txt")
+    print(text)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--source", choices=("liver", "copheemap"), default="liver")
     ap.add_argument("--xlsx", type=Path, default=LIVER_XLSX)
-    ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    ap.add_argument("--nodes", type=Path, default=COPHEEMAP_NODES)
+    ap.add_argument("--out-dir", type=Path, default=None)
     args = ap.parse_args()
+    if args.source == "copheemap":
+        _copheemap(args.nodes, args.out_dir or COPHEEMAP_OUT)
+        return
+    args.out_dir = args.out_dir or OUT_DIR
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     kinases = {k.split(":", 1)[1] for k in all_kinases(KINASE_SUBSTRATE_FILE)}
