@@ -44,6 +44,11 @@ Test 2's protein-OR-phospho flag is attached to each kinase as a label only:
         --edges outputs_v3/graph/copheemap_edges.csv.gz \\
         --kinase-filters outputs_v3/kinase_filters/kinases_all.csv \\
         --out-dir outputs_v3/rank_shift --embedding spectral
+
+Per-site null (2026-11-05): --site-rank-kinases FILE (one kinase node id per
+line) also writes site_ranks_{pass}_{tag}.csv.gz, every site's rank for only
+those kinases, in the real comparison and in each null. The full ranks file
+is written as before. scripts/copheemap/run_overnight_sitenull.ps1 uses it.
 """
 
 from __future__ import annotations
@@ -391,6 +396,13 @@ def main() -> None:
         help="Test 2 kinases_all.csv with protein_or_phospho; adds it to the KS "
         "table as a label. No kinase is dropped.",
     )
+    ap.add_argument(
+        "--site-rank-kinases",
+        type=Path,
+        default=None,
+        help="file with one kinase node id per line; also writes "
+        "site_ranks_{pass}_{tag}.csv.gz with every site's rank for those kinases",
+    )
     args = ap.parse_args()
 
     if not args.nodes.exists() or not args.edges.exists():
@@ -405,6 +417,14 @@ def main() -> None:
     candidate_kinases = nodes.loc[nodes["is_kinase"] == 1, ["node_id"]].copy()
     candidate_kinases["node_id"] = candidate_kinases["node_id"].astype(str)
     positive_edges = _positive_edges(edges)
+
+    site_rank_kinases: set[str] = set()
+    if args.site_rank_kinases is not None:
+        lines = args.site_rank_kinases.read_text(encoding="utf-8").splitlines()
+        site_rank_kinases = {x.strip() for x in lines if x.strip()}
+        unknown = sorted(site_rank_kinases - set(candidate_kinases["node_id"]))
+        if unknown:
+            raise SystemExit(f"--site-rank-kinases: not candidate kinases: {', '.join(unknown)}")
 
     all_sites = sorted(nodes.loc[nodes["node_type"] == "site", "node_id"].astype(str))
     if args.all_sites:
@@ -487,6 +507,10 @@ def main() -> None:
         coverage[name] = out["site_node_id"].nunique()
         write_csv_gz(out, args.out_dir / f"ranks_{name}_{tag}.csv.gz")
         print(f"  wrote {len(out):,} rows -> ranks_{name}.csv.gz\n")
+        if site_rank_kinases:
+            sub = out.loc[out["kinase_node_id"].astype(str).isin(site_rank_kinases)]
+            write_csv_gz(sub, args.out_dir / f"site_ranks_{name}_{tag}.csv.gz")
+            print(f"  wrote {len(sub):,} rows -> site_ranks_{name}_{tag}.csv.gz\n")
 
     # the comparison must be on sites both graphs actually scored
     a_name, b_name = passes[0][0], passes[1][0]
