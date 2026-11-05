@@ -129,7 +129,8 @@ def build_symbol_aliases(
     info_path: str | Path,
     aliases_path: str | Path,
     psp_path: str | Path,
-    liver_xlsx: str | Path,
+    liver_xlsx: str | Path | None = None,
+    accession_symbols: Dict[str, str] | None = None,
 ) -> Tuple[Dict[str, str], Dict[str, list], set, dict]:
     """STRING preferred_name to the symbol this project uses for that protein.
 
@@ -139,11 +140,21 @@ def build_symbol_aliases(
     guessed. `confirmed` holds the symbols an accession lookup resolved to
     themselves, so a symbol that is neither renamed nor confirmed is one no
     accession reached.
+
+    The second source, used where PhosphoSitePlus has no entry, is the data's
+    own accession-to-symbol map: read from `liver_xlsx`, or passed directly as
+    `accession_symbols` for data that is not that workbook. It keeps the
+    "liver" names in `stats` either way.
     """
+    if (liver_xlsx is None) == (accession_symbols is None):
+        raise ValueError("give exactly one of liver_xlsx and accession_symbols")
     info = read_string_protein_info(info_path)
     accessions = _ensp_to_accessions(aliases_path)
     psp = _psp_accession_symbols(psp_path)
-    liver = _liver_accession_symbols(liver_xlsx)
+    if accession_symbols is not None:
+        liver = {a: normalize_protein(g) for a, g in accession_symbols.items() if a and g}
+    else:
+        liver = _liver_accession_symbols(liver_xlsx)
 
     resolved: Dict[str, set] = defaultdict(set)
     source: Dict[str, set] = defaultdict(set)
