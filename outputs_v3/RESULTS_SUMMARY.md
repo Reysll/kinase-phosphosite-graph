@@ -321,6 +321,77 @@ At both SQSTM1 sites, every null raises CDKL5's rank by 39 to 63, while the real
 
 The output is `outputs_v3/site_null/`. `scripts/copheemap/run_overnight_sitenull.ps1` would rerun the real comparison and the 20 nulls and save smaller per-kinase rank files. Its results would be the same, because the spectral pipeline is deterministic.
 
+## 11. Selection-adjusted per-site null, CDKL5 in ranks, catalytic top 15
+
+### Selection-adjusted null
+
+Section 10 compared a selected real gain with an unselected null gain at the same site. Here each null makes the same selection the real data did:
+
+- For each kinase, take that null's own top 10 sites by rank gain, among the same 13,051 measured sites.
+- Record the 10th-best gain and the best gain.
+
+A real pair passes the 10th-best test if its gain is above the null's 10th-best gain in all 20 nulls. It passes the best test if its gain is above the null's best gain in all 20.
+
+| pairs | n | per-site null (section 10) | 10th-best test | best test |
+|---|---|---|---|---|
+| top 10 per kinase | 320 | 306 | 281 | 206 |
+| kept (differential, direction agrees) | 36 | 35 | **33** | **23** |
+| kept, catalytic kinases only | 31 | 30 | 28 | 21 |
+
+Three kept pairs fail the 10th-best test:
+
+| kinase | site | real gain | nulls beaten | null 10th-best, max over nulls |
+|---|---|---|---|---|
+| LATS1 | CKAP4-S17 | 275 | 0 of 20 | 304 |
+| MARK4 | POLDIP3-S368 | 132 | 0 of 20 | 161 |
+| MARK4 | NPM1-T219 | 157 | 17 of 20 | 161 |
+
+ARAF at U2SURP-T919, the one pair that failed the section 10 null, passes the 10th-best test. Its gain of 98 is above every null's 10th-best gain, which is at most 91. All three ARAF pairs beat the null's best gain in only 1 of 20 nulls.
+
+LATS1's gain at CKAP4-S17 (275) is large. But every null produces a top 10 for LATS1 whose 10th entry is still larger, so a gain of that size is ordinary for this kinase.
+
+### CDKL5 at SQSTM1, in ranks
+
+Rank 1 is the best of 435 kinases. A higher rank number is therefore worse, and a negative "gain" means the rank number went up.
+
+| site | real healthy | real cancer | null cancer (20 nulls) | null healthy |
+|---|---|---|---|---|
+| SQSTM1-T269 | 307 | 339 | 244 to 268 | 307 in all |
+| SQSTM1-S272 | 313 | 340 | 251 to 268 | 313 in all |
+
+In plain terms:
+
+- In the real cancer graph, CDKL5 moves down the list at both sites: 307 to 339 and 313 to 340.
+- In every rewired graph it moves up instead, to between 244 and 268.
+- So the real drop is not what a degree-matched random graph produces. It is a real loss of predicted relevance at SQSTM1 under cancer, in the opposite direction to RokaiXplorer's CDKL5 activity.
+- CDKL5 stays in the bottom half of 435 kinases at these sites in every graph.
+
+### Top 15 site pairs, catalytic kinases only
+
+Non-catalytic kinases (section 9) are removed: PRKAG2 and BCR among the kept pairs. The order is the one in section 7 (rank gain, then |log2FC|, then |ZScore|). "10th" and "best" are the number of the 20 nulls beaten in each test.
+
+| # | kinase | site | healthy | cancer | log2FC | BH | ZScore | dir | 10th | best | note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | PKN1 | PAICS-S27 | 418 | 79 | 1.71 | 4.6e-39 | 4.00 | up | 20 | 20 | |
+| 2 | CSNK1D | CAP2-S257 | 399 | 99 | 3.15 | 7.1e-75 | 11.13 | up | 20 | 20 | |
+| 3 | CSNK1D | MKI67-S308 | 384 | 84 | 1.07 | 1.5e-32 | 11.13 | up | 20 | 20 | |
+| 4 | PRKAA2 | PDZK1-T517 | 361 | 63 | 1.24 | 8.6e-12 | 6.07 | up | 20 | 20 | |
+| 5 | CSNK1D | GTF2I-T558 | 375 | 80 | 1.52 | 6.2e-45 | 11.13 | up | 20 | 20 | |
+| 6 | CSNK1D | RANBP2-S3207 | 371 | 87 | 1.45 | 1.1e-40 | 11.13 | up | 20 | 20 | |
+| 7 | LATS1 | CKAP4-S17 | 424 | 149 | 1.85 | 1.5e-48 | 6.08 | up | **0** | **0** | |
+| 8 | ILK | ACACB-S1408 | 380 | 116 | -1.82 | 2.0e-38 | -0.43 | down | 20 | 20 | pseudokinase |
+| 9 | DAPK1 | ACSL1-S410 | 377 | 129 | -2.26 | 3.1e-46 | -12.28 | down | 20 | 20 | |
+| 10 | PBK | ARID3A-S101 | 390 | 143 | 1.89 | 2.2e-20 | 8.38 | up | 20 | 20 | |
+| 11 | PBK | IGF2BP2-T550 | 389 | 143 | 1.10 | 3.6e-17 | 8.38 | up | 20 | 20 | |
+| 12 | MARK3 | FYB2-S224 | 350 | 109 | -1.21 | 1.2e-40 | -11.81 | down | 20 | 20 | |
+| 13 | CLK1 | BCL9-T315 | 413 | 191 | 1.29 | 2.3e-32 | 11.21 | up | 20 | 20 | |
+| 14 | CLK1 | NUP35-T273 | 401 | 180 | 1.01 | 3.1e-50 | 11.21 | up | 20 | 20 | |
+| 15 | CLK1 | NPM1-T219 | 405 | 186 | 2.66 | 1.4e-51 | 11.21 | up | 20 | 20 | |
+
+- **Passing both tests in all 20 nulls:** 14 of the 15.
+- **LATS1 at CKAP4-S17** fails both.
+- **ILK** keeps its Pfam PF07714 domain but is marked as a pseudokinase. Its RokaiXplorer ZScore is also weak (-0.43).
+
 ## Files
 
 - `outputs_v3/test3/test3_null_fdr.{txt,csv}`
@@ -329,4 +400,4 @@ The output is `outputs_v3/site_null/`. `scripts/copheemap/run_overnight_sitenull
 - `outputs_v3/diffsites/diffsites_all.csv` and `diffsites_report.txt`: section 6, from `.venv312/Scripts/python -m scripts.copheemap.diffsites_v3`
 - `outputs_v3/site_candidates/site_candidates.{txt,csv}` and `top10_per_kinase.csv`: sections 7 and 8, from `.venv312/Scripts/python -m scripts.copheemap.site_candidates_v3`, run after the other two
 - `outputs_v3/catalytic/kinases_catalytic.csv` and `catalytic_report.txt`: section 9, from `.venv312/Scripts/python -I scripts/copheemap/catalytic_v3.py`, run before `run_test3_v3`
-- `outputs_v3/site_null/site_null_pairs.csv` and `site_null_report.txt`: section 10, from `.venv312/Scripts/python -m scripts.copheemap.site_null_v3 --real outputs_v3/rank_shift --nulls outputs_v3/rank_shift/nulls` (with no flags it reads `outputs_v3/rank_shift_sitenull/`)
+- `outputs_v3/site_null/site_null_pairs.csv`, `site_null_report.txt` and `site_candidates_catalytic_top15.csv`: sections 10 and 11, from `.venv312/Scripts/python -m scripts.copheemap.site_null_v3 --real outputs_v3/rank_shift --nulls outputs_v3/rank_shift/nulls` (with no flags it reads `outputs_v3/rank_shift_sitenull/`)
