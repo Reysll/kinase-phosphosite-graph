@@ -202,14 +202,15 @@ Each is one commit and writes only to new paths.
 | A | `src/graph/build_copheemap_network.py`; `build_symbol_aliases` takes the data's accession-to-symbol map (`accession_symbols`) instead of the workbook, existing calls unchanged | `eefa029` |
 | C | `run_kinase_filters --source copheemap`: flags from the graph's node table, adds `protein_or_phospho`, writes `outputs_v3/kinase_filters/` | `20c1be5` |
 | D | `run_rank_shift --kinase-filters`: Test 2 as a label column in the KS table; CoPheeMap command in the docstring | `4b82602` |
-| E | RokaiXplorer, minimum substrates 2 and 1 | not done |
+| E | `run_rokai_prep --source copheemap`: RokaiXplorer input in `scripts/rokai/data_v3/`; the app runs are manual | input built |
 
 Patch D needed no change to site selection: `--all-sites` already scores
 every site node in the graph. A 50-site smoke run on the new graph ran end to
 end in 1.9 min (embedding 25 s per graph, model fit 17 s, peak working set
 3.45 GiB). Its output was deleted.
 
-Patch E, still to do:
+Patch E, input built 2026-11-05 (12,994 sites, 4,541 proteins, 165 + 165
+samples; log2 round trip within 7e-7). The app runs are left to do:
 - `run_rokai_prep.py` gains `--source copheemap`: `Protein` is the UniProt
   accession and `Position` the canonical position from the site mapping
   (unmapped rows dropped, duplicates averaged); 165 `Control` columns (Normal)
@@ -219,6 +220,10 @@ Patch E, still to do:
   Output: `scripts/rokai/data_v3/`.
 - The cutoff is the app's "Min. number of substrates" slider
   (`kinaselevel_minsubs`, range 1 to 5, default 3; `ui.R` line 103), not code.
+  It sits on Kinase > Volcano Plot and removes kinases from the analysis,
+  including the BH family behind `FDR`. Kinase > Table has a second slider
+  of the same name (`kinase_table_minsubs`, 1 to 10, default 1) that only
+  filters the rows shown and exported. Set both to the same value.
   Run once at 2 and once at 1 and export each kinase table to
   `scripts/rokai/data_v3/rokaixplorer_kinases_minsubs{2,1}.csv`.
 - `test3_candidates.py --rokai` then points at either export.

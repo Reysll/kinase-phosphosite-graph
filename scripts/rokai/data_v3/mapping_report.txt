@@ -1,0 +1,28 @@
+RokaiXplorer input preparation, CoPheeMap HCC (Patch E)
+====================================================================
+
+source                               : data\processed\copheemap\filtered
+phospho rows after the 70% filter    : 13,132
+  dropped, no UniProt position       : 64
+  mapped by sequence window          : 13,062
+  mapped by position only            : 6
+site rows emitted                    : 13,068
+distinct (accession, position) sites : 12,994
+  rows averaged into another         : 74
+distinct proteins                    : 4,541
+Control (Normal) columns             : 165
+Case (Tumor) columns                 : 165
+measured cells                       : 3,891,271 of 4,288,020
+
+Values are 2^x of the CoPheeMap log2 intensities, written to 7
+significant digits (log2 error under 1e-6). RokaiXplorer takes log2
+itself, so it works on the original values. Duplicates are averaged
+in intensity space, as the workbook conversion does.
+
+Phospho only. No expression file and no patient pairing, so the app
+compares the 165 Normal and 165 Tumor samples as two groups.
+
+FILES WRITTEN
+  phospho.csv           Protein, Position, 165 Control_* and 165 Case_* columns
+  phospho_metadata.csv  Group row, Control/Case per sample
+  site_residues.csv     Protein, Position, Residue, Gene (not an input)

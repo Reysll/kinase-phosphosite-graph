@@ -40,6 +40,24 @@ Writes scripts/rokai/data/
     protein_metadata.csv   Group row, Case/Control per protein sample
     site_residues.csv      Protein, Position, Residue, Gene  (traceability)
     mapping_report.txt
+
+CoPheeMap (2026-11-05, Patch E): with --source copheemap the phospho input is
+built from the 70%-filtered CoPheeMap tables instead of the workbook.
+
+    .venv312/Scripts/python -m src_prediction.runners.run_rokai_prep --source copheemap
+
+  Protein, Position  UniProt accession and canonical position from the
+                     sequence-window mapping (map_sites_uniprot.py); the 64
+                     unmapped rows are dropped, and rows that land on the same
+                     (accession, position) are averaged in intensity space
+  samples            165 Control_<id> (Normal) and 165 Case_<id> (Tumor)
+  values             2^x. CoPheeMap is log2 and RokaiXplorer applies log2
+                     itself (server_process_data_bysample.R), so the app sees
+                     the original log2 values again
+
+No protein expression file is written: the run is phospho only, unpaired.
+Writes scripts/rokai/data_v3/ phospho.csv, phospho_metadata.csv,
+site_residues.csv and mapping_report.txt.
 """
 
 from __future__ import annotations
@@ -55,6 +73,8 @@ from src_prediction.core.io_utils import write_text
 
 LIVER_XLSX = Path("data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx")
 OUT_DIR = Path("scripts/rokai/data")
+COPHEEMAP_FILTERED = Path("data/processed/copheemap/filtered")
+COPHEEMAP_OUT = Path("scripts/rokai/data_v3")
 
 # a UniProt accession, either the 6-character or the 10-character form
 _UNIPROT_RE = re.compile(
@@ -166,11 +186,91 @@ def build_protein(xlsx: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return out, meta, stats
 
 
+def _copheemap(filtered: Path, out_dir: Path) -> None:
+    """RokaiXplorer phospho input from the filtered CoPheeMap tables."""
+    sites = pd.read_csv(filtered / "phospho_sites_uniprot.tsv.gz", sep="\t")
+    normal = pd.read_csv(filtered / "phospho_Normal.tsv.gz", sep="\t", index_col=0)
+    tumour = pd.read_csv(filtered / "phospho_Tumor.tsv.gz", sep="\t", index_col=0)
+    normal.columns = [f"Control_{c}" for c in normal.columns]
+    tumour.columns = [f"Case_{c}" for c in tumour.columns]
+    vals = 2.0 ** pd.concat([normal, tumour], axis=1)
+
+    mapped = sites.loc[sites["method"] != "unmapped"].set_index("row_id")
+    keys = mapped[["accession", "uniprot_pos"]].rename(
+        columns={"accession": "Protein", "uniprot_pos": "Position"}
+    )
+    keys["Position"] = keys["Position"].astype(int)
+    phospho = keys.join(vals, how="inner")
+    rows_emitted = len(phospho)
+    phospho = phospho.groupby(["Protein", "Position"], as_index=False).mean()
+
+    residues = (
+        mapped.rename(
+            columns={
+                "accession": "Protein",
+                "uniprot_pos": "Position",
+                "residue": "Residue",
+                "symbol": "Gene",
+            }
+        )[["Protein", "Position", "Residue", "Gene"]]
+        .astype({"Position": int})
+        .drop_duplicates()
+        .sort_values(["Protein", "Position"])
+    )
+    meta = _metadata_frame(list(normal.columns), list(tumour.columns))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    phospho.to_csv(out_dir / "phospho.csv", index=False, float_format="%.7g")
+    meta.to_csv(out_dir / "phospho_metadata.csv", index=False)
+    residues.to_csv(out_dir / "site_residues.csv", index=False)
+
+    measured = phospho.drop(columns=["Protein", "Position"]).notna()
+    lines = [
+        "RokaiXplorer input preparation, CoPheeMap HCC (Patch E)",
+        "=" * 68,
+        "",
+        f"source                               : {filtered}",
+        f"phospho rows after the 70% filter    : {len(sites):,}",
+        f"  dropped, no UniProt position       : {int((sites['method'] == 'unmapped').sum()):,}",
+        f"  mapped by sequence window          : {int((sites['method'] == 'window').sum()):,}",
+        f"  mapped by position only            : {int((sites['method'] == 'position').sum()):,}",
+        f"site rows emitted                    : {rows_emitted:,}",
+        f"distinct (accession, position) sites : {len(phospho):,}",
+        f"  rows averaged into another         : {rows_emitted - len(phospho):,}",
+        f"distinct proteins                    : {phospho['Protein'].nunique():,}",
+        f"Control (Normal) columns             : {len(normal.columns)}",
+        f"Case (Tumor) columns                 : {len(tumour.columns)}",
+        f"measured cells                       : {int(measured.values.sum()):,} of {measured.size:,}",
+        "",
+        "Values are 2^x of the CoPheeMap log2 intensities, written to 7",
+        "significant digits (log2 error under 1e-6). RokaiXplorer takes log2",
+        "itself, so it works on the original values. Duplicates are averaged",
+        "in intensity space, as the workbook conversion does.",
+        "",
+        "Phospho only. No expression file and no patient pairing, so the app",
+        "compares the 165 Normal and 165 Tumor samples as two groups.",
+        "",
+        "FILES WRITTEN",
+        "  phospho.csv           Protein, Position, 165 Control_* and 165 Case_* columns",
+        "  phospho_metadata.csv  Group row, Control/Case per sample",
+        "  site_residues.csv     Protein, Position, Residue, Gene (not an input)",
+    ]
+    text = "\n".join(lines)
+    write_text(text, out_dir / "mapping_report.txt")
+    print(text)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--source", choices=("liver", "copheemap"), default="liver")
     ap.add_argument("--xlsx", type=Path, default=LIVER_XLSX)
-    ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    ap.add_argument("--filtered", type=Path, default=COPHEEMAP_FILTERED)
+    ap.add_argument("--out-dir", type=Path, default=None)
     args = ap.parse_args()
+    if args.source == "copheemap":
+        _copheemap(args.filtered, args.out_dir or COPHEEMAP_OUT)
+        return
+    args.out_dir = args.out_dir or OUT_DIR
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     print("=== phosphoproteomics ===")
