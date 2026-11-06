@@ -392,6 +392,94 @@ Non-catalytic kinases (section 9) are removed: PRKAG2 and BCR among the kept pai
 - **LATS1 at CKAP4-S17** fails both.
 - **ILK** keeps its Pfam PF07714 domain but is marked as a pseudokinase. Its RokaiXplorer ZScore is also weak (-0.43).
 
+## 12. Strict version: Test 2 kinases, measured sites
+
+Nothing was rerun. The saved rank files (real comparison, seed control and 20 nulls) were filtered:
+
+- only the 299 Test 2 kinases are kept, re-ranked 1 to 299 within each site in their existing order;
+- only the 13,051 measured sites are kept.
+
+The same analysis scripts then ran on the result, in `outputs_v3/strict/`. The re-ranking was checked at SQSTM1-T269: the ranks run 1 to 299 in the original order.
+
+The margin cut-off of 20 ranks was set on a 435-kinase scale. Scaled to 299 kinases it is 14 (20 × 299/435 = 13.7). The third column repeats the site-level steps with kinase candidates at a margin of at least 14.
+
+| | current | strict | strict, site steps at margin >= 14 |
+|---|---|---|---|
+| kinases tested | 432 | 299 | |
+| beat every null | 128 | 80 | |
+| median margin of those | 20.5 | 17.5 | |
+| candidates, margin >= 20 | 66 | 37 | |
+| candidates, margin >= 14 | 75 | 46 | |
+| gained / lost (margin >= 20) | 35 / 31 | 16 / 21 | |
+| non-catalytic candidates | 6 | 5 (BCR, BLVRA, CERT1, KHK, PCK1) | |
+| z test Holm < 0.05 | 119 | 74 | |
+| poor: candidates / tested | 29/179 (16.2%) | 19/108 (17.6%) | |
+| average | 22/132 (16.7%) | 12/94 (12.8%) | |
+| rich | 15/121 (12.4%) | 6/97 (6.2%) | |
+| kept site pairs | 36 | 14 | 23 |
+| kept, catalytic, pass 10th-best null | 28 | 10 | 19 |
+| of those, pass best null | 21 | 3 | 8 |
+
+**Top 10 kinase candidates** (delta, margin):
+
+| # | current | strict |
+|---|---|---|
+| 1 | MAP3K20 (+376, 218) | GAK (+204, 192) |
+| 2 | GAK (+197, 169) | MAP3K11 (+179, 167) |
+| 3 | TAOK1 (+176, 147) | MYLK (-127, 115) |
+| 4 | TAOK2 (+201, 141) | EEF2K (+130, 109) |
+| 5 | MYLK (-190, 134) | ABL2 (+104, 100) |
+| 6 | PRKAG2 (-158, 118) | TAOK2 (+134, 96) |
+| 7 | MAP3K11 (+115, 103) | TAOK1 (+134, 81) |
+| 8 | ABL2 (+116, 97) | LATS1 (+144, 79) |
+| 9 | GRK2 (+150, 95) | BMP2K (-92, 78) |
+| 10 | BMP2K (-131, 87) | KHK (-100, 75), non-catalytic |
+
+**Top 10 site pairs** (kept, catalytic, passing the 10th-best null). An asterisk marks pairs that do not beat the best null gain in all 20.
+
+| # | current | strict | strict, margin >= 14 |
+|---|---|---|---|
+| 1 | PKN1 PAICS-S27 (418 to 79) | EEF2K HEPACAM-S368 (291 to 56)* | EEF2K HEPACAM-S368 (291 to 56)* |
+| 2 | CSNK1D CAP2-S257 (399 to 99) | PRKAA1 PPP1R11-S77 (272 to 60)* | PKN1 PAICS-S27 (290 to 62)* |
+| 3 | CSNK1D MKI67-S308 (384 to 84) | PRKAA1 SRRM2-S2030 (270 to 63)* | PKN1 CUL4B-T49 (293 to 67)* |
+| 4 | PRKAA2 PDZK1-T517 (361 to 63) | RPS6KA4 PCM1-S1776 (277 to 100) | PKN1 EML4-S138 (287 to 64)* |
+| 5 | CSNK1D GTF2I-T558 (375 to 80) | WNK1 OPLAH-T151 (294 to 120) | PRKAA1 PPP1R11-S77 (272 to 60)* |
+| 6 | CSNK1D RANBP2-S3207 (371 to 87) | ILK ACACB-S1408 (263 to 92) | CSNK1G1 STBD1-S210 (264 to 57)* |
+| 7 | ILK ACACB-S1408 (380 to 116) | ARAF ZNF451-S1027 (174 to 94)* | PRKAA1 SRRM2-S2030 (270 to 63)* |
+| 8 | DAPK1 ACSL1-S410 (377 to 129) | ARAF U2SURP-T919 (172 to 95)* | CSNK1D CAP2-S257 (279 to 76) |
+| 9 | PBK ARID3A-S101 (390 to 143) | ARAF SRRM2-S780 (168 to 95)* | CSNK1D GTF2I-T558 (259 to 60) |
+| 10 | PBK IGF2BP2-T550 (389 to 143) | ARAF TUT4-S209 (158 to 88)* | CSNK1D MKI67-S308 (265 to 66) |
+
+Strict ranks are out of 299, current ranks out of 435.
+
+**SQSTM1, strict ranks out of 299** (healthy, cancer, range over the 20 nulls in cancer):
+
+| kinase | Test 2 | T269 | S272 |
+|---|---|---|---|
+| CDKL5 | phospho | 211, 221 (nulls 169 to 186) | 215, 222 (nulls 174 to 186) |
+| CDK1 | protein | 14, 14 (nulls 29 to 30) | 14, 14 (nulls 29 to 30) |
+| MAPK13 | protein | 149, 129 (nulls 30 to 34) | 150, 128 (nulls 30 to 33) |
+| MAPK12 | none | removed | removed |
+
+CDKL5 stays in the strict set. Its strict median-rank shift is +18 (lost relevance), which beats every null, but its margin is only 5, so it is not a candidate.
+
+**What survives**
+
+- **Kinase level:**
+  - 23 of the 66 current candidates remain candidates, all with the same direction. 14 strict candidates are new.
+  - Of the current top 10, GAK, TAOK1, TAOK2, MYLK, MAP3K11, ABL2 and BMP2K survive.
+  - MAP3K20, PRKAG2 and GRK2 do not.
+  - Fewer kinases beat every null (80 against 128, out of fewer tested).
+  - Poorly annotated kinases still become candidates at the same rate (17.6%), while the rich rate halves.
+- **Site level, cut-off 20:**
+  - Only 10 pairs pass, and 3 pass the best test.
+  - Most current top pairs drop out because their kinase falls just below the cut-off. The strict margins are PKN1 17, CSNK1D 19, DAPK1 16, PRKAA2 13 and CLK1 11. PBK no longer beats the nulls at all.
+  - Only ILK ACACB-S1408 and the three ARAF pairs are shared with the current list.
+- **Site level, cut-off 14:**
+  - 19 pairs pass, 10 of them shared with the current list. The shared pairs are PKN1 PAICS-S27, CSNK1D CAP2-S257, GTF2I-T558 and MKI67-S308, DAPK1 ACSL1-S410, ILK ACACB-S1408, SMG1 RRBP1-T225 and the three ARAF pairs.
+  - Only 8 pass the best test.
+- **CDKL5 disagreement:** it persists. CDKL5 still loses relevance at SQSTM1 in cancer, while every null improves its rank there.
+
 ## Files
 
 - `outputs_v3/test3/test3_null_fdr.{txt,csv}`
@@ -401,3 +489,4 @@ Non-catalytic kinases (section 9) are removed: PRKAG2 and BCR among the kept pai
 - `outputs_v3/site_candidates/site_candidates.{txt,csv}` and `top10_per_kinase.csv`: sections 7 and 8, from `.venv312/Scripts/python -m scripts.copheemap.site_candidates_v3`, run after the other two
 - `outputs_v3/catalytic/kinases_catalytic.csv` and `catalytic_report.txt`: section 9, from `.venv312/Scripts/python -I scripts/copheemap/catalytic_v3.py`, run before `run_test3_v3`
 - `outputs_v3/site_null/site_null_pairs.csv`, `site_null_report.txt` and `site_candidates_catalytic_top15.csv`: sections 10 and 11, from `.venv312/Scripts/python -m scripts.copheemap.site_null_v3 --real outputs_v3/rank_shift --nulls outputs_v3/rank_shift/nulls` (with no flags it reads `outputs_v3/rank_shift_sitenull/`)
+- `outputs_v3/strict/`: section 12, from `.venv312/Scripts/python -m scripts.copheemap.strict_v3` (filters the saved rank files, then reruns `run_test3_v3`, `site_candidates_v3` and `site_null_v3` on them; `compare.txt` is the side-by-side table)
