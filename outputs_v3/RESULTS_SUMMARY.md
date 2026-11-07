@@ -480,6 +480,110 @@ CDKL5 stays in the strict set. Its strict median-rank shift is +18 (lost relevan
   - Only 8 pass the best test.
 - **CDKL5 disagreement:** it persists. CDKL5 still loses relevance at SQSTM1 in cancer, while every null improves its rank there.
 
+## 13. Advisor follow-up, 2026-11-06
+
+The advisor accepted the strict version as the main result and p98 as the edge rule.
+
+### Co-phosphorylation distribution
+
+`outputs_v3/figures/cophos_distribution.png` shows all 85,157,775 site pairs, for Normal and for Tumor. The r values use the same matrices and the same pairwise-complete Pearson r (at least 6 shared samples) as the builder. Counts are accumulated per block in bins of width 0.001, and the bin counts are saved as `cophos_distribution_bins.csv`.
+
+| | p98 (graph) | p98 recomputed from bins | p80 (old rule) |
+|---|---|---|---|
+| Normal | r >= 0.476, r <= -0.414 | 0.477 / -0.414 | 0.247 / -0.229 |
+| Tumor | r >= 0.428, r <= -0.372 | 0.429 / -0.371 | 0.220 / -0.206 |
+
+The Tumor distribution is narrower than the Normal one, so the same percentile gives lower |r| cut-offs in Tumor.
+
+### Candidate rule without a margin cut-off (strict version)
+
+A kinase is a candidate when it beats all 20 nulls and its null z test has Holm < 0.05. The margin is reported only as an effect size.
+
+- **Candidates:** 73 of 299 (41 gained relevance, 32 lost).
+  - Their margins range from 1 to 192 ranks, with a median of 19.
+  - 8 are non-catalytic: BCR, BLVRA, CERT1, KHK, PCK1, PFKP, PIK3R1 and PRKAG2.
+- **Strata:**
+
+  | stratum | candidates / tested | share |
+  |---|---|---|
+  | poor | 31 / 108 | 28.7% |
+  | average | 24 / 94 | 25.5% |
+  | rich | 18 / 97 | 18.6% |
+
+- **Against the previous rule:** 45 of the previous 46 candidates (margin >= 14) are kept, and 28 are new.
+- **Small margins:** several candidates beat the null maximum by only 1 to 3 ranks: TEC, SRC, RPS6KA2, CLK3, DYRK1A, PRKCI, MET and MERTK. Holm on the z test does not exclude them, because the nulls vary little.
+
+Top 15 by margin:
+
+| # | kinase | margin | | # | kinase | margin |
+|---|---|---|---|---|---|---|
+| 1 | GAK | 192 | | 9 | BMP2K | 78 |
+| 2 | MAP3K11 | 167 | | 10 | KHK | 75 |
+| 3 | MYLK | 115 | | 11 | RPS6KA4 | 73 |
+| 4 | EEF2K | 109 | | 12 | BCR | 72 |
+| 5 | ABL2 | 100 | | 13 | CERT1 | 71 |
+| 6 | TAOK2 | 96 | | 14 | PCK1 | 67 |
+| 7 | TAOK1 | 81 | | 15 | STK39 | 54 |
+| 8 | LATS1 | 79 | | | | |
+
+KHK, BCR, CERT1 and PCK1 are non-catalytic.
+
+**Site level** with this kinase list, using the same rules as before:
+
+- 37 kept pairs from 19 kinases;
+- **33 catalytic pairs pass the 10th-best null**, and 18 of those also pass the best null.
+
+The two leading pairs come from kinases with tiny margins: SRC at HSPB6-S16 (margin 1) and PTK2 at SYNPO2-S363. PKN1, CSNK1D, CLK1, DAPK1, ILK and PRKAA1/2 pairs follow. The table is in `outputs_v3/strict/holm/holm_report.txt`.
+
+### PhosphoSitePlus cleaning audit (`outputs_v3/psp_audit/psp_audit.txt`)
+
+- **a. Organism filter.** The file is not pre-filtered: it has 23,820 rows, including mouse, rat and others.
+  - The builder keeps rows whose organism fields contain "human". That gives the same 14,676 rows as the exact match `== "human"`.
+  - Parsed as the builder does, both give 14,596 kinase-site pairs, which equals the graph's 14,596 phosphorylates edges. **No edge would change.**
+- **b. Columns.** Node IDs come from `GENE` (kinase, column 0), `SUB_GENE` (substrate, column 7) and `SUB_MOD_RSD` (site).
+  - Iso suffixes appear only in `SUBSTRATE` (907 rows) and `KINASE` (87).
+  - Greek names appear only in `SUBSTRATE` (484 rows).
+  - `SUB_GENE` and `GENE` have none.
+- **c. Cleaning.**
+  - The iso fix, and any Greek-name fix, would change **0 node IDs and 0 edges**, since the builder does not read `SUBSTRATE`.
+  - If `SUBSTRATE` were used instead, 197 distinct names would lose an iso suffix (for example PTPRA iso6 to PTPRA, Tau iso8 to Tau). 135 of those cleaned names equal `SUB_GENE` and are existing protein nodes, so they would merge into them.
+  - The advisor's `clean_substrate` is not in the repository, so its Greek-name replacement was not applied.
+
+### Residual2Vec feasibility (`outputs_v3/r2v/`)
+
+- **Install.** Installed in a separate venv (`C:\Users\chavy\r2v\venv`, Python 3.12) from the GitHub source, commit 51d180c. Versions: torch 2.15 CPU, faiss-cpu 1.15, numba 0.68, numpy 2.5 and scipy 1.18. There were no install errors, only setuptools licence warnings. `.venv312` is unchanged.
+- **Matrix factorization, configuration-model null** (the paper's r2v-config):
+  - smoke tests took 34 s and 0.63 GiB at 3,000 nodes, and 89 s and 1.12 GiB at 8,000 nodes;
+  - **on the full healthy graph it fails** (32,384 nodes, 3,757,943 edges, phosphorylates removed). After 4.3 min it needs a single 3.93 GiB array, because the truncated residual matrix has 528 million nonzeros, and runs out of memory. It is not feasible on this 16 GB machine.
+- **SGD version, configuration-model negative sampling** (package defaults: 5 walks of length 40, window 10):
+  - the full graph runs in 3.8 min with a peak of 2.17 GiB;
+  - scoring 1,000 sampled sites with the Test 3 model took 5.1 min in total.
+- **Hub bias.** Spearman of each kinase's median rank with its degree in the embedding graph (rank 1 is best, so -1 means hubs always rank first):
+
+  | embedding | rho | median within-kinase rank SD |
+  |---|---|---|
+  | Residual2Vec SGD | **-0.30** | 31.3 |
+  | spectral, same sites | -0.36 | 53.4 |
+  | spectral, all sites | -0.36 | |
+
+  The -0.9995 quoted earlier could not be reproduced with this definition and its source was not found.
+
+  Residual2Vec lowers the degree correlation slightly. But its ranks vary less between sites than spectral's.
+
+No nulls were run with Residual2Vec.
+
+### Pairing (`outputs_v3/diffsites/paired_report.txt`)
+
+- **The numbering pairs every sample one to one.** With the patient key (number + 1) // 2, all 165 Tumor samples have exactly one Normal partner, and each pair differs by 1 (for example 111 with 112, 114 with 113).
+  - RNA-seq uses the same scheme (P1014 / T1013).
+  - No file states the patient, so this is inferred.
+- **Paired t-test, BH:**
+  - 1,850 differential sites, against 1,854 for Welch;
+  - 1,849 are in both, 5 are Welch only (their paired |log2FC| falls just below 1) and 1 is paired only;
+  - no direction changes.
+
+  Pairing does not change the differential-site result.
+
 ## Files
 
 - `outputs_v3/test3/test3_null_fdr.{txt,csv}`
@@ -490,3 +594,4 @@ CDKL5 stays in the strict set. Its strict median-rank shift is +18 (lost relevan
 - `outputs_v3/catalytic/kinases_catalytic.csv` and `catalytic_report.txt`: section 9, from `.venv312/Scripts/python -I scripts/copheemap/catalytic_v3.py`, run before `run_test3_v3`
 - `outputs_v3/site_null/site_null_pairs.csv`, `site_null_report.txt` and `site_candidates_catalytic_top15.csv`: sections 10 and 11, from `.venv312/Scripts/python -m scripts.copheemap.site_null_v3 --real outputs_v3/rank_shift --nulls outputs_v3/rank_shift/nulls` (with no flags it reads `outputs_v3/rank_shift_sitenull/`)
 - `outputs_v3/strict/`: section 12, from `.venv312/Scripts/python -m scripts.copheemap.strict_v3` (filters the saved rank files, then reruns `run_test3_v3`, `site_candidates_v3` and `site_null_v3` on them; `compare.txt` is the side-by-side table)
+- section 13: `scripts/copheemap/cophos_distribution_v3.py` (`outputs_v3/figures/`), `strict_holm_v3.py` (`outputs_v3/strict/holm/`), `psp_audit_v3.py` (`outputs_v3/psp_audit/`), `r2v_feasibility_v3.py` with `r2v_embed.py` (`outputs_v3/r2v/`, needs the r2v venv) and `paired_check_v3.py` (`outputs_v3/diffsites/`)
