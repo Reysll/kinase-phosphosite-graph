@@ -584,6 +584,40 @@ No nulls were run with Residual2Vec.
 
   Pairing does not change the differential-site result.
 
+## 14. Strict result with 50 nulls, and Residual2Vec, 2026-11-07
+
+Source: `outputs_v3/after_v3b/after_v3b.txt`, from `scripts/copheemap/after_v3b.py` after `run_overnight_v3b.ps1` (log `outputs_v3/logs/run_overnight_v3b_20261106_224118.log`, 12.2 h, no failures). Rule as in section 13: beat every null AND z test Holm < 0.05.
+
+### Spectral, strict, 50 nulls (`outputs_v3/strict50/`)
+
+- **All 73 candidates from 20 nulls survive.** One is added, giving 74:
+  - MAST3 (poor, catalytic) has delta +200 and margin 24;
+  - its null is wide (max 176), and its Holm z went from 0.30 with 20 nulls to 0.005 with 50;
+  - treat it as the least secure candidate.
+- **No small-margin candidate drops out.** With 50 nulls, RPS6KA2, SRC and TEC keep a margin of 1, CLK3, DYRK1A and PTK2 have 2, and MERTK, PRKCI and MET have 3. All have Holm z ≤ 0.004, but margins this small are fragile.
+- **Strata:** poor 32 of 108 (29.6%), average 24 of 94 (25.5%), rich 18 of 97 (18.6%).
+- **The top 15 by margin are unchanged:** GAK, MAP3K11, MYLK, EEF2K, ABL2, TAOK2, LATS1, TAOK1, BMP2K, KHK, RPS6KA4, BCR, PCK1, CERT1 and STK39. KHK, BCR, PCK1 and CERT1 are non-catalytic.
+- **Site pairs (catalytic, kept, beat the 10th-best null gain in all 50 nulls):**
+  - the same 33 as with 20 nulls, none lost or added;
+  - 14 also beat the best null gain in every null, against 18 with 20 nulls;
+  - the top 10 are SRC HSPB6-S16, PTK2 SYNPO2-S363, SRC SCLY-S66, PTK2 NEXN-S365, EEF2K HEPACAM-S368, PKN1 PAICS-S27, PKN1 CUL4B-T49, PKN1 EML4-S138, PRKAA1 PPP1R11-S77 and ERBB2 CYB561-S247.
+
+### Residual2Vec SGD (`outputs_v3/r2v/strict/`)
+
+- **The seed noise is as large as the signal.** Running the same healthy graph twice (seeds 42 and 7):
+
+  | measure | spectral | Residual2Vec |
+  |---|---|---|
+  | seed control, kinases Holm-significant | 0 of 299 | **299 of 299** |
+  | seed control, median \|shift\| | 0 | **65** |
+  | healthy vs cancer, median \|shift\| | 15 | 80 |
+
+  Over all 432 kinases on all sites, the Residual2Vec seed control median is 102 against 110 for healthy vs cancer. The SGD embedding changes so much between random seeds that a healthy vs cancer shift cannot be told apart from rerunning the same graph. **The Residual2Vec results are unreliable and should not be used as a replication.**
+- **Strict rule, 20 nulls:**
+  - 14 kinases beat every null, but none passes Holm (all have Holm z ≥ 0.26), so there are **0 candidates**;
+  - overlap with spectral is therefore 0 and Jaccard is 0, and the strata and top 15 are empty.
+- **Looser comparison.** 5 of the 14 that beat every null are also spectral candidates: MYLK, PIK3CA, PIP4K2A, STK4 and WNK1, with 4 of the 5 in the same direction (WNK1 is opposite). That gives a Jaccard of 0.06. Given the seed noise, this overlap should not be read as support for the spectral list.
+
 ## Files
 
 - `outputs_v3/test3/test3_null_fdr.{txt,csv}`
@@ -594,4 +628,5 @@ No nulls were run with Residual2Vec.
 - `outputs_v3/catalytic/kinases_catalytic.csv` and `catalytic_report.txt`: section 9, from `.venv312/Scripts/python -I scripts/copheemap/catalytic_v3.py`, run before `run_test3_v3`
 - `outputs_v3/site_null/site_null_pairs.csv`, `site_null_report.txt` and `site_candidates_catalytic_top15.csv`: sections 10 and 11, from `.venv312/Scripts/python -m scripts.copheemap.site_null_v3 --real outputs_v3/rank_shift --nulls outputs_v3/rank_shift/nulls` (with no flags it reads `outputs_v3/rank_shift_sitenull/`)
 - `outputs_v3/strict/`: section 12, from `.venv312/Scripts/python -m scripts.copheemap.strict_v3` (filters the saved rank files, then reruns `run_test3_v3`, `site_candidates_v3` and `site_null_v3` on them; `compare.txt` is the side-by-side table)
+- section 14: `.venv312/Scripts/python -m scripts.copheemap.after_v3b` (`outputs_v3/strict50/`, `outputs_v3/r2v/strict/`, `outputs_v3/after_v3b/`), then `.venv312/Scripts/python -m scripts.copheemap.sheets_v3b` for the workbook sheets
 - section 13: `scripts/copheemap/cophos_distribution_v3.py` (`outputs_v3/figures/`), `strict_holm_v3.py` (`outputs_v3/strict/holm/`), `psp_audit_v3.py` (`outputs_v3/psp_audit/`), `r2v_feasibility_v3.py` with `r2v_embed.py` (`outputs_v3/r2v/`, needs the r2v venv) and `paired_check_v3.py` (`outputs_v3/diffsites/`)

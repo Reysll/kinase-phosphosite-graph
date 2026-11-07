@@ -64,14 +64,22 @@ def seed_existing(src: Path, dst: Path) -> None:
                 shutil.copy2(f, t)
 
 
-def strict_root(rs: Path, root: Path) -> None:
+def strict_root(rs: Path, root: Path) -> bool:
+    """Returns False when the Holm rule leaves no candidate, so the site steps were skipped."""
     sv.RS, sv.ST, sv.SRS, sv.S14 = rs, root, root / "rank_shift", root / "scaled14"
     kinases, sites = sv._keep_sets()
     sv.build(kinases, sites)
     t3._LINES.clear()
     sc._LINES.clear()
     sv.analyse()
+    k = pd.read_csv(root / "test3" / "test3_v3_kinases.csv", index_col=0)
+    if not (k["beats_all_nulls_all"] & (k["holm_z"] < 0.05)).any():
+        # same rule as strict_holm_v3; its site steps fail on an empty candidate list
+        (root / "holm" / "test3").mkdir(parents=True, exist_ok=True)
+        k.assign(is_candidate=False).to_csv(root / "holm" / "test3" / "test3_v3_kinases.csv")
+        return False
     sh.main(root)
+    return True
 
 
 def holm(root: Path) -> pd.DataFrame:
@@ -189,7 +197,7 @@ def main() -> None:
     if not (R2V_RS / "rank_shift_summary_healthy_vs_cancer.txt").exists():
         say(f"c. Residual2Vec: {R2V_RS} has no finished real comparison; skipped.")
     else:
-        strict_root(R2V_RS, STR)
+        has_sites = strict_root(R2V_RS, STR)
         kr = holm(STR)
         cr = set(kr.index[kr["is_candidate"]])
         shared = sorted(cr & c50)
@@ -207,12 +215,23 @@ def main() -> None:
             f"{len(shared) / max(len(cr | c50), 1):.3f}, same direction {same} of {len(shared)}"
         )
         say(f"   r2v only: {', '.join(sorted(cr - c50)) or 'none'}")
-        say(f"   strata: {strata(kr)}")
-        pr = passing(STR)
+        br = set(kr.index[kr["beats_all_nulls_all"]])
+        bs = sorted(br & c50)
+        bsame = sum((kr.at[x, "delta_all"] > 0) == (k50.at[x, "delta_all"] > 0) for x in bs)
         say(
-            f"   site pairs passing the 10th-best null: {len(pr)} "
-            f"({int(pr['passes_best'].sum())} also the best null)"
+            f"   looser, r2v beats all nulls ({len(br)}) vs spectral candidates: {len(bs)} shared, "
+            f"Jaccard {len(bs) / max(len(br | c50), 1):.3f}, same direction {bsame} of {len(bs)}: "
+            f"{', '.join(bs) or 'none'}"
         )
+        say(f"   strata: {strata(kr)}")
+        if has_sites:
+            pr = passing(STR)
+            say(
+                f"   site pairs passing the 10th-best null: {len(pr)} "
+                f"({int(pr['passes_best'].sum())} also the best null)"
+            )
+        else:
+            say("   no candidate, so the site steps were skipped")
         say("")
         say("   Top 15 r2v candidates:")
         top15(kr)
