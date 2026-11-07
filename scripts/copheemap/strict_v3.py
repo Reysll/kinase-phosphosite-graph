@@ -129,8 +129,12 @@ def build(kinases: set[str], sites: set[str]) -> None:
             sites,
         ),
     ]
-    for i in range(1, 21):
-        t = f"nullseed{i:02d}"
+    # every finished null run (its summary is written last)
+    tags = sorted(
+        f.name[len("rank_shift_summary_") : -len(".txt")]
+        for f in (RS / "nulls").glob("rank_shift_summary_nullseed*.txt")
+    )
+    for t in tags:
         jobs.append(
             (
                 SRS / "nulls",

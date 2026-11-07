@@ -547,7 +547,7 @@ The two leading pairs come from kinases with tiny margins: SRC at HSPB6-S16 (mar
 - **c. Cleaning.**
   - The iso fix, and any Greek-name fix, would change **0 node IDs and 0 edges**, since the builder does not read `SUBSTRATE`.
   - If `SUBSTRATE` were used instead, 197 distinct names would lose an iso suffix (for example PTPRA iso6 to PTPRA, Tau iso8 to Tau). 135 of those cleaned names equal `SUB_GENE` and are existing protein nodes, so they would merge into them.
-  - The advisor's `clean_substrate` is not in the repository, so its Greek-name replacement was not applied.
+  - The advisor's `clean_substrate` is not needed. The audit shows it would change 0 node IDs and 0 edges, because the builder reads `GENE` and `SUB_GENE`, which hold no iso suffix or Greek name (decided 2026-11-06).
 
 ### Residual2Vec feasibility (`outputs_v3/r2v/`)
 
@@ -566,7 +566,7 @@ The two leading pairs come from kinases with tiny margins: SRC at HSPB6-S16 (mar
   | spectral, same sites | -0.36 | 53.4 |
   | spectral, all sites | -0.36 | |
 
-  The -0.9995 quoted earlier could not be reproduced with this definition and its source was not found.
+  The -0.9995 quoted earlier is from Experiment 1: the old liver graph with the unrepaired spectral embedding (thesis Section 5.6). It is not comparable and was not reproduced.
 
   Residual2Vec lowers the degree correlation slightly. But its ranks vary less between sites than spectral's.
 

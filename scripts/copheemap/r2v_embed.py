@@ -1,6 +1,6 @@
 """Residual2Vec embedding of an edge list. Runs in the separate r2v venv.
 
-    C:/Users/chavy/r2v/venv/Scripts/python -I scripts/copheemap/r2v_embed.py IN.npz OUT.npy DIM
+    C:/Users/chavy/r2v/venv/Scripts/python -I scripts/copheemap/r2v_embed.py IN.npz OUT.npy DIM [mf|sgd] [SEED]
 
 IN.npz holds n (number of nodes) and the undirected edges as two index arrays
 i, j. The embedding is residual2vec_matrix_factorization with no group
@@ -49,11 +49,18 @@ def peak_gib() -> float:
 def main() -> None:
     src, dst, dim = sys.argv[1], sys.argv[2], int(sys.argv[3])
     method = sys.argv[4] if len(sys.argv) > 4 else "mf"
+    seed = int(sys.argv[5]) if len(sys.argv) > 5 else 42
+    import random
+
+    import torch
+
+    random.seed(seed)
+    torch.manual_seed(seed)
     d = np.load(src)
     n, i, j = int(d["n"]), d["i"], d["j"]
     A = sparse.csr_matrix((np.ones(len(i)), (i, j)), shape=(n, n))
     A = ((A + A.T) > 0).astype(np.float64).tocsr()
-    np.random.seed(42)
+    np.random.seed(seed)
     t0 = time.time()
     if method == "sgd":
         # configuration-model negative sampling, the package's defaults otherwise
