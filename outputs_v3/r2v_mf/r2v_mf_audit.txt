@@ -1,0 +1,33 @@
+Residual2Vec audit and matrix-factorization seed control, CoPheeMap healthy graph
+Paper: Kojaku et al., residual2vec (Residual2vec.pdf), Sections 3.2, 3.3, SI 2.1-2.3.
+Package: residual2vec 0.0.10 in C:/Users/chavy/r2v/venv.
+
+1. Audit of the earlier run (outputs_v3/r2v/, SGD)
+  class            residual2vec_sgd with ConfigModelNodeSampler (r2v-config by negative sampling), not the MF of Sections 3.2-3.3
+  graph            undirected nx.Graph, phosphorylates removed, unweighted (r2v_embed binarizes A + A^T); 32,384 nodes, 3,757,936 edges
+  block approx.    not used by SGD; the failed MF run DID use it (package default num_blocks = 1000 = min(N, 1000))
+  why MF failed    the truncated residual matrix is about half full on this graph (527.6M nonzeros of N^2 = 1.05e9);
+                   SI 2.3 assumes >= 99% zeros. The package stores it as a sparse N x N matrix, hence the 3.93 GiB allocation
+  window           T = 10 (paper 10)
+  walkers/length   5 walkers per node, 40 steps (paper 10 and 80)
+  iterations       one pass over the walks, Adam lr 0.003, batch 256 (paper 5 iterations)
+
+2. MF version (r2v_embed.py, method "mfi")
+  Same matrix as the package (_truncated_residual_matrix), applied as H M^T + D (SI 2.2, Algorithm 2) instead of stored:
+  max relative error against the package matrix 2.7e-15 on 3,000-node test graphs. Blocks (rSVD + spherical k-means)
+  and the randomized SVD are seeded; the same seed gives a bit-identical embedding. The package's rSVD (one power
+  iteration, no re-orthonormalization) left the trailing singular vectors seed-dependent (min subspace cosine 0.16);
+  10 re-orthonormalized iterations make the SVD seed-free for fixed blocks (min cosine 0.9985). 45 code lines.
+  T = 10, alpha = 0.5, B = 1000, 32 dimensions.
+  embedding: 143-191 s, peak 2.14 GiB; full Test 3 seed-control run 17.6 min, peak 3.75 GiB.
+
+3. Seed control, all 22,445 sites, healthy twice (seeds 42 and 7), outputs_v3/r2v_mf/rank_shift/
+                                       spectral   r2v SGD   r2v MF
+  kinases Holm-significant of 432          0        432       432
+  median |median shift|                    0        102        42
+  Spearman(median rank, degree)        -0.3625    -0.0961   -0.3329
+  per-pair rank Spearman seed A vs B: 0.716; identical ranks 1.4%.
+  The remaining seed dependence is the k-means block assignment of the block approximation: with blocks from seeds
+  42 and 7 and a converged SVD the min subspace cosine is 0.02 (median 0.91). Blocks are refit for every graph, so a
+  fixed seed would not remove it from a healthy vs cancer comparison.
+  Not near zero, so the overnight MF run (real comparison + 20 nulls) was not written.

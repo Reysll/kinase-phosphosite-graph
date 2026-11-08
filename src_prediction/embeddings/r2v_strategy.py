@@ -1,4 +1,4 @@
-"""Residual2Vec (SGD, configuration-model null) as an EmbeddingStrategy.
+"""Residual2Vec (configuration-model null) as an EmbeddingStrategy.
 
 residual2vec needs torch, faiss and numba, which are not in .venv312, so the
 embedding runs in its own venv: fit() writes the graph to a temporary edge
@@ -6,8 +6,11 @@ list, calls scripts/copheemap/r2v_embed.py with that venv's python, and reads
 the vectors back. The venv is set by the R2V_PYTHON environment variable,
 default C:/Users/chavy/r2v/venv/Scripts/python.exe.
 
-Settings are those of the 2026-11-06 feasibility run: residual2vec_sgd with
-ConfigModelNodeSampler, window 10, 5 walks of length 40 per node, batch 256.
+method "sgd": residual2vec_sgd with ConfigModelNodeSampler, window 10, 5 walks
+of length 40 per node, batch 256 (the 2026-11-06 feasibility settings).
+method "mfi": the matrix factorization (r2v-config, window 10, 1,000-block
+approximation, alpha 0.5) with the residual matrix applied as an operator; see
+mf_implicit in scripts/copheemap/r2v_embed.py. Deterministic for a seed.
 """
 
 from __future__ import annotations
@@ -31,9 +34,10 @@ EMBED_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "copheemap" / "
 class Residual2VecStrategy(EmbeddingStrategy):
     directed = False
 
-    def __init__(self, dimensions: int = 32, seed: int = 42):
+    def __init__(self, dimensions: int = 32, seed: int = 42, method: str = "sgd"):
         self.dimensions = dimensions
         self.seed = seed
+        self.method = method
 
     def fit(self, graph: nx.Graph) -> Dict[str, np.ndarray]:
         if not R2V_PYTHON.exists():
@@ -53,7 +57,7 @@ class Residual2VecStrategy(EmbeddingStrategy):
                     str(src),
                     str(dst),
                     str(self.dimensions),
-                    "sgd",
+                    self.method,
                     str(self.seed),
                 ],
                 capture_output=True,
@@ -67,6 +71,6 @@ class Residual2VecStrategy(EmbeddingStrategy):
                 )
             emb = np.load(dst)
         print(
-            f"  [r2v] embedding {len(nodes):,} nodes in {time.time() - t0:.0f} s (seed {self.seed})"
+            f"  [r2v {self.method}] embedding {len(nodes):,} nodes in {time.time() - t0:.0f} s (seed {self.seed})"
         )
         return {v: emb[k] for k, v in enumerate(nodes)}

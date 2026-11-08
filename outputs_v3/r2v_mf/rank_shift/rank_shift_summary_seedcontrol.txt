@@ -1,0 +1,56 @@
+Test 3 - kinase rank shift, healthy vs cancer
+================================================================
+
+Design: one shared node set; the graphs differ ONLY in which
+co-phosphorylation edges they carry. No cross validation: one global
+model per graph, trained on every known kinase-target edge, then used
+to rank all of them (mask_own_edges=False).
+
+sites scored      : 22,445
+candidate kinases : 435
+coverage healthy_seedA: 22,445 sites with a score
+coverage healthy_seedB: 22,445 sites with a score
+
+kinases tested          : 432
+  significant (Holm)    : 432
+  of those site-specific: 429  (rank varies between sites)
+  of those uniform      : 3  (rank near-constant across sites)
+
+A uniform shift is still a real shift and is what Test 3 asks for. The
+split is reported because for a near-constant rank the KS statistic
+saturates near 1.0 after a shift of one rank, so it must be read
+alongside median_rank_delta rather than on its own.
+
+Gained relevance under cancer, rank improved (223 kinases):
+  PROTEIN:TTK            delta=  -389.0  healthy=  400.0 cancer=   11.0  KS=0.975  p_holm=0  site-specific
+  PROTEIN:CDKL5          delta=  -381.0  healthy=  411.0 cancer=   30.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:ERBB2          delta=  -377.0  healthy=  382.0 cancer=    5.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:TP53RK         delta=  -306.0  healthy=  379.0 cancer=   73.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:FGFR1          delta=  -241.0  healthy=  247.0 cancer=    6.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:PDGFRB         delta=  -239.0  healthy=  285.0 cancer=   46.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:FGFR2          delta=  -224.0  healthy=  397.0 cancer=  173.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:FGFR3          delta=  -204.0  healthy=  314.0 cancer=  110.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:PDK1           delta=  -193.0  healthy=  207.0 cancer=   14.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:TSSK4          delta=  -185.0  healthy=  242.0 cancer=   57.0  KS=0.832  p_holm=0  site-specific
+  PROTEIN:SLK            delta=  -176.0  healthy=  245.0 cancer=   69.0  KS=0.994  p_holm=0  site-specific
+  PROTEIN:CAMK4          delta=  -176.0  healthy=  352.0 cancer=  176.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:MAPK4          delta=  -166.0  healthy=  312.0 cancer=  146.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:MAP3K12        delta=  -165.0  healthy=  405.0 cancer=  240.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:MET            delta=  -160.0  healthy=  203.0 cancer=   43.0  KS=1.000  p_holm=0  site-specific
+
+Lost relevance under cancer, rank worsened (202 kinases):
+  PROTEIN:TRPM7          delta=  +361.0  healthy=   51.0 cancer=  412.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:MARK4          delta=  +302.0  healthy=   49.0 cancer=  351.0  KS=0.998  p_holm=0  site-specific
+  PROTEIN:GAK            delta=  +297.0  healthy=   16.0 cancer=  313.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:MST1R          delta=  +282.0  healthy=   62.0 cancer=  344.0  KS=0.997  p_holm=0  site-specific
+  PROTEIN:ULK3           delta=  +269.0  healthy=   16.0 cancer=  285.0  KS=0.986  p_holm=0  site-specific
+  PROTEIN:STK26          delta=  +268.0  healthy=    2.0 cancer=  270.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:GRK3           delta=  +252.0  healthy=   38.0 cancer=  290.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:CLK4           delta=  +251.0  healthy=  130.0 cancer=  381.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:NEK2           delta=  +243.0  healthy=   31.0 cancer=  274.0  KS=0.950  p_holm=0  site-specific
+  PROTEIN:ULK1           delta=  +241.0  healthy=   68.0 cancer=  309.0  KS=0.986  p_holm=0  site-specific
+  PROTEIN:PNCK           delta=  +237.0  healthy=  165.0 cancer=  402.0  KS=1.000  p_holm=0  site-specific
+  PROTEIN:RIOK1          delta=  +232.0  healthy=  189.0 cancer=  421.0  KS=0.978  p_holm=0  site-specific
+  PROTEIN:STK19          delta=  +211.0  healthy=  116.0 cancer=  327.0  KS=0.974  p_holm=0  site-specific
+  PROTEIN:LATS1          delta=  +205.0  healthy=  162.0 cancer=  367.0  KS=0.864  p_holm=0  site-specific
+  PROTEIN:TGFBR2         delta=  +194.0  healthy=   30.0 cancer=  224.0  KS=1.000  p_holm=0  site-specific

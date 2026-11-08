@@ -155,11 +155,12 @@ def _strategy(
     first Test 3 pass indistinguishable from its own seed control, so every
     variant here runs with it on.
     """
-    if embedding == "r2v":
+    if embedding in ("r2v", "r2v_mf"):
         # runs in its own venv; see src_prediction/embeddings/r2v_strategy.py
         from src_prediction.embeddings.r2v_strategy import Residual2VecStrategy
 
-        return Residual2VecStrategy(dimensions=EMBED_DIM, seed=seed)
+        method = "mfi" if embedding == "r2v_mf" else "sgd"
+        return Residual2VecStrategy(dimensions=EMBED_DIM, seed=seed, method=method)
 
     # workers/batch_words passed explicitly: the Node2VecStrategy defaults
     # (8 / 4) are not what any run in this project has ever used.
@@ -356,10 +357,11 @@ def main() -> None:
     )
     ap.add_argument(
         "--embedding",
-        choices=("concat", "spectral", "r2v"),
+        choices=("concat", "spectral", "r2v", "r2v_mf"),
         default="concat",
         help="concat = seed-averaged node2vec + repaired spectral; spectral = spectral alone; "
-        "r2v = Residual2Vec SGD, configuration-model null, in its own venv (R2V_PYTHON)",
+        "r2v = Residual2Vec SGD, configuration-model null, in its own venv (R2V_PYTHON); "
+        "r2v_mf = Residual2Vec matrix factorization (r2v-config, block approximation)",
     )
     ap.add_argument(
         "--node2vec-seeds",
