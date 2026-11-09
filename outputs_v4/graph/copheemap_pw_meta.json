@@ -1,0 +1,62 @@
+{
+  "git_commit": "522c3a1bc5ae0d362a50b3afbf057cb6adcab913",
+  "source_graph": [
+    "outputs_v3\\graph\\copheemap_nodes.csv.gz",
+    "outputs_v3\\graph\\copheemap_edges.csv.gz"
+  ],
+  "rule": "pathway nodes, sets with 2..100 proteins / 2..50 sites in the graph",
+  "nodes": 36898,
+  "node_types": {
+    "site": 22445,
+    "protein": 10078,
+    "pathway": 4375
+  },
+  "pathway_nodes": {
+    "msigdb": 3976,
+    "ptmsigdb": 399
+  },
+  "edges": 3709357,
+  "relations": {
+    "site_corr_cancer_neg": 861401,
+    "site_corr_ctrl_neg": 854066,
+    "site_corr_ctrl_pos": 849090,
+    "site_corr_cancer_pos": 841756,
+    "ppi_high_confidence": 146338,
+    "protein_in_pathway": 115094,
+    "has_site": 22445,
+    "phosphorylates": 14596,
+    "site_in_ptmset": 3625,
+    "dephosphorylates": 946
+  },
+  "relations_removed": {
+    "protein_same_pathway": 1922579,
+    "site_same_pathway": 20001
+  },
+  "embedding_components": {
+    "healthy": {
+      "nodes": 36759,
+      "edges": 1991604,
+      "components": 15,
+      "giant": 36723
+    },
+    "cancer": {
+      "nodes": 36759,
+      "edges": 1991605,
+      "components": 15,
+      "giant": 36723
+    },
+    "healthy_v3": {
+      "nodes": 32384,
+      "edges": 3815465,
+      "components": 15,
+      "giant": 32348
+    },
+    "cancer_v3": {
+      "nodes": 32384,
+      "edges": 3815466,
+      "components": 15,
+      "giant": 32348
+    }
+  },
+  "build_seconds": 41
+}
