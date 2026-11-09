@@ -1,0 +1,4 @@
+graph sites 22,445; measured 13,051
+CoPheeMap windows (measured) 12,904; PSP windows for other sites 9,241; total 22,145
+sites with both: 905, identical window 99.9%
+graph sites without a window: 300
