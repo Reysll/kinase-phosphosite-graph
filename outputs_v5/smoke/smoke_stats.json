@@ -1,0 +1,79 @@
+{
+  "cancer_a": {
+    "feature_set": "a",
+    "train_shape": [
+      511744,
+      3
+    ],
+    "coef_tail": {
+      "cos": 0.3169,
+      "motif": 0.6696,
+      "motif_missing": -1.4074
+    },
+    "train_s": 7.2
+  },
+  "cancer_b": {
+    "feature_set": "b",
+    "train_shape": [
+      511744,
+      35
+    ],
+    "coef_tail": {
+      "cos": 0.2652,
+      "motif": 0.6522,
+      "motif_missing": -1.3835
+    },
+    "train_s": 23.5
+  },
+  "cancer_v4": {
+    "feature_set": "v4",
+    "train_shape": [
+      511744,
+      67
+    ],
+    "coef_tail": {
+      "cos": 0.2879,
+      "motif": 0.6544,
+      "motif_missing": -1.3849
+    },
+    "train_s": 50.9
+  },
+  "healthy_a": {
+    "feature_set": "a",
+    "train_shape": [
+      511744,
+      3
+    ],
+    "coef_tail": {
+      "cos": 0.3456,
+      "motif": 0.6719,
+      "motif_missing": -1.4085
+    },
+    "train_s": 5.9
+  },
+  "healthy_v4": {
+    "feature_set": "v4",
+    "train_shape": [
+      511744,
+      67
+    ],
+    "coef_tail": {
+      "cos": 0.2955,
+      "motif": 0.6683,
+      "motif_missing": -1.3885
+    },
+    "train_s": 90.5
+  },
+  "total_s": 193,
+  "summary": {
+    "known_median": {
+      "v4": 23.0,
+      "a": 16.5,
+      "b": 23.0
+    },
+    "extreme_share": {
+      "v4": 0.7558528428093646,
+      "a": 0.0
+    }
+  }
+}
