@@ -659,3 +659,29 @@ Run: `scripts/copheemap/run_overnight_v4.ps1 -Graph v3` (6.0 h, log `outputs_v4/
   - They all gain in tumor and are led by MARK3, CDK13, PDK4, HIPK2 and CSNK1D. These are top-10 hubs whose healthy-to-cancer swap moves thousands of sites at once.
 
 Files: `outputs_v4/kinase_report.csv` (the v3 report plus `v4_` columns), `outputs_v4/after_rank_shift_v3graph/{after_v4.txt, after_v4_extra.txt, focus_sites_v4.csv}`.
+
+## 16. v5: pair-only features [cosine, motif percentile, motif missing], 2026-11-10
+
+Why: in v4 the kinase-only embedding term explained 99.3% of the within-site variance of the score (cosine and motif 0.4%), so every site got nearly the same top 5 and each kinase shifted the same way at almost every site (`outputs_v5/smoke/smoke_report.txt`). v5 drops the site and kinase embedding columns. Run: `scripts/copheemap/run_overnight_v5.ps1` (3.85 h, log `outputs_v5/logs/run_overnight_v5_20261110_033357.log`), CoPheeMap p98 graph, strict set, seed control and 50 nulls. Analysis: `.venv312/Scripts/python -m scripts.copheemap.after_v5`.
+
+- **Seed control:** 0 of 299 kinases have a median shift other than 0. Only one site of 13,051 has any pair moving (largest move 101 ranks); every other pair is identical. The real healthy vs cancer |d| has median 12 and 90th percentile 57.
+- **Shifts now vary by site:** the 10th, 50th and 90th percentiles of % sites improved over kinases are 37, 48 and 57, and no kinase is at ≤5% or ≥95% (v4: 227). Median |median d| is 3 ranks against a median null maximum of 12.
+- **23 paired candidates** (32 beat every null; 8 kinases have degenerate nulls and are held out). 22 are catalytic, and 9 gain in tumor. Strata: poor 8 of 108 (7.4%), average 10 of 94 (10.6%), rich 5 of 97 (5.2%).
+  - Top 15 by margin, as median d and % sites improved: GAK −9 (60%), CDK16 +8 (34%), MAP3K3 +9 (36%), FAM20C −5 (59%), FLT1 +7 (35%), AAK1 −6 (59%), TNIK −9 (57%), CSF1R +17 (40%), AXL +5 (37%), PRKACB +7 (36%), MAP4K5 +6 (34%), CSK +5 (41%), ROCK1 −4 (56%), RIPK2 −3 (56%) and EIF2AK2 +3 (36%).
+  - The shifts are small: margins over the null maximum are 2 to 5 ranks.
+- **Overlap:** 3 of the 60 v3 candidates (CSF1R, GAK, MAP3K11), none in the same direction; 8 of the 60 beat every v5 null. 0 of the 5 v4 candidates.
+- **Site specificity**, all measured sites, 1,407 known PSP pairs:
+
+  | | distinct kinases in a top 10 | known median rank | in top 10 | in top 20 |
+  |---|---|---|---|---|
+  | v3 cancer | 27 | 63 | 55 | 176 |
+  | v4 cancer | 90 | 32 | 231 | 444 |
+  | v5 cancer | 261 | 25 | 345 | 626 |
+  | v5 healthy | 267 | 24 | 381 | 630 |
+
+- **Focus sites:** the cancer top 5 now differs by site. Cancer ranks below are v5, with v4 and v3 in brackets.
+  - Better: CDK2 1 and CDK1 2 at NPM1-S70 (17, 17 and 23, 18), CDK2 8 at NPM1-T199 (26, 20), CDKL5 3 and MAPK13 12 at SQSTM1-S272 (33, 222 and 17, 128), CSNK2A1 2 at MCM2-S139 (4, 45), CDK1 17 at TPX2-S738 (31, 49).
+  - Worse: CDK1 139 at SQSTM1-T269 (110, 14), CDK2 108 and CDK7 150 at MCM2-S139 (88, 17 and 109, 55).
+- **TopK gain is informative now**, in the sense that 264 to 286 kinases reach some top K (v4 68 to 205). Candidates at K = 5, 10 and 20 are 38, 39 and 38, of which 3, 6 and 9 are also paired candidates. The largest gains in tumor are LATS1, MAP3K20, OXSR1 and GAK; the largest losses are CDK12, PKN1, PKN2 and CDK14. Because top-K counts react to small shifts near the cutoff, they should be read next to the paired shift, not instead of it.
+
+Files: `outputs_v5/kinase_report.csv` (the v4 report plus `v5_` columns), `outputs_v5/after_v5/{after_v5.txt, focus_sites_v5.csv}`.
