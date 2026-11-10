@@ -630,3 +630,32 @@ Source: `outputs_v3/after_v3b/after_v3b.txt`, from `scripts/copheemap/after_v3b.
 - `outputs_v3/strict/`: section 12, from `.venv312/Scripts/python -m scripts.copheemap.strict_v3` (filters the saved rank files, then reruns `run_test3_v3`, `site_candidates_v3` and `site_null_v3` on them; `compare.txt` is the side-by-side table)
 - section 14: `.venv312/Scripts/python -m scripts.copheemap.after_v3b` (`outputs_v3/strict50/`, `outputs_v3/r2v/strict/`, `outputs_v3/after_v3b/`), then `.venv312/Scripts/python -m scripts.copheemap.sheets_v3b` for the workbook sheets
 - section 13: `scripts/copheemap/cophos_distribution_v3.py` (`outputs_v3/figures/`), `strict_holm_v3.py` (`outputs_v3/strict/holm/`), `psp_audit_v3.py` (`outputs_v3/psp_audit/`), `r2v_feasibility_v3.py` with `r2v_embed.py` (`outputs_v3/r2v/`, needs the r2v venv) and `paired_check_v3.py` (`outputs_v3/diffsites/`)
+
+## 15. v4: Kinase Library motif feature on the CoPheeMap p98 graph, 2026-11-10
+
+Run: `scripts/copheemap/run_overnight_v4.ps1 -Graph v3` (6.0 h, log `outputs_v4/logs/run_overnight_v4_20261109_175906.log`). Features are [site, kinase, cosine, motif percentile, motif missing], standardised; the graph has no pathway nodes, because pathway nodes alone made the smoke test worse. Strict set (299 kinases x 13,051 measured sites), seed control and 50 nulls. Analysis: `after_v4.py --root outputs_v4/rank_shift_v3graph`, then `after_v4_extra.py` with the same root.
+
+- **Seed control:** 0 of 299 kinases have a median shift other than 0. The largest |d| at any pair is 1 rank.
+- **Site specificity improved** over all measured sites:
+
+  | | distinct kinases in a top 10 | median rank of known PSP pairs | known pairs in top 10 | in top 20 |
+  |---|---|---|---|---|
+  | v3 healthy | 26 | 69 | 59 | 154 |
+  | v4 healthy | 113 | 29 | 252 | 519 |
+  | v3 cancer | 27 | 63 | 55 | 176 |
+  | v4 cancer | 90 | 32 | 231 | 444 |
+
+  The strict set holds 1,407 known pairs.
+- **Paired candidates fall from 60 to 5:** MKNK1, MLKL, TGM2, PHKA1 and CDK1, of which 3 are catalytic. The two gained in tumor are TGM2 and PHKA1, both non-catalytic.
+  - Strata: poor 3 of 108, average 1 of 94, rich 1 of 97.
+  - The median null maximum of |median d| rose from 32 to 111 ranks. The shifts are larger, but the nulls move as much.
+  - The shifts are still uniform per kinase: % of sites improved is 0 or 100 for every kinase near the cutoff. Each kinase moves up or down by the same amount at nearly every site.
+- **No overlap with v3.** None of the 60 v3 candidates is a v4 candidate or beats every v4 null, though 43 of the 60 keep the same sign. The top v3 candidates are lost: MYLK (v3 −116, v4 −17), EEF2K and GAK (both reverse sign), BMP2K, MAP3K11 and TAOK2.
+- **Focus sites, cancer top 5:** TRPM7, MAP3K20, CDK13 and NEK3 lead almost every site. They replace v3's TRPM7, CHEK2, LRRK2, MLKL and CHEK1. Known kinases are mixed, for example:
+  - better: CDK6 at NPM1-T199 (v4 13, v3 57), CSNK2A1 at MCM2-S139 (4 vs 45), MAPK13 at SQSTM1-S272 (17 vs 128) and CDKL5 at SQSTM1-S272 (33 vs 222) and CDK1 at TPX2-S738 (31 vs 49);
+  - worse: CDK1 at SQSTM1-T269 (110 vs 14) and CDK2 at MCM2-S139 (88 vs 17).
+- **TopK gain now has data:** kinases that reach any top 5 go from 7 to 68, any top 10 from 32 to 139, any top 20 from 61 to 205.
+  - TopK candidates at K = 5, 10 and 20 are 6, 9 and 13 (v3: 0, 5 and 5). None is a paired candidate.
+  - They all gain in tumor and are led by MARK3, CDK13, PDK4, HIPK2 and CSNK1D. These are top-10 hubs whose healthy-to-cancer swap moves thousands of sites at once.
+
+Files: `outputs_v4/kinase_report.csv` (the v3 report plus `v4_` columns), `outputs_v4/after_rank_shift_v3graph/{after_v4.txt, after_v4_extra.txt, focus_sites_v4.csv}`.

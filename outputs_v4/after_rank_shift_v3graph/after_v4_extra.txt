@@ -1,0 +1,53 @@
+Extra tables, root outputs_v4\rank_shift_v3graph; nulls 50
+seed control: median d over all pairs 0.0; max |d| 1
+
+Paired candidates 5, then the closest others, by margin over the null max:
+kinase      med d  % better  null max  margin    Holm  cand  stratum  catalytic
+MKNK1       179.0       0.0     129.0    50.0   0.015  yes   average  yes
+MLKL         80.0       0.1      61.0    19.0   0.006  yes   poor     yes
+TGM2        -79.0     100.0      61.0    18.0   0.002  yes   poor     no
+ERBB2       135.0       0.0     119.0    16.0   0.722  no    average  yes
+STK38L      246.0       0.0     231.0    15.0   0.490  no    average  yes
+CKB         237.0       0.0     225.0    12.0   0.356  no    poor     yes
+SRPK1       106.0       0.1      97.0     9.0   0.410  no    average  yes
+PHKA1       -45.0      99.9      39.0     6.0   0.019  yes   poor     no
+CDK1         38.0       0.0      33.0     5.0   0.009  yes   rich     yes
+VRK1         87.0       0.1      83.0     4.0   0.099  no    average  yes
+PDK4       -195.0     100.0     194.0     1.0   1.000  no    poor     yes
+MERTK        69.0       0.0      68.0     1.0   1.000  no    average  yes
+KDR        -147.0     100.0     147.0     0.0   1.000  no    average  yes
+CAMK1        59.0       0.1      59.0     0.0   0.034  no    average  yes
+CAMKK2      -96.0     100.0      96.0     0.0   1.000  no    average  yes
+
+v3 candidates (60): v4 median d has the same sign for 43; v4 beats all nulls for 0
+kinase     v3 med d v3 margin v4 med d v4 null max v4 margin
+MYLK         -116.0     103.0    -17.0       116.0     -99.0
+EEF2K         108.0      86.0   -118.0       168.0     -50.0
+GAK            81.0      70.0   -164.0       235.0     -71.0
+BMP2K         -84.0      67.0   -139.0       152.0     -13.0
+MAP3K11        77.0      64.0      2.0       138.0    -136.0
+TAOK2          93.0      57.0      4.0       147.0    -143.0
+BCR           103.0      55.0     -3.0        77.0     -74.0
+PCK1          -85.0      54.0    -76.0       129.0     -53.0
+ABL2           55.0      53.0    -33.0       136.0    -103.0
+PRKAA1         48.0      41.0     21.0        87.0     -66.0
+median null max of |median d|: v3 32.0, v4 111.0
+
+TopK gain (cancer - healthy sites in the top K), same rule on |gain|:
+   K  any top-K v3    v4  med |gain| v3     v4  cand v3   v4  & paired v4
+   5             7    68            6.0   10.5        0    6            0
+      K=5 candidates: PRKCD +158, PTK2 +236, PDK4 +667, CSNK1D +1159, MARK3 +4759, CDK13 +11968
+  10            32   139            5.0   43.0        5    9            0
+      K=10 candidates: PRKCZ +3, YES1 +19, KIT +64, JMJD6 +143, CDK6 +520, CSNK1D +3646, PDK4 +4148, HIPK2 +4702, MARK3 +8045
+  20            61   205          150.0  113.0        5   13            0
+      K=20 candidates: BMP2K +15, EPHA2 +52, YES1 +58, AKT2 +62, CAMKK2 +151, PRKCZ +1066, AKT3 +1126, SLK +1649, CDK6 +3946, FAM20C +4268, HIPK2 +5022, PDK4 +7887, MARK3 +10789
+
+Focus sites, cancer top 5, v4 | v3:
+   NPM1-S254     TRPM7, MAP3K20, NEK3, EIF2AK2, CDK13 | TRPM7, LRRK2, CHEK2, MLKL, CHEK1
+   NPM1-T199     TRPM7, MAP3K20, CDK13, NEK3, MAP3K7 | TRPM7, CHEK2, LRRK2, MLKL, CHEK1
+   NPM1-S70      TRPM7, MAP3K20, CDK13, NEK3, MARK3 | TRPM7, CHEK2, LRRK2, MLKL, CHEK1
+   SQSTM1-T269   TRPM7, MAP3K20, CDK13, NEK3, KDR | TRPM7, CHEK2, LRRK2, MLKL, CHEK1
+   SQSTM1-S272   TRPM7, MAP3K20, CDK13, NEK3, KDR | TRPM7, CHEK2, LRRK2, MLKL, CHEK1
+   TOP2A-S1106   TRPM7, MAP3K20, CSNK2A1, CSNK1D, NEK3 | TRPM7, CHEK2, LRRK2, MLKL, CHEK1
+   TPX2-S738     TRPM7, MAP3K20, CDK13, NEK3, MAPK3 | TRPM7, LRRK2, CHEK2, MLKL, CHEK1
+   MCM2-S139     TRPM7, MAP3K20, PDK4, CSNK2A1, PDK1 | TRPM7, CHEK2, LRRK2, MLKL, CHEK1
