@@ -668,7 +668,7 @@ Why: in v4 the kinase-only embedding term explained 99.3% of the within-site var
 - **Shifts now vary by site:** the 10th, 50th and 90th percentiles of % sites improved over kinases are 37, 48 and 57, and no kinase is at ≤5% or ≥95% (v4: 227). Median |median d| is 3 ranks against a median null maximum of 12.
 - **23 paired candidates** (32 beat every null; 8 kinases have degenerate nulls and are held out). 22 are catalytic, and 9 gain in tumor. Strata: poor 8 of 108 (7.4%), average 10 of 94 (10.6%), rich 5 of 97 (5.2%).
   - Top 15 by margin, as median d and % sites improved: GAK −9 (60%), CDK16 +8 (34%), MAP3K3 +9 (36%), FAM20C −5 (59%), FLT1 +7 (35%), AAK1 −6 (59%), TNIK −9 (57%), CSF1R +17 (40%), AXL +5 (37%), PRKACB +7 (36%), MAP4K5 +6 (34%), CSK +5 (41%), ROCK1 −4 (56%), RIPK2 −3 (56%) and EIF2AK2 +3 (36%).
-  - The shifts are small: margins over the null maximum are 2 to 5 ranks.
+  - The shifts are small: margins over the null maximum are 2 to 5 ranks for these 15, and 1 to 5 over all 23 candidates (`thesis/analysis/out/v5_candidates.csv`, from `thesis/analysis/v5_tables.py`).
 - **Overlap:** 3 of the 60 v3 candidates (CSF1R, GAK, MAP3K11), none in the same direction; 8 of the 60 beat every v5 null. 0 of the 5 v4 candidates.
 - **Site specificity**, all measured sites, 1,407 known PSP pairs:
 
