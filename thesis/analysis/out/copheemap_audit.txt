@@ -1,0 +1,19 @@
+CoPheeMap graph audit (outputs_v3/graph/copheemap_*)
+
+1. Referential integrity
+   edge-referenced but undeclared nodes: 0
+   has_site parents missing from the node table: 0
+   sites with no has_site edge: 0
+   nan-like identifiers (node table or edge endpoints): 0
+
+2. Node composition
+   nodes 32,523; sites 22,445 (measured 13,051); proteins 10,078 (measured 8,315)
+   proteins: kinase 435, phosphatase 114, both 0, neither 9,529
+
+3. Protein degree, healthy embedding graph
+   proteins at degree 1 or below: 258 of 10,078; median degree 305
+
+4. Components (phosphorylates removed, undirected, size >= 2)
+   base relations only  components  113; nodes 32,384; largest 32,023; sizes of the rest: see csv
+   healthy graph        components   15; nodes 32,384; largest 32,348; sizes of the rest: 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2
+   cancer graph         components   15; nodes 32,384; largest 32,348; sizes of the rest: 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2

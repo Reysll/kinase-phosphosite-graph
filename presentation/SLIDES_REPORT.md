@@ -6,7 +6,7 @@ with `presentation/render_slides.ps1` and checked by eye (no overflow, no
 shape outside the slide). Speaker notes: 3 to 5 sentences each.
 
 1. Title: talk title, Salvador Leon Lopez, advisor Dr. Marzieh Ayati, UTRGV, CWRU audience and date.
-2. Problem: 905 of 13,051 measured sites (6.9%) have a known kinase; 108 of 299 kinases have 5 or fewer known sites; context dependence; the question.
+2. Problem: 908 of 13,051 measured sites (7.0%) have a known kinase; 108 of 299 kinases have 5 or fewer known sites; context dependence; the question.
 3. Data: CoPheeMap HCC (165 tumor, 165 normal, pairing inferred), 70% filter (13,132 sites, 8,369 proteins), UniProt window mapping (13,051 site nodes), PhosphoSitePlus human-only (14,596) and DEPOD (946).
 4. Graph: 32,523 nodes, p98 cutoffs per condition, about 1.70 million correlation edges each, 15 components, with the co-phosphorylation distribution figure.
 5. Model: four-step flow (spectral embedding, pair features, logistic regression, ranking 299 kinases at 13,051 sites); Kinase Library with 243 of 299 matrices; 511,744 training pairs.

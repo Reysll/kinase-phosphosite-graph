@@ -26,6 +26,17 @@ resource for investigating the structure and function of experimentally
 determined post-translational modifications in man and mouse. *Nucleic Acids
 Research, 40*(D1), D261-D270. https://doi.org/10.1093/nar/gkr1122
 
+Johnson, J. L., Yaron, T. M., Huntsman, E. M., Kerelsky, A., Song, J., Regev,
+A., Lin, T.-Y., Liberatore, K., Cizin, D. M., Cohen, B. M., Vasan, N., Ma, Y.,
+Krismer, K., Robles, J. T., van de Kooij, B., van Vlimmeren, A. E.,
+Andrée-Busch, N., Käufer, N. F., Dorovkov, M. V., ... Cantley, L. C. (2023).
+An atlas of substrate specificities for the human serine/threonine kinome.
+*Nature, 613*(7945), 759-766. https://doi.org/10.1038/s41586-022-05575-3
+
+Kojaku, S., Yoon, J., Constantino, I., & Ahn, Y.-Y. (2021). Residual2Vec:
+Debiasing graph embedding with random graphs. In *Advances in Neural
+Information Processing Systems 34*. https://doi.org/10.48550/arXiv.2110.07654
+
 Krug, K., Mertins, P., Zhang, B., Hornbeck, P., Raju, R., Ahmad, R., Szucs, M.,
 Mundt, F., Forestier, D., Jane-Valbuena, J., Keshishian, H., Gillette, M. A.,
 Tamayo, P., Mesirov, J. P., Jaffe, J. D., Carr, S. A., & Mani, D. R. (2019). A
@@ -85,6 +96,9 @@ Shi, J., & Malik, J. (2000). Normalized cuts and image segmentation. *IEEE
 Transactions on Pattern Analysis and Machine Intelligence, 22*(8), 888-905.
 https://doi.org/10.1109/34.868688
 
+Shi, Z. (2024). *HCC multiomics data* [Data set]. Zenodo.
+https://doi.org/10.5281/zenodo.14553766
+
 Szklarczyk, D., Kirsch, R., Koutrouli, M., Nastou, K., Mehryary, F., Hachilif,
 R., Gable, A. L., Fang, T., Doncheva, N. T., Pyysalo, S., Bork, P., Jensen, L.
 J., & von Mering, C. (2023). The STRING database in 2023: Protein-protein
@@ -109,6 +123,10 @@ preneoplasia, induces hepatocellular carcinogenesis by maintaining survival of
 stressed HCC-initiating cells. *Cancer Cell, 29*(6), 935-948.
 https://doi.org/10.1016/j.ccell.2016.04.006
 
+UniProt Consortium. (2025). UniProt: The Universal Protein Knowledgebase in
+2025. *Nucleic Acids Research, 53*(D1), D609-D617.
+https://doi.org/10.1093/nar/gkae1010
+
 von Luxburg, U. (2007). A tutorial on spectral clustering. *Statistics and
 Computing, 17*(4), 395-416. https://doi.org/10.1007/s11222-007-9033-z
 
@@ -116,6 +134,13 @@ Wiredja, D. D., Koyutürk, M., & Chance, M. R. (2017). The KSEA App: A web-based
 tool for kinase activity inference from quantitative phosphoproteomics.
 *Bioinformatics, 33*(21), 3489-3491.
 https://doi.org/10.1093/bioinformatics/btx415
+
+Yaron-Barir, T. M., Joughin, B. A., Huntsman, E. M., Kerelsky, A., Cizin, D.
+M., Cohen, B. M., Regev, A., Song, J., Vasan, N., Lin, T.-Y., Orozco, J. M.,
+Schoenherr, C., Sagum, C., Bedford, M. T., Wynn, R. M., Tso, S.-C., Chuang, D.
+T., Li, L., Li, S. S.-C., ... Johnson, J. L. (2024). The intrinsic substrate
+specificity of the human tyrosine kinome. *Nature, 629*(8014), 1174-1181.
+https://doi.org/10.1038/s41586-024-07407-y
 
 Yılmaz, S., Ayati, M., Schlatzer, D., Çiçek, A. E., Chance, M. R., & Koyutürk,
 M. (2021). Robust inference of kinase activity using functional networks.

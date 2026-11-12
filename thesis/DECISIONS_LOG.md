@@ -14,3 +14,14 @@ NEEDS are for the student or the advisor.
 - Residual2Vec citation: NeurIPS 2021 (Advances in Neural Information Processing Systems, Vol. 34), verified on arXiv and the NeurIPS proceedings page; Crossref has no DOI for the proceedings paper, so the arXiv DOI 10.48550/arXiv.2110.07654 is cited. No page range is shown on the proceedings page.
 - NEEDS (TODO): CoPheeMap has no known paper citation; the data are cited as Shi, Z. (2024), HCC multiomics data [Data set], Zenodo, https://doi.org/10.5281/zenodo.14553766 (creator and date from the Zenodo record). Replace with the CoPheeMap publication when known.
 - Slide 13 says "Thesis completion, December 2026" because no defense date is recorded.
+
+## Stage 2 (Chapters III and IV), 2026-11-12
+
+- Model names in the thesis body: embedding-feature model (v3), motif-augmented model (v4), pair-only model (v5); "v3/v4/v5" are not used in prose.
+- Measured sites with a known kinase: 908 of 13,051 in the built graph (REDO_PLAN's 905 is the pre-build projection); slide 2 corrected to 908 (7.0%).
+- Byte-identity of the Experiment 2 build is not claimed: the earlier md5 check was on the replaced shared-node build and no graph build was allowed in this run. Chapter III cites the block-wise verification and the provenance record instead. NEEDS: build the CoPheeMap graph twice and compare md5s if the claim is wanted.
+- Table 4.1 and Figure 4.2 (repair verification) are kept, described as two builds of a shared-node graph from the Experiment 1 workbook; recomputing them on CoPheeMap would need new embeddings. Figure 4.3 is the CoPheeMap spectrum from saved eigenvalues (v4 smoke test), and the figures were renumbered so they appear in order.
+- The concatenated embedding section was removed (its only measurement was on the replaced graph); Residual2Vec takes the "second embedding" role.
+- RokaiXplorer network settings (annotation sources, network components) are not stated for the CoPheeMap runs because they were not recorded; only reference proteome, phospho only, sample groups, minimum substrates 2 and 1 and FDR 0.1 are stated.
+- Table 3.8 drops the per-rule cutoff columns (they wrapped mid-value); the p98 cutoffs are in the text and every rule's cutoffs are in REDO_PLAN section 5.
+- New computations from saved files, no build: thesis/analysis/copheemap_audit.py (integrity, composition, components, Figure 3.3) and the Kinase Library coverage of the strict set (37.8% of pairs without a percentile).

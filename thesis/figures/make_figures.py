@@ -398,8 +398,8 @@ def fig_4_3_seedcorr() -> None:
         "remaining dimensions.",
         fontsize=8.5,
     )
-    save(fig, "fig_4_3_seedcorr")
-    pd.DataFrame(runs).to_csv(OUT / "fig_4_3_seedcorr.csv", index=False)
+    save(fig, "fig_4_2_seedcorr")
+    pd.DataFrame(runs).to_csv(OUT / "fig_4_2_seedcorr.csv", index=False)
 
 
 # ------------------------------------------------------------------ Chapter V
@@ -664,13 +664,17 @@ def fig_5_6_sqstm1() -> None:
     save(fig, "fig_5_6_sqstm1")
 
 
+# Experiment 2 figures come from saved CoPheeMap outputs (make_figures_exp2.py);
+# the functions above for 3_2, 3_3 and 4_2 drew the replaced shared-node build.
+from thesis.figures import make_figures_exp2 as exp2  # noqa: E402
+
 FIGURES = {
     "3_1": fig_3_1_schema,
-    "3_2": fig_3_2_ncommon,
-    "3_3": fig_3_3_components,
+    "3_2": exp2.fig_3_2_cophos,
+    "3_3": exp2.fig_3_3_components,
     "4_1": fig_4_1_pipeline,
-    "4_2": fig_4_2_spectrum,
-    "4_3": fig_4_3_seedcorr,
+    "4_2": fig_4_3_seedcorr,
+    "4_3": exp2.fig_4_3_spectrum,
     "5_1": fig_5_1_null_vs_real,
     "5_2": fig_5_2_rank_sd,
     "5_3": fig_5_3_popularity,

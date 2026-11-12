@@ -290,7 +290,7 @@ def build() -> None:
                 "Phosphorylation switches signaling on and off; kinases write it, but for most measured sites the kinase is unknown",
                 (
                     "-",
-                    "In this HCC cohort: 905 of 13,051 measured phosphosites (6.9%) have a kinase in PhosphoSitePlus",
+                    "In this HCC cohort: 908 of 13,051 measured phosphosites (7.0%) have a kinase in PhosphoSitePlus",
                 ),
                 "Streetlight effect: annotation concentrates on well-studied kinases",
                 (

@@ -1,4 +1,144 @@
-graph,components,largest
-base relations only,70,19271
-healthy,21,19423
-cancer,24,19417
+graph,rank,size
+base relations only,1,32023
+base relations only,2,10
+base relations only,3,10
+base relations only,4,9
+base relations only,5,9
+base relations only,6,8
+base relations only,7,8
+base relations only,8,8
+base relations only,9,7
+base relations only,10,6
+base relations only,11,6
+base relations only,12,6
+base relations only,13,6
+base relations only,14,5
+base relations only,15,5
+base relations only,16,5
+base relations only,17,5
+base relations only,18,4
+base relations only,19,4
+base relations only,20,4
+base relations only,21,4
+base relations only,22,4
+base relations only,23,4
+base relations only,24,4
+base relations only,25,4
+base relations only,26,4
+base relations only,27,4
+base relations only,28,4
+base relations only,29,4
+base relations only,30,4
+base relations only,31,4
+base relations only,32,4
+base relations only,33,4
+base relations only,34,3
+base relations only,35,3
+base relations only,36,3
+base relations only,37,3
+base relations only,38,3
+base relations only,39,3
+base relations only,40,3
+base relations only,41,3
+base relations only,42,3
+base relations only,43,3
+base relations only,44,3
+base relations only,45,3
+base relations only,46,3
+base relations only,47,3
+base relations only,48,3
+base relations only,49,3
+base relations only,50,3
+base relations only,51,3
+base relations only,52,3
+base relations only,53,3
+base relations only,54,3
+base relations only,55,3
+base relations only,56,3
+base relations only,57,3
+base relations only,58,2
+base relations only,59,2
+base relations only,60,2
+base relations only,61,2
+base relations only,62,2
+base relations only,63,2
+base relations only,64,2
+base relations only,65,2
+base relations only,66,2
+base relations only,67,2
+base relations only,68,2
+base relations only,69,2
+base relations only,70,2
+base relations only,71,2
+base relations only,72,2
+base relations only,73,2
+base relations only,74,2
+base relations only,75,2
+base relations only,76,2
+base relations only,77,2
+base relations only,78,2
+base relations only,79,2
+base relations only,80,2
+base relations only,81,2
+base relations only,82,2
+base relations only,83,2
+base relations only,84,2
+base relations only,85,2
+base relations only,86,2
+base relations only,87,2
+base relations only,88,2
+base relations only,89,2
+base relations only,90,2
+base relations only,91,2
+base relations only,92,2
+base relations only,93,2
+base relations only,94,2
+base relations only,95,2
+base relations only,96,2
+base relations only,97,2
+base relations only,98,2
+base relations only,99,2
+base relations only,100,2
+base relations only,101,2
+base relations only,102,2
+base relations only,103,2
+base relations only,104,2
+base relations only,105,2
+base relations only,106,2
+base relations only,107,2
+base relations only,108,2
+base relations only,109,2
+base relations only,110,2
+base relations only,111,2
+base relations only,112,2
+base relations only,113,2
+healthy graph,1,32348
+healthy graph,2,4
+healthy graph,3,4
+healthy graph,4,3
+healthy graph,5,3
+healthy graph,6,3
+healthy graph,7,3
+healthy graph,8,2
+healthy graph,9,2
+healthy graph,10,2
+healthy graph,11,2
+healthy graph,12,2
+healthy graph,13,2
+healthy graph,14,2
+healthy graph,15,2
+cancer graph,1,32348
+cancer graph,2,4
+cancer graph,3,4
+cancer graph,4,3
+cancer graph,5,3
+cancer graph,6,3
+cancer graph,7,3
+cancer graph,8,2
+cancer graph,9,2
+cancer graph,10,2
+cancer graph,11,2
+cancer graph,12,2
+cancer graph,13,2
+cancer graph,14,2
+cancer graph,15,2
