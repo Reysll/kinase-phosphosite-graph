@@ -104,3 +104,47 @@ and the chair, not a build setting.
 **Item 9, the dedication.** Omitted. The guide marks it optional and the author
 elected to omit it, so neither the dedication page nor its following blank is
 present.
+
+## ProQuest Rev 1 notes (added 2026-11-12)
+
+These refine the rules above; where they differ, these govern. `format_check.py`
+checks each one on the rendered PDF.
+
+- Front-matter headers (ABSTRACT, ACKNOWLEDGMENTS, TABLE OF CONTENTS, LIST OF
+  TABLES, LIST OF FIGURES) are not bold.
+- Blank pages are neither numbered nor counted: the section after a blank page
+  continues the numbering as if the blank were absent.
+- Title page: the title as an inverted pyramid of three lines; two double
+  spaces after the degree, three after the major subject; the university and
+  the date, the last two lines, single spaced; equal spacing above, so the date
+  sits at the bottom one-inch margin.
+- Committee page: the same title, the name block and the committee names
+  single spaced, a blank line before COMMITTEE MEMBERS, the date at the bottom
+  margin.
+- Abstract: a first paragraph with the thesis details, "Leon Lopez, Salvador,
+  Title. Master of Science (MS), December, 2026, N pp., N tables, N figures, N
+  references.", computed from the built document. No blank page follows a
+  two-page abstract.
+- Table of contents and the two lists: "Page" above the numbers at the right
+  margin; no bold; numbers at the right one-inch margin; no TABLE OF CONTENTS
+  self-entry; roman numbering continuing correctly (v or vi); the full first
+  sentence of each title; a hanging indent, with each entry's text ending about
+  half an inch before the numbers; figures numbered in order of appearance.
+- Chapter headers: not bold, two lines, uppercase, double spaced, no
+  punctuation ("CHAPTER I" then "INTRODUCTION").
+- Level 1 headings (two-digit numbers) centered and bold, and every chapter
+  starts with one. Level 2 (three-digit) left and bold. Level 3 indented, bold,
+  not italic, ending with a period, with the text on the same line, used only
+  after a Level 2.
+- Every table and figure is titled "Table 3.1:" or "Figure 3.1:", with a
+  colon; titles single spaced and at one font size; figures centered; table
+  columns fitted to their content; "Table X continued" at the top left of a
+  continuation page; no blank line at the top of a page.
+- References single spaced within an entry, double spaced between entries,
+  with a hanging indent.
+- Appendices: no summary paragraph; a title page per appendix with its header
+  at the two-inch top margin, two lines, not bold ("APPENDIX A" then the
+  title); every appendix table titled and listed; landscape page numbers on
+  the left margin.
+- Vita: the degree stated as earned (Master of Science in Computer Science,
+  The University of Texas Rio Grande Valley, December 2026).

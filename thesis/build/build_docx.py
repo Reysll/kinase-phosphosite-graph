@@ -185,8 +185,8 @@ def _blank_numbered(doc):
     """A blank page in the numbered front matter, carrying no page number.
 
     A footer belongs to a Word section, so suppressing the number on one page
-    means giving that page its own section. The page still consumes a number in
-    the sequence; it simply does not print one.
+    means giving that page its own section. It is not counted either: the next
+    section restarts its numbering at the value the blank would have taken.
     """
     sec = doc.add_section(WD_SECTION.NEW_PAGE)
     _set_margins(sec, top=1.0)
@@ -212,7 +212,19 @@ def _front_page_counts():
     return json.loads(path.read_text(encoding="utf-8")).get("FrontPages", {})
 
 
-def _heading(doc, text, level, *, centered=False):
+# set by an appendix title page: the next block starts a new page
+_PENDING_BREAK = {"on": False}
+
+
+def _take_break(p):
+    if _PENDING_BREAK["on"]:
+        p.paragraph_format.page_break_before = True
+        _PENDING_BREAK["on"] = False
+
+
+def _heading(doc, text, level, *, centered=False, bold=None, outline=True):
+    """A heading paragraph. Bold by default for numbered levels; the chapter,
+    front-matter and back-matter headers are set with bold=False."""
     p = doc.add_paragraph()
     pf = p.paragraph_format
     pf.line_spacing_rule = WD_LINE_SPACING.DOUBLE
@@ -220,15 +232,34 @@ def _heading(doc, text, level, *, centered=False):
     pf.space_after = Pt(0)
     pf.first_line_indent = Inches(0)
     pf.keep_with_next = True
+    _take_break(p)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER if centered else WD_ALIGN_PARAGRAPH.LEFT
-    _run(p, text, size=BODY_PT, bold=(level <= 4))
+    lines = text.split("\n")
+    for i, ln in enumerate(lines):
+        r = _run(p, ln, size=BODY_PT, bold=(level <= 4) if bold is None else bold)
+        if i < len(lines) - 1:
+            r.add_break()
     p.style = doc.styles["Normal"]
-    # outline level so the TOC field can find it
-    ppr = p._element.get_or_add_pPr()
-    ol = OxmlElement("w:outlineLvl")
-    ol.set(qn("w:val"), str(level - 1))
-    ppr.append(ol)
+    if outline:
+        # outline level, used for the PDF bookmarks
+        ppr = p._element.get_or_add_pPr()
+        ol = OxmlElement("w:outlineLvl")
+        ol.set(qn("w:val"), str(level - 1))
+        ppr.append(ol)
     return p
+
+
+CHAPTER_RE = re.compile(r"^CHAPTER ([IVX]+):\s*(.+)$")
+APPENDIX_RE = re.compile(r"^APPENDIX ([A-Z]):\s*(.+)$")
+
+
+def _two_line(text):
+    """'CHAPTER I: INTRODUCTION' -> 'CHAPTER I\\nINTRODUCTION', no punctuation."""
+    for rx, word in ((CHAPTER_RE, "CHAPTER"), (APPENDIX_RE, "APPENDIX")):
+        m = rx.match(text)
+        if m:
+            return f"{word} {m.group(1)}\n{m.group(2).upper()}"
+    return text
 
 
 def _field(p, instr):
@@ -327,7 +358,7 @@ def _rotated_footer_xml():
             + ' xmlns:v="urn:schemas-microsoft-com:vml"'
             + ' xmlns:o="urn:schemas-microsoft-com:office:office"'
         ),
-        left=round(page_w - 0.5 * 72 - box_w / 2, 1),
+        left=round(0.5 * 72 - box_w / 2, 1),
         top=round((page_h - box_h) / 2, 1),
         w=box_w,
         h=box_h,
@@ -404,36 +435,71 @@ def _strip(md: str) -> list[str]:
     return lines
 
 
-def _flush_paragraph(doc, buf, *, size=BODY_PT, indent=True):
+def _caption_text(text):
+    """'**Table 3.1.** Title. More.' -> ('Table', '3.1', 'Title. More.')"""
+    m = re.match(r"\*\*(Table|Figure)\s+([A-Z]|\d+)\.(\d+)\.?\*\*\s*(.*)", text, re.S)
+    if not m:
+        return None
+    return m.group(1), f"{m.group(2)}.{m.group(3)}", m.group(4).strip()
+
+
+def _caption(doc, kind, num, rest, *, keep_next=False, space_after=0):
+    """A table or figure title: 'Table 3.1: ...', single spaced, 12 pt, not bold."""
+    p = _para(doc, double=False, indent=False, space=space_after)
+    _take_break(p)
+    if keep_next:
+        p.paragraph_format.keep_with_next = True
+    _run(p, f"{kind} {num}: ", size=BODY_PT)
+    _add_inline(p, rest, size=BODY_PT)
+    return p
+
+
+_STATE = {"table_label": None}
+
+
+def _flush_paragraph(doc, buf, *, size=BODY_PT, indent=True, runin=None):
     if not buf:
         return
     text = " ".join(buf).strip()
     buf.clear()
     if not text:
         return
-    m = FIG_RE.match(text)
-    if m:
-        _insert_figure(doc, m.group(1), m.group(2), text)
+    cap = _caption_text(text)
+    if cap and cap[0] == "Figure":
+        _insert_figure(doc, cap[1], cap[2])
         return
-    is_caption = bool(TABLE_CAP_RE.match(text))
-    p = _para(doc, indent=indent and not is_caption, space=0)
-    if is_caption:
-        # a table caption sits above its table and travels with it
-        p.paragraph_format.keep_with_next = True
+    if cap and cap[0] == "Table":
+        label = f"Table {cap[1]}"
+        _STATE["table_label"] = label
+        cuts = _table_splits().get(label, [])
+        # a break within the first three rows would strand the title and a row
+        # or two at the foot of a page: start the whole table on the next page
+        if (cuts and min(cuts) < 3) or label in _index().get("MovedTables", []):
+            _PENDING_BREAK["on"] = True
+        _caption(doc, "Table", cap[1], cap[2], keep_next=True)
+        return
+    p = _para(doc, indent=indent, space=0)
+    _take_break(p)
+    if runin:
+        # Level 3: indented, bold, not italic, ends with a period, text on the same line
+        p.paragraph_format.first_line_indent = Inches(0.5)
+        _run(p, runin.rstrip(".") + ". ", size=size, bold=True)
     _add_inline(p, text, size=size)
 
 
-def _insert_figure(doc, chap, num, caption):
-    key = f"fig_{chap}_{num}"
-    matches = sorted(FIGDIR.glob(f"{key}*.png"))
+def _insert_figure(doc, num, rest):
+    chap, n = num.split(".")
+    key = f"fig_{chap}_{n}"
+    matches = sorted(FIGDIR.glob(f"{key}_*.png")) or sorted(FIGDIR.glob(f"{key}.png"))
+    p = _para(doc, double=False, indent=False, align=WD_ALIGN_PARAGRAPH.CENTER)
+    _take_break(p)
+    p.paragraph_format.keep_with_next = True
     if matches:
-        p = _para(doc, double=False, indent=False, align=WD_ALIGN_PARAGRAPH.CENTER)
         p.add_run().add_picture(str(matches[0]), width=Inches(6.0))
     else:
-        p = _para(doc, double=False, indent=False, align=WD_ALIGN_PARAGRAPH.CENTER)
         _run(p, f"[FIGURE TODO: {key}.png not found]", size=SMALL_PT, italic=True)
-    cap = _para(doc, double=False, indent=False, space=12)
-    _add_inline(cap, caption, size=SMALL_PT)
+    cap = _caption(doc, "Figure", num, rest, space_after=12)
+    cap.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
 
 def _autofit(table):
@@ -475,8 +541,16 @@ def _row_keep_with_next(row):
             p.paragraph_format.keep_with_next = True
 
 
-def _add_table(doc, rows):
-    header, body = rows[0], rows[2:]
+def _table_splits():
+    import json
+
+    path = BUILD / "page_index.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("TableSplits", {})
+
+
+def _one_table(doc, header, body):
     t = doc.add_table(rows=1 + len(body), cols=len(header))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -496,7 +570,6 @@ def _add_table(doc, rows):
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.0
             _add_inline(p, row[j] if j < len(row) else "", size=SMALL_PT)
-
     _row_props(t.rows[0], header=True)
     for row in t.rows[1:]:
         _row_props(row)
@@ -505,7 +578,24 @@ def _add_table(doc, rows):
         # whole table to the next page rather than breaking it
         for row in t.rows[:-1]:
             _row_keep_with_next(row)
+    return t
 
+
+def _add_table(doc, rows):
+    """A table, split where the previous pass found a page break, with
+    'Table X continued' at the top left of each continuation page."""
+    header, body = rows[0], rows[2:]
+    label = _STATE["table_label"]
+    _STATE["table_label"] = None
+    cuts = [k for k in _table_splits().get(label or "", []) if 3 <= k < len(body)]
+    bounds = [0] + sorted(set(cuts)) + [len(body)]
+    for a, b in zip(bounds[:-1], bounds[1:]):
+        if a > 0:
+            p = _para(doc, double=False, indent=False, space=0)
+            p.paragraph_format.page_break_before = True
+            p.paragraph_format.keep_with_next = True
+            _run(p, f"{label} continued", size=BODY_PT)
+        _one_table(doc, header, body[a:b])
     _para(doc, double=False, indent=False, space=6)
 
 
@@ -525,7 +615,7 @@ def _code_tabs(p, depth):
 
 
 def _add_code(doc, code_lines):
-    """Code listing in a one-cell table at 10 pt, per the instruction.
+    """Code listing in a one-cell table at 10 pt.
 
     Leading spaces are converted to tab stops at quarter-inch intervals, four
     spaces to the stop, because Times New Roman is proportional and a run of
@@ -555,22 +645,38 @@ def _split_row(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
-def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
-    """Render one markdown file into the document."""
+def add_markdown(doc, path: Path, *, small=False, first_heading_level=1, text=None, appendix=False):
+    """Render one markdown file (or `text`) into the document.
+
+    '#' headings are chapter, appendix or section headers: not bold, centered,
+    two lines for a chapter or an appendix. '##' (two-digit numbers, Level 1)
+    is centered and bold, '###' (Level 2) left and bold, '####' (Level 3) is
+    run in at the start of the next paragraph. In an appendix file every '#'
+    header gets its own title page.
+    """
     size = SMALL_PT if small else BODY_PT
-    lines = _strip(path.read_text(encoding="utf-8"))
+    lines = _strip(text if text is not None else path.read_text(encoding="utf-8"))
     buf: list[str] = []
+    runin = {"text": None}
+    first_header = {"done": False}
+
+    def flush():
+        had = any(x.strip() for x in buf)
+        _flush_paragraph(doc, buf, size=size, runin=runin["text"])
+        if had:
+            runin["text"] = None
+
     i = 0
     while i < len(lines):
         line = lines[i]
 
         if line.strip() == "":
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             i += 1
             continue
 
         if line.strip() in (":::landscape", ":::"):
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             sec = doc.add_section(WD_SECTION.NEW_PAGE)
             landscape = line.strip() == ":::landscape"
             _set_margins(sec, top=1.0, landscape=landscape)
@@ -579,7 +685,7 @@ def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
             continue
 
         if line.startswith("```"):
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             j = i + 1
             code = []
             while j < len(lines) and not lines[j].startswith("```"):
@@ -590,7 +696,7 @@ def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
             continue
 
         if line.startswith("$$") and line.rstrip().endswith("$$") and len(line) > 4:
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             name = f"eq_{abs(hash(line)) % 10**8}"
             try:
                 png = _render_equation(line.strip("$"), name)
@@ -607,7 +713,7 @@ def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
             and i + 1 < len(lines)
             and set(lines[i + 1].replace("|", "").strip()) <= set("-: ")
         ):
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             rows = []
             j = i
             while j < len(lines) and lines[j].startswith("|"):
@@ -618,21 +724,37 @@ def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
             continue
 
         if line.startswith("#"):
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             level = len(line) - len(line.lstrip("#"))
-            text = line.lstrip("#").strip()
-            _heading(doc, text, max(level, 1), centered=(level == 1))
+            text_h = line.lstrip("#").strip()
+            if level >= 4:
+                runin["text"] = text_h
+            elif level == 1:
+                if appendix:
+                    # a title page per appendix: header at the 2-inch margin,
+                    # two lines, not bold; the content starts on the next page
+                    _spacer_one_inch(doc, page_break=True)
+                    _heading(doc, _two_line(text_h), 1, centered=True, bold=False)
+                    _PENDING_BREAK["on"] = True
+                else:
+                    _heading(doc, _two_line(text_h), 1, centered=True, bold=False)
+                first_header["done"] = True
+            elif level == 2:
+                _heading(doc, text_h, 2, centered=True, bold=True)
+            else:
+                _heading(doc, text_h, level, centered=False, bold=True)
             i += 1
             continue
 
         if line.strip() in ("---", "***"):
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             i += 1
             continue
 
         if line.lstrip().startswith(("- ", "* ")):
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             p = _para(doc, indent=False, space=0)
+            _take_break(p)
             p.paragraph_format.left_indent = Inches(0.5)
             p.paragraph_format.first_line_indent = Inches(-0.25)
             _add_inline(p, "•  " + line.lstrip()[2:], size=size)
@@ -640,8 +762,9 @@ def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
             continue
 
         if re.match(r"^\s*\d+\.\s", line):
-            _flush_paragraph(doc, buf, size=size)
+            flush()
             p = _para(doc, indent=False, space=0)
+            _take_break(p)
             p.paragraph_format.left_indent = Inches(0.5)
             p.paragraph_format.first_line_indent = Inches(-0.25)
             _add_inline(p, line.strip(), size=size)
@@ -651,12 +774,42 @@ def add_markdown(doc, path: Path, *, small=False, first_heading_level=1):
         buf.append(line.strip())
         i += 1
 
-    _flush_paragraph(doc, buf, size=size)
+    flush()
+
+
+def add_references(doc, path: Path):
+    """The reference list: single spaced within an entry, double between, hanging indent."""
+    lines = _strip(path.read_text(encoding="utf-8"))
+    entries, buf = [], []
+    for ln in lines + [""]:
+        if ln.startswith("#"):
+            _heading(doc, ln.lstrip("#").strip(), 1, centered=True, bold=False)
+            continue
+        if ln.strip():
+            buf.append(ln.strip())
+        elif buf:
+            entries.append(" ".join(buf))
+            buf = []
+    for e in entries:
+        p = _para(doc, double=False, indent=False, space=12)
+        p.paragraph_format.left_indent = Inches(0.5)
+        p.paragraph_format.first_line_indent = Inches(-0.5)
+        _add_inline(p, e)
+    return len(entries)
 
 
 # ------------------------------------------------- lists of tables and figures
 
 CAPTION_SOURCES = [p for p, _ in CHAPTERS] + [CH / "appendices.md"]
+TEXT_W_IN = 6.5  # text width between one-inch margins
+NUM_GAP_IN = 0.5  # an entry's text ends this far before the page numbers
+
+
+def _index():
+    import json
+
+    path = BUILD / "page_index.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def _add_tab_leader(p, inches):
@@ -671,39 +824,94 @@ def _add_tab_leader(p, inches):
     ppr.append(tabs)
 
 
+def _first_sentence(text):
+    """The full first sentence of a caption, its title."""
+    text = re.sub(r"\s+", " ", text).strip()
+    m = re.match(r"(.+?\.)(\s|$)", text)
+    return m.group(1) if m else text
+
+
 def _caption_index(kind: str):
-    """(label, caption text, arabic page) for every Table or Figure caption.
-
-    Page numbers come from `thesis/build/page_index.json`, which the second
-    build pass writes after reading the first pass's PDF. Without that file the
-    captions are listed with a placeholder rather than a wrong number.
-    """
-    import json
-
-    idx_path = BUILD / "page_index.json"
-    pages = {}
-    if idx_path.exists():
-        pages = json.loads(idx_path.read_text(encoding="utf-8")).get(kind, {})
-
+    """(label, first sentence of the caption, printed page) in document order."""
+    pages = _index().get(kind, {})
     pat = re.compile(r"\*\*" + kind + r"\s+([A-Z]|\d+)\.(\d+)\.?\*\*\s*(.*)")
-    out = []
-    seen = set()
+    out, seen = [], set()
     for path in CAPTION_SOURCES:
         if not path.exists():
             continue
-        for line in HTML_COMMENT_RE.sub("", path.read_text(encoding="utf-8")).splitlines():
-            m = pat.match(line.strip())
+        text = HTML_COMMENT_RE.sub("", path.read_text(encoding="utf-8"))
+        # join wrapped caption lines so the first sentence is whole
+        paras = re.split(r"\n\s*\n", text)
+        for para in paras:
+            m = pat.match(" ".join(para.split()))
             if not m:
                 continue
             label = f"{kind} {m.group(1)}.{m.group(2)}"
             if label in seen:
                 continue
             seen.add(label)
-            text = m.group(3).strip()
-            text = re.sub(r"\s+", " ", text)
-            if len(text) > 110:
-                text = text[:107].rstrip(" ,.;") + "..."
-            out.append((label, text, pages.get(label)))
+            out.append((label, _first_sentence(m.group(3)), pages.get(label)))
+    return out
+
+
+def _entry(doc, text, page, *, indent_in=0.0, hang_in=0.5, after=12):
+    """One line of a contents list: hanging indent, text ending half an inch
+    before the numbers, dot leader to a page number at the right margin."""
+    p = _para(doc, double=False, indent=False, space=after)
+    pf = p.paragraph_format
+    pf.left_indent = Inches(indent_in + hang_in)
+    pf.first_line_indent = Inches(-hang_in)
+    pf.right_indent = Inches(NUM_GAP_IN)
+    _add_tab_leader(p, TEXT_W_IN)
+    _run(p, text, size=BODY_PT)
+    _run(p, "\t" + (str(page) if page else "[TODO]"), size=BODY_PT)
+    return p
+
+
+def _page_label(doc):
+    p = _para(doc, double=False, indent=False, space=12, align=WD_ALIGN_PARAGRAPH.RIGHT)
+    _run(p, "Page", size=BODY_PT)
+
+
+def _roman(n):
+    vals = [(10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")]
+    out = ""
+    for v, s in vals:
+        while n >= v:
+            out += s
+            n -= v
+    return out
+
+
+def _front_starts(counts):
+    """Printed roman start of each front-matter section; blank pages are not counted."""
+    starts, n = {}, 3
+    for key in FRONT_SECTIONS:
+        starts[key] = n
+        n += max(1, counts.get(key, 1))
+    return starts
+
+
+def _toc_entries():
+    """(text, level, key) for every heading the table of contents lists."""
+    out = []
+    for path in [p for p, _ in CHAPTERS]:
+        for ln in HTML_COMMENT_RE.sub("", path.read_text(encoding="utf-8")).splitlines():
+            if not ln.startswith("#") or ln.startswith("####"):
+                continue
+            level = len(ln) - len(ln.lstrip("#"))
+            text = ln.lstrip("#").strip()
+            m = CHAPTER_RE.match(text)
+            if level == 1 and m:
+                out.append((f"CHAPTER {m.group(1)}. {m.group(2).upper()}", 0, text))
+            elif level in (2, 3):
+                out.append((text, level - 1, text))
+    out.append(("REFERENCES", 0, "REFERENCES"))
+    for ln in (CH / "appendices.md").read_text(encoding="utf-8").splitlines():
+        m = APPENDIX_RE.match(ln.lstrip("#").strip()) if ln.startswith("# ") else None
+        if m:
+            out.append((f"APPENDIX {m.group(1)}. {m.group(2).upper()}", 0, ln.lstrip("#").strip()))
+    out.append(("VITA", 0, "VITA"))
     return out
 
 
@@ -753,6 +961,98 @@ def _front_section(md_path: Path, name: str) -> list[str]:
     raise KeyError(name)
 
 
+# exact line heights, so a page's vertical layout can be computed: a double
+# spaced line of 12 pt Times is 24 pt, a single spaced one 14 pt
+DOUBLE_PT, SINGLE_PT = 24.0, 14.0
+# usable height of a page whose header sits at the 2-inch margin: 11 in less
+# 2 in at the top and 1 in at the bottom, with a point of slack so Word does
+# not push the last line over
+PAGE_BODY_PT = (11 - 2 - 1) * 72 - 2
+
+
+def _line(doc, text, height, *, before=0.0, page_break=False):
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+    pf.line_spacing = Pt(height)
+    pf.space_before = Pt(before)
+    pf.space_after = Pt(0)
+    pf.first_line_indent = Inches(0)
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if page_break:
+        pf.page_break_before = True
+    _add_inline(p, text, size=BODY_PT) if text else _run(p, "", size=BODY_PT)
+    return p
+
+
+def _layout(doc, blocks, *, page_break=False):
+    """Lay out one page from blocks of (lines, line height, gap_before).
+
+    gap_before is a number of points, or None for an equal share of the space
+    left over, so that the last block ends at the bottom one-inch margin.
+    """
+    fixed = sum(len(ls) * h + (g or 0) for ls, h, g in blocks)
+    flex = [i for i, (_, _, g) in enumerate(blocks) if g is None]
+    share = max(0.0, (PAGE_BODY_PT - fixed) / max(1, len(flex)))
+    first = True
+    for ls, h, g in blocks:
+        gap = share if g is None else g
+        for k, text in enumerate(ls):
+            _line(doc, text, h, before=gap if k == 0 else 0, page_break=page_break and first)
+            first = False
+
+
+def _title_page(doc, lines):
+    """UTRGV title page: the title as an inverted pyramid, two double spaces
+    after the degree, three after the major subject, the university and the
+    date single spaced at the bottom margin, and equal spacing above."""
+    title = [ln for ln in lines[:3]]
+    rest = lines[3:]
+    a_thesis, by, name = rest[0], rest[1], rest[2]
+    sub = rest[3:6]  # Submitted ... / Requirements ... / MASTER OF SCIENCE
+    major, univ, date = rest[6], rest[7], rest[8]
+    _layout(
+        doc,
+        [
+            (title, DOUBLE_PT, 0),
+            ([a_thesis, by, name], DOUBLE_PT, None),
+            (sub, DOUBLE_PT, None),
+            ([major], DOUBLE_PT, 2 * DOUBLE_PT),
+            ([univ, date], SINGLE_PT, 3 * DOUBLE_PT),
+        ],
+    )
+
+
+def _committee_page(doc, lines):
+    """UTRGV committee page: the same title, the name block and the committee
+    names single spaced, a blank line before COMMITTEE MEMBERS, the date at the
+    bottom margin."""
+    title = lines[:3]
+    a_thesis, by, name = lines[3:6]
+    i = lines.index("COMMITTEE MEMBERS")
+    members = [ln for ln in lines[i + 1 : -1]]
+    date = lines[-1]
+    blocks = [
+        (title, DOUBLE_PT, 0),
+        ([a_thesis, by, name], SINGLE_PT, None),
+        (["COMMITTEE MEMBERS"], SINGLE_PT, None),
+    ]
+    # members come as name, role pairs; a blank line between pairs
+    for k in range(0, len(members), 2):
+        blocks.append((members[k : k + 2], SINGLE_PT, SINGLE_PT))
+    blocks.append(([date], SINGLE_PT, None))
+    _layout(doc, blocks)
+
+
+def _abstract_details(pages, tables, figures, refs):
+    """The UTRGV first paragraph of the abstract."""
+    return (
+        "Leon Lopez, Salvador, *Context-Aware Kinase-Substrate Association Prediction in a "
+        "Heterogeneous Graph of Liver Cancer Phosphoproteomics*. Master of Science (MS), "
+        f"December, 2026, {pages} pp., {tables} tables, {figures} figures, {refs} references."
+    )
+
+
 def build(out_path: Path) -> None:
     doc = Document()
 
@@ -769,57 +1069,70 @@ def build(out_path: Path) -> None:
         rf.set(qn(a), FONT)
 
     fbm = CH / "front_back_matter.md"
-
-    counts = _front_page_counts()
+    idx = _index()
+    counts = idx.get("FrontPages", {})
+    starts = _front_starts(counts)
+    n_refs = len(
+        [
+            b
+            for b in re.split(r"\n\s*\n", (CH / "references_list.md").read_text(encoding="utf-8"))
+            if b.strip() and not b.strip().startswith("#")
+        ]
+    )
+    stats = idx.get("Counts", {})
 
     # ---- SECTION 1: title, committee, copyright, each followed by a blank. --
-    # Nothing in this region prints a page number, so the blanks need no
-    # section of their own.
     s1 = doc.sections[0]
     _set_margins(s1, top=1.0)
     _page_numbering(s1, show=False)
 
     _spacer_one_inch(doc)
-    _centered_block(doc, _front_section(fbm, "TITLE PAGE"))
+    _title_page(doc, [ln for ln in _front_section(fbm, "TITLE PAGE") if ln.strip()])
     _blank_unnumbered(doc)
 
     _spacer_one_inch(doc, page_break=True)
-    _centered_block(doc, _front_section(fbm, "COMMITTEE PAGE"))
+    _committee_page(doc, [ln for ln in _front_section(fbm, "COMMITTEE PAGE") if ln.strip()])
     _blank_unnumbered(doc)
 
     _centered_block(doc, _front_section(fbm, "COPYRIGHT PAGE"), blank_before=14, page_break=True)
     _blank_unnumbered(doc)
 
-    # ---- The numbered front matter, roman from iii. ------------------------
-    # One Word section per part, so that the blank page after a part of odd
-    # length can suppress its own page number. There is no dedication: the
-    # guide marks it optional and the author omitted it.
+    # ---- The numbered front matter, roman from iii; blanks are not counted --
     def _abstract():
-        add_markdown(doc, CH / "abstract.md")
+        _heading(doc, "ABSTRACT", 1, centered=True, bold=False)
+        p = _para(doc)
+        _add_inline(
+            p,
+            _abstract_details(
+                stats.get("pages", "[TODO]"),
+                stats.get("tables", "[TODO]"),
+                stats.get("figures", "[TODO]"),
+                n_refs,
+            ),
+        )
+        body = (CH / "abstract.md").read_text(encoding="utf-8")
+        body = re.sub(r"^# ABSTRACT\s*\n", "", body)
+        add_markdown(doc, CH / "abstract.md", text=body)
 
     def _acknowledgments():
-        _heading(doc, "ACKNOWLEDGMENTS", 1, centered=True)
+        _heading(doc, "ACKNOWLEDGMENTS", 1, centered=True, bold=False)
         _prose_block(doc, _front_section(fbm, "ACKNOWLEDGMENTS"))
 
     def _contents():
-        _heading(doc, "TABLE OF CONTENTS", 1, centered=True)
-        p = _para(doc, indent=False)
-        _field(p, r'TOC \o "1-4" \h \z \u')
+        # not a heading with an outline level, so it does not list itself
+        _heading(doc, "TABLE OF CONTENTS", 1, centered=True, bold=False, outline=False)
+        _page_label(doc)
+        heads = idx.get("Headings", {})
+        for key in ("ABSTRACT", "ACKNOWLEDGMENTS", "LIST OF TABLES", "LIST OF FIGURES"):
+            _entry(doc, key, _roman(starts[key]))
+        for text, level, key in _toc_entries():
+            _entry(doc, text, heads.get(key), indent_in=0.5 * level)
 
     def _caption_list(title, kind):
-        _heading(doc, title, 1, centered=True)
-        entries = _caption_index(kind)
-        if not entries:
-            p = _para(doc, indent=False)
-            _run(p, f"[{title} is generated on the second build pass.]", italic=True)
-        for label, caption, page in entries:
-            p = _para(doc, double=False, indent=False, space=6)
-            p.paragraph_format.left_indent = Inches(0.9)
-            p.paragraph_format.first_line_indent = Inches(-0.9)
-            _add_tab_leader(p, 6.0)
-            _run(p, f"{label}: ", size=BODY_PT)
-            _run(p, caption, size=BODY_PT)
-            _run(p, "\t" + (str(page) if page else "[TODO]"), size=BODY_PT)
+        _heading(doc, title, 1, centered=True, bold=False)
+        _page_label(doc)
+        for label, caption, page in _caption_index(kind):
+            _entry(doc, f"{label}: {caption}", page, hang_in=0.5)
 
     renderers = {
         "ABSTRACT": _abstract,
@@ -829,10 +1142,10 @@ def build(out_path: Path) -> None:
         "LIST OF FIGURES": lambda: _caption_list("LIST OF FIGURES", "Figure"),
     }
 
-    for idx, key in enumerate(FRONT_SECTIONS):
+    for key in FRONT_SECTIONS:
         sec = doc.add_section(WD_SECTION.NEW_PAGE)
         _set_margins(sec, top=1.0)
-        _page_numbering(sec, fmt=ROMAN, start=3 if idx == 0 else None, show=True)
+        _page_numbering(sec, fmt=ROMAN, start=starts[key], show=True)
         _spacer_one_inch(doc)
         renderers[key]()
         if counts.get(key, 1) % 2 == 1:
@@ -843,26 +1156,24 @@ def build(out_path: Path) -> None:
     _set_margins(s3, top=1.0)
     _page_numbering(s3, fmt="decimal", start=1, show=True)
 
-    for idx, (path, label) in enumerate(CHAPTERS):
-        _spacer_one_inch(doc, page_break=bool(idx))
+    for idx_c, (path, label) in enumerate(CHAPTERS):
+        _spacer_one_inch(doc, page_break=bool(idx_c))
         add_markdown(doc, path)
 
     _spacer_one_inch(doc, page_break=True)
-    add_markdown(doc, CH / "references_list.md")
+    add_references(doc, CH / "references_list.md")
+
+    # each appendix opens its own title page, spacer and page break included
+    add_markdown(doc, CH / "appendices.md", small=True, appendix=True)
 
     _spacer_one_inch(doc, page_break=True)
-    add_markdown(doc, CH / "appendices.md", small=True)
-
-    _spacer_one_inch(doc, page_break=True)
-    _heading(doc, "VITA", 1, centered=True)
+    _heading(doc, "VITA", 1, centered=True, bold=False)
     _prose_block(doc, _front_section(fbm, "VITA"))
 
     _update_fields_on_open(doc)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
     print(f"wrote {out_path}")
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=BUILD / "thesis.docx")

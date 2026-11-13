@@ -1,161 +1,51 @@
 # Format check
 
-`thesis/build/thesis.pdf`, rebuilt 2026-11-04 after Chapter III was
-restructured around Experiment 1 and Experiment 2, from
-`thesis/build/thesis.docx` by `thesis/build/build_docx.py` and converted with
-Microsoft Word through `docx2pdf`.
+`thesis/build/thesis.pdf`, built 2026-11-12 by `thesis/build/rebuild.sh`
+(three passes of `build_docx.py`, Word through `docx2pdf`, and `index_pages.py`),
+checked by `thesis/build/format_check.py`. 171 PDF pages: 6 blank, roman iii to 17, arabic 1 to 147.
 
-**143 pages:** 6 unnumbered front-matter pages, 14 numbered in lower-case roman
-(iii to xvi, of which 4 are blanks that print nothing), and **123 arabic
-(1 to 123)**. Two of the arabic pages are landscape.
-
-The rules are those recorded in `thesis/build/UTRGV_FORMAT_GUIDE.md`. Every
-rule below was checked against the rendered PDF or against the document XML,
-not against intent. The method is named for each one, so a disagreement can be
-settled by rerunning the check rather than by reading the file again.
-
-## Results
+The rules are those of `thesis/build/UTRGV_FORMAT_GUIDE.md`, including the ProQuest
+Rev 1 notes. Every rule is measured on the rendered PDF or on the document XML.
 
 | # | Rule | Result | Evidence |
 |---|---|---|---|
-| 1 | Letter page size | **PASS** | 8.5 by 11 in on the eleven portrait sections, 11 by 8.5 in on the one landscape section. See note A |
-| 2 | Times New Roman throughout, code included | **PASS** | the only fonts embedded in the PDF are TimesNewRomanPSMT and its bold and italic |
-| 3 | 12 pt body | **PASS** | 1,179 body runs at 12 pt; the 152 at 10 pt are captions, and the 2,228 inside tables are at 10 pt by rule 5 |
-| 4 | Black text | **PASS** | every run's colour is set to RGB 000000 explicitly; 0 non-black runs |
-| 5 | 10 pt permitted in tables, figures, appendices | **PASS** | every 10 pt span is in a table cell, a figure caption or the appendices, checked span by span |
-| 6 | Double-spaced body | **PASS** | 619 of 686 non-empty paragraphs set to double; the 67 others are captions, table spacers, code lines and list entries |
-| 7 | No space before or after on preliminary pages | **PASS** | every preliminary paragraph has space_before and space_after at 0 pt |
-| 8 | Indented paragraphs | **PASS** | 431 paragraphs carry a 0.5 in first-line indent; those without are captions, bulleted items, centred title-page lines, code lines and list entries |
-| 9 | Bold only on heading levels 1 to 4 | **PASS** | 0 bold runs outside paragraphs carrying an outline level. See note B |
-| 10 | 2 in top margin on section-header pages | **PASS** | the first text baseline is 2.01 in from the page top on all 17 such pages. The copyright page sets its lines at 3.69 in, which exceeds the minimum |
-| 11 | 1 in top margin elsewhere | **PASS** | 1.01 in on every text page. Pages whose first object is a figure or a table start lower, which is a consequence of the page break, not a margin change. Eleven pages have a figure frame or table rule beginning at 0.988 in, 0.9 pt above the line |
-| 12 | Page numbers centred 0.5 in from the bottom | **PASS** | measured on every portrait page: the footer baseline is 0.50 in from the page bottom with no exception, and the number's centre sits 1.5 pt from the centre of the page, which is the glyph box. The two landscape pages carry a rotated number instead, by rule 27 |
-| 13 | No number on title, committee, copyright | **PASS** | PDF pages 1, 3 and 5 carry no footer text; section 0 has no PAGE field |
-| 14 | No number on blank pages | **PASS** | 7 blank pages, at PDF pages 2, 4, 6, 8, 10, 18 and 20. None carries a footer |
-| 15 | Roman numerals from the abstract at iii | **PASS** | section 1 declares lowerRoman starting at 3; the abstract renders as iii |
-| 16 | Arabic from Chapter I at 1 | **PASS** | section 10 declares decimal starting at 1; Chapter I renders as page 1 on PDF page 21 |
-| 17 | Each chapter starts a new page | **PASS** | chapters begin on arabic pages 1, 8, 20, 41, 60, 85 and 96; references 103, appendices 108, vita 123 |
-| 18 | Abstract is one page, under 350 words | **PASS** | 225 words of body plus a keyword line, all on page iii, followed by a blank |
-| 19 | Equations converted from LaTeX | **PASS** | 5 distinct display equations, 6 placements, rendered to 300 dpi images and embedded. See note C |
-| 20 | Code listings in tables at 10 pt | **PASS** | 5 listings, each a one-cell table, every run Times New Roman 10 pt with tab-stop indentation |
-| 21 | Table of contents | **PASS** | real Word TOC field, populated at conversion to heading level 4 with page numbers, over 6 pages |
-| 22 | List of tables, list of figures | **PASS** | 19 table entries and 12 figure entries, each with a dot leader and a real page number. The seven Appendix F tables index beside the numbered ones |
-| 23 | Page order as the guide lists | **PASS** | title, blank, committee, blank, copyright, blank, abstract, blank, acknowledgments, blank, contents, list of tables, blank, list of figures, blank, Chapters I to VII, references, appendices, vita. There is no dedication, which the guide permits. See note D |
-| 24 | Blank pages as the guide lists | **PASS** | three after the title, committee and copyright pages, and one after each odd-length front-matter section. The contents runs 6 pages and therefore takes none |
-| 25 | Title page carries the major subject and the graduation date | **PASS** | "Major Subject: Computer Science" and "December 2026" |
-| 26 | One font throughout | **PASS** | same evidence as rule 2 |
-| 27 | The final page is headed VITA | **PASS** | arabic page 123 |
-| 28 | A table under 10 rows is held on one page; a longer one repeats its header | **PASS** | every row carries `cantSplit` and every header row `tblHeader`; tables under ten body rows additionally tie each row to the next. Every page that continues a table was checked and all of them open with the repeated header row: arabic 29, 30, 78, 110, 111, 113, 118, 119 and 121. See note F |
-| 29 | No page left substantially blank | **PASS** | measured as the gap between the lowest content on the page and the bottom margin. Across the 98 pages of Chapters I to VII, four exceed one third, and all four are chapter ends. See note E |
+| 1 | Letter page size | PASS | page sizes in points: [(612, 792), (792, 612)] |
+| 2 | Times New Roman throughout | PASS | embedded fonts: ['TimesNewRomanPS-BoldMT', 'TimesNewRomanPS-ItalicMT', 'TimesNewRomanPSMT'] |
+| 3 | Front-matter headers not bold | PASS | 5 headers found, bold: none |
+| 4 | Blank pages unnumbered | PASS | 6 blank pages, none with text |
+| 5 | Roman numbering from iii, blank pages not counted | PASS | roman pages iii to 17 in sequence: True |
+| 6 | Arabic from Chapter I at 1, continuous | PASS | arabic 1 to 147, 147 pages |
+| 7 | Title page: inverted pyramid, last two lines single spaced, date at the bottom margin | PASS | title line widths [384, 234, 185] pt; date bottom at 718 pt (margin 720); university-to-date line pitch 14 pt |
+| 8 | Committee page: blank line before COMMITTEE MEMBERS, date at the bottom margin | PASS | PDF page 3; gap above COMMITTEE MEMBERS 103 pt; date bottom 718 pt |
+| 9 | Abstract opens with the UTRGV details paragraph, counts from the built document | PASS | Leon Lopez, Salvador, Context-Aware Kinase-Substrate Associa...; document: 165 pages with text, 47 tables, 13 figures |
+| 10 | No blank page after a two-page abstract | PASS | abstract 2 page(s); next page has text |
+| 11 | Contents: 'Page' label at the right margin, no self-entry, numbers at the right margin, no bold | PASS | 'Page' right edge 543 pt (margin 540); self-entry False; 158 entries, number right edges 543 to 543 pt |
+| 12 | Contents begins at roman v or vi | PASS | contents begins on page 6 |
+| 13 | LIST OF TABLES: 'Page' label, entries 'X.Y: first sentence', hanging indent, numbered in order | PASS | 47 entries of 47 captions; in order of appearance: True |
+| 14 | LIST OF FIGURES: 'Page' label, entries 'X.Y: first sentence', hanging indent, numbered in order | PASS | 13 entries of 13 captions; in order of appearance: True |
+| 15 | Chapter headers: two lines, uppercase, not bold, no punctuation | PASS | 7 chapters; e.g. 'CHAPTER I' / 'INTRODUCTION' |
+| 16 | Level 1 headings centered and bold | PASS | 76 Level 1 headings, centered: 76 |
+| 17 | Level 3 headings indented, bold, not italic, ending with a period, run in | PASS | run-in Level 3 headings found: ['The defect.', 'The repair.', 'A remaining limitation.'] |
+| 18 | Every table and figure titled 'Table X.Y:' or 'Figure X.Y:' | PASS | 47 tables, 13 figures; old-style captions: none |
+| 19 | Figures centered | PASS | 14 figure images, max offset from center 0.1 pt |
+| 20 | 'Table X continued' at the top left of each continuation page | PASS | continuation pages: {'Table A.4': [146], 'Table A.5': [148]}; splits recorded: ['Table A.4', 'Table A.5'] |
+| 21 | References single spaced within, double between, hanging indent | PASS | 31 entries; hanging indent 0.5 in, single spacing, 12 pt after: True |
+| 22 | A title page per appendix: two lines at the 2-inch margin, not bold | PASS | 7 of 7 appendices; header tops at [144] pt (2 in = 144) |
+| 23 | Landscape page numbers on the left margin | PASS | landscape pages [152]; number x [25] |
+| 24 | Vita states the degree as earned | PASS | Master of Science in Computer Science, The University of Texas Rio Grande Valley, December 2026 |
+| 25 | No blank line at the top of a page | PASS | pages whose first line sits one line low: none |
 
-No rule failed and nothing is unverifiable.
-
-## Notes
-
-**A. The two landscape pages.** The candidate shortlist of Appendix B has
-thirteen columns and needs about eight inches of width, which it does not have
-in portrait, so values were breaking across lines. It now runs over two
-landscape pages, arabic 112 and 113. Their page number sits in a text box
-against the right-hand edge with its text running bottom to top, measured at
-x = 745 pt on an 792 pt page and vertically centred, so that turning the sheet
-clockwise brings the number to the bottom centre, upright, where a portrait
-page carries it. The rendered pages were inspected: 62 rows, no value broken
-across lines, and the only wrap is the "Rokai FDR" header at its space.
-
-**B. Bold emphasis in body text is converted to italic**, because the rules
-permit bold only on headings. Italic carries no restriction. If italic is also
-restricted, the same code path can render those runs as plain text.
-
-**C. Equations.** The five display equations are the normalized Laplacian in
-Sections 2.5.2 and 4.2.3, the pair-feature construction in Section 4.4, the
-KSEA score in Sections 2.7 and 4.9.5, and the add-one empirical p in Section
-4.10. Two appear twice, giving six placements. Each is rendered at 300 dpi
-from its LaTeX by matplotlib mathtext and embedded as an image, which the
-rules permit. They are images, so they are not searchable text.
-
-**D. The guide's separate Tables and Figures back sections are still absent**,
-and this is now a deliberate choice rather than an oversight. Every figure sits
-immediately after the paragraph that first discusses it and every table in the
-text that uses it, with captions below figures and above tables, which is what
-this round asked for. Collecting them at the back would undo that. Both lists
-resolve correctly to the in-text pages.
-
-**E. White space.** Every page of Chapters I to VII was measured as the gap
-between the lowest piece of content on it, text, image or table rule, and the
-bottom text margin. Four pages exceed one third, and all four are the last
-page of a chapter: arabic 7, 19, 40 and 59, at 5.36, 6.12, 4.97 and 4.59
-inches. The writing-rules pass shortened prose in every chapter, so chapter
-ends carry more trailing space than before. No page that is not a chapter end
-exceeds the threshold.
-
-This round introduced and then removed one such page. Lengthening the Test 3
-limitation in Chapter VI pushed the last two lines of the chapter onto a page
-of their own, leaving arabic 92 with a single line of text and 8.43 inches
-blank, and the document 141 pages. Compressing that paragraph to its earlier
-length pulled the lines back and returned the document to 140 pages. The
-paragraph keeps every fact it carried.
-
-Four pages ended early because a figure or a table would not fit below them.
-The three figure cases are fixed by the method asked for: the paragraph that
-followed Figure 4.1, Figure 4.3 and Figure 5.2 now sits above it, so the text
-fills the page and the figure opens the next one. Fixing them also uncovered
-that Figure 4.1's caption had been running into the paragraph after it as one
-block of 10 pt text, which is now a caption of its own.
-
-The two table cases, arabic 24 before Table 3.2 and arabic 32 before Table
-3.6, are left alone, at gaps of 1.52 and 1.91 inches, both well under a third.
-In each the paragraph that follows the table interprets it, so moving that
-paragraph above the table would put the reading before the evidence. This is a
-judgment, not an oversight, and reversing it is two paragraph moves.
-
-**F. The table-continuation check.** The helper that verifies repeated header
-rows matches the first two words of a page's opening line against a list of
-known headers. In this build Word's text extraction places each header cell on
-its own line, so the two-word match fails and the helper reports no repeats
-rather than reporting a failure. Each of the seven continuation pages was
-therefore read directly: all nine open with their header row. The rule passes;
-the helper's matcher is what needs widening.
-
-## Length
-
-**123 numbered pages.** Section 3.2, which states the Experiment 1 networks,
-their edge types and thresholds and their connectivity, adds three pages to
-Chapter III and moves every chapter opening from Chapter IV on down by three.
-Chapter I gains a paragraph defining the annotation strata and the abstract
-one sentence on Experiment 1, neither of which crosses a page boundary; the
-abstract is 237 words and still one page.
-
-## Writing rules
-
-`thesis/WRITING_RULES.md` governs the chapter sources. The rendered PDF text
-was searched for every term the rules ban and none appears: no "October
-draft", "earlier draft", "earlier version", "earlier documentation", "earlier
-project", "instruction", "specified against", "departure", "as specified",
-"superseded", "retired", "first version", "withdrawn", "Reading.", "hosted",
-"honest version" or "stated at the size", no PMC identifier, and no em dash.
-The reference list carries the heading and the entries alone. "Rather than"
-appears 19 times in the rendered text, at most three in any chapter.
-
-Two software internals remain, both inside the appendix reproducibility
-section where the rules permit them: a commit hash with its `-dirty` marker in
-Appendix A.2, and the solver variable names in the Appendix D.1 code listing.
+25 of 25 rules pass.
 
 ## Rebuilding
 
 ```
-.venv312/Scripts/python -m thesis.figures.make_figures
-.venv312/Scripts/python -m thesis.build.build_docx
-.venv312/Scripts/python -c "from docx2pdf import convert; convert('thesis/build/thesis.docx','thesis/build/thesis.pdf')"
-.venv312/Scripts/python -m thesis.build.index_pages
-.venv312/Scripts/python -m thesis.build.build_docx
-.venv312/Scripts/python -c "from docx2pdf import convert; convert('thesis/build/thesis.docx','thesis/build/thesis.pdf')"
+bash thesis/build/rebuild.sh
+.venv312/Scripts/python -m thesis.build.format_check
+.venv312/Scripts/python -m thesis.build.text_check
 ```
 
-Two build passes are needed. The first produces a PDF, `index_pages` reads out
-of it both the printed page of every table and figure caption and the length
-of every front-matter section, and the second pass writes the page numbers
-into the two lists and inserts the blank pages those lengths call for. The
-table of contents needs no second pass because it is a live Word field.
-`index_pages` counts only pages that carry text, so the document does not grow
-a blank page on every rebuild; running the cycle twice on 2026-11-03 returned
-the same five section lengths.
+Three passes are needed: each pass reads the previous PDF for the printed page of
+every caption and heading, the front-matter section lengths (which set the blank
+pages and the roman start of each section), the rows at which tables break, and
+the page, table and figure counts quoted in the abstract.

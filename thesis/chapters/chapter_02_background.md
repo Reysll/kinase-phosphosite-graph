@@ -297,7 +297,11 @@ kinase is structurally most plausible for a given site; KSEA asks which kinases
 show coordinated substrate-level change. Whether the two nominate the same
 kinases was computed directly and not assumed, over the 64 kinases both
 methods can score, comparing the 12 kinases significant under two-tailed KSEA
-against the kinases the predict-all pass ranks highest by median rank.
+against the kinases the predict-all pass ranks highest by median rank (Table
+2.1).
+
+**Table 2.1.** Overlap between the kinases significant under two-tailed KSEA
+and the kinases ranked highest by the Experiment 1 predict-all pass.
 
 | Ranking cutoff | Ranking set | Overlap with KSEA | Expected by chance |
 |---|---|---|---|

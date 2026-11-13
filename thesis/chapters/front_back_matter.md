@@ -13,7 +13,9 @@ permits.
 
 CONTEXT-AWARE KINASE-SUBSTRATE ASSOCIATION PREDICTION
 
-IN A HETEROGENEOUS GRAPH OF LIVER CANCER PHOSPHOPROTEOMICS
+IN A HETEROGENEOUS GRAPH OF LIVER
+
+CANCER PHOSPHOPROTEOMICS
 
 A Thesis
 
@@ -39,7 +41,9 @@ December 2026
 
 CONTEXT-AWARE KINASE-SUBSTRATE ASSOCIATION PREDICTION
 
-IN A HETEROGENEOUS GRAPH OF LIVER CANCER PHOSPHOPROTEOMICS
+IN A HETEROGENEOUS GRAPH OF LIVER
+
+CANCER PHOSPHOPROTEOMICS
 
 A Thesis
 
@@ -97,8 +101,8 @@ Health.
 
 Salvador Leon Lopez received his Bachelor of Science in Computer Engineering,
 with a concentration in Software, from The University of Texas Rio Grande Valley
-in May 2021. He is a candidate for the Master of Science in Computer Science at
-The University of Texas Rio Grande Valley, expected December 2026. During his
+in May 2021, and his Master of Science in Computer Science from The University
+of Texas Rio Grande Valley in December 2026. During his
 graduate studies he worked as a research assistant under Dr. Marzieh Ayati,
 where his research focused on context-aware prediction of kinase-substrate
 associations in liver cancer using heterogeneous biological networks and graph

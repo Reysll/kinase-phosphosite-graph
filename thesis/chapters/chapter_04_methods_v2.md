@@ -76,7 +76,8 @@ given a unit diagonal so their rows are finite. The eigenvectors of the
 smallest eigenvalues are computed by the ARPACK Lanczos solver from a seeded
 random starting vector. It is the embedding of every Experiment 2 result.
 
-**The defect.** The normalized Laplacian of a graph with C connected components
+#### The defect.
+The normalized Laplacian of a graph with C connected components
 has a C-dimensional null space, and the original implementation requested
 exactly 33 eigenvectors for 32 dimensions and discarded one. Discarding one is
 correct only when C = 1. Two consequences follow, and both were measured.
@@ -95,7 +96,8 @@ The second is that the embedding is not reproducible. Asking for 33 vectors
 when most of them must span a degenerate eigenspace leaves the solver no room,
 so it returns a differently converged basis for each starting vector.
 
-**The repair** has two halves, and both are necessary. Give the solver a buffer
+#### The repair.
+It has two halves, and both are necessary. Give the solver a buffer
 by requesting C + 33 vectors, and discard one vector per component instead of
 exactly one. C is taken from the graph by counting connected components and
 not from an eigenvalue threshold, because the solver does not resolve the
@@ -140,7 +142,8 @@ The repair is optional and off by default, so every result produced before it
 reproduces unchanged. Every Experiment 2 run has it on, and Section 4.10.4
 describes the seed control that tests it there.
 
-**A remaining limitation.** On the Experiment 2 cancer graph, C = 15, the
+#### A remaining limitation.
+On the Experiment 2 cancer graph, C = 15, the
 solver returns only seven numerically zero eigenvalues among the lowest it
 computes, and the eighth smallest is 0.007 (Figure 4.3). The solver has
 therefore converged to eight non-null vectors in place of eight of the null

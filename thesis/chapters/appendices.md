@@ -2,6 +2,8 @@
 
 ## A.1 Environment
 
+**Table A.1.** The computing environment.
+
 | Item | Value |
 |---|---|
 | interpreter | `.venv312/Scripts/python`, CPython 3.12.10, 64-bit |
@@ -32,6 +34,8 @@ be built. Their releases are recorded in Section 3.3 and Appendix G.3.
 
 ## A.2 Experiment 2 Graph Construction
 
+**Table A.2.** Commands that build the Experiment 2 graphs.
+
 | Result | Command | Commit |
 |---|---|---|
 | coverage filter and symbol map | `python -m scripts.copheemap.preprocess_copheemap` | `14276ac` |
@@ -47,6 +51,8 @@ set, the options in force, every relation count and the code revision.
 
 ## A.3 Audit
 
+**Table A.3.** Audit commands.
+
 | Result | Command |
 |---|---|
 | audit of the Experiment 2 build, Tables 3.9 to 3.11 and Figure 3.3 | `python -m thesis.analysis.copheemap_audit` |
@@ -56,6 +62,8 @@ set, the options in force, every relation count and the code revision.
 
 Each of these is read-only with respect to `src/`, `src_prediction/`, `data/`
 and `outputs/` and writes only into `thesis/analysis/out/`.
+
+**Table A.4.** Commands of the Experiment 1 validation suite.
 
 | Result | Section | Command |
 |---|---|---|
@@ -86,6 +94,9 @@ commits, recorded per file in
 `2d72316` and the four spectral runs at `70ae35a`.
 
 ## A.5 Experiment 2: Models, Controls and Supporting Analyses
+
+**Table A.5.** Commands of the Experiment 2 models, controls and supporting
+analyses.
 
 | Result | Section | Command | Commit |
 |---|---|---|---|
