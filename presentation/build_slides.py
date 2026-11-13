@@ -781,7 +781,7 @@ def build() -> None:
                 ("-", "CDKL5 rank 3 in tumor (5 in normal)"),
                 (
                     "-",
-                    "RokaiXplorer: CDKL5 is the top kinase (z = 24.15, 5 substrates, all up in tumor)",
+                    "RokaiXplorer: highest activity of all kinases (+0.448, z = 24.15, 5 substrates, all up in tumor)",
                 ),
                 ("-", "CDKL5 is also a candidate: higher rank in tumor at 56% of sites"),
                 ("Caveats", {"bold": True, "space": 4}),

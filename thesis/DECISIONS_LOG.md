@@ -25,3 +25,14 @@ NEEDS are for the student or the advisor.
 - RokaiXplorer network settings (annotation sources, network components) are not stated for the CoPheeMap runs because they were not recorded; only reference proteome, phospho only, sample groups, minimum substrates 2 and 1 and FDR 0.1 are stated.
 - Table 3.8 drops the per-rule cutoff columns (they wrapped mid-value); the p98 cutoffs are in the text and every rule's cutoffs are in REDO_PLAN section 5.
 - New computations from saved files, no build: thesis/analysis/copheemap_audit.py (integrity, composition, components, Figure 3.3) and the Kinase Library coverage of the strict set (37.8% of pairs without a percentile).
+
+## Stage 3 (Chapters V to VII, abstract, appendices), 2026-11-12
+
+- Chapter V has no Parts: Experiment 1 is Sections 5.1 to 5.9 (KSEA moved to 5.8, summary 5.9), Experiment 2 is Sections 5.10 to 5.24. Experiment 1 text is unchanged in substance; its three uncaptioned tables gained captions (Tables 5.1 to 5.3).
+- RokaiXplorer: RESULTS_SUMMARY section 5's "largest |ZScore|" table lists only the v3 candidates. The overall extremes come from the export itself (scripts/rokai/data_v3/rokaixplorer_kinases_minsubs2.csv): CDK2 64.05, CDK1 63.94, CDC7 42.67 up; CAMK2G, PRKCZ, PRKG2 down. CDKL5 has the highest activity (+0.448) and the 10th-largest z. Slide 10 was corrected from "top kinase (z)" to "highest activity".
+- Focus-site tally under pair-only vs embedding-feature (cancer): 11 known pairs better, 5 worse.
+- The SQSTM1 candidate material, the batch caveats (F22-F24, F46-F48), the 1,548/659 differential sites, the 62-candidate shortlist, the 150-site sweeps and the concat results are removed. The SQSTM1 literature is kept for the CDKL5 case study (Section 6.4.1).
+- Chapters I and II were updated for consistency (contributions, strata, data paragraph, Kinase Library and Residual2Vec paragraphs) and their draft header notes removed, although the task named only Chapters III to VII.
+- Appendix B uses the pair-only tables (23 candidates, focus sites); the v3 74-row and 33-row tables of the old plan are not used. The v3 and v4 candidate lists are given as text in B.3. Listings D.3 and D.6 are condensed from the source and say so.
+- Abstract trimmed to 347 words (one page).
+- NEEDS (advisor): acknowledgments now read "...NIMHD award number U54MD019970, and by NIH award 2R01LM012980-05A1." The agency of the R01 is not named because it was not verified; the advisor's final wording is pending.

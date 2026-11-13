@@ -2,28 +2,32 @@
 
 Protein kinases control cell signaling by phosphorylating specific sites on
 their substrates, yet more than 95% of known human phosphosites have no
-assigned kinase. Curated databases also concentrate on a small set of
-well-studied kinases, a bias known as the streetlight effect, so prediction
-methods trained on them perform worst where knowledge is most needed. Because
-kinase activity depends on tissue and disease state, this thesis asks whether
-adding liver cancer phosphoproteomics to a curated network improves
-kinase-substrate prediction, and builds the controls needed to answer that
-question reliably.
+assigned kinase, and curated databases concentrate on a small set of
+well-studied kinases, a bias known as the streetlight effect. Because kinase
+activity depends on tissue and disease state, this thesis asks whether liver
+cancer co-phosphorylation, added to a heterogeneous graph of curated
+kinase-substrate, phosphatase, pathway and protein interaction evidence,
+changes which kinases are predicted for a phosphosite, and whether any change
+survives controls that separate biological signal from structural artifact.
 
-Proteins and phosphosites are represented as nodes of a heterogeneous graph
-that combines curated kinase-substrate, phosphatase, pathway and protein
-interaction evidence with co-phosphorylation edges from 18 hepatocellular
-carcinoma and 18 adjacent non-tumor samples. Node embeddings feed a classifier
-that ranks candidate kinases for each site, evaluated by leave-one-out over 420
-kinases and 6,909 trials and stratified by how well studied each kinase is.
+A classifier over node embeddings ranks candidate kinases at each site. In Experiment 1, a curated network and three liver-context variants
+built from 18 tumor and 18 adjacent samples were evaluated by leave-one-out
+over 420 kinases and 6,909 trials. Their apparent improvements, including a necroptosis kinase cluster, were reproduced by a degree-preserving null, and the ranking was traced to node degree through pathway cliques and a spectral embedding defect, since repaired.
 
-In Experiment 1, a curated network of 13,317 nodes and three liver-context
-variants appeared to improve rankings, including an apparent necroptosis kinase
-cluster. Experiment 2 rebuilt it as two graphs of 19,480 nodes differing only
-in co-phosphorylation. Three tests of kinase activity, liver expression and
-rank shift nominate SQSTM1 T269 and S272 for validation. The main contribution is a reproducible pipeline and
-a validation framework that separates real context effects from structural
-artifacts.
+Experiment 2 built two graphs of 32,523 nodes from the 165 tumor and 165
+normal samples of the CoPheeMap hepatocellular carcinoma cohort, identical
+except for their co-phosphorylation edges. A decomposition of the classifier's
+score showed that features depending only on the kinase carried 99.3% of the
+variance across kinases at a site, so the final model uses only pair features,
+the cosine similarity of kinase and site embeddings and the Kinase Library
+motif percentile. It places 261 of the 299 detected kinases in some site's top
+10 and ranks known kinase-site pairs at a median of 25 of 299. Against 50
+degree-preserving nulls, 23 kinases shift between the healthy and the cancer
+graph beyond every null, by margins of 1 to 5 ranks, and comparing three feature designs shows that such lists depend on the design. At SQSTM1 S272, up 1.58 log2 units in tumor, CDKL5 ranks third and shows the highest inferred kinase activity.
+
+The contributions are a validation framework that exposes degree and
+fixed-ordering artifacts, a repaired spectral embedding, a site-specific
+pair-only model with its candidate kinases and 1,854 differential phosphosites.
 
 **Keywords:** kinase-substrate prediction, heterogeneous graph, liver cancer,
 phosphoproteomics, validation

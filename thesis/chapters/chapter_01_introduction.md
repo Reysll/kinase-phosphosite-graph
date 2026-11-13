@@ -1,8 +1,5 @@
 # CHAPTER I: INTRODUCTION
 
-> Draft 2026-11-03. Written after Chapters V to VII so that its claims and its
-> contribution list match what the results establish.
-
 ## 1.1 Phosphorylation and the Prediction Problem
 
 Protein phosphorylation is the most widely studied post-translational
@@ -51,8 +48,9 @@ any method evaluated on it is rewarded for reproducing it.
 Because that bias is a gradient and not a binary, this thesis stratifies
 kinases by how much is already known about them. A kinase is **poor** if
 PhosphoSitePlus records five or fewer substrates for it, **average** at six to
-twenty and **rich** above twenty, which divides the 420 candidate kinases into
-166, 133 and 121. The strata carry through the whole evaluation, because a
+twenty and **rich** above twenty, which divides the 420 candidate kinases of
+Experiment 1 into 166, 133 and 121 and the 299 kinases detected in the
+Experiment 2 cohort into 108, 94 and 97. The strata carry through the whole evaluation, because a
 method that helps only where annotation is already dense does not address the
 gap the streetlight effect describes. Section 4.6.4 gives the ranking rule that
 follows from them.
@@ -88,13 +86,15 @@ and should improve it most for the understudied kinases that the curated
 resource serves worst.
 
 Hepatocellular carcinoma is a reasonable place to test this. It is a common and
-lethal cancer, its signaling biology is actively studied, and a
-phosphoproteomic dataset of eighteen tumor and eighteen adjacent non-tumor
-tissue samples was available for this work. The disease also supplies a
+lethal cancer, its signaling biology is actively studied, and two
+phosphoproteomic datasets were available for this work: a workbook of eighteen
+tumor and eighteen adjacent non-tumor samples, used in Experiment 1, and the
+CoPheeMap release of a cohort of 165 tumor and 165 adjacent normal samples
+(Shi, 2024), used in Experiment 2. The disease also supplies a
 relevant precedent: p62, the product of the SQSTM1 gene, is necessary and
 sufficient for liver tumor induction in mice and its abundance in non-tumor
-liver predicts recurrence (Umemura et al., 2016), which is directly relevant to
-the candidate reported in Chapter V.
+liver predicts recurrence (Umemura et al., 2016), and one of its phosphosites is
+the subject of the case study in Chapter V.
 
 ## 1.4 Research Questions
 
@@ -109,7 +109,7 @@ kinases the model predicts for a phosphosite, and if so by how much?
 **RQ2.** Does any such change survive controls designed to distinguish
 biological signal from structural artifact, specifically a degree-preserving
 rewiring of the added evidence, a change of random seed, a baseline that uses
-annotation counts alone, and a test of whether the predictions depend on the
+annotation counts alone and a test of whether the predictions depend on the
 site at all?
 
 **RQ3.** Can the resulting pipeline nominate kinases, substrates or
@@ -123,22 +123,26 @@ acted through node degree and not through which sites the added edges
 connect, and they identify the two mechanisms that made it do so, both of
 which this thesis addresses: a construction that encoded pathway annotation
 breadth as degree, and an embedding defect that promoted degree into a third
-of its dimensions. The validation framework that answers RQ2 is itself one of
-the results.
+of its dimensions. In Experiment 2, where both graphs share one node set and
+the features carry no per-kinase constant, the change is site-specific, and 23
+of 299 kinases shift by more than every one of fifty degree-preserving
+rewirings, by small margins. The validation framework that answers RQ2 is
+itself one of the results.
 
 ## 1.5 Contributions
 
-<!-- source: Chapter VII, section 7.1.1 -->
-
-**A reproducible two-graph construction on one shared node set.** Both the
-healthy and the disease graph are built in one pass over 19,480 nodes and share
-every edge except co-phosphorylation, which removes the coverage confound that
-made the Experiment 1 comparison uninterpretable. All 14,596
-known kinase-substrate labels are retained, the referential-integrity audit
-returns zero on all four of its conditions, and repeated builds are
-byte-identical. Three structural defects in Experiment 1 were
-found by audit and fixed, including 1,133 proteins referenced by edges but
-never declared as nodes.
+**A two-graph construction on one shared node set, at cohort scale.** For
+Experiment 2 the healthy and the cancer graph are built in one pass over 32,523
+nodes from 165 normal and 165 tumor samples and share every edge except
+co-phosphorylation, which removes the coverage confound that made the
+Experiment 1 comparison uninterpretable. Correlations over all 85,157,775 pairs
+of measured sites are computed block-wise, the 98th percentile rule is chosen
+from a comparison of eight edge rules, measured sites are placed on UniProt
+canonical positions by their sequence windows, all 14,596 known
+kinase-substrate labels are retained and the referential-integrity audit
+returns zero on all four of its conditions. Three structural defects in
+Experiment 1 were found by audit, including 1,133 proteins referenced by edges
+but never declared as nodes, and none is present in the Experiment 2 build.
 
 **A diagnosis and repair of a defect in spectral graph embedding.** The
 normalized Laplacian of a graph with C connected components has a
@@ -148,31 +152,36 @@ the square root of the degree sequence as between a third and a half of the
 embedding, at an R squared of 1.0000, and made the embedding irreproducible
 across random seeds. The repair raises the per-dimension across-seed
 correlation from a median of 0.0009 to 1.0000 with all thirty-two dimensions
-reproducible, and takes a pipeline-level seed control from 423 of 432 kinases
-flagged to zero. This defect is a property of the implementation rather than of
-the method, and the method is in common use, so the diagnosis is likely to
-apply elsewhere.
+reproducible, and the seed control is zero for every Experiment 2 model. This
+defect is a property of the implementation rather than of the method, and the
+method is in common use, so the diagnosis is likely to apply elsewhere.
 
-**A validation framework applied to every result, and the mechanism it
+**A validation framework applied to every result, and the mechanisms it
 identified.** Four controls are defined and run on a complete pipeline: a
 degree-preserving rewiring of the added evidence, a seed control, an
-annotation-count baseline at parity with the model, and a decomposition of
-how much of a kinase's rank depends on the site. Applied to the original
-design, the rewiring reproduces 95.8 to 96.2% of trial ranks exactly,
-seed noise exceeds the context effect, the baseline reaches a median adjusted
-rank of 25.0 against the model's 74.0, and kinase identity accounts for 99.97% of rank variance across 3,228 sites. The framework also supplies the
-mechanism behind those numbers: graph degree is 95.5% pathway clique
-membership, the undiscarded null space promotes degree into the embedding, and
-the ranking is degree-ordered at Spearman -0.9995. Eight claims do not survive
-this evidence and are listed in Section 7.1.2.
+annotation-count baseline at parity with the model and a decomposition of how
+much of a kinase's rank depends on the site. Applied to Experiment 1, the
+rewiring reproduces 95.8 to 96.2% of trial ranks exactly, seed noise exceeds
+the context effect, the baseline reaches a median adjusted rank of 25.0
+against the model's 74.0, and kinase identity accounts for 99.97% of rank
+variance across 3,228 sites; the ranking is degree-ordered at Spearman -0.9995.
+Applied to Experiment 2, a decomposition of the classifier's score shows that a
+feature depending only on the kinase carries 99.3% of the score variance
+across kinases at a site, which gives every site the same ranking. A model
+with only pair features, the cosine similarity of the kinase and site
+embeddings and the Kinase Library motif percentile, removes it: 261 of 299
+kinases reach a top 10 somewhere, against 27, and known kinase-site pairs
+reach a median rank of 25 of 299, against 63.
 
-**Two deliverables that do not depend on the graph or the model.** A candidate
-phosphosite pair, SQSTM1 T269 and S272, elevated in tumor by about +3.1 to
-+4.0 on a log2 scale under four independent estimators, reported with its three
-measured weaknesses and a designed first experiment. And 1,548 differential
-phosphosites at a false discovery rate below 0.05 under a batch-aware linear
-model, of which 659 are shortlisted, computed from the liver measurements
-alone.
+**Candidates and a deliverable that does not depend on the graph.** Against
+fifty degree-preserving nulls, 23 of the 299 kinases detected in the cohort
+shift between the healthy and the cancer graph by more than every null and
+pass a Holm-corrected test, by margins of 1 to 5 ranks, and the comparison of
+three feature designs shows that such a kinase list depends on the design. At
+the site level the model recovers known pairs at sites followed by the research
+group, among them CDKL5 at SQSTM1 S272, where the network rank, an independent
+activity estimate and the site's own rise in tumor agree. Separately, 1,854
+differential phosphosites are computed from the measurements alone.
 
 ## 1.6 Conventions
 
@@ -185,8 +194,7 @@ support are collected in one place, Section 7.1.2.
 
 **Chapter II** reviews kinase-substrate prediction by sequence, structure and
 network methods, graph representation learning and its known degree bias,
-context-specific biological networks, kinase activity inference, and evaluation
-practice.
+context-specific biological networks, kinase activity inference and evaluation practice.
 
 **Chapter III** describes the data sources and the construction of the two
 graphs, including the identifier work, the corrections applied to the
@@ -195,16 +203,18 @@ rebuild.
 
 **Chapter IV** describes the methods: the embeddings and the null-space repair,
 the leakage guard, the pair features, the classifier and its negative sampler,
-the two evaluation regimes, the four controls and the three validation tests.
+the two evaluation regimes, the controls, the feature design of Experiment 2
+with its tumor-shift test and supporting analyses, and the alternatives tested.
 
-**Chapter V** reports the results in four parts: the validation framework
-applied to Experiment 1, the Experiment 2 graphs and the verified repair,
-the three tests, and the candidate.
+**Chapter V** reports the results: the validation framework applied to
+Experiment 1, then for Experiment 2 the site specificity of three feature
+designs, the candidate kinases against fifty nulls, the focus sites, the
+supporting analyses and the alternatives tested.
 
 **Chapter VI** discusses what the controls revealed, traces the mechanism by
-which context entered through degree, states what the candidate is and is not
+which context entered through degree, states what the candidates are and are not
 evidence for, and lists the limitations and the threats to validity.
 
-**Chapter VII** answers the research questions, gives five methodological
+**Chapter VII** answers the research questions, gives six methodological
 recommendations and sets out the experiments that would settle what remains
 open.

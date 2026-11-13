@@ -1,28 +1,15 @@
 # CHAPTER II: BACKGROUND AND RELATED WORK
 
-> Updated 2026-11-03 to match the final story. Every citation was verified
-> against a publisher or PubMed Central record; the status of each, with its
-> DOI or accessible link, is recorded in `thesis/references.md`. In-text
-> citations follow APA 7. No citation is guessed. One source remains
-> unresolved and is deliberately **not** cited, the liver dataset, whose
-> originating study could not be identified; it is described by its contents
-> instead. The protein-interaction source was unattributable in the October
-> draft and is now identified as STRING, on the evidence given in Section
-> 3.2. Sections 2.5.2, 2.5.3, 2.8 and 2.9 were rewritten in this revision,
-> because the October text asserted two properties of spectral embedding that
-> the results in Chapter V contradict.
-
 ## 2.1 Protein Phosphorylation and Kinase Signaling
 
 Protein phosphorylation is the reversible attachment of a phosphate group to a
-specific amino acid residue, most often serine, threonine, or tyrosine. The
+specific amino acid residue, most often serine, threonine or tyrosine. The
 reaction is catalyzed by protein kinases and reversed by protein phosphatases.
 Because adding a phosphate changes the local charge and shape of a protein, it
 can switch enzymatic activity on or off, create or destroy a binding surface for
 another protein, or mark a protein for degradation. Phosphorylation is therefore
 one of the principal mechanisms by which cells transmit information from the
-membrane to the nucleus and by which they respond to stress, growth signals, and
-damage.
+membrane to the nucleus and by which they respond to stress, growth signals and damage.
 
 Two properties of this system matter for the computational problem addressed in
 this thesis. First, phosphorylation is **site-specific**: a single protein may
@@ -30,8 +17,7 @@ carry many phosphorylation sites, and different sites on the same protein can be
 controlled by different kinases and produce different functional outcomes. The
 prediction target is therefore a kinase-to-site relationship, not a
 kinase-to-protein relationship. Second, phosphorylation is **context-dependent
-and transient**: which kinase acts on a given site depends on the tissue, the
-cell state, and the presence of disease. A kinase-substrate relationship
+and transient**: which kinase acts on a given site depends on the tissue, the cell state and the presence of disease. A kinase-substrate relationship
 observed in one cellular context does not necessarily hold in another.
 
 The set of human protein kinases, collectively the kinome, comprises roughly 500
@@ -110,12 +96,21 @@ into three families.
 
 The earliest and still most widely used approaches learn the amino acid motif
 surrounding sites phosphorylated by a given kinase, then scan candidate sites
-for matches to that motif. Motif-based scoring is fast, interpretable, and
-effective for kinases with sharply defined specificity. Its limitations are
+for matches to that motif. Motif-based scoring is fast, interpretable and effective for kinases with sharply defined specificity. Its limitations are
 twofold. Many kinases share highly similar motifs, so sequence alone cannot
 distinguish family members, and a motif model requires enough known substrates
 to be estimated in the first place, which excludes exactly the understudied
 kinases that matter most.
+
+The Kinase Library (Johnson et al., 2023; Yaron-Barir et al., 2024) removes the
+second limitation for most of the kinome. It measures the intrinsic substrate
+preference of each human serine/threonine and tyrosine kinase on synthetic
+peptide libraries, independently of any curated substrate list, and scores a
+site sequence by where it falls in the distribution of scores of that kinase
+over a reference phosphoproteome. A motif score of this kind says which kinases
+could phosphorylate a site and is silent about which do in a given tissue,
+which is the part a context network is meant to supply. Experiment 2 uses it as
+a feature.
 
 ### 2.4.2 Structure-Based Methods
 
@@ -128,10 +123,10 @@ modeling every kinase-site pair.
 
 ### 2.4.3 Network-Based Methods
 
-Network methods represent proteins, sites, and their relationships as a graph
+Network methods represent proteins, sites and their relationships as a graph
 and predict kinase-substrate links from graph structure. The rationale is that
 a kinase is more likely to act on a site if the two are close in a network of
-pathway membership, physical interaction, co-expression, or co-evolution, even
+pathway membership, physical interaction, co-expression or co-evolution, even
 when sequence similarity is uninformative. This family is the one extended in
 this thesis. Its appeal is that it naturally accommodates heterogeneous evidence
 and can be made context-specific by changing the graph. Its risk, documented in
@@ -207,7 +202,7 @@ methods. That holds for eigenvectors with distinct eigenvalues. Any orthonormal 
 equally valid answer, so when C exceeds one and the solver is given no room
 above the null space, the basis it returns depends on its starting vector. The
 embedding is then as seed-dependent as node2vec, for a different reason.
-Section 5.10 measures this on a real graph and Section 4.2.3 gives the repair.
+Section 4.2.3 measures this on real graphs and gives the repair.
 
 Finally, because only the leading eigenvectors are retained, spectral embedding
 represents **global** community structure instead of local neighborhood
@@ -240,8 +235,15 @@ relation, pathway co-membership.
 
 And a degree-preserving null is a strong control, strong enough that it removes
 any effect acting through connectivity whether or not that effect is
-biological. Section 6.5 states that as a threat to the validity of the findings
-reported here, rather than leaving it for a reader to raise.
+biological. Section 6.6 states that as a threat to the validity of the findings
+reported here.
+
+Degree bias can also be addressed in the embedding itself. Residual2Vec
+(Kojaku et al., 2021) learns an embedding of the structure a graph has in
+excess of a random graph null, such as the configuration model that preserves
+the degree sequence, so that the embedding does not simply reproduce degree.
+It has a matrix factorization form and a stochastic form trained on random
+walks, and both are tested in Experiment 2.
 
 ## 2.6 Context-Specific Biological Networks
 
@@ -269,7 +271,10 @@ non-tumor samples from the integrated proteogenomic characterization of
 HBV-related hepatocellular carcinoma reported by Gao et al. (2019), selected
 and preprocessed by Dr. Marzieh Ayati before this work began, from a published
 cohort of 159 patients. Section 3.3 gives the full description of the file as
-received.
+received. Experiment 2 uses the CoPheeMap release of the data of the same
+study (Shi, 2024), which distributes phosphosite, protein and RNA-seq
+measurements for 165 tumor and 165 adjacent normal samples; Section 3.3.2
+describes it.
 
 ## 2.7 Inferring Kinase Activity from Phosphoproteomics
 
@@ -336,10 +341,10 @@ be given the same information the model has, not more: counting substrates over
 all known edges, instead of over the edges the model trains on, confers a
 2.11-fold advantage. And it must rank the same candidate set, since a model
 that scores 415 kinases and a baseline that scores 420 are not answering the
-same question. Section 4.8.3 records how both are enforced.
+same question. Section 4.7.3 records how both are enforced.
 
 **Seed controls.** A fourth aspect, absent from most reported evaluations and
-from the evaluations reported here before the controls of Section 4.8 were
+from the evaluations reported here before the controls of Section 4.7 were
 applied, is scoring the same input twice under two random seeds. Where an embedding is stochastic, this is
 the only measurement that establishes a noise floor, and a reported effect
 smaller than that floor is not a finding. Section 5.2 reports a case where the
@@ -368,9 +373,12 @@ one node set and differ only in which samples their correlation edges come
 from. Kinase-substrate prediction is evaluated under two embedding families and
 two evaluation regimes, and the resulting claims are then tested against a
 degree-preserving null, a seed control, an annotation-count baseline and a
-variance decomposition over sites. The context effect does not survive the
-null, the models do not beat the baseline, and the mechanism connecting those
-two outcomes is traced to pathway clique expansion by way of a defect in the
-spectral embedding.
+variance decomposition over sites. In Experiment 1 the context effect does not
+survive the null and the models do not beat the baseline, and the mechanism
+connecting those two outcomes is traced to pathway clique expansion by way of a
+defect in the spectral embedding. In Experiment 2, with the defect repaired,
+one shared node set and features that carry no per-kinase constant, the
+rankings become site-specific and a small set of kinases shifts between the
+healthy and the cancer graph by more than fifty degree-preserving rewirings.
 
 Chapter III describes the data and graph construction.

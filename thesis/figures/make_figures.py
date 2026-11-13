@@ -679,8 +679,9 @@ FIGURES = {
     "5_2": fig_5_2_rank_sd,
     "5_3": fig_5_3_popularity,
     "5_4": fig_5_4_degree_rank,
-    "5_5": fig_5_5_test3_margins,
-    "5_6": fig_5_6_sqstm1,
+    "5_5": exp2.fig_5_5_pct_improved,
+    "5_6": exp2.fig_5_6_margins,
+    "5_7": exp2.fig_5_7_activity,
 }
 
 

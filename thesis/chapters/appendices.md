@@ -1,82 +1,66 @@
-# APPENDICES
-
-Seven appendices. A gives the command that reproduces every result, with the
-commit the artifact was produced at. B gives the full candidate shortlist. C
-describes the differential phosphosite deliverable. D lists the code that
-implements the decisions discussed in Chapters III and IV. E records the
-hardware and the measured runtimes. F holds the detailed tables behind Chapter
-V Part A. G records, for every figure and every numbered table, the file its
-numbers come from and the script that produced them.
-
-Tables, figures and code listings in these appendices are set at 10 point.
-
----
-
 # APPENDIX A: REPRODUCIBILITY
 
 ## A.1 Environment
 
 | Item | Value |
 |---|---|
-| interpreter | `.venv312/Scripts/python`, CPython 3.12.10, MSC v.1943, 64-bit |
+| interpreter | `.venv312/Scripts/python`, CPython 3.12.10, 64-bit |
+| Kinase Library environment | separate virtual environment, CPython 3.12.10, `kinase-library` 1.8.0 |
+| Residual2Vec environment | separate virtual environment, CPython 3.12, `residual2vec` 0.0.10 from its source repository, torch 2.15 CPU, faiss-cpu 1.15, numba 0.68 |
 | platform | Windows 10 build 19045, single workstation |
 | physical memory | 15.9 GiB |
-| repository HEAD at the time of writing | `3326851` |
+| repository HEAD at the time of writing | `54cc5c8` |
 | R, used only by Test 1 | R 4.6.2, per-user install, not on `PATH` |
 
-<!-- source: measured 2026-11-03 via sys.version and platform.platform() -->
+Every command below is run from the repository root with the first
+interpreter, except where the Kinase Library or the Residual2Vec environment is
+named. The two separate environments keep those packages' dependencies out of
+the main one. The bare `python` on this machine is a different installation and
+lacks the dependencies.
 
-Every command below is run from the repository root with that interpreter. The
-bare `python` on this machine is a different installation and lacks the
-dependencies.
-
-Test 1 is the one result not produced by that interpreter. RokaiXplorer v1.0.0
-was cloned from its public repository, its dependencies installed by the
+Test 1 is the one result not produced by a Python interpreter. RokaiXplorer
+v1.0.0 was cloned from its public repository, its dependencies installed by the
 `install_dependencies.R` that it ships, and the application launched with
 `shiny::runApp` under R 4.6.2 on this same workstation, served on the local
-loopback address. Running it locally matters for reproducibility: the version is pinned to a
-checkout and not to whatever a public deployment serves on a given day. Its two inputs and its
-settings are recorded in Section A.5 and Section 4.9.1.
+loopback address. Running it locally pins the version to a checkout. Its
+inputs and settings are recorded in Section 4.11.1 and Section A.5.
 
 Two of the raw inputs, the STRING interaction table and the STRING aliases
-file, are excluded from version control because of their size, so a fresh
-checkout must download them again before the graph can be built. Their release
-is recorded in Section 3.3.
+file, and the CoPheeMap archive are excluded from version control because of
+their size, so a fresh checkout must download them again before the graphs can
+be built. Their releases are recorded in Section 3.3 and Appendix G.3.
 
-## A.2 Graph Construction
+## A.2 Experiment 2 Graph Construction
 
 | Result | Command | Commit |
 |---|---|---|
-| rebuilt graphs, union node set | `python -m src.graph.rebuild_network --node-set union --expand-ppase-multisite` | `58ec4be` |
-| rebuilt graphs, strict node set | `python -m src.graph.rebuild_network --node-set strict --expand-ppase-multisite` | `58ec4be` |
-| byte-identical rebuild check | the union command a second time with `--out-nodes`/`--out-edges` redirected | `418a205` |
-| STRING identifier map swap | `src/core/gene_symbols.py`, exercised by the build | `d35c35e` |
-| symbol normalization report | the build's own stdout, plus `outputs/rebuild_union_meta.json` | `4787ae9` |
+| coverage filter and symbol map | `python -m scripts.copheemap.preprocess_copheemap` | `14276ac` |
+| UniProt window mapping, Table 3.5 | `python -m scripts.copheemap.map_sites_uniprot` | `14276ac` |
+| edge-rule table, Table 3.8 | `python -m scripts.copheemap.edge_rule_table` | `14276ac` |
+| block-wise correlation, verified on the Experiment 1 workbook | `python -m scripts.copheemap.verify_blockwise_corr` | `b98a161` |
+| the two graphs, Tables 3.6 and 3.7 | `python -m src.graph.build_copheemap_network` | `eefa029` |
+| co-phosphorylation distribution, Figure 3.2 | `python -m scripts.copheemap.cophos_distribution_v3` | `825f3ad` |
+| PhosphoSitePlus audit, Section 3.9 | `python -m scripts.copheemap.psp_audit_v3` | `825f3ad` |
 
-The build writes `outputs/rebuild_union_meta.json`, which records the node set,
-the options in force, every relation count, a read audit of every file opened
-and a git commit hash. Both builds recorded `58ec4bec...-dirty`. The marker
-appears because the build writes this metadata file into the tracked tree as it
-runs, so running a build dirties the checkout as a side effect; the graph is
-the product of that revision. The byte-identical node and edge files, whose
-checksums Section 3.9.3 gives, are the reproducibility evidence.
+The build writes `outputs_v3/graph/copheemap_meta.json`, which records the node
+set, the options in force, every relation count and the code revision.
 
 ## A.3 Audit
 
 | Result | Command |
 |---|---|
-| audit of the rebuilt graph, Section 3.9.1 | `python -m thesis.analysis.graph_protein_audit --out thesis/analysis/out/graph_protein_audit_rebuild.txt` |
-| audit of the Experiment 1 networks, Section 3.7 | the same script, output `graph_protein_audit.txt` |
+| audit of the Experiment 2 build, Tables 3.9 to 3.11 and Figure 3.3 | `python -m thesis.analysis.copheemap_audit` |
+| audit of the Experiment 1 networks, Section 3.7 | `python -m thesis.analysis.graph_protein_audit` |
 
-## A.4 The Validation Suite of Part A
+## A.4 The Experiment 1 Validation Suite
 
 Each of these is read-only with respect to `src/`, `src_prediction/`, `data/`
-and `outputs/`, and writes only into `thesis/analysis/out/`.
+and `outputs/` and writes only into `thesis/analysis/out/`.
 
 | Result | Section | Command |
 |---|---|---|
 | trial-level and kinase-level significance | 5.1 | `python -m thesis.analysis.stat_tests` |
-| network similarity under spectral | 5.1.3 | `python -m thesis.analysis.tier1_analyses` |
+| network similarity under spectral | 5.1 | `python -m thesis.analysis.tier1_analyses` |
 | seed variance | 5.2 | `python -m thesis.analysis.seedvar_compare` |
 | seed-averaged node2vec | 5.2 | `python -m thesis.analysis.seed_averaged` |
 | degree-preserving null, leave-one-out | 5.3 | `python -m thesis.analysis.null_compare` |
@@ -87,16 +71,13 @@ and `outputs/`, and writes only into `thesis/analysis/out/`.
 | degree against rank | 5.6 | `python -m thesis.analysis.degree_rank` |
 | eigenvalue spectrum | 5.6.1 | `python -m thesis.analysis.spectral_spectrum` |
 | null-space composition | 5.6.1 | `python -m thesis.analysis.spectral_nullspace` |
-| the repair measured | 5.6.1 | `python -m thesis.analysis.spectral_fix` |
+| the repair measured, Table 4.1 | 4.2.3 | `python -m thesis.analysis.spectral_fix` |
 | embedding geometry | 5.6.1 | `python -m thesis.analysis.embedding_geometry` |
 | correlation threshold variants | 5.6.1 | `python -m thesis.analysis.corr_edge_variants --k 96` |
 | negative sampling audit | 5.7 | `python -m thesis.analysis.negative_sampling_audit` |
 | random-negative rerun | 5.7 | `python -m thesis.analysis.random_negatives --mode loo --network <net> --seed <n>`, then `python -m thesis.analysis.randneg_compare` |
-| KSEA two-tailed | 5.18 | `python -m thesis.analysis.ksea_twotailed` |
-| KSEA against ranking overlap | 5.18 | `python -m thesis.analysis.ksea_ranking_overlap` |
-| differential phosphosites | 5.19 | `python -m thesis.analysis.differential_sites` |
-| normalization check | 5.19 | `python -m thesis.analysis.check_normalization` |
-| differential limitations | 5.19 | `python -m thesis.analysis.diffsites_limitations` |
+| KSEA two-tailed | 5.8 | `python -m thesis.analysis.ksea_twotailed` |
+| KSEA against ranking overlap | 5.8 | `python -m thesis.analysis.ksea_ranking_overlap` |
 | integrity across the eight runs | 5.1 | `python -m thesis.analysis.verify_tests` |
 
 The eight leave-one-out runs these analyses consume were produced at two
@@ -104,183 +85,161 @@ commits, recorded per file in
 `thesis/analysis/out/stat_tests_provenance.csv`: the four node2vec runs at
 `2d72316` and the four spectral runs at `70ae35a`.
 
-## A.5 The Three Tests
+## A.5 Experiment 2: Models, Controls and Supporting Analyses
 
 | Result | Section | Command | Commit |
 |---|---|---|---|
-| Test 1 input preparation | 5.12 | `python -m src_prediction.runners.run_rokai_prep` | writes `scripts/rokai/data/mapping_report.txt` |
-| Test 1 result | 5.12 | RokaiXplorer v1.0.0, run as a local Shiny application, settings in Section 4.9.1 | not scriptable |
-| Test 2 filters | 5.13 | `python -m src_prediction.runners.run_kinase_filters` | |
-| Test 2 per-gene lookup | 5.16 | `python -m thesis.analysis.test2_lookup` | `6c922c7` |
-| Test 3, 150 sites, six runs | 5.14.2 | `powershell -File thesis/analysis/run_test3.ps1` | `ed995f1` |
-| Test 3, 20 nulls at 150 sites | 5.14.3 | `powershell -File thesis/analysis/run_test3_nulls.ps1 -Nulls 20` | `abd585e` |
-| Test 3, all sites | 5.14.4 | `powershell -File thesis/analysis/run_test3_allsites.ps1 -Nulls 20` | `a03f24b` |
-| Test 3 null analysis | 5.14.3 | `python -m thesis.analysis.test3_null_fdr` | `a74b46f` |
-| Test 3 selection rule and shortlist | 5.14.5 | `python -m thesis.analysis.test3_candidates` | `7033638`, `505f535` |
-| substrate overlap | 5.17 | `python -m thesis.analysis.test3_substrate_overlap` | `eec6aa3` |
-| SQSTM1 per-sample analysis | 5.15 | `python -m thesis.analysis.sqstm1_lead_site` | `e3d11c0` |
+| Test 2, the strict set | 4.10.1 | `python -m src_prediction.runners.run_kinase_filters --source copheemap` | `20c1be5` |
+| Kinase Library windows | 4.4.3 | `python -m scripts.copheemap.motif_windows_v4` | `de95913` |
+| Kinase Library percentiles | 4.4.3 | Kinase Library environment: `python -I scripts/copheemap/kinlib_score_v4.py` | `de95913` |
+| catalytic flag | 4.10.6 | `python -I scripts/copheemap/catalytic_v3.py` | `0a8f4a0` |
+| embedding-feature model: real, seed control, 50 nulls | 5.11, 5.14 | `powershell -File scripts/copheemap/run_overnight_v3b.ps1`, then `python -m scripts.copheemap.after_v3b` | `0daf6e4`, `82216f4` |
+| embedding-feature model: paired shift and rule | 5.14 | `python -m scripts.copheemap.paired_v3` | `522c3a1` |
+| motif-augmented model: real, seed control, 50 nulls | 5.11, 5.14 | `powershell -File scripts/copheemap/run_overnight_v4.ps1 -Graph v3` | `60c9a1b` |
+| motif-augmented model: analysis | 5.11, 5.14 | `python -m scripts.copheemap.after_v4 --root outputs_v4/rank_shift_v3graph`, then `after_v4_extra` with the same root | `a0a134a` |
+| within-site variance decomposition, 500 sites | 4.4.2 | `python -m scripts.copheemap.smoke_v5` | `5056da5` |
+| pair-only model: real, seed control, 50 nulls | 5.10 to 5.16 | `powershell -File scripts/copheemap/run_overnight_v5.ps1` | `86290bc` |
+| pair-only model: analysis | 5.10 to 5.16 | `python -m scripts.copheemap.after_v5` | `86290bc` |
+| candidate and focus-site tables | 5.13, 5.16, B | `python -m thesis.analysis.v5_tables` | `ee16847` |
+| Test 1 input | 4.11.1 | `python -m src_prediction.runners.run_rokai_prep --source copheemap` | `8c310be` |
+| Test 1 result | 5.17 | RokaiXplorer v1.0.0, local Shiny application, minimum substrates 2 and 1 | not scriptable |
+| differential phosphosites, Welch and paired | 5.20, C | `python -m scripts.copheemap.diffsites_v3`, then `python -m scripts.copheemap.paired_check_v3` | `56d38f0`, `825f3ad` |
+| kinase expression | 5.19 | `python -m scripts.copheemap.kinase_expression_v3` | `522c3a1` |
+| activity v1 and v2, kinase report | 5.18 | `python -m scripts.copheemap.kinase_report_v3` | `522c3a1` |
+| pathway-node graph | 4.12.1 | `python -m src.graph.build_copheemap_pathway_nodes` | `2be5b89` |
+| pathway-node comparison, 500 sites | 5.23 | `python -m scripts.copheemap.smoke_v4` | `066b0ca` |
+| Residual2Vec, stochastic gradient | 5.23 | Residual2Vec environment: `scripts/copheemap/r2v_feasibility_v3.py` | `825f3ad` |
+| Residual2Vec, matrix factorization seed control | 5.23 | `python -m src_prediction.runners.run_rank_shift --embedding r2v_mf --seed-control` | `78d3c6d` |
+| Experiment 2 figures | III to V | `python -m thesis.figures.make_figures_exp2` | `54cc5c8` |
 
-A single Test 3 run is driven directly by
-`python -m src_prediction.runners.run_rank_shift`, with `--all-sites` or
-`--max-sites N`, `--embedding spectral`, `--seed-control` or `--null-model
---null-seed N`, and `--site-chunk-size 500`. The chunking that makes the
-all-sites pass fit in memory landed at `ced3764`.
+A single pair-only run is driven directly by
+`python -m src_prediction.runners.run_rank_shift_v5`, with `--out-dir`, `--tag`
+and either `--seed-control` or `--null-model --null-seed N`; the overnight
+script runs the real comparison, the seed control and nulls 1 to 50 in order
+and resumes after an interruption.
 
 ## A.6 Regenerating the Candidate List
 
-`thesis/analysis/test3_candidates.py` holds no state and starts no runs, so it
-is the script to rerun when an input changes. It prints the number of null
-files it read in its header, so its output always states what it was computed
-from. Rerun it when more nulls finish, when RokaiXplorer is rerun, or when the
-KSEA or filter tables are rebuilt. A null sweep writing into the directory
-while the script runs is handled and not fatal: an unreadable file is
-skipped and named in a warning, and the null count in the header will be lower
-than expected.
+`scripts/copheemap/after_v5.py` reads the saved per-site ranks of the real
+comparison, the seed control and every finished null, applies the candidate
+rule of Section 4.10.3 and writes the kinase report; it starts no run. It
+prints the number of null files it read in its header, so its output always
+states what it was computed from. `thesis/analysis/v5_tables.py` then writes
+the candidate and focus-site tables of Chapter V and Appendix B from that
+report.
 
----
+# APPENDIX B: CANDIDATE AND FOCUS-SITE TABLES
 
-# APPENDIX B: THE FULL CANDIDATE SHORTLIST
+## B.1 Supporting Evidence for the 23 Candidates
 
-The shortlist holds 62 candidates at a margin of 20 ranks or more over the
-null maximum in both
-site sets, sorted by three-way agreement and then by margin. Ranks, shift and
-null maximum are from the all-sites run. `Excess` is the smaller of the two
-site sets' margins. Source:
-`thesis/analysis/out/test3_candidates_shortlist.csv`.
-
-All-sites margins were computed against **twenty** null draws, as were the
-150-site margins. They remain upper bounds in principle, because a maximum
-over further draws can only rise; see Section 5.14.4.
+The 23 pair-only candidates of Table 5.6, in the same order, with the evidence
+of Sections 5.17 to 5.19. Known sites are the kinase's PhosphoSitePlus
+substrate sites in the graph. A dash means the kinase is not scored or not
+measured. Source: `thesis/analysis/out/v5_candidates.csv`.
 
 :::landscape
 
-| Kinase | Healthy | Cancer | Shift | Null max | Excess | Direction | Ph det | KSEA | KSEA p | Rokai | Rokai FDR | All 3 |
+**Table B.1.** Supporting evidence for the 23 pair-only candidates.
+
+| Kinase | Mean shift | Catalytic | Known sites | Motif matrix | RokaiXplorer z, min 2 | RokaiXplorer z, min 1 | Protein log2FC | Protein BH | RNA log2FC | RNA BH | Activity v1 z | Activity v2 z |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AKT3 | 131 | 293 | 162 | 42 | 120 | lost | no | -1.06 | 2.4e-01 | -0.09 | 1.8e-01 | yes |
-| PRKCE | 143 | 258 | 115 | 32 | 81 | lost | yes | -2.22 | 5.0e-02 | -0.20 | 6.6e-06 | yes |
-| AKT2 | 82 | 183 | 101 | 35 | 66 | lost | no | -1.14 | 2.3e-01 | -0.13 | 1.8e-02 | yes |
-| PRKCQ | 80 | 132 | 52 | 9 | 43 | lost | no | -1.11 | 2.3e-01 | -0.30 | 2.3e-04 | yes |
-| CDKL5 | 290 | 122 | -168 | 138 | 29 | gained | no | 5.45 | 5.2e-07 | 0.60 | 9.6e-06 | yes |
-| PAK1 | 63 | 102 | 39 | 18 | 21 | lost | yes | -3.18 | 5.9e-03 | -0.31 | 1.1e-14 | yes |
-| PRKCI | 305 | 333 | 28 | 6 | 21 | lost | yes | -1.02 | 2.5e-01 | -0.35 | 7.4e-03 | yes |
-| GSK3A | 100 | 281 | 181 | 32 | 148 | lost | yes | - | - | -0.44 | 6.7e-03 | incomplete |
-| MAP2K2 | 85 | 279 | 194 | 57 | 137 | lost | yes | - | - | -0.20 | 2.3e-02 | incomplete |
-| GAK | 330 | 160 | -170 | 69 | 100 | gained | yes | - | - | - | - | incomplete |
-| PIK3CA | 177 | 270 | 93 | 6 | 86 | lost | no | - | - | - | - | incomplete |
-| MAP3K8 | 138 | 234 | 96 | 16 | 80 | lost | yes | - | - | - | - | incomplete |
-| PRKCB | 116 | 294 | 178 | 101 | 76 | lost | no | - | - | -0.07 | 3.9e-01 | incomplete |
-| MAP2K1 | 85 | 188 | 103 | 46 | 57 | lost | no | - | - | -0.20 | 2.3e-02 | incomplete |
-| PRKCH | 293 | 355 | 62 | 7 | 55 | lost | no | - | - | - | - | incomplete |
-| EPHB2 | 199 | 281 | 82 | 29 | 53 | lost | no | - | - | - | - | incomplete |
-| FGFR3 | 243 | 180 | -63 | 13 | 50 | gained | no | - | - | - | - | incomplete |
-| PINK1 | 334 | 251 | -83 | 35 | 48 | gained | no | - | - | - | - | incomplete |
-| GRK2 | 370 | 299 | -71 | 24 | 47 | gained | yes | - | - | - | - | incomplete |
-| PRKCG | 262 | 351 | 89 | 45 | 44 | lost | no | - | - | -0.48 | 6.7e-06 | incomplete |
-| CDK16 | 279 | 234 | -45 | 1 | 43 | gained | no | - | - | - | - | incomplete |
-| PRKD2 | 136 | 293 | 157 | 113 | 42 | lost | yes | - | - | -0.14 | 1.8e-01 | incomplete |
-| CSNK1G1 | 277 | 228 | -49 | 7 | 41 | gained | no | - | - | - | - | incomplete |
-| PBK | 205 | 161 | -44 | 5 | 39 | gained | no | - | - | - | - | incomplete |
-| PIK3CD | 198 | 272 | 74 | 36 | 38 | lost | no | - | - | - | - | incomplete |
-| CDC42BPA | 247 | 200 | -47 | 10 | 37 | gained | yes | - | - | - | - | incomplete |
-| ULK2 | 333 | 257 | -76 | 39 | 36 | gained | no | - | - | - | - | incomplete |
-| FES | 266 | 363 | 97 | 61 | 36 | lost | no | - | - | - | - | incomplete |
-| PIK3CG | 119 | 156 | 37 | 2 | 34 | lost | no | - | - | - | - | incomplete |
-| MAP3K4 | 169 | 127 | -42 | 9 | 33 | gained | yes | - | - | - | - | incomplete |
-| CSNK1G2 | 322 | 241 | -81 | 49 | 32 | gained | no | - | - | - | - | incomplete |
-| EIF2AK3 | 160 | 121 | -39 | 6 | 32 | gained | no | - | - | - | - | incomplete |
-| ROCK2 | 327 | 402 | 75 | 41 | 32 | lost | yes | - | - | - | - | incomplete |
-| LIMK1 | 170 | 217 | 47 | 10 | 32 | lost | no | - | - | - | - | incomplete |
-| MAP3K11 | 220 | 268 | 48 | 15 | 32 | lost | yes | - | - | - | - | incomplete |
-| TLK1 | 277 | 134 | -143 | 113 | 29 | gained | yes | - | - | - | - | incomplete |
-| STK38 | 270 | 202 | -68 | 39 | 29 | gained | no | - | - | - | - | incomplete |
-| CDC42BPB | 268 | 231 | -37 | 7 | 29 | gained | yes | - | - | - | - | incomplete |
-| MAP2K7 | 55 | 84 | 29 | 0 | 29 | lost | no | - | - | - | - | incomplete |
-| PIK3C3 | 214 | 140 | -74 | 46 | 28 | gained | no | - | - | - | - | incomplete |
-| PIK3CB | 87 | 144 | 57 | 29 | 28 | lost | no | - | - | - | - | incomplete |
-| TNK1 | 154 | 122 | -32 | 3 | 27 | gained | yes | - | - | - | - | incomplete |
-| ZAP70 | 47 | 89 | 42 | 17 | 25 | lost | no | - | - | - | - | incomplete |
-| DYRK1B | 356 | 303 | -53 | 29 | 24 | gained | yes | - | - | - | - | incomplete |
-| MAP3K6 | 277 | 245 | -32 | 8 | 23 | gained | no | - | - | - | - | incomplete |
-| STK19 | 356 | 331 | -25 | 1 | 23 | gained | no | - | - | - | - | incomplete |
-| NEK9 | 397 | 354 | -43 | 19 | 23 | gained | yes | - | - | - | - | incomplete |
-| HIPK3 | 269 | 326 | 57 | 34 | 23 | lost | no | - | - | - | - | incomplete |
-| JMJD6 | 158 | 91 | -67 | 43 | 23 | gained | no | - | - | - | - | incomplete |
-| CDK14 | 208 | 163 | -45 | 23 | 22 | gained | yes | - | - | - | - | incomplete |
-| STK24 | 233 | 107 | -126 | 104 | 22 | gained | no | - | - | - | - | incomplete |
-| ULK1 | 146 | 78 | -68 | 47 | 21 | gained | yes | - | - | - | - | incomplete |
-| CLK4 | 160 | 125 | -35 | 13 | 21 | gained | no | - | - | - | - | incomplete |
-| CDK10 | 294 | 214 | -80 | 59 | 21 | gained | no | - | - | - | - | incomplete |
-| MAPK6 | 428 | 223 | -205 | 183 | 21 | gained | yes | - | - | - | - | incomplete |
-| TTBK2 | 312 | 205 | -107 | 87 | 20 | gained | no | - | - | - | - | incomplete |
-| PIK3C2A | 147 | 122 | -25 | 4 | 20 | gained | yes | - | - | - | - | incomplete |
-| PRKAB1 | 385 | 351 | -34 | 12 | 20 | gained | yes | 0.37 | 4.5e-01 | -0.00 | 9.6e-01 | no |
-| PDK2 | 226 | 185 | -41 | 1 | 38 | gained | no | - | - | -0.09 | 2.6e-01 | no |
-| PRKD3 | 269 | 224 | -45 | 14 | 28 | gained | no | - | - | -0.14 | 1.8e-01 | no |
-| PRKCZ | 189 | 374 | 185 | 52 | 131 | lost | no | 0.19 | 4.6e-01 | -0.20 | 1.4e-02 | no |
-| MAPK13 | 144 | 169 | 25 | 4 | 21 | lost | no | 5.10 | 2.7e-06 | 0.25 | 3.2e-04 | no |
+| GAK | -12.9 | yes | 3 | yes | - | - | +0.11 | 5.1e-05 | -0.03 | 0.642 | - | -0.49 |
+| MAP3K3 | +11.3 | yes | 8 | yes | - | - | - | - | -0.06 | 0.297 | - | -8.72 |
+| CDK16 | +6.6 | yes | 4 | yes | +2.42 | +2.42 | +0.22 | 9.8e-09 | +0.71 | 1.7e-23 | -0.27 | +9.44 |
+| TNIK | -12.1 | yes | 5 | yes | - | - | -0.35 | 2.0e-10 | -0.58 | 2.0e-05 | - | -2.08 |
+| FLT1 | +7.8 | yes | 7 | yes | - | - | +0.27 | 2.6e-06 | +0.83 | 2.7e-18 | - | -2.99 |
+| AAK1 | -4.0 | yes | 2 | yes | - | - | +0.35 | 7.1e-28 | -0.08 | 0.328 | - | -0.23 |
+| FAM20C | -8.0 | no | 10 | yes | - | - | -0.24 | 2.4e-08 | -0.62 | 4.0e-13 | - | +3.83 |
+| CSF1R | +9.9 | yes | 4 | yes | - | - | -0.66 | 5.4e-31 | -1.17 | 1.2e-18 | - | -3.26 |
+| PRKACB | +6.6 | yes | 7 | yes | +4.96 | +4.96 | -0.05 | 0.368 | -0.18 | 0.019 | - | -6.98 |
+| MAP4K5 | +7.1 | yes | 1 | yes | - | - | +0.06 | 0.031 | +0.18 | 0.002 | - | -4.22 |
+| AXL | +6.2 | yes | 18 | yes | - | +2.01 | -1.09 | 3.7e-59 | -1.49 | 5.5e-30 | - | -4.16 |
+| CSK | +7.1 | yes | 11 | yes | - | +1.95 | -0.13 | 2.4e-06 | -0.24 | 3.7e-06 | - | -3.05 |
+| ROCK1 | -5.3 | yes | 71 | yes | -7.99 | -7.99 | -0.12 | 4.3e-07 | -0.07 | 0.272 | -0.83 | -6.51 |
+| RIPK2 | -4.6 | yes | 6 | yes | - | +10.28 | +0.52 | 1.5e-28 | +0.95 | 9.7e-26 | - | -12.17 |
+| EIF2AK2 | +2.8 | yes | 23 | yes | +19.92 | +19.92 | +0.23 | 6.2e-13 | +0.28 | 3.0e-07 | +0.35 | -3.35 |
+| PIK3C2A | +13.1 | yes | 2 | no | - | - | - | - | +0.16 | 0.002 | - | - |
+| MAP3K11 | -13.0 | yes | 12 | yes | - | - | -0.09 | 0.001 | +0.14 | 0.026 | - | -5.83 |
+| FGR | +6.9 | yes | 12 | yes | - | -11.57 | -0.33 | 2.4e-06 | -1.28 | 9.9e-25 | - | -4.38 |
+| CDKL5 | -8.0 | yes | 28 | yes | +24.15 | +24.15 | - | - | +0.68 | 3.0e-04 | +2.88 | +2.94 |
+| HCK | +7.0 | yes | 29 | yes | -6.11 | -6.11 | -0.50 | 5.8e-18 | -1.06 | 6.6e-16 | - | -3.80 |
+| PDK4 | +4.3 | yes | 5 | yes | - | +0.40 | -1.45 | 3.3e-52 | -2.15 | 1.8e-31 | - | -10.35 |
+| MAP3K1 | +1.2 | yes | 7 | yes | - | +6.55 | - | - | +0.25 | 4.2e-04 | - | -7.16 |
+| DAPK3 | +2.7 | yes | 21 | yes | - | - | +0.13 | 3.4e-04 | +0.17 | 0.006 | - | -6.34 |
 
 :::
 
+## B.2 Focus Sites Under the Three Models
 
-**Reading the table.** Agreement does not require significance. Of the seven
-kinases agreeing in all three tests, only PRKCE, PAK1 and CDKL5 have both
-cross-references significant at 0.05. 52 of the 62 candidates are not
-KSEA-scoreable at all, which reflects KSEA's substrate coverage and not
-Test 3. And 0 of the 62 pass the protein expression sheet's identification
-rule.
+**Table B.2.** Ranks of the known kinases at the focus sites, out of 299, under
+the three Experiment 2 models in both graphs. Source:
+`thesis/analysis/out/v5_focus_sites.csv`.
 
-## B.2 Suppressed by the Real Pairing
+| Site | Known kinase | Embedding-feature, healthy | Embedding-feature, cancer | Motif-augmented, healthy | Motif-augmented, cancer | Pair-only, healthy | Pair-only, cancer |
+|---|---|---|---|---|---|---|---|
+| NPM1 T199 | CDK1 | 20 | 18 | 14 | 35 | 19 | 14 |
+| NPM1 T199 | CDK2 | 22 | 20 | 42 | 26 | 11 | 8 |
+| NPM1 T199 | CDK6 | 150 | 57 | 82 | 13 | 20 | 17 |
+| NPM1 T199 | MAP3K8 | 121 | 93 | 70 | 238 | 176 | 176 |
+| NPM1 S70 | CDK1 | 24 | 18 | 8 | 23 | 3 | 2 |
+| NPM1 S70 | CDK2 | 25 | 17 | 24 | 17 | 1 | 1 |
+| SQSTM1 T269 | CDK1 | 14 | 14 | 75 | 110 | 148 | 139 |
+| SQSTM1 T269 | CDKL5 | 211 | 221 | 149 | 100 | 84 | 68 |
+| SQSTM1 T269 | MAPK13 | 149 | 129 | 59 | 38 | 69 | 87 |
+| SQSTM1 S272 | CDK1 | 14 | 14 | 29 | 47 | 51 | 42 |
+| SQSTM1 S272 | CDKL5 | 215 | 222 | 77 | 33 | 5 | 3 |
+| SQSTM1 S272 | MAPK13 | 150 | 128 | 25 | 17 | 9 | 12 |
+| TPX2 S738 | CDK1 | 285 | 49 | 9 | 31 | 6 | 17 |
+| MCM2 S139 | CDK2 | 22 | 17 | 127 | 88 | 119 | 108 |
+| MCM2 S139 | CDK7 | 54 | 55 | 92 | 109 | 138 | 150 |
+| MCM2 S139 | CSNK2A1 | 67 | 45 | 5 | 4 | 1 | 2 |
 
-A further 120 kinases have a real absolute shift at least 20 ranks **below**
-their null
-maximum in both site sets. They are not candidates and they are not noise: the
-real cancer edges move them less than a degree-preserving rewiring of those
-same edges does, which is a result about the pairing and is the per-kinase form
-of the aggregate finding in Section 5.14.2. The full list is in
-`thesis/analysis/out/test3_candidates.txt` under the heading SUPPRESSED BY REAL
-PAIRING, and the five with the smallest margins are TSSK1B, MYO3A, MERTK,
-PRKACA and PKMYT1.
+## B.3 Candidates of the Ablations
 
----
+**Embedding-feature model, 60 candidates**, by margin, with the median shift:
+MYLK (-116), EEF2K (+108), GAK (+81), BMP2K (-84), MAP3K11 (+77), TAOK2 (+93), BCR (+103), PCK1 (-85), ABL2 (+55), PRKAA1 (+48), STK39 (-57), KHK (-63), HIPK3 (-39), CSF1R (-32), RPS6KA4 (+47), ILK (-61), MAP4K4 (+40), STK3 (+47), BLVRA (-37), PIP4K2A (+46), CAMK2G (-40), YES1 (-32), PKN1 (-35), TAOK1 (+68), FLT4 (-34), MAP3K2 (+61), DCLK1 (-42), PIK3R1 (-27), EPHB2 (-33), ARAF (+40), PIK3CD (-22), LATS1 (+78), PRKD3 (+41), SMG1 (-35), SIK3 (-49), PRKAG2 (-33), CAMKK1 (-47), PIK3CA (-27), DAPK1 (-34), MAP2K2 (+22), STK10 (-62), PRKAA2 (+20), WNK1 (+42), GRK5 (-24), STK19 (+27), CLK1 (-34), KDR (-10), SIK2 (+18), MAST4 (+47), AKT3 (-18), LYN (-11), LMTK2 (+47), PTK2 (-22), STK4 (+12), DYRK1A (+67), DDR1 (-23), MET (-20), CLK3 (-7), FES (+7), CDK6 (-20).
+
+**Motif-augmented model, 5 candidates**, by margin, with the median shift:
+MKNK1 (+179), MLKL (+80), TGM2 (-79), PHKA1 (-45), CDK1 (+38).
+
+Sources: `outputs_v3/paired/paired_kinases.csv` and
+`outputs_v5/kinase_report.csv`.
 
 # APPENDIX C: THE DIFFERENTIAL PHOSPHOSITE DELIVERABLE
 
-The analysis in Section 5.19 is independent of the graph, the embeddings and
+The analysis of Section 5.20 is independent of the graph, the embeddings and
 the model, which is why it is the output most likely to be usable by an
 experimental collaborator.
 
+**Table C.1.** The differential phosphosite analysis.
+
 | Quantity | Value |
 |---|---|
-| sites tested | 2,973 |
-| significant at BH-FDR below 0.05 | **1,548** |
-| up in tumor | 801 |
-| down in tumor | 747 |
-| on the shortlist | 659 |
-| significant under Welch without a batch term | 939 |
-| sites whose significance depends on modeling batch | **643, 21.6%** |
+| sites tested | 13,051 |
+| significant at BH below 0.05, Welch | 10,663 |
+| significant and absolute log2FC of at least 1 | **1,854** |
+| up in tumor | 742 |
+| down in tumor | 1,112 |
+| differential under the paired test | 1,850 |
+| differential under both tests | 1,849 |
+| sites changing direction between the two tests | 0 |
 
-<!-- source: thesis/analysis/out/diffsites/diffsites.txt -->
-
-The shortlist is `thesis/advisor_package/differential_shortlist.csv`, 659 rows,
-with a one-page summary in the same directory. Three limitations apply to every
-row and are restated here because the file will be read on its own: the dataset
-records no channel-to-patient pairing so no test is paired, 0 of the 659 sites
-have usable protein-level data so no change is protein-corrected, and the
-phosphorylation sheet required per-channel median centering before testing
-because its channel medians span a factor of 6.13.
-
----
+The file is `outputs_v3/diffsites/diffsites_all.csv`, one row per measured
+site, with the site identifier, the log2 fold change, the Welch p value and its
+Benjamini-Hochberg adjustment. Two limitations apply to every row and are
+restated here because the file will be read on its own: the pairing used by
+the paired check is inferred from the sample numbering, and no change is
+corrected for the abundance of its protein.
 
 # APPENDIX D: CODE LISTINGS
 
-Five listings, each implementing a decision discussed in the body. Paths are
+Six listings, each implementing a decision discussed in the body. Paths are
 relative to the repository root.
 
 ## D.1 The Spectral Null-Space Repair
 
 `src_prediction/embeddings/embedding_strategy.py`, in
-`SpectralEmbeddingStrategy.fit`. Discussed in Section 4.2.3 and verified in
-Section 5.10.
+`SpectralEmbeddingStrategy.fit`. Discussed in Section 4.2.3.
 
 ```python
 if self.drop_null_space:
@@ -305,13 +264,13 @@ coords = eigenvectors[:, order]
 
 Both halves matter. The buffer in `k` lets ARPACK converge on a degenerate
 eigenspace, and the slice from `n_null` discards one null vector per component
-rather than exactly one. `n_null` is counted on the graph rather than taken
-from an eigenvalue threshold, because the solver does not resolve the
-degenerate eigenvalues to better than about 1e-6 even with the buffer.
+rather than exactly one. On the Experiment 2 graphs the solver returns seven of
+the fifteen null vectors, so the slice also removes eight informative ones
+(Section 4.2.3).
 
-## D.2 Pair Features
+## D.2 Embedding Features
 
-`src_prediction/data_prep/pair_features.py`. Discussed in Section 4.4.
+`src_prediction/data_prep/pair_features.py`. Discussed in Section 4.4.1.
 
 ```python
 K = np.array([embeddings[k] for k in valid_kinases])
@@ -320,10 +279,32 @@ features = np.hstack([K, S, np.abs(K - S), K * S])
 ```
 
 The first block is constant for a given kinase across every site, which is the
-per-kinase base rate discussed in Sections 4.4 and 6.2. The construction is
-row-wise, which is why the chunking in Section 4.7.1 is bit-exact.
+per-kinase base rate discussed in Sections 4.4 and 6.3. The construction is
+row-wise, which is why the chunking in Section 4.9.1 is bit-exact.
 
-## D.3 The Negative Sampler
+## D.3 Pair-Only Features
+
+Condensed from `features_v4` in `src_prediction/engine/inference_v4.py` and
+the column selection and scaling in `inference_v5.py`. Discussed in Section
+4.4.2.
+
+```python
+K = np.array([emb[k] for k in kinases])
+S = np.array([emb[s] for s in sites])
+cos = (K * S).sum(axis=1) / np.maximum(
+    np.linalg.norm(K, axis=1) * np.linalg.norm(S, axis=1), 1e-12
+)
+m = motif.get(kinases, sites)          # Kinase Library percentile / 100, NaN if none
+miss = np.isnan(m)
+X = np.hstack([S, K, cos[:, None], np.where(miss, 0.5, m)[:, None], miss[:, None]])
+X = X[:, cols]                         # pair-only: the last three columns
+X = StandardScaler().fit(X_train).transform(X)
+```
+
+The motif-augmented model keeps every column and the pair-only model keeps the
+last three. Every column is standardized on the training matrix.
+
+## D.4 The Negative Sampler
 
 `src_prediction/data_prep/negative_sampling.py`. Discussed in Section 4.5 and
 measured in Section 5.7.
@@ -336,14 +317,13 @@ if max_negatives is not None:
 ```
 
 The slice is a head slice of an ordered list, not a sample, which is why 55 of
-420 kinases supply every negative. The defect is documented and left in place
-for comparability with the frozen trial set; the random-negative rerun that
-measures its effect is a separate code path.
+420 kinases supply every Experiment 1 negative. The defect is documented and
+left in place for comparability with the frozen trial set.
 
-## D.4 The Degree-Preserving Null
+## D.5 The Degree-Preserving Null
 
 `src_prediction/runners/run_rank_shift.py`, in `_degree_preserving_null`.
-Discussed in Section 4.8.1.
+Discussed in Section 4.7.1.
 
 ```python
 nx.double_edge_swap(g, nswap=n_edges, max_tries=n_edges * 20, seed=seed)
@@ -353,38 +333,23 @@ Applied per relation, so each correlation relation is rewired within itself and
 every node keeps its degree exactly. The number of swaps equals the edge count
 and the attempt limit is twenty times that.
 
-## D.5 The Selection Rule
+## D.6 The Candidate Rule
 
-`thesis/analysis/test3_candidates.py`. Discussed in Section 4.9.3 and applied
-in Section 5.14.5.
-
-```python
-df["direction"] = np.where(df["delta"] < 0, "gained", "lost")
-
-# THE RULE. The margin is against the null maximum, so a degenerate null
-# is judged on the same footing as any other rather than dropped.
-df["excess"] = df["abs_delta"] - df["null_max"]
-df["beats_all_nulls"] = df["abs_delta"] > df["null_max"]
-```
-
-and, combining the two site sets:
+Condensed from `rule` in `scripts/copheemap/paired_v3.py`, used for all three
+Experiment 2 models. Discussed in Section 4.10.3.
 
 ```python
-df["beats_all"] = df["beats_all_nulls_150"] & df["beats_all_nulls_all"]
-df["direction_agrees"] = df["direction_150"] == df["direction_all"]
-# the smaller of the two margins, so a candidate clears the bar on both
-df["excess_min"] = df[["excess_150", "excess_all"]].min(axis=1)
-df["is_candidate"] = (
-    df["beats_all"] & df["direction_agrees"] & (df["excess_min"] >= args.excess_min)
-)
+ra, na = real.abs(), nulls.abs()                 # one row per kinase, one column per null
+sd = na.std(axis=1, ddof=1)
+null_max = na.max(axis=1)
+margin = ra - null_max                           # effect size, selects nothing
+beats_all = ra > null_max
+z = np.where(sd.fillna(0) > 0, (ra - na.mean(axis=1)) / sd.where(sd > 0), np.nan)
+p = stats.norm.sf(z)                             # one-sided
+degenerate = ~(sd.fillna(0) > 0)                 # held out of the Holm family
+holm_z[ok] = holm(p[ok])
+candidate = beats_all & (holm_z < 0.05)
 ```
-
-The margin is taken against the maximum and not the mean, which is what
-makes the rule applicable to a degenerate null: with identical draws the
-maximum equals the mean, and no kinase is excluded for lacking variance to
-divide by.
-
----
 
 # APPENDIX E: RUN NOTES
 
@@ -392,47 +357,42 @@ divide by.
 
 Every result in this thesis was produced on one Windows 10 workstation with
 15.9 GiB of physical memory. No high-performance computing cluster was used
-for any reported result. Cluster submission scripts exist in
-`scripts/cluster/` and were written for an earlier plan; the runs they produced
-were incomplete, timed out, and are excluded. No cluster run is reported as a
-result anywhere in this thesis.
+for any reported result.
 
 ## E.2 Measured Runtimes
+
+**Table E.1.** Measured runtimes.
 
 | Operation | Time |
 |---|---|
 | spectral leave-one-out, 6,909 trials | about 62 min per run |
 | node2vec leave-one-out, 6,909 trials | 357 to 378 min per run, 3.1 to 3.3 s per trial |
-| predict-all sweep, 12 combinations | about 30 min in total |
-| Test 3 at 150 sites, six runs | 43.5 min |
-| Test 3, 20 nulls at 150 sites | 93.7 min |
-| Test 3 at all 14,930 sites, seven runs | 55 min |
+| Experiment 1 predict-all sweep, 12 combinations | about 30 min in total |
+| Experiment 2 graph build | 2.6 min |
+| embedding-feature model, real, seed control and 50 nulls with the Residual2Vec runs | 12.2 h |
+| motif-augmented model, 52 runs | 6.0 h |
+| pair-only model, 52 runs | 3.85 h, 3.3 to 5.1 min per run |
+| Residual2Vec matrix factorization, one embedding | 143 to 191 s |
 
 The leave-one-out cost is dominated by the trial loop and not by the
-embedding, which is fitted once per run. The Test 3 cost is the opposite: the
-site count is nearly free, since scoring 150 sites takes 0.5 seconds, and the
-work is the fixed cost of loading the graph, fitting the embedding and fitting
-the model.
+embedding, which is fitted once per run. The Experiment 2 cost is set by the
+two embeddings and two fits per run: the pair-only model trains on its three
+features in about 7 seconds per graph, against 90 seconds or more with
+embedding features.
 
-## E.3 Memory, and Why the Scoring Cache Is Chunked
+## E.3 Memory
 
-The all-sites pass needs a feature matrix over 6,449,760 pairs, which is 6.2
-GiB at 128 features and 12.3 GiB at 256, against 15.9 GiB of physical memory
-that must also hold the graph, the embeddings, a 1.05 GB training matrix and a
-six-million-row result frame. The concatenated embedding therefore does not fit
-at all and the spectral one is uncomfortably tight, which is why the cache is
-built, scored and discarded in chunks of 500 sites.
+Each Experiment 2 run scores 3,902,249 pairs per graph, which at the 128
+embedding features would need about 4 GB at once, so the scoring is built and
+discarded in chunks of 500 sites. The pair-only runs peaked at 2.03 GiB. The
+Residual2Vec matrix factorization on the stored residual matrix needs a single
+3.93 GiB array and runs out of memory, which is why the matrix-free form of
+Section 4.12.2 was written; that form peaks at 2.14 GiB.
 
-Measured peak working set is flat in the site count, 3.27 GiB at 150 sites,
-3.26 at 2,000 and 3.32 at 6,000, because the peak is set by loading the
-3-million-edge graph. The all-sites runs peaked between 3.41 and 3.72 GB.
+# APPENDIX F: SUPPORTING TABLES FOR EXPERIMENT 1
 
----
-
-# APPENDIX F: SUPPORTING TABLES FOR CHAPTER V PART A
-
-The detailed tables behind the four controls. Each is referenced from the
-section of Part A that reports its headline number.
+The detailed tables behind the four Experiment 1 controls. Each is referenced
+from the section of Chapter V that reports its headline number.
 
 **Table F.1.** All ten paired contrasts in the four-network family, over the
 6,894 rankable trials, Holm-corrected. Reported in Section 5.1.
@@ -520,8 +480,6 @@ and carried forward in Section 7.2.
 | all 18 channels | 0.1622 | 1.14e-02 | 667 | 2,529 |
 | no correlation edges | 0.0588 | 3.02e-02 | 998 | **1,860** |
 
----
-
 # APPENDIX G: DATA PROVENANCE
 
 Every figure and every numbered table in this thesis, with the file its
@@ -530,40 +488,55 @@ repository root and the interpreter is the one in Appendix A.1.
 
 ## G.1 Figures
 
-All twelve figures are produced by one script, `thesis/figures/make_figures.py`,
-which writes both the PNG at 300 dpi and a CSV of the plotted values beside it.
-The figure can therefore be checked against its own numbers without rerunning
-the analysis.
+The Experiment 1 figures are produced by `thesis/figures/make_figures.py` and
+the Experiment 2 figures by `thesis/figures/make_figures_exp2.py`, which the
+first calls for those figure numbers. Each writes the PNG and, where the figure
+is drawn from data, a CSV of the plotted values beside it.
+
+**Table G.1.** Sources of the figures.
 
 | Figure | Source file | Produced by |
 |---|---|---|
-| 3.1 | none; drawn from the relation list of Table 3.6 | `make_figures.py`, `fig_3_1_schema` |
-| 3.2 | `outputs/rebuild_union_edges.csv.gz` | `make_figures.py`, `fig_3_2_ncommon` |
-| 3.3 | `outputs/rebuild_union_edges.csv.gz` | `make_figures.py`, `fig_3_3_components` |
+| 3.1 | none; drawn from the relation list of Table 3.7 | `make_figures.py`, `fig_3_1_schema` |
+| 3.2 | `outputs_v3/figures/cophos_distribution.png` and its bins | `scripts/copheemap/cophos_distribution_v3.py` |
+| 3.3 | `outputs_v3/graph/copheemap_{nodes,edges}.csv.gz` | `thesis/analysis/copheemap_audit.py` |
 | 4.1 | none; drawn from the design of Chapter IV | `make_figures.py`, `fig_4_1_pipeline` |
-| 4.2 | `outputs/rebuild_union_edges.csv.gz`, healthy relations | `make_figures.py`, `fig_4_2_spectrum` |
-| 4.3 | `outputs/rebuild_union_edges.csv.gz`, healthy relations | `make_figures.py`, `fig_4_3_seedcorr` |
+| 4.2 | `thesis/figures/fig_4_2_seedcorr.csv` | `make_figures.py` |
+| 4.3 | `outputs_v4/smoke/smoke_stats.json`, eigenvalues | `make_figures_exp2.py`, `fig_4_3_spectrum` |
 | 5.1 | `outputs_prediction/liver_multi_kinase_spectral/results.csv.gz` and `thesis/analysis/out/null/null_spectral_seed1_results.csv.gz` | `make_figures.py`, `fig_5_1_null_vs_real` |
 | 5.2 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_2_rank_sd` |
 | 5.3 | `thesis/analysis/out/popularity_baseline_trials.csv.gz` and the four model result files | `make_figures.py`, `fig_5_3_popularity` |
 | 5.4 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_4_degree_rank` |
-| 5.5 | `thesis/analysis/out/test3_candidates.csv` | `make_figures.py`, `fig_5_5_test3_margins` |
-| 5.6 | `data/liver/LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | `make_figures.py`, `fig_5_6_sqstm1`, after `thesis/analysis/sqstm1_lead_site.py` |
+| 5.5 | `outputs_v3/paired/paired_kinases.csv`, `outputs_v5/kinase_report.csv` | `make_figures_exp2.py`, `fig_5_5_pct_improved` |
+| 5.6 | `outputs_v5/kinase_report.csv` | `make_figures_exp2.py`, `fig_5_6_margins` |
+| 5.7 | `outputs_v3/figures/activity_v1_v2.png` | `scripts/copheemap/activity_figure_v3.py` |
 
 ## G.2 Tables
 
+**Table G.2.** Sources of the tables.
+
 | Table | Source file | Produced by |
 |---|---|---|
-| 3.1 | the seven files of `data/raw/` and the liver workbook, as supplied | counted directly |
-| 3.2 | `outputs/rebuild_strict_meta.json`, `outputs/rebuild_union_meta.json` | `src/graph/rebuild_network.py` |
-| 3.3 | `outputs/rebuild_union_nodes.csv.gz` | `src/graph/rebuild_network.py` |
-| 3.4 | `outputs/rebuild_union_meta.json` | `src/graph/rebuild_network.py` |
-| 3.5 | `src/core/gene_symbols.py`, applied to the STRING protein set | `thesis/analysis/symbol_normalization_report.py` |
-| 3.6 | `thesis/analysis/out/graph_protein_audit.txt` and `graph_protein_audit_rebuild.txt` | `thesis/analysis/graph_protein_audit.py` |
-| 4.1 | `thesis/figures/fig_4_3_seedcorr.csv`, and the earlier build measured in place | `make_figures.py`, `fig_4_3_seedcorr` |
-| 4.2 | none; the control definitions of Section 4.8 | written in place |
-| 5.1 | the four control outputs named in Appendix A.4 | see Appendix A.4 |
-| 5.2 | Chapter V Parts A to D, as cited in each row | see Appendix A.4 and A.5 |
+| 3.1, 3.2 | `outputs/{nodes,edges}.csv.gz`, `outputs/Liver_network_edges.csv.gz` | `thesis/analysis/graph_protein_audit.py` |
+| 3.3 | the files of `data/raw/`, the liver workbook, the CoPheeMap archive, the UniProt proteome | counted directly |
+| 3.4 | the CoPheeMap archive | `scripts/copheemap/preprocess_copheemap.py` |
+| 3.5 | the UniProt mapping report | `scripts/copheemap/map_sites_uniprot.py` |
+| 3.6, 3.9 to 3.11 | `thesis/analysis/out/copheemap_audit.txt` | `thesis/analysis/copheemap_audit.py` |
+| 3.7 | `outputs_v3/graph/copheemap_meta.json` | `src/graph/build_copheemap_network.py` |
+| 3.8 | `outputs_v3/edge_rules/edge_rule_table.csv` | `scripts/copheemap/edge_rule_table.py` |
+| 4.1 | `thesis/figures/fig_4_2_seedcorr.csv` | `make_figures.py` |
+| 4.2, 4.3 | none; the designs of Chapter IV | written in place |
+| 5.1 to 5.4 | the Experiment 1 outputs of Appendix A.4 | see Appendix A.4 |
+| 5.5 | `outputs_v3/strict50/`, `outputs_v4/after_rank_shift_v3graph/after_v4.txt`, `outputs_v5/after_v5/after_v5.txt` | `after_v4.py`, `after_v5.py` |
+| 5.6, B.1 | `thesis/analysis/out/v5_candidates.csv` | `thesis/analysis/v5_tables.py` |
+| 5.7 | `outputs_v3/paired/report.txt`, `outputs_v4/after_rank_shift_v3graph/after_v4.txt`, `outputs_v5/after_v5/after_v5.txt` | `paired_v3.py`, `after_v4.py`, `after_v5.py` |
+| 5.8 | the same three reports and `after_v4_extra.txt` | as above |
+| 5.9, B.2 | `thesis/analysis/out/v5_focus_sites.csv` | `thesis/analysis/v5_tables.py` |
+| 5.10 | `outputs_v4/smoke/smoke_report.txt` | `scripts/copheemap/smoke_v4.py` |
+| 5.11 | `outputs_v3/after_v3b/after_v3b.txt`, `outputs_v3/r2v_mf/r2v_mf_audit.txt` | `after_v3b.py`, `run_rank_shift --embedding r2v_mf` |
+| 5.12, 5.13 | the tables above, as cited in each row | see Appendix A.4 and A.5 |
+| C.1 | `outputs_v3/diffsites/diffsites_report.txt`, `outputs_v3/diffsites/paired_report.txt` | `diffsites_v3.py`, `paired_check_v3.py` |
+| E.1 | the run logs in `outputs_v3/logs/`, `outputs_v4/logs/`, `outputs_v5/logs/` | the overnight scripts |
 | F.1 | `thesis/analysis/out/stat_tests_trial_level.csv` | `thesis/analysis/stat_tests.py` |
 | F.2 | `thesis/analysis/out/seedvar_compare.csv` | `thesis/analysis/seedvar_compare.py` |
 | F.3 | `thesis/analysis/out/null_compare.csv` | `thesis/analysis/null_compare.py` |
@@ -574,26 +547,24 @@ the analysis.
 
 ## G.3 Raw Inputs
 
-The file behind each row of Table 3.3, as the file was received. The two
-STRING files are excluded from version control for their size, as Appendix A.1
-notes.
+The file behind each row of Table 3.3, as the file was received.
+
+**Table G.3.** Raw inputs.
 
 | Source | File | Release |
 |---|---|---|
 | PhosphoSitePlus | `Kinase_Substrate_Dataset.tsv` | as supplied |
 | DEPOD | `PPase_protSubtrates_201903.xls` | 201903, from `https://depod.zellbiologie.uni-bonn.de/download.php` |
-| MSigDB | `MsigDB.txt` | a curated-collection export held by the research group; the release was not recorded and the file carries no version row. Section 3.3 gives the evidence for the collection |
+| MSigDB | `MsigDB.txt` | a curated-collection export held by the research group; the release was not recorded. Section 3.3 gives the evidence for the collection |
 | PTMsigDB | `PTMsigDB.txt` | as supplied |
 | STRING, interactions | `high_confidence_score.csv` | filtered above the 700 confidence cutoff |
 | STRING, protein info | `9606.protein.info.v12.5.txt.gz` | 12.5 |
 | STRING, aliases | `9606.protein.aliases.v12.5.txt.gz` | 12.5 |
 | PTMcode2 | `PTMcode2_associations_between_proteins.txt.gz` | as supplied, not enabled |
-| Liver proteomics | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | a processed subset of 18 tumor and 18 matched adjacent non-tumor samples from Gao et al. (2019), selected and preprocessed by Dr. Marzieh Ayati before this work began |
+| Liver proteomics workbook | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | a processed subset of 18 tumor and 18 matched adjacent non-tumor samples from Gao et al. (2019), selected and preprocessed by Dr. Marzieh Ayati before this work began |
+| CoPheeMap HCC | `copheemap_hcc.tar.gz` | Zenodo record 10.5281/zenodo.14553766, md5 `6b67ac84db568b9fc6b77950d7f06a70` |
+| UniProt reference proteome | UP000005640, canonical sequences and Ensembl mapping | release 2026_03; domain table release 2026_04 |
+| Kinase Library | the `kinase-library` package | 1.8.0 |
 
-All nine sit in `data/raw/`, except the liver workbook, which sits in
-`data/liver/`. The build reads nothing else: its own read audit, reported in
-Section 3.9.3, lists every file opened.
-
-The tables in Appendices B, C and F.1 to F.7 name their own source in the
-regeneration commands of Appendix A, which also give the commit each artifact
-was produced at.
+The curated sources sit in `data/raw/`, the workbook in `data/liver/` and the
+CoPheeMap and UniProt files in `data/processed/copheemap/`.

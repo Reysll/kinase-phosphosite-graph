@@ -87,7 +87,7 @@ support and patience.
 
 This project is supported by a Pilot Project funded through the NIH Research
 Centers in Minority Institutions (RCMI) program at UTRGV, funded by NIMHD award
-number U54MD019970. The content is solely the responsibility of the author and
+number U54MD019970, and by NIH award 2R01LM012980-05A1. The content is solely the responsibility of the author and
 does not necessarily represent the official views of the National Institutes of
 Health.
 

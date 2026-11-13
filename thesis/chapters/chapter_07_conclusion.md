@@ -1,81 +1,75 @@
 # CHAPTER VII: CONCLUSION AND FUTURE WORK
 
-> Draft 2026-11-03.
-
 ## 7.1 Conclusions Against the Research Questions
 
 **RQ1. Does adding liver co-phosphorylation change which kinases are predicted
-for a phosphosite?** Yes, measurably and, after the spectral repair,
-reproducibly. On the rebuilt graphs 419 of 432 kinases shift significantly
-between the healthy and the cancer graph at 150 sites, and the direction of
-every one of the 432 agrees between the 150-site and the all-sites run. On the
-four Experiment 1 networks the trial-level median adjusted rank improves from
-79 to 74 under the spectral embedding across all three context networks.
+for a phosphosite?** Yes. On the four Experiment 1 networks the trial-level
+median adjusted rank improves from 79 to 74 under the spectral embedding across
+all three context networks. In Experiment 2, where the healthy and the cancer
+graph share one node set and differ only in their co-phosphorylation edges, a
+kinase's rank at a site changes by a median of 12 ranks between the two graphs
+under the pair-only model, while the seed control, which embeds the same graph
+twice, leaves every kinase's median shift at zero and moves ranks at one site
+of 13,051.
 
-<!-- source: Chapter V, sections 5.1.1, 5.10, 5.14.4 -->
+**RQ2. Does any such change survive the controls?** In Experiment 1 it does
+not, and establishing that is the principal finding of that experiment. The
+degree-preserving null reproduces 95.8 to 96.2% of trial ranks exactly and
+100% of the one biologically coherent cluster, the popularity baseline beats
+every model, and kinase identity explains 99.97% of rank variance. The
+mechanism is identified rather than inferred: graph degree is 95.5% pathway
+clique membership, the undiscarded Laplacian null space ships the square root
+of degree as a third to a half of the spectral embedding, and the resulting
+ranking is degree-ordered at Spearman -0.9995.
 
-**RQ2. Does any such change survive a degree-preserving null?** The change is
-carried by the degree sequence and not by the pairing, and establishing
-that is the principal finding. In Experiment 1 the null reproduces
-95.8 to 96.2% of trial ranks exactly, reproduces the generic-to-liver
-improvement to three decimal places, and reproduces 100% of the one
-biologically coherent cluster identified earlier in this work; under the
-within-category metric the real shift and the null shift correlate at 0.9944
-with a median gap of zero. On the rebuilt graphs the measurement is sharper:
-the real healthy-to-cancer shift is significantly **smaller** than the null's,
-at a paired Wilcoxon p of 6.5e-06, and 41.0% of kinases exceed their
-own null where chance alone gives 50. A rewiring that preserves degree and
-destroys the pairing is therefore the control this comparison turns on, and
-any future version of it has to report one.
-
-<!-- source: Chapter V, sections 5.3, 5.14.2 -->
-
-The mechanism is identified rather than inferred. Graph degree is 95.5%
-MSigDB pathway clique membership, the undiscarded Laplacian null space ships
-the square root of degree as a third to a half of the spectral embedding, and
-the resulting ranking is degree-ordered at Spearman -0.9995 with kinase
-identity explaining 99.97% of rank variance. The correlation edges
-changed the degree sequence, and the degree sequence is what the model used.
-
-<!-- source: Chapter V, sections 5.4 and 5.6 -->
+In Experiment 2 the answer is yes for a minority of kinases. With the
+embedding repaired, one shared node set and features that carry no per-kinase
+constant, 23 of the 299 kinases detected in the cohort shift between the
+healthy and the cancer graph by more than every one of fifty degree-preserving
+rewirings and pass a Holm-corrected z test. The margins are 1 to 5 ranks, and
+most kinases move less between the two real graphs than between the healthy
+graph and a rewiring. The list also depends on the feature design: models that
+kept the kinase embedding as a feature gave 60 and 5 candidates, with almost no
+overlap, because their rankings were a fixed ordering of kinases.
 
 **RQ3. Can the pipeline nominate validation candidates a collaborator can
-test?** One, with its weaknesses quantified. SQSTM1 T269 and S272 are elevated
-in tumor by about +3.1 to +4.0 on a log2 scale under four independent
-estimators, and the pair carries the three highest-scoring kinases in the
-entire KSEA table. The nomination is thin in three measured ways: one
-acquisition batch supplies most of the magnitude while another opposes it in
-sign, SQSTM1 is absent from the protein expression sheet so the obvious
-confound cannot be excluded, and none of the four annotated kinases is detected
-anywhere in the liver data. A separate analysis, independent of the graph and
-the model entirely, produced 1,548 differential phosphosites at a false
-discovery rate below 0.05 under a batch-aware model, of which 659 are
-shortlisted, and that is the deliverable most likely to be useful to a
-collaborator.
-
-<!-- source: Chapter V, Part D and section 5.19 -->
+test?** Yes, at two levels and with their weaknesses measured. At the kinase
+level, 23 candidates with small, consistent tumor shifts, from all three
+annotation strata. At the site level, rankings that recover known pairs at
+the sites the research group follows, CDK2 and CDK1 first and second at NPM1
+S70 and CSNK2A1 second at MCM2 S139, and one case where the network, an
+independent activity estimate and the site's own change agree: CDKL5 at SQSTM1
+S272, ranked third of 299 in tumor, with the highest RokaiXplorer activity of
+any kinase and the site up 1.58 log2 units. Separately, 1,854 differential
+phosphosites, computed from the measurements alone and unchanged by pairing,
+are the deliverable least dependent on any modeling choice.
 
 ### 7.1.1 What Was Contributed
 
 Four things.
 
-A reproducible two-graph construction on one shared node set, which removes the
-coverage confound in the earlier design, retains all 14,596 known
-kinase-substrate labels, passes its referential-integrity audit at zero on all
-four conditions and builds byte-identically on repetition.
+A two-graph construction on one shared node set at cohort scale: 32,523 nodes
+from 330 samples, correlations over 85,157,775 site pairs computed block-wise,
+a 98th percentile rule chosen from a comparison of eight, sites placed on
+UniProt canonical positions by their windows, all 14,596 known kinase-substrate
+labels retained and a referential-integrity audit at zero on all four
+conditions.
 
-A diagnosis and repair of the spectral embedding's null-space defect, verified
-twice: per-dimension across-seed correlation from 0.0009 to 1.0000 with 32 of
-32 dimensions reproducible, and a seed control from 423 of 432 kinases flagged
-to **0 of 432**.
+A diagnosis and repair of the spectral embedding's null-space defect, with
+per-dimension across-seed correlation raised from 0.0009 to 1.0000 and 32 of 32
+dimensions reproducible, a seed control of zero on every Experiment 2 model,
+and an identified remaining limitation, the solver's return of seven of fifteen
+null vectors on the Experiment 2 graphs.
 
-A validation framework consisting of a degree-preserving null, a seed control,
-a parity-corrected annotation-count baseline and a site-dependence
-decomposition, applied to a complete pipeline and not to a toy, together
-with the traced mechanism it identified.
+A validation framework of a degree-preserving null, a seed control, a
+parity-corrected annotation-count baseline and a site-dependence
+decomposition, with the mechanism it traced in Experiment 1 and, in
+Experiment 2, a within-site decomposition of the classifier's score that
+exposed a fixed ordering and led to a pair-only model whose rankings are site
+specific.
 
-A candidate phosphosite pair with a designed first experiment, and a
-graph-independent set of 1,548 differential phosphosites.
+Candidate kinases and a site-level case with their weaknesses quantified, and a
+graph-independent set of 1,854 differential phosphosites.
 
 ### 7.1.2 Claims the Controls Do Not Support
 
@@ -86,141 +80,133 @@ statement that the spectral embedding halves the median rank as a per-kinase
 effect, the KSEA figure of 17 of 64 significant kinases under a one-tailed
 convention applied to absolute scores, the attribution of a runtime difference
 to a batching parameter, the claim that the correlation threshold
-preferentially admits low-sample pairs, and TTK as a kinase whose shift the
-null failed to reproduce.
-
-<!-- source: thesis/STATE.md, Retracted or reframed claims -->
+preferentially admits low-sample pairs and TTK as a kinase whose shift the null
+failed to reproduce.
 
 Two further statements about spectral embedding do not hold here: that the
 normalized Laplacian penalizes high-degree nodes by construction, which holds
 for the non-trivial eigenvectors and not for the null space, and that spectral
 embeddings do not share node2vec's hub bias, which is inverted on these data.
+Two Experiment 2 statements are not made either: that the candidate lists of
+the embedding-feature or motif-augmented models describe tumor-specific
+kinases, since their rankings are a fixed ordering, and that Residual2Vec
+replicates the spectral result, since its seed control is not zero.
 
 ## 7.2 Methodological Recommendations
 
-Five recommendations follow directly from measurements in this thesis and not from preference. They are ordered by how much evidence supports them.
+Six recommendations follow directly from measurements in this thesis and not
+from preference. They are ordered by how much evidence supports them.
 
 **Discard the entire Laplacian null space, not one eigenvector.** Requesting
-`dimensions + 1` eigenvectors and dropping one is correct only on a connected
-graph, and biological graphs are frequently not connected. The cost of the
-repair is one call to count connected components and a slightly larger
-eigensolver request, 0.1 minutes per embedding, and it is the difference between
-an embedding that is reproducible across seeds and one that is not.
+one eigenvector more than the dimensions wanted and dropping one is correct
+only on a connected graph, and biological graphs are frequently not connected.
+The cost of the repair is one count of connected components and a slightly
+larger eigensolver request, and it is the difference between an embedding that
+is reproducible across seeds and one that is not. Check, as well, that the
+solver returns as many zero eigenvalues as there are components.
 
 **Report a degree baseline beside every result.** Node degree, with no
-embedding and no model, predicted the ranking at Spearman -0.9995 here. A
-degree baseline is cheaper to compute than any model in this thesis and would
-have detected the problem at the first reported result and not after
-eighteen months.
+embedding and no model, predicted the Experiment 1 ranking at Spearman -0.9995.
+A degree baseline is cheaper to compute than any model in this thesis and
+would have detected the problem at the first reported result.
+
+**Decompose the score within a site before reading a ranking.** A feature that
+depends only on the kinase gives every site the same ranking, and in
+Experiment 2 such a term carried 99.3% of the within-site score variance while
+the model's recovery of known pairs looked reasonable. Splitting the logit
+into its kinase-only and pair parts takes minutes and shows at once whether a
+per-site ranking is per-site.
 
 **Report a seed control beside every comparison that uses a stochastic
 embedding.** Scoring the same graph twice under two seeds is one extra run, and
-on this data it exceeded the effect being reported.
+on these data it exceeded the effect being reported for node2vec and for
+Residual2Vec.
 
 **Threshold correlation edges by magnitude and not by sample count or false
-discovery rate.** Measured on the site-embedding collapse, taking the top
-quarter by absolute correlation moves the common-magnitude share from 0.89 to
-0.37 and more than doubles the spectral gap while retaining all 3,228 sites,
-where a sample-count floor strands up to 699 sites and a false discovery
-control removes only 13% of edges. This recommendation is measured on
-the embeddings and is untested on held-out ranks.
+discovery rate.** Measured on the Experiment 1 site-embedding collapse, taking
+the top quarter by absolute correlation moves the common-magnitude share from
+0.89 to 0.37 and more than doubles the spectral gap while retaining all 3,228
+sites, where a sample-count floor strands up to 699 sites and a false
+discovery control removes only 13% of edges. This recommendation is measured
+on the embeddings and is untested on held-out ranks.
 
-**Do not expand pathway membership into unweighted cliques.** One annotation of
-an n-member pathway becomes n choose 2 edges, which made 90.6% of the Generic
-network's edges and 95.5% of kinase degree a re-encoding of pathway
-annotation. Encoding the pathway as a typed node, or weighting clique
-edges by the inverse of the pathway size, would carry the same information
-without letting annotation breadth dominate every degree-sensitive quantity.
-This was not tested here.
+**Do not expand pathway membership into unweighted cliques without checking
+what it does to degree.** One annotation of an n-member pathway becomes n
+choose 2 edges, which made 90.6% of the Generic network's edges and 95.5% of
+kinase degree a re-encoding of pathway annotation. Replacing the cliques by
+pathway nodes was tested in Experiment 2 and made rankings less site-specific,
+so the remedy is not obvious; weighting clique edges by the inverse of the
+pathway size remains untested.
 
 ## 7.3 Future Work
 
-### 7.3.1 Rerun the Comparison on a Repaired Pipeline
+### 7.3.1 Rerun the Experiment 1 Comparison on a Repaired Pipeline
 
-The highest-value next experiment is also the cheapest. Every result in Part A
-was produced by the unrepaired spectral embedding, so Part A evaluates the
-pipeline as it existed and not the method as such. Rerunning the
-four-network leave-one-out comparison with the null space discarded would
-establish whether the context effect, the popularity baseline's advantage and
-the site invariance are properties of the defect or of the approach. Measured
-runtimes put a spectral leave-one-out run at about 62 minutes, so the full set
-is under a day of compute and nothing needs rebuilding.
+Every Experiment 1 result was produced by the unrepaired spectral embedding
+and by features that carry a per-kinase constant, so Experiment 1 evaluates
+the pipeline as it existed and not the method as such. Rerunning the
+four-network leave-one-out comparison with the null space discarded and the
+pair-only features would establish whether the context effect, the popularity
+baseline's advantage and the site invariance are properties of those defects
+or of the approach. Measured runtimes put a spectral leave-one-out run at
+about 62 minutes, so the full set is under a day of compute.
 
-Two further runs belong with it. The magnitude-thresholded graph at the top
-quarter by absolute correlation should be built and evaluated on held-out
-ranks, since the recommendation in Section 7.2 currently rests on embedding
-geometry alone. And a feature layout dropping the per-kinase constant blocks,
-keeping only the absolute difference and the product, would test directly
-whether the classifier's reliance on a per-kinase base rate is removable. No
-such run exists and nothing in this thesis depends on one.
+### 7.3.2 A Held-Out Evaluation of the Pair-Only Model
 
-### 7.3.2 Extend the Test 3 Null Sweep
+The recovery of known pairs reported for Experiment 2 is measured on training
+labels. A leave-one-out evaluation of the pair-only model on the CoPheeMap
+graphs, holding out one known pair at a time as in Experiment 1, would give its
+held-out accuracy and would show whether the improvement from a median rank of
+63 to 25 holds out of sample.
 
-The all-sites sweep reached its full twenty rewirings, at which point no
-candidate count moved and the null maximum rose for 29 of 432 kinases by at
-most three ranks. A margin against a maximum can still only fall as draws
-accumulate, and twelve of the sixty-two candidates sit within three ranks of
-the cutoff. Extending the sweep beyond twenty would settle those twelve at
-about ten minutes per draw, and would leave the rest of the list untouched on
-the evidence so far.
+### 7.3.3 A Stable, Site-Specific Debiased Embedding
 
-### 7.3.3 Validate SQSTM1 T269/S272
+The spectral list is supported by one embedding only. Residual2Vec was the
+natural second embedding and failed its seed control in both forms. A
+seed-averaged stochastic Residual2Vec, or its matrix factorization with blocks
+fixed across the two graphs, could give a debiased embedding stable enough to
+compare, and would test whether the 23 candidates survive a change of
+embedding. The spectral solver's return of seven of fifteen null vectors on the
+Experiment 2 graphs should be resolved at the same time, by requesting more
+vectors or by a shift-and-invert solve, so that the eight informative vectors
+it drops are kept.
 
-A phospho-specific antibody against the pair is commercially available, which
-makes the first step cheap and makes it decisive.
+### 7.3.4 Experimental Validation of the Top Pairs
 
-The first step is to immunoblot the matched tumor and normal pairs for
-phospho-T269/S272 beside total p62 and a loading control, on all six
-acquisition batches with F22-F24 and F46-F48 included by name. Reading both
-bands on the same lysate answers whether the site rises faster than the
-protein, which the proteomics cannot because SQSTM1 is absent from the protein
-sheet, and reading all six pairs answers whether F46-F48 is a genuine outlier
-or a quantification artifact. If the phospho signal tracks total p62, the
-candidate reduces to the known p62 abundance result and the remaining steps are
-not worth running.
+The site-level predictions are the most directly testable output. For CDKL5 at
+SQSTM1 S272, a commercially available phospho-specific antibody against
+T269/S272 makes the first step cheap: immunoblot matched tumor and normal tissue for the phosphosite beside
+total p62 and a loading control, which answers whether the site rises faster
+than the protein. If it does, knock down CDKL5 in a liver line, such as HepG2
+or Huh7, with phospho-S272 as the readout, beside knockdown of CDK1 and MAPK13,
+the other annotated kinases detected in the cohort, since the literature
+supports all three in different settings. The same design applies to CDK2 and
+CDK1 at NPM1 S70 and to CSNK2A1 at MCM2 S139.
 
-The second step is kinase attribution in a liver line, HepG2 or Huh7, by
-separate knockdown of CDKL5, MAPK13 and CDK1 with phospho-T269/S272 as the
-readout, plus a pan-p38 inhibitor arm to separate the p38 contribution. Four
-annotated kinases on one pair means the proteomics cannot assign it, and the
-three with primary literature were each demonstrated in a different stimulus,
-so which holds in hepatocytes is open.
+### 7.3.5 Protein-Corrected Differential Sites and the Pairing
 
-The third step, only if the first two hold, is to ask whether the site has a
-function here, by comparing wild-type p62 against the T269A/S272A mutant for
-growth or autophagic flux in the same line.
-
-### 7.3.4 Resolve the Dataset and the Pairing
-
-Two data questions bound every biological statement in this thesis and neither
-requires compute. The source study of the liver workbook should be obtained
-from whoever supplied the file, which would supply the cohort's clinical
-characteristics. And the channel-to-patient mapping should be recovered, which
-would permit a paired analysis of the differential sites and of the candidate.
-
-### 7.3.5 Protein-Corrected Differential Sites
-
-None of the 659 shortlisted differential sites has usable protein data in this
-dataset. A matched protein quantification over the same 36 channels would allow
-every reported change to be expressed relative to its protein's abundance,
-which is the single improvement that would most strengthen the collaborator
-deliverable.
+The CoPheeMap protein table makes a protein-corrected differential analysis
+possible, expressing each site's change relative to its protein's abundance,
+and that is the single improvement that would most strengthen the differential
+deliverable. The sample pairing, inferred from the numbering, should be
+confirmed with the data provider before any paired analysis is reported as
+such.
 
 ## 7.4 Closing
 
 The work set out to show that tissue-specific co-phosphorylation improves
-context-aware kinase-substrate prediction. Through the construction used here
-it does not, and the reason is now known in full: the graph encodes pathway
-annotation breadth as degree, a defective spectral embedding promoted degree
-to a third of its dimensions, and the model ranked kinases by how well studied
-they are. Knowing that is what makes the next attempt cheaper than this one
-was, because each link in the chain is measured and each has a stated remedy.
+context-aware kinase-substrate prediction. In Experiment 1 it did not, and the
+reason is known in full: the graph encoded pathway annotation breadth as
+degree, a defective spectral embedding promoted degree to a third of its
+dimensions, and the model ranked kinases by how well studied they are. In
+Experiment 2 each link of that chain was addressed, the embedding repaired, the
+two graphs built on one node set and the per-kinase constant removed from the
+features, and what remains is a site-specific ranking that recovers known
+biology and a small, measured tumor shift for 23 kinases.
 
-What the project delivers is therefore a foundation rather than a prediction.
-A repaired embedding with its verification, two graphs rebuilt on one shared
-node set so that the comparison between them is clean, a validation framework
-that caught a result which had already been written up, a traced mechanism,
-and two deliverables that do not depend on the graph at all. The framework is
-the part most likely to be reused: the comparison this thesis set out to make
-is still worth making, and Section 7.3.1 sets out how to make it on the
-repaired pipeline, with the controls reported beside it from the start.
+What the project delivers is a foundation with a first result on it. A
+repaired embedding with its verification, two graphs on one shared node set so
+that the comparison between them is clean, a validation framework that caught
+a fixed ordering twice, a pair-only model whose rankings vary by site, a short
+list of candidate kinases with one site-level case where independent evidence
+agrees, and a differential phosphosite set that depends on no model at all.

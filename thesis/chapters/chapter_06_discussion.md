@@ -1,9 +1,5 @@
 # CHAPTER VI: DISCUSSION
 
-> Draft 2026-11-03. Interprets Chapter V. Numbers are not restated with their
-> full provenance here; each is carried by the section of Chapter V named in an
-> HTML comment.
-
 ## 6.1 What the Controls Revealed
 
 The central result of this thesis is about method rather than about biology.
@@ -11,7 +7,7 @@ A pipeline that produced a statistically significant, biologically plausible
 and internally consistent set of findings turned out to be producing them
 through node degree and not through the hypothesis it was built to test.
 Four controls established that, and each identified a specific part of the
-pipeline as the source, which is what made the rebuild in Part B possible.
+pipeline as the source, which is what Experiment 2 was built around.
 They are taken in the order they were applied.
 
 <!-- source: Chapter V, sections 5.2 to 5.6 -->
@@ -24,13 +20,11 @@ different most-predicted kinases, each dominating the large majority of trials.
 Every node2vec comparison in the earlier reporting of this work was a single
 seed,
 so each of those comparisons was measuring an effect smaller than its own noise
-floor. This is not a subtle failure and it was not caught for months, which is
-the first lesson: a stochastic embedding needs a seed control reported beside
+floor. The first lesson is that a stochastic embedding needs a seed control reported beside
 every comparison that uses it, not a sensitivity check deferred to the end.
 
 **The degree-preserving null removed the spectral results.** Rewiring the liver
-correlation edges while preserving every node's degree left 95.8 to 96.2% of trials at an identical rank, reproduced the generic-to-liver
-improvement exactly, and reproduced 100% of the one biologically
+correlation edges while preserving every node's degree left 95.8 to 96.2% of trials at an identical rank, reproduced the generic-to-liver improvement exactly and reproduced 100% of the one biologically
 coherent cluster identified earlier in this work. The within-category metric adopted to
 replace prediction performance behaves the same way: 184 of 415 kinases differ
 from the null at a false discovery rate below 0.05, but 159 of those 184 have a
@@ -60,8 +54,7 @@ and no amount of significance testing on the ranking metric would have revealed
 that. It took a variance decomposition.
 
 Two of these controls are standard practice in network representation learning
-and two are less common. The lesson worth carrying is not that the controls
-exist but that each one invalidated a result that had already been written up.
+and two are less common. The lesson worth carrying is not that the controls exist but that each one overturned a result that looked sound without it.
 A control applied after the fact is a correction; applied beforehand it is a
 design.
 
@@ -80,12 +73,9 @@ The repair has two halves and both are necessary. Requesting a buffer of
 eigenvectors above the null space raises the median across-seed per-dimension
 correlation from 0.0009 to 1.0000 but leaves only 21 of 32 dimensions
 reproducible; discarding one vector per component as well brings it to 32 of
-32. Verified end to end, the seed control that previously flagged 423 of 432
-kinases now flags **0**, with every rank difference and every
-Kolmogorov-Smirnov statistic exactly zero.
+32. Verified end to end on a shared-node graph built from the Experiment 1 workbook, the seed control flagged 423 of 432 kinases before the repair and **0** after, and on the Experiment 2 graphs it is zero for every model.
 
-That is the one result in this thesis that is unambiguously a contribution. It
-is also what makes the Part C comparison interpretable at all: before the
+That is the one result in this thesis that is unambiguously a contribution. It is also what makes the Experiment 2 comparison interpretable at all: before the
 repair, that comparison could not distinguish a real shift from a change of
 starting vector.
 
@@ -108,7 +98,7 @@ dimensions. The classifier reads it through the K block of the feature vector,
 which is constant for a given kinase across every site. And the resulting
 ranking is degree-ordered at Spearman -0.9995.
 
-Every finding in Part A follows from that chain. The degree-preserving null
+Every Experiment 1 finding follows from that chain. The degree-preserving null
 reproduces the result because the null preserves degree exactly and degree is
 all the ranking uses. Ranks are site-invariant because degree is a per-kinase
 constant. The popularity baseline is competitive because substrate count and
@@ -166,69 +156,115 @@ with n members becomes n choose 2 edges. With 90.6% of the Generic
 network's edges and 95.5% of kinase degree coming from that expansion,
 the graph is mostly a re-encoding of pathway annotation. The size caps in
 Chapter III limit the worst cases and do not change the character of the
-representation. A construction that encoded pathway membership as a typed node
-with one edge per member, or that weighted clique edges by the inverse of the
-pathway size, would carry the same information without letting annotation
-breadth dominate every degree-sensitive quantity. That was not tested here.
+representation. Encoding pathway membership as a typed node with one edge per member was tested in Experiment 2 and made the rankings less site-specific, with the same phosphoinositide 3-kinase and MAP kinase hubs at the head of every focus site (Section 5.23). Weighting clique edges by the inverse of the pathway size remains untested.
 
-## 6.3 The Candidate and Its Caveats
+## 6.3 From a Fixed Ordering to Site-Specific Rankings
 
-<!-- source: Chapter V, Part D -->
+The Experiment 1 mechanism has two halves, and Experiment 2 shows that
+repairing the first is not enough. With the null space discarded and both
+graphs on one node set, the embedding-feature model still ranked the same five
+kinases at the head of every focus site and let only 27 of 299 kinases reach a
+top 10 anywhere. The reason is in the features and not in the embedding. A
+feature that depends only on the kinase adds the same amount to that kinase at
+every site, and in the motif-augmented model such a term carried 99.3% of the
+score variance across kinases at a site. A classifier given a kinase's own
+embedding learns a base rate for each kinase, and a base rate is a ranking
+that does not depend on the site.
 
-The pipeline nominates one candidate worth an experiment, and the useful part of
-this section is the measurement of how thin that nomination is.
+Removing the per-kinase and per-site terms changes what the model can say.
+With only the cosine of the kinase and site embeddings, the motif percentile
+and the motif-missing flag, the score of a kinase at a site depends on the
+pair, so the ranking can differ from site to site, and it does: 261 of 299
+kinases reach a top 10 somewhere and no kinase moves uniformly between the two
+graphs. Known pairs are recovered better as well, at a median rank of 25
+against 63, so site specificity was not bought at the expense of the known
+biology. The motif term supplies what the network cannot, which kinases could
+phosphorylate a given sequence, and the cosine supplies what the motif cannot,
+which kinases sit near the site in this tissue's network.
 
-SQSTM1 T269 and S272 are elevated in tumor. That much survives every
-estimator: about +3.1 to +3.5 on a log2 scale from the per-sample mean, +2.7 to
-+3.5 from RokaiXplorer's own computation, and +3.8 to +4.0 from a batch-aware
-model at p below 1.2e-06. The value KSEA uses, +6.4 to +6.9, is inflated,
-because the log of a ratio of means is dominated by the largest sample and one
-acquisition batch supplies tumor values about fifty times any other channel in
-the sheet. That batch's control channels are ordinary, at the 90th to 92nd
-percentile of their own distributions, so the asymmetry is not a missingness or
-a detection-floor artifact. Whether it is biological or technical cannot be
-settled from the file, and a batch in which the tumor values sit **below**
-their own controls, F22-F24, sits in the same dataset.
+The same change explains why the candidate lists of the three models barely
+overlap. Under the ablations a kinase's median shift between the two graphs is
+mostly the difference between two fitted base rates, and the base rate of a
+kinase moves with the whole fitted model; the nulls, refitted in the same way,
+move as much, which is why the motif-augmented model's null maxima reach a
+median of 111 ranks. The pair-only model's shifts are smaller, at a median of
+3 ranks, and so are its nulls, at 12, because what remains is the
+site-dependent part. A kinase-level candidate list is therefore a property of
+the design that produced it as well as of the graphs, and the list from a
+model whose ranking is a fixed ordering describes how that ordering moved and
+not how the kinase's role at its sites changed.
 
-The attribution to a kinase is where the nomination thins out. Four kinases are
-annotated to the pair and none of the four is detected anywhere in the liver
-data, neither as a protein nor as a phosphosite. Three of the four have a
-primary report of direct phosphorylation at this pair, each in a different
-stimulus: CDK1 in mitosis, p38delta in amino acid signaling and under
-proteasomal stress, and CDKL5 in antiviral autophagy. The fourth, MAPK12, has
-no primary report isolating it and is carried by annotation alone. So the
-dataset cannot say which kinase acts here and the literature says that at least
-three of them can, in contexts none of which is liver cancer.
+One consequence follows for the pair-only model. The motif percentile and the
+motif-missing flag are identical in the healthy and the cancer graph, since
+they depend on sequence alone, so every difference between the two graphs'
+rankings enters through the cosine term and through the two separately fitted
+weights. The cosine weight is 0.35 in the healthy model and 0.32 in the cancer
+model, against 0.67 for the motif in both. The tumor shift is therefore a
+change in which kinases are near a site in the network, weighed against a
+motif term that does not change, and the null applies the same refitting, so
+a shift that beats every null is not explained by refitting alone.
 
-The agreement across three tests is also less than it appears. CDKL5's KSEA
-score rests on three sites, two of which are this pair, and its RokaiXplorer
-activity rests on the same three. Removing the pair drops CDKL5, MAPK12 and
-MAPK13 below KSEA's three-substrate threshold entirely, so they stop being
-scoreable and not merely scoring lower. Two tests agreeing on one pair of
-measurements is one observation counted twice. The same structure holds across
-the rest of the shortlist and concentrates on a different protein: BAD S118
-carries five of the seven kinases agreeing in all three tests and BAD S75
-carries four, so six of the seven are linked through one substrate.
+## 6.4 What the Candidates Are
 
-What the candidate is, stated precisely: a phosphosite pair that is reliably
-elevated in this cohort, whose magnitude is uncertain within about two log2
-units, which four kinases could plausibly produce and whose kinase cannot be
-assigned from these data. That is a reasonable thing to hand a collaborator and
-it is not a finding about liver cancer.
+The 23 candidates are kinases whose position among 299 shifts between the
+healthy and the cancer graph by more than any of fifty degree-preserving
+rewirings of the tumor edges produces, and by a Holm-corrected margin. Three
+properties bound what they mean.
 
-### 6.3.1 What the Literature Does and Does Not Support
+**They are small effects.** The margins over the strongest null are 1 to 5
+ranks and the largest median shift is 17 ranks. A candidate improves at 34 to
+60% of sites, so it is a consistent tendency over thousands of sites and not a
+large change at a few. A margin is an upper bound at fifty draws, and the eight
+candidates with a margin of one rank would be lost to a single further null one
+rank larger.
 
-<!-- source: thesis/references.md, sections on SQSTM1 -->
+**They are not the kinases with the largest shifts.** Most kinases move less
+between the two real graphs than between the healthy graph and a rewiring:
+the median absolute median shift is 3 ranks against a median null maximum of
+12. A candidate is a kinase whose real shift is unusual against its own nulls,
+and the nulls for a kinase with a wide null spread can exceed a large real
+shift. The selection is therefore conservative in the direction that matters,
+toward shifts that the degree sequence cannot reproduce.
+
+**They are not drawn from the well-annotated kinases.** Candidates come from
+all three strata, at 7.4% of poor, 10.6% of average and 5.2% of rich kinases,
+and four of the top seven by margin are poorly annotated. A model that ranked
+by annotation would not produce that.
+
+The supporting evidence is weak at the kinase level and stronger at the site
+level. RokaiXplorer scores only 6 to 12 of the 23 and agrees in direction with
+2 to 5 of them, no better than an even split, and almost all candidates are
+differentially expressed in a cohort where almost all kinases are. That is
+the expected outcome when two methods measure different quantities, activity
+from substrate abundance against position in a network, and it means the
+kinase list is a set of network observations and not of activity calls. At the
+site level the model recovers known pairs at the focus sites, ranking CDK2 and
+CDK1 first and second at NPM1 S70 and CSNK2A1 second at MCM2 S139, and the one
+case where all lines of evidence meet is CDKL5 at SQSTM1 S272.
+
+### 6.4.1 CDKL5, SQSTM1 and What the Literature Supports
+
+At SQSTM1 S272 the pair-only model ranks CDKL5 third of 299 in tumor and fifth
+in normal, the site rises 1.58 log2 units in tumor, RokaiXplorer gives CDKL5
+the highest activity of any kinase, and CDKL5 is a candidate that gains
+predicted relevance in tumor. The four agree, and the embedding-feature model,
+which ranked CDKL5 at 222 at the site and as a kinase that loses relevance in
+tumor, did not. The agreement is less than four independent observations: the
+RokaiXplorer score rests on five substrate sites of which S272 and T269 are
+two, so the site's rise and the activity call share data. What the network
+contributes independently is the site-level rank, which uses no abundance at
+all, and the motif percentile behind it, 91.4 at S272 against 73.6 at T269,
+where CDKL5 ranks 68.
 
 p62 abundance in hepatocellular carcinoma is established. Umemura et al. (2016)
 show p62 is necessary and sufficient for tumor induction in mice and that high
 p62 in non-tumor liver predicts faster recurrence after ablation, acting
 through NRF2 and mTORC1, and Taniguchi et al. (2016) review the same protein's
 dual role in protecting against oxidative stress while promoting liver cancer.
-That makes the protein-level confound in Section 6.3 substantive rather than
-pro forma: a rise in phosphosite abundance tracking a rise in p62 is the
-expected observation in this disease, and SQSTM1's absence from the protein
-sheet means this dataset cannot separate the two.
+That makes the protein-level confound substantive rather than pro forma: a rise
+in phosphosite abundance tracking a rise in p62 is the expected observation in
+this disease, and no site change in this thesis is corrected for the abundance
+of its protein.
 
 Three of the four kinases annotated to the pair are supported by a direct
 assay and the fourth is not. Linares et al. (2011) report that CDK1
@@ -239,120 +275,120 @@ acid signaling to mTORC1, and Zhang et al. (2018) report the same kinase
 acting on SQSTM1 under proteasomal stress instead. Thinwa et al. (2024) report
 that CDKL5 binds p62 directly and phosphorylates it at T269/S272, in antiviral
 autophagy in neurons. For MAPK12 no primary report isolating it as a direct
-kinase at these sites was found, so Section 5.16 treats its annotation as an
-annotation and not as an assayed association.
+kinase at these sites was found, and it is not among the kinases detected in
+the cohort.
 
 No source connects T269/S272 phosphorylation to liver cancer. The site
 literature is mitosis, amino acid sensing, proteasomal stress and antiviral
 autophagy, and none of those settings is liver or cancer. Phosphorylation at
-the pair inhibits p62's autophagic receptor
-activity (Zhang et al., 2022), which is a mechanism that could matter in a
-disease where autophagy is dysregulated, but the inference from that to liver
-cancer is unsupported by anything cited here. A claim that the pair matters in
-hepatocellular carcinoma would be new, and the experiment in Section 7.3 is
-designed to be the first step toward testing it and not the evidence for
-it.
+the pair inhibits p62's autophagic receptor activity (Zhang et al., 2022),
+which is a mechanism that could matter in a disease where autophagy is
+dysregulated, but the inference from that to liver cancer is unsupported by
+anything cited here. A claim that CDKL5 acts at S272 in hepatocellular
+carcinoma would be new, and the experiment in Section 7.3.4 is designed to be
+the first step toward testing it and not the evidence for it.
 
-## 6.4 Limitations
+## 6.5 Limitations
 
-Six limitations constrain what any of the results above can mean. They are
+Seven limitations constrain what the Experiment 2 results can mean. They are
 ordered by how much they constrain.
 
-**The cohort is a subset of a larger published one.** The liver workbook is a
-processed subset of 18 tumor and 18 matched adjacent non-tumor samples from
-the 159-patient cohort of Gao et al. (2019), selected and preprocessed by
-Dr. Marzieh Ayati before this work began. Staging, treatment history and the
-processing applied between the published tables and this workbook are outside
-the scope of what is described here, which bounds every biological
-interpretation in this chapter.
+**The effects are small.** The candidate margins are 1 to 5 ranks over the
+strongest of fifty nulls, and they are upper bounds at that count. More nulls
+can only remove candidates, and the eight at a margin of one rank are the most
+exposed.
 
-**There is no patient pairing.** The design is consistent with eighteen matched
-pairs and the file does not record which control channel belongs to which
-tumor channel. Every comparison in this thesis is therefore unpaired, which
-costs power and, more importantly, means within-patient variation cannot be
-separated from between-patient variation.
+**Known-pair recovery is measured on training labels.** The predict-all regime
+scores every pair with a model trained on all known pairs, so the median rank
+of 25 for known pairs is recovery and not held-out accuracy. The comparison
+across the three models is fair, since they share the training pairs, but the
+pair-only model has not been evaluated by leave-one-out.
 
-**No change is protein-corrected.** The protein expression sheet is 91.7% empty, two of its rows have six or more measurements in both groups, and
-zero of the 659 shortlisted differential sites have usable protein data. Every
-phosphosite change reported here, the candidate included, is uncorrected for
-the abundance of its protein.
+**One embedding carries every result.** Residual2Vec, the natural second
+embedding, could not be used because its seed control was far from zero, so
+no second embedding confirms the spectral list. And the spectral solver itself
+returns only seven of the fifteen null vectors of the Experiment 2 graphs, so
+the repair drops eight informative low-frequency vectors as well. All three
+models share that embedding, so the limitation does not bear on the
+comparison between them, but it does bear on what the network contributes.
 
-**The margins are upper bounds, though a tested one.** The Test 3 margins
-rest on twenty rewirings at both site sets, an empirical p no finer than
-0.048, which passes no kinase, so the margin rule selects instead. A maximum
-over further draws can only rise, so the counts stay upper bounds, but going
-from five to twenty draws lifted the maximum for 29 of 432 kinases by at most
-three ranks and changed no count, though twelve of the sixty-two sit within
-three ranks of the cutoff. Every run used one workstation, and the cluster
-runs written for an earlier plan were incomplete and are excluded.
+**The motif feature covers only part of the kinome.** 56 of the 299 ranked
+kinases have no Kinase Library matrix and 37.8% of ranked pairs have no
+percentile. The missing flag carries a negative weight, so a kinase without a
+matrix is demoted at every site whatever its network position. That is
+appropriate for the many metabolic and non-catalytic entries among them and
+unfair to the protein kinases the library does not cover.
 
-**The concatenated embedding could not be evaluated.** Its seed control
-reproduces 429 of 432 kinases, so the design cannot be assessed in either
-direction with the tools available. Averaging over three seeds with Procrustes
-alignment did not fix it and did not identify the remaining cause.
+**No change is protein-corrected.** The CoPheeMap protein table covers 11,175
+genes with 19% of cells missing, so a correction is possible, but no site
+change reported here was expressed relative to its protein's abundance.
 
-**Test 2 is not satisfiable in its stricter form.** Requiring a candidate
-kinase to appear in the protein expression sheet and survive its identification
-rule leaves two kinases of 435. This is a property of a 444-row sheet and not
-of the filter, and the weaker form, requiring the kinase to be
-phospho-detected, keeps 108.
+**The pairing is inferred.** The 165 normal and tumor samples pair one to one
+by their numbering, and a paired test gives the same differential set as the
+unpaired one, 1,850 against 1,854 sites. The files do not state the pairing,
+and the correlations, computed within one condition, do not use it.
 
-### 6.4.1 Known Defects Left in Place
+**The cohort is one study.** Both experiments draw on the cohort of Gao et al.
+(2019), Experiment 1 on a processed subset of 18 tumor and 18 adjacent samples
+and Experiment 2 on the full CoPheeMap release. No result here is replicated in
+a second cohort.
 
-Three implementation defects are documented and were not fixed, because fixing
-them would break comparability with the frozen trial set every result is
-computed over. The negative sampler is a head slice over 55 of 420 kinases
-whose global effect was measured and found real but not explanatory. The
-earlier correlation threshold applies a pooled percentile with no significance
-control and no account of how many channels each correlation rests on. And the
-previously truncated identifier map cost 1.5% of candidate interaction
-rows in every result produced before the rebuild. Each is reported with its
-blast radius and not with an assurance that it does not matter.
+### 6.5.1 Known Defects Left in Place
 
-## 6.5 Threats to Validity
+Three implementation defects are documented and were not fixed. The negative
+sampler is a head slice over a fixed candidate order, whose global effect was
+measured in Experiment 1 and found real but not explanatory; Experiment 2 uses
+the same sampler for all three models, so their comparison is not affected by
+it. The correlation threshold applies a percentile with no significance
+control. And the truncated identifier map cost 1.5% of candidate interaction
+rows in every Experiment 1 result. Each is reported with its extent and not
+with an assurance that it does not matter.
+
+## 6.6 Threats to Validity
 
 Three things would overturn conclusions in this thesis, and naming them is more
 useful than defending against them.
 
-If the degree-preserving null is too strong a control, the conclusion drawn
-from it in Part A is too strong too. The null preserves the degree sequence exactly and
+If the degree-preserving null is too strong a control, the conclusions drawn
+from it are too strong too. The null preserves the degree sequence exactly and
 destroys the pairing, so it removes any effect carried by degree, including a
 real biological effect that happens to act through how many partners a site
-has. The defense is that the measured mechanism is not merely degree-correlated
-but degree-determined at Spearman -0.9995, with the causal chain traced through
-the embedding's null space, and that a result indistinguishable from a rewiring
-at 96% of trials is not a result whatever the null's philosophical
-status. A weaker null preserving degree within node type would be a reasonable
-check and was not run.
+has. For Experiment 1 the defense is that the measured mechanism is not merely
+degree-correlated but degree-determined at Spearman -0.9995, with the causal
+chain traced through the embedding's null space. For Experiment 2 the same
+property makes the candidate list conservative: a kinase whose tumor shift is
+real but carried by degree is not selected. A weaker null preserving degree
+within node type would be a reasonable check and was not run.
 
-If the spectral repair changes the ranking as well as its reproducibility, Part
-A's conclusions are about a defective embedding and not about spectral
-embeddings. This is likely true and is stated as such: only the embeddings were
-measured after the repair, not held-out ranks. Part A should be read as an
-evaluation of the pipeline as it existed, which is what it is labeled, and the
-rerun that would settle it is Section 7.3's first item.
+If the spectral repair changes the ranking as well as its reproducibility, the
+Experiment 1 conclusions are about a defective embedding and not about spectral
+embeddings. This is likely true and is stated as such: Experiment 1 should be
+read as an evaluation of the pipeline as it existed, and the rerun that would
+settle it is the first item of Section 7.3.
 
-If the F46-F48 acquisition batch is a technical artifact, the candidate's
-magnitude falls by about one log2 unit and the candidate survives; if that
-batch is the only place the biology occurs, the candidate is a single-batch
-observation and does not survive. Nothing in the file distinguishes these, and
-the first validation step in Section 7.3 is designed to.
+If the selection of a kinase depends on details of the design that are not
+biological, the candidate list does not describe the tumor. Section 5.14 shows
+that this is a real risk, since three feature designs gave lists of 60, 5 and
+23 kinases with almost no overlap. The defense of the pair-only list is that
+it is the only one of the three whose rankings vary by site, whose seed control is zero and whose shifts are not a uniform move of a fixed ordering,
+but a second embedding or a second cohort is what would settle it.
 
-## 6.6 Summary
+## 6.7 Summary
 
 The hypothesis that tissue-specific co-phosphorylation improves
-kinase-substrate prediction was tested under controls, and the apparent
-support for it is explained by node degree. The mechanism is traced in full,
-from pathway clique expansion to graph degree to the Laplacian null space to a
-degree-ordered, site-invariant ranking, which is what turns a result that
-cannot be used into a diagnosis that can. Both ends of that chain were then
-acted on: the embedding defect was repaired and verified, and the graphs were
-rebuilt on one shared node set so that a comparison between them measures the
-co-phosphorylation edges and nothing else.
+kinase-substrate prediction was tested under controls twice. In Experiment 1
+the apparent support is explained by node degree, and the mechanism is traced
+in full, from pathway clique expansion to graph degree to the Laplacian null
+space to a degree-ordered, site-invariant ranking. In Experiment 2 both ends of
+that chain were acted on: the embedding was repaired, the two graphs share one
+node set, and a decomposition of the classifier's score located the last part
+of the problem in features that depend only on the kinase. Without them the
+rankings become site-specific, known pairs are recovered better and a small set of kinases shifts between the healthy and the cancer graph by more than
+fifty degree-preserving rewirings, by margins of a few ranks.
 
 Three outputs stand on their own. A control suite that any context-aware
-network comparison can be run through, and which should be run before such a
-comparison is believed. A phosphosite pair nominated for experimental
-follow-up with its weaknesses quantified and not asserted. And a set of
-differential phosphosites computed from the measurements alone, independent of
-the graph and the model.
+network comparison can be run through, including the within-site variance
+decomposition that exposes a fixed ordering. A set of 23 candidate kinases and
+a site-level case, CDKL5 at SQSTM1 S272, with their weaknesses quantified.
+And 1,854 differential phosphosites computed from the measurements alone,
+independent of the graph and the model.
