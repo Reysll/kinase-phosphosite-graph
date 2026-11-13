@@ -105,6 +105,7 @@ analyses.
 | Kinase Library percentiles | 4.4.3 | Kinase Library environment: `python -I scripts/copheemap/kinlib_score_v4.py` | `de95913` |
 | catalytic flag | 4.10.6 | `python -I scripts/copheemap/catalytic_v3.py` | `0a8f4a0` |
 | embedding-feature model: real, seed control, 50 nulls | 5.11, 5.14 | `powershell -File scripts/copheemap/run_overnight_v3b.ps1`, then `python -m scripts.copheemap.after_v3b` | `0daf6e4`, `82216f4` |
+| held-out five-fold cross-validation of the three models | 5.12.1 | `python -m thesis.analysis.heldout_cv` | `b01e290` |
 | embedding-feature model: paired shift and rule | 5.14 | `python -m scripts.copheemap.paired_v3` | `522c3a1` |
 | motif-augmented model: real, seed control, 50 nulls | 5.11, 5.14 | `powershell -File scripts/copheemap/run_overnight_v4.ps1 -Graph v3` | `60c9a1b` |
 | motif-augmented model: analysis | 5.11, 5.14 | `python -m scripts.copheemap.after_v4 --root outputs_v4/rank_shift_v3graph`, then `after_v4_extra` with the same root | `a0a134a` |
@@ -143,7 +144,7 @@ report.
 
 ## B.1 Supporting Evidence for the 23 Candidates
 
-The 23 pair-only candidates of Table 5.6, in the same order, with the evidence
+The 23 pair-only candidates of Table 5.7, in the same order, with the evidence
 of Sections 5.17 to 5.19. Known sites are the kinase's PhosphoSitePlus
 substrate sites in the graph. A dash means the kinase is not scored or not
 measured. Source: `thesis/analysis/out/v5_candidates.csv`.
@@ -215,6 +216,33 @@ MKNK1 (+179), MLKL (+80), TGM2 (-79), PHKA1 (-45), CDK1 (+38).
 
 Sources: `outputs_v3/paired/paired_kinases.csv` and
 `outputs_v5/kinase_report.csv`.
+
+## B.4 Held-Out Evaluation by Annotation Stratum
+
+**Table B.3.** Held-out accuracy of the three Experiment 2 models by annotation
+stratum of the kinase, from the five-fold cross-validation of Section 5.12.1.
+Ranks are among the 299 kinases; a random order gives a median rank of 150.
+
+| Model | Graph | Stratum (pairs) | Median rank | Top 10 | Top 20 | MRR |
+|---|---|---|---|---|---|---|
+| embedding-feature | healthy | poor (23) | 207 | 0.0% | 0.0% | 0.007 |
+| embedding-feature | healthy | average (119) | 146 | 0.0% | 0.0% | 0.009 |
+| embedding-feature | healthy | rich (1,265) | 61 | 4.7% | 12.6% | 0.030 |
+| embedding-feature | cancer | poor (23) | 191 | 0.0% | 0.0% | 0.006 |
+| embedding-feature | cancer | average (119) | 139 | 0.0% | 0.0% | 0.010 |
+| embedding-feature | cancer | rich (1,265) | 56 | 4.3% | 13.8% | 0.031 |
+| motif-augmented | healthy | poor (23) | 157 | 4.3% | 21.7% | 0.024 |
+| motif-augmented | healthy | average (119) | 105 | 4.2% | 9.2% | 0.022 |
+| motif-augmented | healthy | rich (1,265) | 27 | 19.3% | 39.7% | 0.058 |
+| motif-augmented | cancer | poor (23) | 134 | 8.7% | 8.7% | 0.022 |
+| motif-augmented | cancer | average (119) | 93 | 11.8% | 22.7% | 0.044 |
+| motif-augmented | cancer | rich (1,265) | 31 | 17.2% | 32.9% | 0.058 |
+| pair-only | healthy | poor (23) | 102 | 17.4% | 26.1% | 0.055 |
+| pair-only | healthy | average (119) | 44 | 16.8% | 31.9% | 0.079 |
+| pair-only | healthy | rich (1,265) | 22 | 28.1% | 46.1% | 0.114 |
+| pair-only | cancer | poor (23) | 69 | 8.7% | 21.7% | 0.030 |
+| pair-only | cancer | average (119) | 52 | 19.3% | 28.6% | 0.064 |
+| pair-only | cancer | rich (1,265) | 23 | 25.1% | 46.5% | 0.102 |
 
 # APPENDIX C: THE DIFFERENTIAL PHOSPHOSITE DELIVERABLE
 
@@ -539,13 +567,14 @@ is drawn from data, a CSV of the plotted values beside it.
 | 4.2, 4.3 | none; the designs of Chapter IV | written in place |
 | 5.1 to 5.4 | the Experiment 1 outputs of Appendix A.4 | see Appendix A.4 |
 | 5.5 | `outputs_v3/strict50/`, `outputs_v4/after_rank_shift_v3graph/after_v4.txt`, `outputs_v5/after_v5/after_v5.txt` | `after_v4.py`, `after_v5.py` |
-| 5.6, B.1 | `thesis/analysis/out/v5_candidates.csv` | `thesis/analysis/v5_tables.py` |
-| 5.7 | `outputs_v3/paired/report.txt`, `outputs_v4/after_rank_shift_v3graph/after_v4.txt`, `outputs_v5/after_v5/after_v5.txt` | `paired_v3.py`, `after_v4.py`, `after_v5.py` |
-| 5.8 | the same three reports and `after_v4_extra.txt` | as above |
-| 5.9, B.2 | `thesis/analysis/out/v5_focus_sites.csv` | `thesis/analysis/v5_tables.py` |
-| 5.10 | `outputs_v4/smoke/smoke_report.txt` | `scripts/copheemap/smoke_v4.py` |
-| 5.11 | `outputs_v3/after_v3b/after_v3b.txt`, `outputs_v3/r2v_mf/r2v_mf_audit.txt` | `after_v3b.py`, `run_rank_shift --embedding r2v_mf` |
-| 5.12, 5.13 | the tables above, as cited in each row | see Appendix A.4 and A.5 |
+| 5.6, B.3 | `thesis/analysis/out/heldout_cv_summary.csv` | `thesis/analysis/heldout_cv.py` |
+| 5.7, B.1 | `thesis/analysis/out/v5_candidates.csv` | `thesis/analysis/v5_tables.py` |
+| 5.8 | `outputs_v3/paired/report.txt`, `outputs_v4/after_rank_shift_v3graph/after_v4.txt`, `outputs_v5/after_v5/after_v5.txt` | `paired_v3.py`, `after_v4.py`, `after_v5.py` |
+| 5.9 | the same three reports and `after_v4_extra.txt` | as above |
+| 5.10, B.2 | `thesis/analysis/out/v5_focus_sites.csv` | `thesis/analysis/v5_tables.py` |
+| 5.11 | `outputs_v4/smoke/smoke_report.txt` | `scripts/copheemap/smoke_v4.py` |
+| 5.12 | `outputs_v3/after_v3b/after_v3b.txt`, `outputs_v3/r2v_mf/r2v_mf_audit.txt` | `after_v3b.py`, `run_rank_shift --embedding r2v_mf` |
+| 5.13, 5.14 | the tables above, as cited in each row | see Appendix A.4 and A.5 |
 | C.1 | `outputs_v3/diffsites/diffsites_report.txt`, `outputs_v3/diffsites/paired_report.txt` | `diffsites_v3.py`, `paired_check_v3.py` |
 | E.1 | the run logs in `outputs_v3/logs/`, `outputs_v4/logs/`, `outputs_v5/logs/` | the overnight scripts |
 | F.1 | `thesis/analysis/out/stat_tests_trial_level.csv` | `thesis/analysis/stat_tests.py` |

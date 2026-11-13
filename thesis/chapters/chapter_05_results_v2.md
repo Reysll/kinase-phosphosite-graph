@@ -378,6 +378,49 @@ pairs (Section 4.9), so the figures measure how well the model recovers the
 biology it was given and not held-out accuracy. They are comparable across
 the three models, which share the same training pairs, and they place the
 pair-only model ahead of both ablations on every measure in Table 5.5.
+Section 5.12.1 measures held-out accuracy directly.
+
+### 5.12.1 Held-Out Evaluation
+
+Five-fold cross-validation over the same 1,407 known pairs (Section 4.9)
+gives the held-out accuracy of each model. Each pair is ranked by a model that
+never saw it as a positive label, and Table 5.6 sets the held-out figures next
+to the training-recovery figures of Table 5.5.
+
+**Table 5.6.** Held-out accuracy of the three Experiment 2 models by five-fold
+cross-validation over the 1,407 known pairs, with the training-recovery median
+rank for comparison. Ranks are among the 299 kinases. MRR is the mean
+reciprocal rank.
+
+| Model | Graph | Median rank, training | Median rank, held out | Top 10, held out | Top 20, held out | MRR, held out |
+|---|---|---|---|---|---|---|
+| embedding-feature | healthy | 69 | 68 | 59 (4.2%) | 159 (11.3%) | 0.028 |
+| embedding-feature | cancer | 63 | 62 | 55 (3.9%) | 175 (12.4%) | 0.029 |
+| motif-augmented | healthy | 29 | 29 | 250 (17.8%) | 518 (36.8%) | 0.054 |
+| motif-augmented | cancer | 32 | 32 | 233 (16.6%) | 445 (31.6%) | 0.056 |
+| **pair-only** | **healthy** | **24** | **24** | **379 (26.9%)** | **627 (44.6%)** | **0.110** |
+| **pair-only** | **cancer** | **25** | **25** | **342 (24.3%)** | **627 (44.6%)** | **0.097** |
+| random order | | | 150 | 3.3% | 6.7% | 0.021 |
+
+The held-out figures match the training figures to within one rank of median
+for every model and graph, and the pair-only model keeps its lead on every
+measure. Under the pair-only model 84% of held-out pairs in the healthy graph
+and 77% in the cancer graph keep exactly their training rank, and no pair moves
+by more than 4 ranks. The reason is that the known pairs never enter the
+embedding, whose phosphorylates edges are removed before it is fitted, and a
+fold removes about 280 of the 14,596 positive labels from a classifier with
+three coefficients. The training-recovery figures are therefore not inflated
+by memorization of the labels.
+
+The pair-only model's lead in median rank holds within every annotation
+stratum, but every model ranks the pairs of less annotated kinases worse
+(Table B.3). Most known pairs belong to rich kinases, 1,265 of 1,407, whose
+held-out median rank under the pair-only model is 22 in the healthy graph and
+23 in the cancer graph. The 119 pairs of average kinases have medians of 44 and
+52, and the 23 pairs of poorly annotated kinases have medians of 102 and 69,
+against 207 and 191 under the embedding-feature model. A pair of a poorly
+annotated kinase is still ranked well above random, but far below a pair of a
+rich one.
 
 ## 5.13 The Tumor Shift Against Fifty Nulls
 
@@ -397,10 +440,10 @@ Of the 23 candidates, 9 gain predicted relevance in tumor and 14 lose it, and
 22 are catalytic. The exception, FAM20C, is flagged only because UniProt
 annotates no domain for it (Section 4.10.6). By annotation stratum, 8 of 108 poor kinases are candidates (7.4%), 10 of 94 average kinases (10.6%) and 5 of 97 rich kinases (5.2%), so poorly annotated kinases are not under-represented.
 Eleven of the 23 are detected in the cohort both as protein and as
-phosphosite, eight as protein only and four as phosphosite only. Table 5.6
+phosphosite, eight as protein only and four as phosphosite only. Table 5.7
 lists them.
 
-**Table 5.6.** The 23 pair-only candidates, ordered by margin and then by
+**Table 5.7.** The 23 pair-only candidates, ordered by margin and then by
 absolute median shift. A negative shift means a better rank in tumor. Margin
 is the absolute median shift minus the largest absolute null shift over 50
 nulls. Holm is the Holm-adjusted p of the z test; 0.000 is below 0.0005.
@@ -442,9 +485,9 @@ one rank larger.
 ## 5.14 Candidates Depend on Model Design
 
 The same rule over the same fifty nulls was applied to each of the three
-models, and the candidate lists barely overlap (Table 5.7).
+models, and the candidate lists barely overlap (Table 5.8).
 
-**Table 5.7.** The tumor shift under the three Experiment 2 models, each
+**Table 5.8.** The tumor shift under the three Experiment 2 models, each
 against its own fifty nulls.
 
 | Measure | Embedding-feature | Motif-augmented | Pair-only |
@@ -485,7 +528,7 @@ produced it.
 Top-K gain counts, for each kinase, the sites at which it enters or leaves the
 top K between the healthy and the cancer graph (Section 4.10.5). Under the ablations it has little to count, because few kinases ever reach a top K: under the embedding-feature model 297, 279 and 254 of the 299 kinases have a degenerate null at K = 5, 10 and 20.
 
-**Table 5.8.** Top-K gain under the three models: kinases reaching the top K at
+**Table 5.9.** Top-K gain under the three models: kinases reaching the top K at
 any site in either graph, and candidates by the null rule applied to the
 absolute gain.
 
@@ -511,10 +554,10 @@ site, and it is read beside the median shift and not in place of it.
 
 Eight sites followed by the research group were examined individually: NPM1
 S254, T199 and S70, SQSTM1 T269 and S272, TOP2A S1106, TPX2 S738 and MCM2 S139.
-Table 5.9 gives the rank of every known PhosphoSitePlus kinase of these sites
+Table 5.10 gives the rank of every known PhosphoSitePlus kinase of these sites
 that is among the 299 ranked kinases. NPM1 S254 and TOP2A S1106 have none.
 
-**Table 5.9.** Ranks of the known kinases at the focus sites, out of 299, with
+**Table 5.10.** Ranks of the known kinases at the focus sites, out of 299, with
 1 the best. The pair-only ranks are given for both graphs; the ablations are
 given for the cancer graph.
 
@@ -667,7 +710,7 @@ negative weight on the missing indicator demotes at every site.
 4.12.1) was tested on 500 measured sites of the cancer graph, of which 56 known
 pairs fall among the 299 ranked kinases.
 
-**Table 5.10.** Pathway nodes against pathway cliques on 500 measured sites of
+**Table 5.11.** Pathway nodes against pathway cliques on 500 measured sites of
 the cancer graph.
 
 | Features | Pathway encoding | Distinct kinases in any top 10 | Median rank of known pairs | Known pairs in top 10 | Known pairs in top 20 |
@@ -686,7 +729,7 @@ sites. Pathway cliques were therefore kept.
 **Residual2Vec.** Both forms of Residual2Vec (Section 4.12.2) failed the seed
 control, so neither could be used for the comparison.
 
-**Table 5.11.** The seed control for the spectral embedding and for
+**Table 5.12.** The seed control for the spectral embedding and for
 Residual2Vec: the healthy graph embedded twice under seeds 42 and 7.
 
 | Embedding | Kinases | Seed control: kinases flagged | Seed control: median absolute shift | Healthy against cancer: median absolute shift |
@@ -710,7 +753,7 @@ therefore not run with it.
 
 ## 5.24 Summary of Results
 
-**Table 5.12.** The controls of both experiments and the outcome of each.
+**Table 5.13.** The controls of both experiments and the outcome of each.
 
 | Control | Pipeline | Outcome |
 |---|---|---|
@@ -723,7 +766,7 @@ therefore not run with it.
 | degree-preserving null, per kinase | Experiment 2, pair-only | 32 of 299 beat all 50 nulls; 23 candidates, margins 1 to 5 ranks |
 | seed control | Experiment 2, Residual2Vec | failed, 299 of 299 flagged |
 
-**Table 5.13.** What each research question returned.
+**Table 5.14.** What each research question returned.
 
 | Question | Answer |
 |---|---|

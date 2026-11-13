@@ -561,8 +561,9 @@ def build() -> None:
             "Over the 1,407 known PhosphoSitePlus pairs among the 13,051 measured sites, the known kinase has a median rank "
             "of 24 out of 299 in the healthy graph and 25 in the cancer graph. About a quarter of known pairs are in the top 10 "
             "and about 45 percent in the top 20, against 3 and 7 percent for a random order. "
-            "These pairs were also the training labels, so this is recovery of known biology, not a held-out test. "
-            "A leave-one-out evaluation was done for the original network, and repeating it here is on the next-steps list."
+            "These pairs were also the training labels, so we repeated the test by five-fold cross-validation, where each pair "
+            "is ranked by a model that never saw it. The held-out median rank is the same, 24 and 25, so the training numbers "
+            "are not memorization: the known pairs never enter the embedding, and the classifier has only three coefficients."
         ),
     )
     _table(
@@ -572,14 +573,15 @@ def build() -> None:
         I(10.5),
         [
             ["Known pairs (1,407)", "Healthy graph", "Cancer graph", "Random order"],
-            ["Median rank of the known kinase (of 299)", "24", "25", "150"],
-            ["Known pairs in the top 10", "381 (27.1%)", "345 (24.5%)", "3.3%"],
-            ["Known pairs in the top 20", "630 (44.8%)", "626 (44.5%)", "6.7%"],
+            ["Median rank, training labels (of 299)", "24", "25", "150"],
+            ["Median rank, held out (5-fold CV)", "24", "25", "150"],
+            ["Held out in the top 10", "379 (26.9%)", "342 (24.3%)", "3.3%"],
+            ["Held out in the top 20", "627 (44.6%)", "627 (44.6%)", "6.7%"],
             ["Distinct kinases in any top 10", "267", "261", ""],
         ],
         col_w=[4.2, 2.1, 2.1, 2.1],
         size=17,
-        row_h=0.6,
+        row_h=0.52,
     )
     _text(
         s,
@@ -589,8 +591,8 @@ def build() -> None:
         I(1.8),
         _bullets(
             [
-                "The known pairs are training labels: this measures recovery, not held-out accuracy",
-                "Same pairs, embedding-only model: median rank 63 (cancer), 55 in the top 10",
+                "Held out by pair, the median rank equals the training value",
+                "Same pairs, embedding-only model: median rank 63 training, 62 held out (cancer)",
             ]
         ),
         size=17,
@@ -916,7 +918,7 @@ def build() -> None:
                 ("Next steps", {"bold": True, "space": 4}),
                 "Site-specific debiased embeddings that are stable across seeds",
                 ("-", "Seed-averaged Residual2Vec, or fixed blocks for its factorization"),
-                "Held-out evaluation of the final model (leave-one-out on known pairs)",
+                "Held-out evaluation by site and by kinase (pair-level done)",
                 "Experimental validation of top pairs",
                 ("-", "CDKL5 at SQSTM1 S272; CDK2 and CDK1 at NPM1 S70; CSNK2A1 at MCM2 S139"),
                 "Thesis completion, December 2026",

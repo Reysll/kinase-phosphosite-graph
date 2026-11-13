@@ -298,11 +298,15 @@ strongest of fifty nulls, and they are upper bounds at that count. More nulls
 can only remove candidates, and the eight at a margin of one rank are the most
 exposed.
 
-**Known-pair recovery is measured on training labels.** The predict-all regime
-scores every pair with a model trained on all known pairs, so the median rank
-of 25 for known pairs is recovery and not held-out accuracy. The comparison
-across the three models is fair, since they share the training pairs, but the
-pair-only model has not been evaluated by leave-one-out.
+**Held-out accuracy is measured by pair, not by site or kinase.** The
+predict-all regime scores every pair with a model trained on all known pairs,
+so the median rank of 25 for known pairs is recovery. Five-fold
+cross-validation by pair gives the same held-out median, 24 in the healthy
+graph and 25 in the cancer graph (Section 5.12.1), so the recovery figures are
+not inflated by memorization. The folds hide single pairs, however, while the
+other known kinases of the same site and the other substrates of the same
+kinase stay in training, and the 23 held-out pairs of poorly annotated kinases
+rank at a median of 102 and 69, far below the pairs of rich kinases.
 
 **One embedding carries every result.** Residual2Vec, the natural second
 embedding, could not be used because its seed control was far from zero, so

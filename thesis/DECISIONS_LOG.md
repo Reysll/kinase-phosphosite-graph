@@ -48,3 +48,11 @@ NEEDS are for the student or the advisor.
 - Tables broken by Word are split at the break and continued under "Table X continued"; a table that would break within its first three rows (Table 3.3) is moved whole to the next page, and the move is kept sticky across passes.
 - Appendix title pages carry a page number (arabic, continuing); the rules did not say to suppress it.
 - Two Appendix A tables and one Chapter II table had no title; they were given titles (Tables A.1 to A.5, 2.1) so every table is titled and listed.
+
+## Held-out evaluation, 2026-11-13
+
+- Negatives for each fold use the full PhosphoSitePlus table to decide "known", so a held-out pair is hidden rather than turned into a negative; this keeps the negatives identical to the runs.
+- Held-out rank is among all 299 kinases with no other known kinase removed, matching the training-recovery definition of Table 5.5 rather than Experiment 1's adjusted rank.
+- Strata are taken from outputs_v5/kinase_report.csv (the same column as the candidate tables).
+- New Table 5.6 inserted; former Tables 5.6 to 5.13 renumbered to 5.7 to 5.14. The stratum split went to Appendix B.4 (Table B.3) to keep Chapter V short.
+- Chapter VI ("Known-pair recovery is measured on training labels") and Chapter VII 7.3.2 ("A Held-Out Evaluation of the Pair-Only Model") were rewritten because the held-out result made them false; 7.3.2 now proposes site-level and kinase-level folds. Slide 13's next-steps bullet changed for the same reason.

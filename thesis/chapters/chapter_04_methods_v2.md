@@ -488,6 +488,11 @@ included, is scored by one global model per graph. Both arms are scored the
 same way, so the masking choice cannot create a difference between them; it
 does mean that the recovery of known pairs
 reported for Experiment 2 is measured on training labels.
+Held-out accuracy is measured separately by five-fold cross-validation over
+the 1,407 known pairs whose site is measured and whose kinase is in the strict
+set, split by pair with a fixed seed: each fold's pairs are removed from the
+positive labels, the model is retrained with the same negatives, and the 299
+kinases are ranked at the fold's sites.
 
 ### 4.9.1 Chunking the Scoring
 

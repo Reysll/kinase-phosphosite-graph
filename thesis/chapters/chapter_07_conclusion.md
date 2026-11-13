@@ -151,13 +151,14 @@ baseline's advantage and the site invariance are properties of those defects
 or of the approach. Measured runtimes put a spectral leave-one-out run at
 about 62 minutes, so the full set is under a day of compute.
 
-### 7.3.2 A Held-Out Evaluation of the Pair-Only Model
+### 7.3.2 Site-Level and Kinase-Level Held-Out Evaluation
 
-The recovery of known pairs reported for Experiment 2 is measured on training
-labels. A leave-one-out evaluation of the pair-only model on the CoPheeMap
-graphs, holding out one known pair at a time as in Experiment 1, would give its
-held-out accuracy and would show whether the improvement from a median rank of
-63 to 25 holds out of sample.
+Five-fold cross-validation by pair shows that the pair-only model's held-out
+accuracy equals its training recovery (Section 5.12.1). Folds that hide every
+known kinase of a site, or every known substrate of a kinase, would test the
+harder cases: a site with no annotation at all, which is most measured sites,
+and a kinase with none, which is where the model is meant to help. The
+stratum results suggest the second case is the weaker one.
 
 ### 7.3.3 A Stable, Site-Specific Debiased Embedding
 

@@ -685,3 +685,33 @@ Why: in v4 the kinase-only embedding term explained 99.3% of the within-site var
 - **TopK gain is informative now**, in the sense that 264 to 286 kinases reach some top K (v4 68 to 205). Candidates at K = 5, 10 and 20 are 38, 39 and 38, of which 3, 6 and 9 are also paired candidates. The largest gains in tumor are LATS1, MAP3K20, OXSR1 and GAK; the largest losses are CDK12, PKN1, PKN2 and CDK14. Because top-K counts react to small shifts near the cutoff, they should be read next to the paired shift, not instead of it.
 
 Files: `outputs_v5/kinase_report.csv` (the v4 report plus `v5_` columns), `outputs_v5/after_v5/{after_v5.txt, focus_sites_v5.csv}`.
+
+## 17. Held-out evaluation of v3, v4 and v5 by 5-fold cross-validation, 2026-11-13
+
+Why: the known-pair numbers of sections 15 and 16 rank pairs that were training labels. Run: `.venv312/Scripts/python -m thesis.analysis.heldout_cv` (22 min, commit `b01e290`). The 1,407 PSP pairs whose site is measured and whose kinase is in the strict set are split into 5 folds by pair (KFold, shuffle, seed 20261112; 865 sites). For each fold, each feature set is retrained with that fold's pairs removed from the positives, and the 299 strict kinases are ranked at the fold's sites. One spectral embedding per graph (32 dimensions, seed 42, null-space repair), fitted with the phosphorylates edges removed, is shared by every fold. Negatives are those of the runs, the first 50 candidates per site that are not known kinases of it; "known" uses the full PSP table, so a held-out pair is hidden and never relabelled as a negative. Rank = among all 299, no other kinase removed, as in sections 15 and 16. The training columns are recomputed in the same script and reproduce sections 15 and 16 exactly (v3 69/63, v4 29/32, v5 24/25; v5 healthy top 10 381).
+
+| model | graph | median, training | median, held out | top 10, held out | top 20, held out | MRR, held out |
+|---|---|---|---|---|---|---|
+| v3 | healthy | 69 | 68 | 59 (4.2%) | 159 (11.3%) | 0.0281 |
+| v3 | cancer | 63 | 62 | 55 (3.9%) | 175 (12.4%) | 0.0286 |
+| v4 | healthy | 29 | 29 | 250 (17.8%) | 518 (36.8%) | 0.0540 |
+| v4 | cancer | 32 | 32 | 233 (16.6%) | 445 (31.6%) | 0.0563 |
+| v5 | healthy | 24 | 24 | 379 (26.9%) | 627 (44.6%) | 0.1102 |
+| v5 | cancer | 25 | 25 | 342 (24.3%) | 627 (44.6%) | 0.0972 |
+| random | | | 150 | 3.3% | 6.7% | 0.0210 |
+
+Training MRR: v3 0.0280/0.0286, v4 0.0541/0.0564, v5 0.1107/0.0980 (healthy/cancer).
+
+- **Held out equals training** to within one rank of median for every model. Under v5, 84.3% (healthy) and 76.5% (cancer) of pairs keep exactly their training rank and no pair moves more than 4 ranks (v3: up to 56 and 91; v4: up to 11 and 174). Each fold removes about 281 of 14,596 positive labels, and the pairs never enter the embedding.
+- **By stratum** (pairs: poor 23, average 119, rich 1,265), held-out median rank, healthy/cancer:
+
+  | model | poor | average | rich |
+  |---|---|---|---|
+  | v3 | 207 / 191 | 146 / 139 | 61 / 56 |
+  | v4 | 157 / 134 | 105 / 93 | 27 / 31 |
+  | v5 | 102 / 69 | 44 / 52 | 22 / 23 |
+
+  v5 leads on median rank in every stratum; top 10 for poor cancer ties v4 (8.7%, 2 of 23).
+- Limitation: the folds hide pairs, not sites or kinases, so other kinases of the same site and other substrates of the same kinase stay in training.
+
+Files: `thesis/analysis/out/heldout_cv_summary.{csv,txt}`, `thesis/analysis/out/heldout_cv_pairs.csv.gz` (per pair, not committed), log `thesis/analysis/out/heldout_cv.log`.
