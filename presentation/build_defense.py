@@ -1,0 +1,2063 @@
+"""Build presentation/defense_deck.pptx, the thesis defense deck (python-pptx).
+
+    .venv312/Scripts/python -m presentation.build_defense
+    powershell -NoProfile -File presentation\\render_slides.ps1 -Deck presentation\\defense_deck.pptx -Out presentation\\render_defense
+
+Look and logo from the CWRU results deck (presentation/build_slides.py, built on
+"Advisor meeting - project status.pptx"): 16:9, Calibri, UTRGV orange C24E10,
+light tint F6ECE6. Every number comes from thesis/chapters (the source of
+thesis/build/thesis.pdf), outputs_v3/RESULTS_SUMMARY.md sections 1 to 17 or
+outputs_v5/kinase_report.csv. Prints the body word count of every slide.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION, XL_TICK_LABEL_POSITION
+from pptx.oxml.ns import qn
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Inches, Pt
+
+from presentation.build_slides import (
+    FONT,
+    GREY,
+    INK,
+    LIGHT,
+    ORANGE,
+    TEMPLATE,
+    WHITE,
+    _arrow,
+    _clear,
+    _rect,
+    _table,
+    _text,
+)
+
+OUT = Path("presentation/defense_deck.pptx")
+FIG_COPHOS = Path("thesis/figures/fig_3_2_cophos.png")
+FIG_ACT = Path("thesis/figures/fig_5_7_activity.png")
+
+MID = RGBColor(0x8C, 0x8C, 0x8C)  # healthy / ablation series
+PALE = RGBColor(0xD9, 0xD9, 0xD9)  # random baseline, gridlines
+TINT2 = RGBColor(0xE8, 0xB8, 0x9C)  # mid orange tint for schematic cells
+I = Inches
+WORDS: list[tuple[int, str, int]] = []
+
+
+# ---------------------------------------------------------------- helpers --
+def slide(prs, title, notes, *, backup=False):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    _rect(s, 0, 0, prs.slide_width, I(0.18), ORANGE)
+    _text(
+        s,
+        I(0.35),
+        I(0.26),
+        I(12.3),
+        I(0.75),
+        [title],
+        size=28,
+        color=ORANGE,
+        bold=True,
+        anchor=MSO_ANCHOR.MIDDLE,
+    )
+    _rect(s, I(0.37), I(1.0), I(12.52), I(0.03), ORANGE)
+    n = len(prs.slides)
+    tag = f"Backup {n}" if backup else str(n)
+    _text(s, I(11.9), I(7.05), I(1.1), I(0.3), [tag], size=11, color=GREY, align=PP_ALIGN.RIGHT)
+    s.notes_slide.notes_text_frame.text = notes
+    s._words = 0  # body words, counted by txt()
+    s._title = title
+    return s
+
+
+def txt(s, l, t, w, h, paras, count=True, **kw):
+    """_text plus a body-word count for the 40-word rule."""
+    if count:
+        for p in paras:
+            s._words += len(re.findall(r"\S+", p if isinstance(p, str) else p[0]))
+    return _text(s, l, t, w, h, paras, **kw)
+
+
+def bul(items, size=18):
+    return [(x, {"bullet": True, "size": size, "space": 8}) for x in items]
+
+
+def card(
+    s, l, t, w, h, head, body, *, fill=LIGHT, line=None, hsize=17, bsize=15, icon=None, count=True
+):
+    sh = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, l, t, w, h)
+    sh.adjustments[0] = 0.06
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = fill
+    if line is None:
+        sh.line.fill.background()
+    else:
+        sh.line.color.rgb = line
+        sh.line.width = Pt(1.25)
+    sh.shadow.inherit = False
+    x = l + I(0.15)
+    if icon:
+        badge(s, l + I(0.15), t + I(0.15), I(0.5), icon)
+        x = l + I(0.8)
+    txt(
+        s,
+        x,
+        t + I(0.12),
+        l + w - x - I(0.1),
+        I(0.55),
+        [(head, {"bold": True, "size": hsize})],
+        count=count,
+        anchor=MSO_ANCHOR.MIDDLE,
+    )
+    if body:
+        paras = body if isinstance(body, list) else [body]
+        txt(
+            s,
+            l + I(0.15),
+            t + I(0.72),
+            w - I(0.3),
+            h - I(0.8),
+            [p if isinstance(p, tuple) else (p, {"size": bsize, "space": 4}) for p in paras],
+            count=count,
+        )
+    return sh
+
+
+def badge(s, l, t, d, glyph, *, fill=ORANGE, size=None):
+    c = s.shapes.add_shape(MSO_SHAPE.OVAL, l, t, d, d)
+    c.fill.solid()
+    c.fill.fore_color.rgb = fill
+    c.line.fill.background()
+    c.shadow.inherit = False
+    tf = c.text_frame
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = glyph
+    r.font.name = FONT
+    r.font.bold = True
+    r.font.size = Pt(size or max(10, int(d / 12700 * 0.45)))
+    r.font.color.rgb = WHITE
+    return c
+
+
+def node(s, l, t, d, fill, label="", lsize=11, lcolor=WHITE):
+    c = badge(s, l, t, d, label, fill=fill, size=lsize)
+    c.text_frame.paragraphs[0].runs[0].font.color.rgb = lcolor
+    return c
+
+
+def line(s, x1, y1, x2, y2, color=GREY, w=1.5):
+    c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, x1, y1, x2, y2)
+    c.line.color.rgb = color
+    c.line.width = Pt(w)
+    return c
+
+
+def stat(s, l, t, w, number, label, *, nsize=40, color=ORANGE):
+    txt(s, l, t, w, I(0.8), [(number, {"size": nsize, "bold": True, "color": color, "space": 0})])
+    txt(s, l, t + I(0.78), w, I(0.6), [(label, {"size": 15, "color": INK})])
+
+
+def chart(
+    s,
+    kind,
+    l,
+    t,
+    w,
+    h,
+    cats,
+    series,
+    colors,
+    *,
+    labels=True,
+    fmt="0",
+    legend=False,
+    title=None,
+    gap=60,
+    vmax=None,
+    vmin=None,
+    font=13,
+    point_colors=None,
+    reverse=False,
+    overlap=None,
+    label_pos=XL_LABEL_POSITION.OUTSIDE_END,
+    axis_title=None,
+):
+    cd = CategoryChartData()
+    cd.categories = cats
+    for name, vals in series:
+        cd.add_series(name, vals)
+    ch = s.shapes.add_chart(kind, l, t, w, h, cd).chart
+    ch.font.size = Pt(font)
+    ch.font.name = FONT
+    ch.font.color.rgb = INK
+    ch.has_legend = legend
+    if legend:
+        ch.legend.position = XL_LEGEND_POSITION.TOP
+        ch.legend.include_in_layout = False
+        ch.legend.font.size = Pt(font)
+    if title:
+        ch.has_title = True
+        tf = ch.chart_title.text_frame
+        tf.text = title
+        for r in tf.paragraphs[0].runs:
+            r.font.size = Pt(font + 1)
+            r.font.bold = True
+            r.font.name = FONT
+            r.font.color.rgb = INK
+    else:
+        ch.has_title = False
+    plot = ch.plots[0]
+    if kind == XL_CHART_TYPE.DOUGHNUT:
+        pts = plot.series[0].points
+        for j, c in enumerate(point_colors):
+            pts[j].format.fill.solid()
+            pts[j].format.fill.fore_color.rgb = c
+        return ch
+    plot.gap_width = gap
+    if overlap is not None:
+        plot.overlap = overlap
+    for i, ser in enumerate(plot.series):
+        ser.format.fill.solid()
+        ser.format.fill.fore_color.rgb = colors[i]
+        ser.format.line.fill.background()
+        ser.invert_if_negative = False
+    if point_colors:
+        for j, c in enumerate(point_colors):
+            pt = plot.series[0].points[j]
+            pt.format.fill.solid()
+            pt.format.fill.fore_color.rgb = c
+    if labels:
+        plot.has_data_labels = True
+        dl = plot.data_labels
+        dl.number_format = fmt
+        dl.number_format_is_linked = False
+        dl.position = label_pos
+        dl.font.size = Pt(font)
+        dl.font.color.rgb = INK
+    va = ch.value_axis
+    va.has_major_gridlines = True
+    va.major_gridlines.format.line.color.rgb = PALE
+    va.format.line.fill.background()
+    va.tick_labels.font.size = Pt(font)
+    va.tick_labels.font.color.rgb = GREY
+    if vmax is not None:
+        va.maximum_scale = vmax
+    if vmin is not None:
+        va.minimum_scale = vmin
+    if axis_title:
+        va.has_title = True
+        va.axis_title.text_frame.text = axis_title
+        for r in va.axis_title.text_frame.paragraphs[0].runs:
+            r.font.size = Pt(font)
+            r.font.bold = False
+            r.font.color.rgb = GREY
+    ca = ch.category_axis
+    ca.format.line.color.rgb = MID
+    ca.tick_labels.font.size = Pt(font)
+    ca.has_major_gridlines = False
+    if reverse:
+        ca.reverse_order = True
+    if vmin is not None and vmin < 0:
+        ca.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+    # a data point needs its own invertIfNegative=0 or PowerPoint draws negative bars hollow
+    for dPt in ch._chartSpace.iter(qn("c:dPt")):
+        if dPt.find(qn("c:invertIfNegative")) is None:
+            el = dPt.makeelement(qn("c:invertIfNegative"), {"val": "0"})
+            dPt.insert(1, el)
+    return ch
+
+
+def box(s, l, t, w, h, lines_, *, fill=WHITE, edge=ORANGE, size=15, bold_first=True, count=True):
+    sh = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, l, t, w, h)
+    sh.adjustments[0] = 0.12
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = fill
+    sh.line.color.rgb = edge
+    sh.line.width = Pt(1.5)
+    sh.shadow.inherit = False
+    tf = sh.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.margin_left = tf.margin_right = I(0.06)
+    for i, ln in enumerate(lines_):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = PP_ALIGN.CENTER
+        r = p.add_run()
+        r.text = ln
+        r.font.name = FONT
+        r.font.size = Pt(size if i == 0 else size - 2)
+        r.font.bold = bold_first and i == 0
+        r.font.color.rgb = WHITE if fill == ORANGE else INK
+        if count:
+            s._words += len(ln.split())
+    return sh
+
+
+def arrow(s, x1, y1, x2, y2):
+    return _arrow(s, x1, y1, x2, y2)
+
+
+def done(s):
+    WORDS.append((len(WORDS) + 1, s._title, s._words))
+
+
+# ----------------------------------------------------------------- slides --
+def build() -> None:
+    prs = Presentation(str(TEMPLATE))
+    logo = _clear(prs)
+
+    # 1 title ------------------------------------------------------------
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    _rect(s, 0, 0, prs.slide_width, I(0.18), ORANGE)
+    if logo:
+        s.shapes.add_picture(io.BytesIO(logo), I(0.39), I(0.47), width=I(1.5))
+    _text(
+        s,
+        I(0.8),
+        I(1.75),
+        I(11.73),
+        I(4.9),
+        [
+            (
+                "Context-Aware Kinase-Substrate Association Prediction",
+                {"size": 34, "bold": True, "color": ORANGE, "space": 0},
+            ),
+            (
+                "in a Heterogeneous Graph of Liver Cancer Phosphoproteomics",
+                {"size": 34, "bold": True, "color": ORANGE, "space": 22},
+            ),
+            ("Master of Science thesis defense, Computer Science", {"size": 21, "space": 20}),
+            ("Salvador Leon Lopez", {"size": 22, "bold": True, "space": 14}),
+            (
+                "Committee: Dr. Marzieh Ayati (Chair), Dr. Hateng Tang, Dr. Sergei Chuprov",
+                {"size": 17, "space": 6},
+            ),
+            (
+                "The University of Texas Rio Grande Valley, December 2026",
+                {"size": 16, "color": GREY},
+            ),
+        ],
+        align=PP_ALIGN.CENTER,
+    )
+    s.notes_slide.notes_text_frame.text = (
+        "Good morning, and thank you for being here. My name is Salvador Leon Lopez, and this is my master's thesis in "
+        "computer science, supervised by Dr. Marzieh Ayati. The thesis is about a prediction problem on a graph: given a "
+        "spot on a protein, which enzyme is most likely to act on it, and does the answer change in liver cancer. "
+        "I will introduce the little biology we need as we go, so no background is assumed. The talk is about 30 minutes."
+    )
+    s._words, s._title = 0, "Title"
+    done(s)
+
+    # 2 the problem ------------------------------------------------------
+    s = slide(
+        prs,
+        "Cells run on switches, and cancer rewires them",
+        (
+            "Every cell is full of molecular machines, and those machines are turned on and off by tiny chemical switches. "
+            "A family of enzymes called kinases does the switching, a bit like hands flipping light switches. "
+            "In cancer this switching is rewired, so different switches end up on or off than in healthy tissue. "
+            "Kinases are among the most tractable drug targets in cancer, which is why it matters which kinase flips which switch. "
+            "The catch, and the subject of this thesis, is that for most switches nobody knows which kinase is responsible."
+        ),
+    )
+    steps = [
+        (
+            "1",
+            "Machines and switches",
+            "Proteins are machines; phosphosites are their switches",
+        ),
+        ("2", "Kinases flip them", "A kinase is the hand that flips a switch on"),
+        ("3", "Cancer rewires", "Tumors have different switches on"),
+        ("4", "Drug targets", "Among the most tractable cancer drug targets"),
+    ]
+    for i, (g, h, b) in enumerate(steps):
+        x = I(0.5 + i * 3.15)
+        card(s, x, I(1.45), I(2.85), I(2.0), h, b, icon=g, hsize=17, bsize=16)
+        if i < 3:
+            arrow(s, x + I(2.88), I(2.45), x + I(3.12), I(2.45))
+    box(
+        s,
+        I(1.6),
+        I(4.1),
+        I(10.1),
+        I(1.45),
+        ["Which kinase flips which switch in liver cancer?", "For most switches, nobody knows."],
+        fill=ORANGE,
+        edge=ORANGE,
+        size=24,
+    )
+    done(s)
+
+    # 3 biology primer ---------------------------------------------------
+    s = slide(
+        prs,
+        "Biology in one slide: machines, switches and hands",
+        (
+            "A protein is a machine in the cell, built from a chain of building blocks called amino acids. "
+            "A phosphosite is one specific switch on that machine: a single amino acid, a serine, threonine or tyrosine, that can carry a small chemical tag called a phosphate. "
+            "Phosphorylation is flipping the switch on by attaching that tag; the kinase is the hand that does it, and the phosphatase is the hand that flips it back by removing the tag. "
+            "Site names read like addresses: NPM1 S70 means the serine, letter S, at position 70 of the protein NPM1, and T would mean threonine and Y tyrosine. "
+            "The human genome has roughly five hundred kinases, and the sites they act on number in the hundreds of thousands."
+        ),
+    )
+    # machine with switches
+    m = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(1.0), I(3.2), I(4.6), I(1.7))
+    m.adjustments[0] = 0.25
+    m.fill.solid()
+    m.fill.fore_color.rgb = LIGHT
+    m.line.color.rgb = ORANGE
+    m.line.width = Pt(1.5)
+    m.shadow.inherit = False
+    txt(
+        s,
+        I(1.0),
+        I(4.1),
+        I(4.6),
+        I(0.6),
+        [("Protein NPM1 (the machine)", {"size": 16, "bold": True, "align": PP_ALIGN.CENTER})],
+    )
+    for j, (lab, on) in enumerate([("S70", True), ("T199", False), ("S254", False)]):
+        x = I(1.55 + j * 1.45)
+        node(s, x, I(2.8), I(0.8), ORANGE if on else WHITE, "P" if on else "", lsize=20)
+        s.shapes[-1].line.color.rgb = ORANGE
+        txt(
+            s,
+            x - I(0.2),
+            I(3.62),
+            I(1.2),
+            I(0.4),
+            [(lab, {"size": 14, "bold": True, "align": PP_ALIGN.CENTER})],
+        )
+    card(
+        s,
+        I(0.6),
+        I(1.3),
+        I(2.5),
+        I(1.15),
+        "Kinase",
+        "adds P: switch on",
+        icon="+",
+        hsize=17,
+        bsize=15,
+    )
+    card(
+        s,
+        I(3.6),
+        I(1.3),
+        I(2.5),
+        I(1.15),
+        "Phosphatase",
+        "removes P: switch off",
+        icon="-",
+        hsize=17,
+        bsize=15,
+    )
+    arrow(s, I(1.85), I(2.45), I(1.95), I(2.8))
+    arrow(s, I(4.85), I(2.45), I(4.65), I(2.8))
+    txt(
+        s,
+        I(1.0),
+        I(5.15),
+        I(4.8),
+        I(0.5),
+        [("P = phosphate tag; orange switch is on", {"size": 13, "color": GREY})],
+        count=False,
+    )
+    gl = [
+        ("Protein", "a machine in the cell"),
+        ("Phosphosite", "one switch on that machine"),
+        ("Phosphorylation", "flipping the switch on with a phosphate tag"),
+        ("Kinase", "the hand that flips it on"),
+        ("Phosphatase", "the hand that flips it back"),
+        ("NPM1 S70", "the serine (S) at position 70 of NPM1"),
+    ]
+    y = 1.35
+    for h, b in gl:
+        txt(
+            s,
+            I(6.9),
+            I(y),
+            I(6.0),
+            I(0.8),
+            [(h, {"size": 18, "bold": True, "color": ORANGE, "space": 0}), (b, {"size": 16})],
+        )
+        y += 0.88
+    done(s)
+
+    # 4 measurement ------------------------------------------------------
+    s = slide(
+        prs,
+        "How the data are measured",
+        (
+            "Mass spectrometry is the instrument that produces the data. Think of it as a very precise scale that weighs fragments of proteins and tells us, for each switch, how much of it is in the on state in a tissue sample. "
+            "The cohort is hepatocellular carcinoma, a common and lethal liver cancer, with 165 tumor samples and 165 adjacent normal samples; the files suggest one normal sample per tumor by their numbering, but they do not state it. "
+            "The result is a table with one row per phosphosite and one column per sample; each cell says how much of that switch is on. "
+            "The table is mostly empty: 63 percent of the cells are missing, because the instrument does not detect every switch in every sample. "
+            "That missingness is why we filter sites before building anything, which comes up on slide 9."
+        ),
+    )
+    import random
+
+    rnd = random.Random(7)
+    rows, cols, cw, x0, y0 = 9, 14, 0.42, 0.7, 1.75
+    for r_ in range(rows):
+        for c_ in range(cols):
+            cell = s.shapes.add_shape(
+                MSO_SHAPE.RECTANGLE, I(x0 + c_ * cw), I(y0 + r_ * cw), I(cw - 0.04), I(cw - 0.04)
+            )
+            cell.shadow.inherit = False
+            cell.fill.solid()
+            v = rnd.random()
+            if v < 0.6:
+                cell.fill.fore_color.rgb = WHITE
+                cell.line.color.rgb = PALE
+            else:
+                cell.fill.fore_color.rgb = [LIGHT, TINT2, ORANGE][rnd.randrange(3)]
+                cell.line.fill.background()
+    txt(
+        s,
+        I(x0),
+        I(1.3),
+        I(3.0),
+        I(0.4),
+        [("tumor samples", {"size": 14, "bold": True})],
+        count=False,
+    )
+    txt(
+        s,
+        I(x0 + 7 * cw),
+        I(1.3),
+        I(3.0),
+        I(0.4),
+        [("normal samples", {"size": 14, "bold": True})],
+        count=False,
+    )
+    line(
+        s, I(x0 + 7 * cw - 0.02), I(1.7), I(x0 + 7 * cw - 0.02), I(y0 + rows * cw), color=INK, w=1.5
+    )
+    txt(
+        s,
+        I(x0),
+        I(y0 + rows * cw + 0.08),
+        I(6.0),
+        I(0.7),
+        [
+            (
+                "Schematic. Row = one switch, column = one sample, white = missing",
+                {"size": 13, "color": GREY},
+            )
+        ],
+        count=False,
+    )
+    stat(
+        s,
+        I(7.3),
+        I(1.4),
+        I(5.4),
+        "165 + 165",
+        "tumor and adjacent normal liver samples, CoPheeMap HCC cohort",
+    )
+    stat(s, I(7.3), I(2.95), I(5.4), "57,919", "phosphosites measured")
+    stat(s, I(7.3), I(4.5), I(5.4), "63%", "of the table's cells are missing")
+    done(s)
+
+    # 5 streetlight ------------------------------------------------------
+    s = slide(
+        prs,
+        "The streetlight effect: we only know where we looked",
+        (
+            "There is an old joke about a man searching for his keys under a streetlight, not because he lost them there but because that is where the light is. "
+            "Biology has the same problem: a few famous kinases have been studied over and over, so they own most of the known switches, while most switches have no known kinase at all. "
+            "In our cohort only 908 of the 13,051 measured sites, about 7 percent, have a kinase recorded in the main curated database, PhosphoSitePlus. "
+            "On the right, the 299 kinases we rank are grouped by how many known substrate sites they have: half have 10 or fewer, while CDK1 alone has 693. "
+            "We call kinases with 5 or fewer known sites poor, 6 to 20 average and more than 20 rich, and we report results for each group, because a method that only helps rich kinases does not help with this problem."
+        ),
+    )
+    ch = chart(
+        s,
+        XL_CHART_TYPE.DOUGHNUT,
+        I(0.4),
+        I(1.35),
+        I(4.6),
+        I(4.3),
+        ["known kinase", "no known kinase"],
+        [("sites", (908, 13051 - 908))],
+        None,
+        point_colors=[ORANGE, PALE],
+    )
+    ch.plots[0].has_data_labels = False
+    txt(
+        s,
+        I(1.2),
+        I(2.95),
+        I(3.0),
+        I(1.0),
+        [("7.0%", {"size": 36, "bold": True, "color": ORANGE, "align": PP_ALIGN.CENTER})],
+        count=False,
+    )
+    txt(
+        s,
+        I(0.5),
+        I(5.65),
+        I(4.5),
+        I(1.0),
+        [
+            (
+                "908 of 13,051 measured sites have a known kinase",
+                {"size": 16, "align": PP_ALIGN.CENTER},
+            )
+        ],
+    )
+    chart(
+        s,
+        XL_CHART_TYPE.COLUMN_CLUSTERED,
+        I(5.4),
+        I(1.3),
+        I(7.5),
+        I(4.6),
+        ["0", "1-5", "6-20", "21-50", "51-100", "over 100"],
+        [("kinases", (5, 103, 94, 40, 31, 26))],
+        [ORANGE],
+        gap=40,
+        title="The 299 ranked kinases by number of known substrate sites",
+        font=14,
+        point_colors=[ORANGE, ORANGE, MID, PALE, PALE, PALE],
+    )
+    txt(
+        s,
+        I(5.6),
+        I(5.95),
+        I(7.3),
+        I(0.9),
+        [
+            (
+                "Poor (5 or fewer): 108   Average (6-20): 94   Rich (over 20): 97",
+                {"size": 15, "bold": True, "space": 2},
+            ),
+            ("Half the kinases have 10 or fewer known sites; CDK1 alone has 693", {"size": 15}),
+        ],
+    )
+    done(s)
+
+    # 6 goal and RQs -----------------------------------------------------
+    s = slide(
+        prs,
+        "Goal and research questions",
+        (
+            "The goal is to use liver cancer measurements to predict which kinase acts at each switch, in the context of this disease rather than in general. "
+            "The first question is whether adding liver data to the network changes the predictions at all. "
+            "The second, and the one the first is usually mistaken for, is whether a change is real biology or a side effect of how the network is built. "
+            "The third is practical: can the pipeline point to specific kinases and sites a lab could test, with the strength of each claim measured."
+        ),
+    )
+    txt(
+        s,
+        I(0.6),
+        I(1.3),
+        I(12.1),
+        I(0.8),
+        [
+            (
+                "Goal: predict which kinase acts at each phosphosite in liver cancer",
+                {"size": 19, "bold": True},
+            )
+        ],
+    )
+    rq = [
+        (
+            "RQ1",
+            "Does it change?",
+            "Does liver co-phosphorylation change which kinases are predicted?",
+        ),
+        (
+            "RQ2",
+            "Is the change real?",
+            "Does it survive controls for network structure?",
+        ),
+        ("RQ3", "Is it useful?", "Can it nominate pairs a lab can test?"),
+    ]
+    for i, (g, h, b) in enumerate(rq):
+        card(s, I(0.6 + i * 4.15), I(2.45), I(3.85), I(2.4), f"{g}: {h}", b, icon=g[-1], hsize=19, bsize=17)
+    done(s)
+
+    # 7 whole project ----------------------------------------------------
+    abstract = " ".join(
+        ln.strip()
+        for ln in Path("thesis/chapters/abstract.md").read_text(encoding="utf-8").splitlines()
+        if ln.strip() and not ln.startswith("#") and not ln.startswith("**Keywords")
+    )
+    s = slide(
+        prs,
+        "The whole project on one slide",
+        (
+            "Here is the whole pipeline before we go into each step. Measurements and curated databases go in, and we build two networks that are identical except for one kind of edge, learned from tumor or from normal samples. "
+            "Each network is turned into coordinates and a model scores every kinase at every site; then we compare each kinase's ranking between the tumor and the normal network against 50 random networks. "
+            "In three sentences: we built two matched networks of liver switches; a simple model ranks kinases at each switch and recovers known pairs well; and 23 kinases shift between tumor and normal more than chance allows, with one switch where independent evidence agrees. "
+            "The full abstract, for reference: " + abstract
+        ),
+    )
+    steps = [
+        ("Data", "330 samples + curated databases"),
+        ("Network", "two graphs, 32,523 nodes"),
+        ("Embedding", "coordinates per node"),
+        ("Scoring", "rank 299 kinases per site"),
+        ("Tumor vs normal", "against 50 random networks"),
+        ("Results", "23 kinases, site cases"),
+    ]
+    for i, (h, b) in enumerate(steps):
+        x = I(0.45 + i * 2.13)
+        box(s, x, I(1.45), I(1.85), I(1.35), [h, b], fill=ORANGE if i in (0, 5) else LIGHT, size=17)
+        if i < 5:
+            arrow(s, x + I(1.87), I(2.12), x + I(2.11), I(2.12))
+    card(
+        s,
+        I(0.5),
+        I(3.25),
+        I(12.3),
+        I(2.5),
+        "In three sentences",
+        bul(
+            [
+                "Two matched networks of liver phosphosites: tumor and normal",
+                "A three-feature model finds hidden known pairs at median rank 25 of 299",
+                "23 kinases shift beyond 50 random networks; at SQSTM1 S272 the evidence agrees",
+            ],
+            size=19,
+        ),
+        hsize=20,
+    )
+    done(s)
+
+    # 8 data sources -----------------------------------------------------
+    s = slide(
+        prs,
+        "Data sources and why each is used",
+        (
+            "Each source answers a different question. CoPheeMap is the measurement itself, and it is what makes the network specific to liver cancer. "
+            "PhosphoSitePlus is the answer key: the curated list of known kinase-switch pairs that the model learns from and is tested on. "
+            "The Kinase Library tells us which short sequence around a switch each kinase prefers, like knowing which key shape a lock takes. "
+            "STRING, MSigDB with PTMsigDB and DEPOD add what is already known about which proteins interact, which ones work in the same pathway and which phosphatases switch sites back off. "
+            "UniProt, not shown, gives the standard position numbering, so a site measured in the cohort can be matched to the same site in the databases."
+        ),
+    )
+    cards_ = [
+        (
+            "CoPheeMap HCC",
+            "330 samples",
+            "Why: the liver-specific signal",
+        ),
+        (
+            "PhosphoSitePlus",
+            "14,596 known pairs",
+            "Why: labels and the kinase list",
+        ),
+        ("Kinase Library", "404 motif matrices", "Why: sequence fit to a site"),
+        ("STRING", "Protein interactions", "Why: machines that work together"),
+        ("MSigDB, PTMsigDB", "Pathways", "Why: shared processes"),
+        ("DEPOD", "114 phosphatases", "Why: the off switches"),
+    ]
+    for i, (h, a, b) in enumerate(cards_):
+        r_, c_ = divmod(i, 3)
+        card(
+            s,
+            I(0.5 + c_ * 4.15),
+            I(1.45 + r_ * 2.35),
+            I(3.9),
+            I(2.0),
+            h,
+            [a, b],
+            hsize=19,
+            bsize=16,
+            icon=str(i + 1),
+            fill=LIGHT,
+        )
+    done(s)
+
+    # 9 funnels ----------------------------------------------------------
+    s = slide(
+        prs,
+        "From raw data to what we rank",
+        (
+            "Not everything measured can be used. For sites, we keep a row only if it is measured in at least 70 percent of the 330 samples, the thesis gives no deeper reason for 70 percent, but requiring it in tumor alone or in each group separately changes the count by at most 15 sites, so the choice barely matters. "
+            "We then place each site on the standard UniProt numbering using its surrounding sequence, which leaves 13,051 sites, and 908 of them have a known kinase. "
+            "For kinases, PhosphoSitePlus names 435, and we rank the 299 that are actually observed in this cohort, as a protein or through one of their own sites, since the question is which kinases act in this tissue; all 435 are still used for training. "
+            "We only rank measured sites, because only they have tumor and normal measurements of their own."
+        ),
+    )
+    txt(
+        s,
+        I(0.5),
+        I(1.2),
+        I(6.0),
+        I(0.5),
+        [("Phosphosites", {"size": 20, "bold": True, "color": ORANGE})],
+    )
+    fs = [
+        ("57,919", "rows measured"),
+        ("13,132", "kept: measured in at least 70% of 330 samples"),
+        ("13,051", "placed on UniProt positions"),
+        ("908", "have a known kinase"),
+    ]
+    for i, (n, lab) in enumerate(fs):
+        w = 5.9 - i * 1.15
+        x = 0.5 + (5.9 - w) / 2
+        b_ = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(x), I(1.8 + i * 1.05), I(w), I(0.85))
+        b_.fill.solid()
+        b_.fill.fore_color.rgb = ORANGE if i == 3 else LIGHT
+        b_.line.fill.background()
+        b_.shadow.inherit = False
+        txt(
+            s,
+            I(x),
+            I(1.8 + i * 1.05),
+            I(w),
+            I(0.85),
+            [
+                (
+                    f"{n}  {lab}",
+                    {
+                        "size": 15,
+                        "bold": i == 3,
+                        "color": WHITE if i == 3 else INK,
+                        "align": PP_ALIGN.CENTER,
+                    },
+                )
+            ],
+            anchor=MSO_ANCHOR.MIDDLE,
+        )
+    txt(
+        s,
+        I(6.9),
+        I(1.2),
+        I(6.0),
+        I(0.5),
+        [("Kinases", {"size": 20, "bold": True, "color": ORANGE})],
+    )
+    ks = [
+        ("435", "named in PhosphoSitePlus (all used for training)"),
+        ("299", "observed in this cohort: ranked"),
+    ]
+    for i, (n, lab) in enumerate(ks):
+        w = 5.9 - i * 1.6
+        x = 6.9 + (5.9 - w) / 2
+        b_ = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(x), I(1.8 + i * 1.05), I(w), I(0.85))
+        b_.fill.solid()
+        b_.fill.fore_color.rgb = ORANGE if i == 1 else LIGHT
+        b_.line.fill.background()
+        b_.shadow.inherit = False
+        txt(
+            s,
+            I(x),
+            I(1.8 + i * 1.05),
+            I(w),
+            I(0.85),
+            [
+                (
+                    f"{n}  {lab}",
+                    {
+                        "size": 15,
+                        "bold": i == 1,
+                        "color": WHITE if i == 1 else INK,
+                        "align": PP_ALIGN.CENTER,
+                    },
+                )
+            ],
+            anchor=MSO_ANCHOR.MIDDLE,
+        )
+    txt(
+        s,
+        I(6.9),
+        I(4.0),
+        I(6.0),
+        I(2.6),
+        bul(
+            [
+                "Why 70%: other rules change it by 15 sites at most",
+                "Why 299: only kinases seen in this tissue",
+                "Why measured sites: only they have their own data",
+            ],
+            size=16,
+        ),
+    )
+    txt(
+        s,
+        I(0.5),
+        I(6.1),
+        I(6.0),
+        I(0.5),
+        [("Bar widths are not to scale", {"size": 12, "color": GREY})],
+        count=False,
+    )
+    done(s)
+
+    # 10 network ---------------------------------------------------------
+    s = slide(
+        prs,
+        "Building the network: two graphs, one difference",
+        (
+            "The network has two kinds of nodes, proteins and phosphosites, and edges for each kind of evidence: interactions, shared pathways, which site sits on which protein and phosphatase links. "
+            "The new ingredient is co-phosphorylation: two switches that rise and fall together across the samples, like two lights in a building that always go on and off together, probably share a controller. "
+            "We compute that correlation for all 85 million pairs of measured sites, once over the normal samples and once over the tumor samples, and keep only the strongest 2 percent in each direction, the 98th percentile. "
+            "That gives about 1.7 million edges per graph, the same order as in the first experiment, and nearly every measured site keeps at least one; one step stricter, about a thousand sites lose all of them. "
+            "The two graphs share every other edge, so any difference in predictions comes from co-phosphorylation alone; only 13 percent of their co-phosphorylation edges are the same pair in both."
+        ),
+    )
+    txt(
+        s,
+        I(0.5),
+        I(1.25),
+        I(5.2),
+        I(4.0),
+        [
+            ("Nodes: 32,523", {"size": 19, "bold": True, "color": ORANGE, "space": 2}),
+            ("22,445 sites, 10,078 proteins", {"size": 15, "space": 12}),
+            ("Shared edges: 2.1 million", {"size": 19, "bold": True, "color": ORANGE, "space": 2}),
+            ("interactions, pathways, phosphatases", {"size": 15, "space": 12}),
+            (
+                "Co-phosphorylation: 1.7 million per graph",
+                {"size": 19, "bold": True, "color": ORANGE, "space": 2},
+            ),
+            ("sites that rise and fall together", {"size": 15, "space": 12}),
+            ("Why the 98th percentile", {"size": 19, "bold": True, "color": ORANGE, "space": 2}),
+            ("at the 99th, about 1,000 sites lose every edge", {"size": 15}),
+        ],
+    )
+    s.shapes.add_picture(str(FIG_COPHOS), I(5.85), I(1.2), width=I(7.1))
+    box(
+        s,
+        I(0.5),
+        I(5.55),
+        I(12.4),
+        I(0.95),
+        [
+            "The two graphs differ only in co-phosphorylation edges; 13.1% are shared"
+        ],
+        fill=LIGHT,
+        edge=LIGHT,
+        size=17,
+    )
+    done(s)
+
+    # 11 embedding -------------------------------------------------------
+    s = slide(
+        prs,
+        "Embedding: turning the network into coordinates",
+        (
+            "A model cannot work on a network directly, so each node gets a list of 32 numbers, its coordinates. "
+            "The analogy is a map of a school drawn only from who knows whom: friends who share many friends end up close together on the map, even if nobody measured distances. "
+            "We use a spectral embedding, which reads those coordinates off the network's main patterns of connection. "
+            "Two safeguards matter. First, the known kinase-site links are removed before the map is drawn, so the answer key is not hidden in the coordinates. "
+            "Second, we fixed a defect that made the map depend on the random seed; embedding the same graph twice now leaves every kinase's median rank unchanged, and only one site of 13,051 shows any change at all."
+        ),
+    )
+    pos = [
+        (1.0, 2.0),
+        (2.1, 1.6),
+        (1.6, 3.0),
+        (2.8, 2.7),
+        (3.6, 1.9),
+        (4.4, 3.2),
+        (3.4, 4.0),
+        (4.6, 4.3),
+    ]
+    edges = [(0, 1), (0, 2), (1, 2), (1, 3), (2, 3), (3, 4), (3, 6), (4, 5), (5, 6), (5, 7), (6, 7)]
+    cols_ = [ORANGE, ORANGE, ORANGE, MID, MID, TINT2, TINT2, TINT2]
+    d = 0.45
+    for a, b in edges:
+        line(
+            s,
+            I(pos[a][0] + d / 2),
+            I(pos[a][1] + d / 2),
+            I(pos[b][0] + d / 2),
+            I(pos[b][1] + d / 2),
+            color=MID,
+            w=1.5,
+        )
+    for (x, y), c in zip(pos, cols_):
+        node(s, I(x), I(y), I(d), c)
+    txt(
+        s,
+        I(0.8),
+        I(4.95),
+        I(4.6),
+        I(0.5),
+        [
+            (
+                "Network: who is connected to whom",
+                {"size": 15, "bold": True, "align": PP_ALIGN.CENTER},
+            )
+        ],
+    )
+    arrow(s, I(5.5), I(3.1), I(6.6), I(3.1))
+    txt(
+        s,
+        I(5.3),
+        I(2.45),
+        I(1.6),
+        I(0.6),
+        [("spectral", {"size": 14, "align": PP_ALIGN.CENTER})],
+        count=False,
+    )
+    ax = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(7.0), I(1.5), I(3.4), I(3.3))
+    ax.fill.background()
+    ax.line.color.rgb = PALE
+    ax.shadow.inherit = False
+    emb = [
+        (7.3, 1.8),
+        (7.7, 1.9),
+        (7.5, 2.3),
+        (8.6, 3.0),
+        (8.9, 2.6),
+        (9.6, 3.9),
+        (9.3, 4.1),
+        (9.8, 4.2),
+    ]
+    for (x, y), c in zip(emb, cols_):
+        node(s, I(x), I(y), I(0.38), c)
+    txt(
+        s,
+        I(6.9),
+        I(4.95),
+        I(3.7),
+        I(0.5),
+        [
+            (
+                "Map: close = similar neighborhoods",
+                {"size": 15, "bold": True, "align": PP_ALIGN.CENTER},
+            )
+        ],
+    )
+    txt(
+        s,
+        I(10.7),
+        I(1.45),
+        I(2.4),
+        I(4.2),
+        [
+            ("32", {"size": 40, "bold": True, "color": ORANGE, "space": 0}),
+            ("numbers per node", {"size": 15, "space": 14}),
+            ("0 of 299", {"size": 30, "bold": True, "color": ORANGE, "space": 0}),
+            ("kinases change median rank when the same graph is embedded twice", {"size": 15}),
+        ],
+    )
+    box(
+        s,
+        I(0.8),
+        I(5.7),
+        I(11.8),
+        I(0.8),
+        [
+            "Known kinase-site links are removed before embedding, so the map cannot contain the answer"
+        ],
+        fill=LIGHT,
+        edge=LIGHT,
+        size=17,
+    )
+    done(s)
+
+    # 12 scoring ---------------------------------------------------------
+    s = slide(
+        prs,
+        "Scoring a kinase at a site",
+        (
+            "To score one kinase at one site we use only two pieces of evidence about the pair, plus a flag. "
+            "The first is network closeness: how close the kinase and the site sit on the map, measured as the cosine similarity of their coordinates. "
+            "The second is motif fit from the Kinase Library: each kinase prefers a particular short sequence around the switch, like a key that fits some locks better than others, and the percentile says how well this site fits this kinase. "
+            "The flag marks pairs with no motif score, and a logistic regression, a weighted sum turned into a probability, combines them; it learns its weights from the known pairs, and closeness and motif fit both count positively. "
+            "The weights shown are for the healthy graph, and the cancer graph's are nearly identical. Every kinase gets a score at the site, and we sort them into a ranking from 1 to 299."
+        ),
+    )
+    box(s, I(0.5), I(2.2), I(2.3), I(1.3), ["Kinase at a site", "e.g. CDKL5 at SQSTM1 S272"], fill=LIGHT, size=18)
+    feats = [
+        ("Network closeness", "cosine of coordinates, weight +0.35"),
+        ("Motif fit", "Kinase Library percentile, weight +0.67"),
+        ("No motif score", "flag, weight -1.41"),
+    ]
+    for i, (h, b) in enumerate(feats):
+        box(s, I(3.4), I(1.35 + i * 1.2), I(3.6), I(1.0), [h, b], size=17)
+        arrow(s, I(2.82), I(2.85), I(3.38), I(1.85 + i * 1.2))
+        arrow(s, I(7.02), I(1.85 + i * 1.2), I(7.68), I(2.85))
+    box(
+        s,
+        I(7.7),
+        I(2.2),
+        I(2.3),
+        I(1.3),
+        ["Logistic regression", "learned from known pairs"],
+        fill=ORANGE,
+        edge=ORANGE,
+        size=17,
+    )
+    arrow(s, I(10.02), I(2.85), I(10.5), I(2.85))
+    box(s, I(10.5), I(2.2), I(2.4), I(1.3), ["Rank 1 to 299", "at this site"], fill=LIGHT, size=17)
+    txt(
+        s,
+        I(0.5),
+        I(5.15),
+        I(12.4),
+        I(1.5),
+        bul(
+            [
+                "Only pair evidence: nothing that scores a kinase the same at every site",
+            ],
+            size=18,
+        ),
+    )
+    done(s)
+
+    # 13 why pair-only ---------------------------------------------------
+    s = slide(
+        prs,
+        "Why only pair features: the fame problem",
+        (
+            "Our first models also gave the classifier each kinase's own coordinates, and they looked reasonable on paper. "
+            "When we split the score into parts, the part that depends only on the kinase explained 99.3 percent of the variation between kinases at a site, and the pair part only 0.4 percent. "
+            "In plain terms the model ranked kinases by fame, like a restaurant guide that puts the same famous places first whatever you ordered. "
+            "So the same few kinases topped every site: in the cancer graph only 27 of 299 kinases ever reached a top 10 with the first model. "
+            "Keeping only the pair features fixed this: 261 kinases reach some site's top 10, and known pairs rank better, at a median of 25 instead of 63."
+        ),
+    )
+    chart(
+        s,
+        XL_CHART_TYPE.BAR_STACKED,
+        I(0.4),
+        I(1.3),
+        I(5.6),
+        I(2.2),
+        ["score variance"],
+        [("kinase only", (99.3,)), ("pair (cosine, motif)", (0.4,)), ("covariance", (0.3,))],
+        [MID, ORANGE, PALE],
+        labels=False,
+        legend=True,
+        gap=30,
+        vmax=100,
+        vmin=0,
+        overlap=100,
+        font=13,
+        title="Within-site score variance, motif-augmented model (%)",
+    )
+    txt(
+        s,
+        I(0.5),
+        I(3.55),
+        I(5.5),
+        I(1.6),
+        [
+            ("99.3%", {"size": 40, "bold": True, "color": MID, "space": 0}),
+            ("of the ranking at a site came from the kinase alone", {"size": 16}),
+        ],
+    )
+    labels3 = ["Embedding", "Motif", "Pair-only"]
+    chart(
+        s,
+        XL_CHART_TYPE.COLUMN_CLUSTERED,
+        I(6.3),
+        I(1.3),
+        I(3.4),
+        I(4.9),
+        labels3,
+        [("kinases", (27, 90, 261))],
+        [ORANGE],
+        gap=50,
+        point_colors=[MID, MID, ORANGE],
+        title="Kinases in any top 10 (of 299)",
+        font=13,
+        vmax=300,
+    )
+    chart(
+        s,
+        XL_CHART_TYPE.COLUMN_CLUSTERED,
+        I(9.75),
+        I(1.3),
+        I(3.3),
+        I(4.9),
+        labels3,
+        [("rank", (63, 32, 25))],
+        [ORANGE],
+        gap=50,
+        point_colors=[MID, MID, ORANGE],
+        title="Known-pair median rank (lower is better)",
+        font=13,
+        vmax=70,
+    )
+    txt(
+        s,
+        I(0.5),
+        I(5.4),
+        I(5.5),
+        I(1.2),
+        [("Cancer graph, 13,051 sites, 1,407 known pairs. Models: embedding-feature, motif-augmented, pair-only (final)", {"size": 13, "color": GREY})],
+        count=False,
+    )
+    box(s, I(0.5), I(6.3), I(12.4), I(0.65), ["Dropping the kinase-only features made rankings depend on the site"],
+        fill=ORANGE, edge=ORANGE, size=17)
+    done(s)
+
+    # 14 evaluation ------------------------------------------------------
+    s = slide(
+        prs,
+        "How we evaluate: hide known pairs, then find them",
+        (
+            "To test the model fairly we hide some of the answers. We take the 1,407 known kinase-site pairs at measured sites and split them into five groups; each group in turn is hidden from training and the model is retrained on the rest; then we see where the hidden kinase lands among the 299 at its site. "
+            "The median rank is the middle of those ranks: 25 means half the hidden kinases are in the top 25. "
+            "Top 10 and top 20 are the share of hidden pairs ranked within the first 10 or 20, which is what a biologist would actually read. "
+            "Mean reciprocal rank averages one over the rank, so rank 1 counts 1, rank 2 counts a half and rank 100 almost nothing; it rewards getting the answer near the very top. "
+            "A random ordering would score a median of 150, 3.3 percent in the top 10, 6.7 percent in the top 20 and a mean reciprocal rank of 0.021."
+        ),
+    )
+    for k in range(5):
+        b_ = s.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, I(0.5 + k * 1.2), I(1.45), I(1.1), I(0.75)
+        )
+        b_.fill.solid()
+        b_.fill.fore_color.rgb = ORANGE if k == 2 else LIGHT
+        b_.line.fill.background()
+        b_.shadow.inherit = False
+        txt(
+            s,
+            I(0.5 + k * 1.2),
+            I(1.45),
+            I(1.1),
+            I(0.75),
+            [
+                (
+                    "hidden" if k == 2 else "train",
+                    {
+                        "size": 14,
+                        "bold": k == 2,
+                        "color": WHITE if k == 2 else INK,
+                        "align": PP_ALIGN.CENTER,
+                    },
+                )
+            ],
+            anchor=MSO_ANCHOR.MIDDLE,
+            count=False,
+        )
+    txt(
+        s,
+        I(0.5),
+        I(2.3),
+        I(6.0),
+        I(0.8),
+        [("1,407 known pairs in 5 groups; each group hidden once", {"size": 16})],
+    )
+    txt(
+        s,
+        I(0.5),
+        I(3.05),
+        I(6.0),
+        I(0.5),
+        [("Example: ranking at NPM1 S70, cancer graph", {"size": 15, "bold": True})],
+    )
+    for k, name in enumerate(["CDK2", "CDK1", "CDK6", "MTOR", "CDK18"]):
+        y = 3.55 + k * 0.5
+        b_ = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(0.5), I(y), I(4.2), I(0.42))
+        b_.fill.solid()
+        b_.fill.fore_color.rgb = LIGHT if k < 2 else WHITE
+        b_.line.color.rgb = PALE
+        b_.shadow.inherit = False
+        txt(
+            s,
+            I(0.6),
+            I(y),
+            I(4.0),
+            I(0.42),
+            [
+                (
+                    f"{k + 1}   {name}" + ("   known kinase" if k < 2 else ""),
+                    {"size": 15, "bold": k < 2},
+                )
+            ],
+            anchor=MSO_ANCHOR.MIDDLE,
+            count=False,
+        )
+    txt(
+        s,
+        I(0.6),
+        I(6.05),
+        I(4.0),
+        I(0.4),
+        [("... down to rank 299", {"size": 14, "color": GREY})],
+        count=False,
+    )
+    mets = [
+        ("Median rank", "middle rank of the hidden kinases", "random: 150"),
+        ("Top 10 / top 20", "share ranked in the first 10 or 20", "random: 3.3% / 6.7%"),
+        ("Mean reciprocal rank", "average of 1 / rank", "random: 0.021"),
+    ]
+    for i, (h, a, b) in enumerate(mets):
+        card(s, I(6.9), I(1.4 + i * 1.75), I(6.0), I(1.55), h, [a, b], hsize=18, bsize=15)
+    done(s)
+
+    # 15 performance -----------------------------------------------------
+    s = slide(
+        prs,
+        "Prediction performance on hidden pairs",
+        (
+            "Here are the hidden-pair results. The final pair-only model puts the hidden kinase at a median rank of 24 in the healthy graph and 25 in the cancer graph, against 150 for a random order; about a quarter of hidden pairs land in the top 10 and 45 percent in the top 20. "
+            "These are the same values the model gets on pairs it trained on, so the model is not memorizing the answer key: the known pairs never enter the map, and the model has only three weights. "
+            "On the right is the same result by kinase group. Rich kinases are found best, at a median of 22 to 23; average kinases at 44 to 52; and the 23 hidden pairs of poorly studied kinases at 102 and 69. "
+            "So the streetlight effect is reduced, not removed: poorly studied kinases are still ranked well above random, but well below the famous ones."
+        ),
+    )
+    ch = chart(
+        s,
+        XL_CHART_TYPE.COLUMN_CLUSTERED,
+        I(0.4),
+        I(1.25),
+        I(6.6),
+        I(4.6),
+        ["Embedding-feature", "Motif-augmented", "Pair-only (final)", "Random order"],
+        [("healthy", (68, 29, 24, 150)), ("cancer", (62, 32, 25, 150))],
+        [MID, ORANGE],
+        legend=True,
+        gap=60,
+        overlap=-10,
+        title="Median rank of hidden pairs (lower is better)",
+        vmax=170,
+        vmin=0,
+        font=13,
+    )
+    chart(
+        s,
+        XL_CHART_TYPE.COLUMN_CLUSTERED,
+        I(7.2),
+        I(1.25),
+        I(5.8),
+        I(4.6),
+        ["Poor (23 pairs)", "Average (119)", "Rich (1,265)"],
+        [("healthy", (102, 44, 22)), ("cancer", (69, 52, 23))],
+        [MID, ORANGE],
+        legend=True,
+        gap=60,
+        overlap=-10,
+        title="Pair-only model by kinase group",
+        vmax=170,
+        vmin=0,
+        font=13,
+    )
+    txt(
+        s,
+        I(0.5),
+        I(6.0),
+        I(12.4),
+        I(0.9),
+        [
+            (
+                "Pair-only, hidden: 26.9% / 24.3% in the top 10 (random 3.3%); same median as on training pairs",
+                {"size": 16, "bold": True},
+            )
+        ],
+    )
+    done(s)
+
+    # 16 tumor vs normal -------------------------------------------------
+    s = slide(
+        prs,
+        "Tumor vs normal: is a shift bigger than chance?",
+        (
+            "Now the main question: does a kinase move between the normal and the tumor network? At each site we subtract its normal rank from its tumor rank; a negative shift means it moved up in tumor. "
+            "For example CDKL5 at SQSTM1 S272 is fifth in the normal graph and third in the tumor graph, a shift of minus 2; over all 13,051 sites its median shift is minus 5. "
+            "To know whether a shift is bigger than chance, we build 50 fake tumor networks by randomly rewiring the tumor co-phosphorylation edges while every site keeps the same number of edges, like shuffling who is friends with whom while everyone keeps the same number of friends. "
+            "A kinase is a candidate only if its real shift beats all 50 fakes and a significance test against them survives Holm correction for testing 299 kinases. "
+            "As a sanity check, embedding the same normal graph twice leaves every kinase's median shift at zero, while real tumor versus normal moves a kinase's rank at a site by a median of 12."
+        ),
+    )
+    box(
+        s,
+        I(0.5),
+        I(1.45),
+        I(3.6),
+        I(1.1),
+        ["CDKL5 at SQSTM1 S272", "normal 5, tumor 3"],
+        fill=LIGHT,
+        size=16,
+    )
+    box(
+        s,
+        I(0.5),
+        I(2.95),
+        I(3.6),
+        I(1.1),
+        ["Shift = tumor - normal = -2", "negative = up in tumor"],
+        fill=LIGHT,
+        size=16,
+    )
+    box(
+        s,
+        I(0.5),
+        I(4.45),
+        I(3.6),
+        I(1.1),
+        ["Median over 13,051 sites", "CDKL5: -5"],
+        fill=ORANGE,
+        edge=ORANGE,
+        size=16,
+    )
+    arrow(s, I(2.3), I(2.57), I(2.3), I(2.93))
+    arrow(s, I(2.3), I(4.07), I(2.3), I(4.43))
+    for k in range(50):
+        r_, c_ = divmod(k, 10)
+        node(s, I(4.7 + c_ * 0.42), I(1.6 + r_ * 0.42), I(0.3), MID)
+    txt(
+        s,
+        I(4.6),
+        I(3.8),
+        I(4.4),
+        I(1.0),
+        [
+            (
+                "50 random tumor networks, same edge counts",
+                {"size": 15, "align": PP_ALIGN.CENTER},
+            )
+        ],
+    )
+    card(
+        s,
+        I(9.3),
+        I(1.45),
+        I(3.6),
+        I(2.85),
+        "Candidate rule",
+        ["Beats all 50 random networks", "and passes a Holm-corrected z test"],
+        hsize=18,
+        bsize=15,
+        icon="!",
+    )
+    txt(
+        s,
+        I(4.6),
+        I(4.95),
+        I(8.3),
+        I(1.6),
+        [
+            (
+                "Seed control: 0 of 299 kinases move",
+                {"size": 16, "bold": True, "space": 6},
+            ),
+            ("Tumor vs normal: median move of 12 ranks", {"size": 16}),
+        ],
+    )
+    done(s)
+
+    # 17 candidates ------------------------------------------------------
+    cand = [
+        ("GAK", -9),
+        ("MAP3K3", 9),
+        ("CDK16", 8),
+        ("TNIK", -9),
+        ("FLT1", 7),
+        ("AAK1", -6),
+        ("FAM20C", -5),
+        ("CSF1R", 17),
+        ("PRKACB", 7),
+        ("MAP4K5", 6),
+        ("AXL", 5),
+        ("CSK", 5),
+        ("ROCK1", -4),
+        ("RIPK2", -3),
+        ("EIF2AK2", 3),
+        ("PIK3C2A", 11),
+        ("MAP3K11", -6),
+        ("FGR", 6),
+        ("CDKL5", -5),
+        ("HCK", 5),
+        ("PDK4", 4),
+        ("MAP3K1", -3),
+        ("DAPK3", 2),
+    ]
+    s = slide(
+        prs,
+        "Result: 23 kinases shift beyond chance",
+        (
+            "Twenty-three of the 299 kinases pass the rule. The chart shows each one's median shift; orange bars moved up in tumor, which is 9 of them, and grey bars moved down, 14 of them. "
+            "They are listed by margin, how far the real shift beats the strongest of the 50 fake networks, and those margins are small, 1 to 5 ranks. "
+            "So these are consistent but modest tendencies spread over thousands of sites, not large jumps at a few. "
+            "On the right, the candidates come from every annotation group, 8 poor, 10 average and 5 rich, so poorly studied kinases are not left out. "
+            "We also learned that the list depends on the model: the two earlier designs gave 60 and 5 candidates with almost no overlap, so a list like this should always be reported with the model that made it."
+        ),
+    )
+    chart(
+        s,
+        XL_CHART_TYPE.BAR_CLUSTERED,
+        I(0.3),
+        I(1.15),
+        I(7.4),
+        I(5.95),
+        [c for c, _ in cand],
+        [("median shift", tuple(v for _, v in cand))],
+        [MID],
+        gap=35,
+        reverse=True,
+        vmin=-15,
+        vmax=20,
+        font=11,
+        point_colors=[ORANGE if v < 0 else MID for _, v in cand],
+        title="Median shift in rank, tumor minus normal (negative = up in tumor)",
+        label_pos=XL_LABEL_POSITION.OUTSIDE_END,
+    )
+    chart(
+        s,
+        XL_CHART_TYPE.COLUMN_CLUSTERED,
+        I(7.9),
+        I(1.15),
+        I(5.1),
+        I(3.5),
+        ["Poor", "Average", "Rich"],
+        [("share", (7.4, 10.6, 5.2))],
+        [ORANGE],
+        gap=60,
+        fmt='0.0"%"',
+        title="Share of each group that is a candidate",
+        vmax=14,
+        font=13,
+    )
+    txt(
+        s,
+        I(8.0),
+        I(4.7),
+        I(5.0),
+        I(2.2),
+        bul(
+            [
+                "8 of 108 poor, 10 of 94 average, 5 of 97 rich",
+                "Margins over the strongest random network: 1 to 5 ranks",
+                "9 move up in tumor, 14 down",
+            ],
+            size=16,
+        ),
+    )
+    done(s)
+
+    # 18 case studies ----------------------------------------------------
+    s = slide(
+        prs,
+        "Case studies: known kinases found at their sites",
+        (
+            "At the level of single sites the final model finds known kinases near the top. At NPM1 S70 the known kinases CDK2 and CDK1 rank first and second of 299 in the tumor graph, and at MCM2 S139 the known kinase CSNK2A1 ranks second; the first model had them at 17, 18 and 45. "
+            "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this switch is up 1.58 log2 units in tumor, about three times as much. "
+            "CDKL5 ranks third there in tumor, up from fifth in normal, and it is one of our 23 candidates. "
+            "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known switches change, gives CDKL5 the highest activity of any kinase, and a 2024 study reports that CDKL5 phosphorylates p62 at exactly these sites. "
+            "One caution: the activity score and the site's own rise share two of the same five sites, so they are not fully independent."
+        ),
+    )
+    ch = chart(
+        s,
+        XL_CHART_TYPE.BAR_CLUSTERED,
+        I(0.3),
+        I(1.2),
+        I(6.4),
+        I(5.0),
+        ["CDK2 at NPM1 S70", "CDK1 at NPM1 S70", "CDKL5 at SQSTM1 S272", "CSNK2A1 at MCM2 S139"],
+        [("Pair-only (final)", (1, 2, 3, 2)), ("Embedding-feature", (17, 18, 222, 45))],
+        [ORANGE, MID],
+        legend=True,
+        gap=50,
+        overlap=-10,
+        reverse=True,
+        vmax=240,
+        vmin=0,
+        font=13,
+        title="Rank of the known kinase at its site, tumor graph (of 299, lower is better)",
+    )
+    card(
+        s,
+        I(6.95),
+        I(1.35),
+        I(6.0),
+        I(2.35),
+        "CDKL5 at SQSTM1 S272 (p62)",
+        [
+            "Site up 1.58 log2 units in tumor; CDKL5 ranks 3 (normal: 5)",
+            "Highest RokaiXplorer activity of any kinase, +0.448",
+            "Literature: CDKL5 phosphorylates p62 at S272",
+        ],
+        icon="1",
+        hsize=18,
+        bsize=15,
+    )
+    card(
+        s,
+        I(6.95),
+        I(4.0),
+        I(6.0),
+        I(1.95),
+        "CDK2, CDK1 and CSNK2A1",
+        [
+            "RokaiXplorer z scores 64.05, 63.94 and 39.57, all up in tumor",
+            "CDK1 protein up 1.43 log2, RNA up 3.44 log2",
+        ],
+        icon="2",
+        hsize=18,
+        bsize=15,
+    )
+    done(s)
+
+    # 19 what did not work -----------------------------------------------
+    s = slide(
+        prs,
+        "What did not work, and what it taught us",
+        (
+            "The final design is the result of several approaches that failed tests, and the tests are part of the contribution. "
+            "In Experiment 1, a smaller 36-sample dataset and four networks, the liver networks looked better than the generic one, but randomly rewired networks reproduced about 96 percent of the rankings exactly, and the ranking turned out to be node degree, how many connections a node has. "
+            "In Experiment 2 the first models ranked kinases by fame, as on slide 13. "
+            "Residual2Vec, an embedding designed to remove degree bias, changed so much between random seeds that rerunning the same graph moved ranks by 65 against 80 for tumor versus normal, so it could not be used. "
+            "Replacing pathway cliques with pathway nodes made rankings less site-specific, so cliques were kept."
+        ),
+    )
+    fails = [
+        (
+            "Experiment 1 networks",
+            "Random rewiring kept about 96% of ranks: the ranking was node degree",
+        ),
+        ("Kinase-only features", "Only 27 of 299 kinases ever reached a top 10"),
+        (
+            "Residual2Vec embedding",
+            "Seed noise of 65 ranks against a tumor effect of 80",
+        ),
+        (
+            "Pathway nodes",
+            "Less site-specific than pathway cliques",
+        ),
+    ]
+    for i, (h, b) in enumerate(fails):
+        r_, c_ = divmod(i, 2)
+        card(
+            s,
+            I(0.5 + c_ * 6.3),
+            I(1.4 + r_ * 1.95),
+            I(6.0),
+            I(1.7),
+            h,
+            b,
+            icon="x",
+            hsize=19,
+            bsize=16,
+        )
+    box(
+        s,
+        I(0.5),
+        I(5.45),
+        I(12.3),
+        I(0.75),
+        ["Lesson: test every gain against a control built to fake it"],
+        fill=ORANGE,
+        edge=ORANGE,
+        size=18,
+    )
+    done(s)
+
+    # 20 limitations and future ------------------------------------------
+    s = slide(
+        prs,
+        "Limitations and future work",
+        (
+            "There are real limits. The candidate shifts are small, 1 to 5 ranks beyond the strongest random network, and more random networks could only remove candidates. "
+            "We hid single pairs, not whole sites or whole kinases, which would be the harder and more realistic test. "
+            "All results rest on one embedding, because the second one failed its seed test, and on one cohort, so nothing is replicated yet. "
+            "The motif evidence misses 56 of the 299 kinases, site changes are not corrected for the amount of the protein itself and the tumor-normal pairing of samples is inferred from their numbering. "
+            "The next steps follow directly: harder hold-outs, a stable second embedding, a second cohort and laboratory tests of the top pairs."
+        ),
+    )
+    card(
+        s,
+        I(0.5),
+        I(1.4),
+        I(6.0),
+        I(3.6),
+        "Limitations",
+        bul(
+            [
+                "Small effects: margins of 1 to 5 ranks",
+                "Hidden by pair, not by site or kinase",
+                "One embedding, one cohort",
+                "No motif for 56 of 299 kinases",
+                "Site changes not corrected for protein amount",
+            ],
+            size=19,
+        ),
+        hsize=20,
+        icon="!",
+    )
+    card(
+        s,
+        I(6.85),
+        I(1.4),
+        I(6.0),
+        I(3.6),
+        "Future work",
+        bul(
+            [
+                "Hide whole sites and whole kinases",
+                "A stable second embedding",
+                "Replicate in a second liver cohort",
+                "Lab tests: CDKL5 at SQSTM1 S272, CDK2 and CDK1 at NPM1 S70",
+            ],
+            size=19,
+        ),
+        hsize=20,
+        icon=">",
+    )
+    done(s)
+
+    # 21 contributions ---------------------------------------------------
+    s = slide(
+        prs,
+        "Contributions",
+        (
+            "To close, four contributions. First, a pair of tumor and normal graphs built at cohort scale on one shared node set, so that the only difference between them is co-phosphorylation. "
+            "Second, a validation framework of random rewiring, a seed control, a popularity baseline and a score decomposition, which exposed two artifacts, together with a repaired embedding that passes its seed test. "
+            "Third, a pair-only model whose rankings are site-specific and that finds hidden known pairs at a median rank of 25 of 299. "
+            "Fourth, 23 candidate kinases with their weaknesses measured, the CDKL5 case at SQSTM1 S272 and 1,854 differential phosphosites that depend on no model. Thank you, I am happy to take questions."
+        ),
+    )
+    contrib = [
+        ("Matched graphs", "Tumor and normal graphs on one node set, 32,523 nodes"),
+        ("Validation framework", "Exposed degree and fixed-ordering artifacts; repaired embedding"),
+        ("Site-specific model", "Hidden known pairs at median rank 25 of 299"),
+        ("Candidates for the lab", "23 kinases, CDKL5 at SQSTM1 S272, 1,854 differential sites"),
+    ]
+    for i, (h, b) in enumerate(contrib):
+        card(
+            s, I(0.5), I(1.3 + i * 1.33), I(8.2), I(1.18), h, b, icon=str(i + 1), hsize=18, bsize=15
+        )
+    box(
+        s,
+        I(9.1),
+        I(2.3),
+        I(3.8),
+        I(3.0),
+        ["Questions?", "Thank you"],
+        fill=ORANGE,
+        edge=ORANGE,
+        size=36,
+    )
+    done(s)
+
+    # ============================== BACKUP ==============================
+    s = slide(
+        prs,
+        "Backup: metric definitions",
+        (
+            "Backup slide for questions about the metrics. Rank is the position of the known kinase among the 299 ranked kinases at its site, 1 being best, with no other kinase removed. "
+            "The shift is the tumor rank minus the normal rank at the same site, summarized per kinase by the median over 13,051 sites. "
+            "Margin is the real absolute median shift minus the largest absolute shift over the 50 random networks; it is an upper bound, since more random networks can only raise that maximum."
+        ),
+        backup=True,
+    )
+    _table(
+        s,
+        I(0.5),
+        I(1.35),
+        I(12.3),
+        [
+            ["Metric", "Definition", "Random order"],
+            [
+                "Rank",
+                "Position of the known kinase among 299 at its site (1 = best)",
+                "uniform 1 to 299",
+            ],
+            ["Median rank", "Middle of the ranks of all evaluated pairs", "150"],
+            [
+                "Top 10 / top 20",
+                "Share of pairs ranked at 10 or better / 20 or better",
+                "3.3% / 6.7%",
+            ],
+            ["Mean reciprocal rank", "Average of 1 / rank", "0.021"],
+            [
+                "Shift d",
+                "Tumor rank minus normal rank at the same site; negative = up in tumor",
+                "",
+            ],
+            ["Median shift", "Median of d over the 13,051 measured sites", ""],
+            ["Margin", "|real median shift| minus the largest |null median shift| of 50", ""],
+            ["Sites improved", "Share of sites with d below 0", ""],
+        ],
+        col_w=[2.4, 7.4, 2.5],
+        size=15,
+        row_h=0.55,
+    )
+    s._words = 0
+    done(s)
+
+    s = slide(
+        prs,
+        "Backup: the null model and the candidate rule",
+        (
+            "The null rewires only the tumor co-phosphorylation edges, positive and negative separately, by degree-preserving double edge swaps, one swap per edge on average, with seeds 1 to 50; the normal graph is untouched. "
+            "Each rewired graph goes through the whole pipeline: embedding, training, scoring and ranking. "
+            "Of 299 kinases, 32 beat every null; 3 of those have a degenerate null, all 50 values equal, and are held out of the z test; 6 fail Holm; 23 are candidates. Margins are upper bounds at fifty nulls, since a maximum over more draws can only rise."
+        ),
+        backup=True,
+    )
+    txt(
+        s,
+        I(0.5),
+        I(1.35),
+        I(6.2),
+        I(5.0),
+        bul(
+            [
+                "Rewire tumor co-phosphorylation edges 50 times; every site keeps its degree",
+                "Full pipeline per rewiring: embed, train, score, rank",
+                "Candidate: beats all 50 and one-sided z test, Holm p below 0.05",
+                "Degenerate nulls (all 50 equal) held out of the z test",
+            ],
+            size=17,
+        ),
+    )
+    chart(
+        s,
+        XL_CHART_TYPE.BAR_CLUSTERED,
+        I(7.0),
+        I(1.3),
+        I(6.0),
+        I(4.0),
+        ["Beat all 50 nulls", "Degenerate null", "Fail Holm", "Candidates"],
+        [("kinases", (32, 3, 6, 23))],
+        [ORANGE],
+        gap=50,
+        reverse=True,
+        point_colors=[MID, PALE, PALE, ORANGE],
+        title="Pair-only model, 299 kinases",
+        font=14,
+        vmax=40,
+    )
+    txt(
+        s,
+        I(7.1),
+        I(5.4),
+        I(5.9),
+        I(1.2),
+        [("Median |shift| 3 ranks; median null maximum 12 ranks", {"size": 15})],
+    )
+    done(s)
+
+    s = slide(
+        prs,
+        "Backup: the 23 candidates",
+        (
+            "The full candidate table, ordered by margin and then by the size of the shift, as Table 5.7 of the thesis. "
+            "A negative median shift means the kinase ranks better in tumor. Holm is the Holm-adjusted p of the z test, and 0.000 means below 0.0005. Margins run from 1 to 5 ranks; 9 candidates gain in tumor and 14 lose."
+        ),
+        backup=True,
+    )
+    rowsA = [["Kinase", "Shift", "Improved", "Margin", "Holm", "Group"]]
+    full = [
+        ("GAK", "-9", "60.3%", "5", "0.000", "poor"),
+        ("MAP3K3", "+9", "36.3%", "5", "0.000", "average"),
+        ("CDK16", "+8", "33.5%", "5", "0.000", "poor"),
+        ("TNIK", "-9", "57.0%", "4", "0.000", "poor"),
+        ("FLT1", "+7", "35.2%", "4", "0.000", "average"),
+        ("AAK1", "-6", "58.5%", "4", "0.000", "poor"),
+        ("FAM20C", "-5", "59.1%", "4", "0.000", "average"),
+        ("CSF1R", "+17", "39.9%", "3", "0.000", "poor"),
+        ("PRKACB", "+7", "35.8%", "3", "0.044", "average"),
+        ("MAP4K5", "+6", "34.4%", "3", "0.000", "poor"),
+        ("AXL", "+5", "37.3%", "3", "0.000", "average"),
+        ("CSK", "+5", "41.0%", "2", "0.000", "average"),
+        ("ROCK1", "-4", "56.4%", "2", "0.000", "rich"),
+        ("RIPK2", "-3", "55.8%", "2", "0.000", "average"),
+        ("EIF2AK2", "+3", "35.7%", "2", "0.000", "rich"),
+        ("PIK3C2A", "+11", "40.4%", "1", "0.027", "poor"),
+        ("MAP3K11", "-6", "57.4%", "1", "0.000", "average"),
+        ("FGR", "+6", "36.9%", "1", "0.001", "average"),
+        ("CDKL5", "-5", "56.0%", "1", "0.000", "rich"),
+        ("HCK", "+5", "37.1%", "1", "0.000", "rich"),
+        ("PDK4", "+4", "36.4%", "1", "0.000", "poor"),
+        ("MAP3K1", "-3", "55.8%", "1", "0.038", "average"),
+        ("DAPK3", "+2", "39.3%", "1", "0.000", "rich"),
+    ]
+    _table(s, I(0.4), I(1.2), I(6.2), rowsA + [list(r) for r in full[:12]], size=12, row_h=0.42)
+    _table(s, I(6.8), I(1.2), I(6.2), rowsA + [list(r) for r in full[12:]], size=12, row_h=0.42)
+    s._words = 0
+    done(s)
+
+    s = slide(
+        prs,
+        "Backup: hidden-pair results, all models and groups",
+        (
+            "Five-fold cross-validation by pair over the 1,407 known pairs, seed 20261112. The training-recovery median is shown for comparison and equals the held-out median within one rank for every model. "
+            "Under the pair-only model 84 percent of hidden pairs in the healthy graph and 77 percent in the cancer graph keep exactly their training rank, and none moves by more than 4. "
+            "Per-fold numbers are not reported in the thesis or the results summary, so they are not shown here."
+        ),
+        backup=True,
+    )
+    _table(
+        s,
+        I(0.4),
+        I(1.25),
+        I(12.5),
+        [
+            ["Model", "Graph", "Median, training", "Median, hidden", "Top 10", "Top 20", "MRR"],
+            ["Embedding-feature", "healthy", "69", "68", "4.2%", "11.3%", "0.028"],
+            ["Embedding-feature", "cancer", "63", "62", "3.9%", "12.4%", "0.029"],
+            ["Motif-augmented", "healthy", "29", "29", "17.8%", "36.8%", "0.054"],
+            ["Motif-augmented", "cancer", "32", "32", "16.6%", "31.6%", "0.056"],
+            ["Pair-only", "healthy", "24", "24", "26.9%", "44.6%", "0.110"],
+            ["Pair-only", "cancer", "25", "25", "24.3%", "44.6%", "0.097"],
+            ["Random order", "", "", "150", "3.3%", "6.7%", "0.021"],
+        ],
+        col_w=[2.6, 1.4, 1.9, 1.9, 1.5, 1.5, 1.4],
+        size=14,
+        row_h=0.42,
+        highlight=(5, 6),
+    )
+    _table(
+        s,
+        I(0.4),
+        I(4.85),
+        I(12.5),
+        [
+            [
+                "Hidden median rank, healthy / cancer",
+                "Poor (23 pairs)",
+                "Average (119)",
+                "Rich (1,265)",
+            ],
+            ["Embedding-feature", "207 / 191", "146 / 139", "61 / 56"],
+            ["Motif-augmented", "157 / 134", "105 / 93", "27 / 31"],
+            ["Pair-only", "102 / 69", "44 / 52", "22 / 23"],
+        ],
+        col_w=[4.4, 2.7, 2.7, 2.7],
+        size=14,
+        row_h=0.42,
+        highlight=(3,),
+    )
+    s._words = 0
+    done(s)
+
+    s = slide(
+        prs,
+        "Backup: data processing details",
+        (
+            "Details of the site processing. A row is kept when measured in at least 70 percent of the 330 samples pooled; the tumor-only rule keeps 13,130 sites and the per-group rule 13,117. "
+            "Rows are placed on UniProt canonical positions by searching their 15-residue window; 13,062 match exactly, 6 by position only and 64 are unmapped. "
+            "Correlations use pairs with at least six shared samples, which every pair meets; the 98th percentile cutoffs are r of 0.476 and -0.414 in normal and 0.428 and -0.372 in tumor."
+        ),
+        backup=True,
+    )
+    _table(
+        s,
+        I(0.4),
+        I(1.3),
+        I(12.5),
+        [
+            ["Step", "Result"],
+            [
+                "Coverage filter: measured in at least 70% of 330 samples",
+                "13,132 sites (tumor-only rule 13,130; per-group 13,117)",
+            ],
+            ["UniProt mapping by 15-residue window", "13,062 exact, 6 position only, 64 unmapped"],
+            ["Measured site nodes", "13,051; 908 with a known kinase"],
+            ["Site pairs correlated (at least 6 shared samples)", "85,157,775"],
+            ["98th percentile cutoffs, normal", "r at or above 0.476, at or below -0.414"],
+            ["98th percentile cutoffs, tumor", "r at or above 0.428, at or below -0.372"],
+            ["Co-phosphorylation edges", "1,703,156 normal, 1,703,157 tumor; 13.1% shared"],
+            ["Components, each embedding graph", "15; giant component 32,348 of 32,384 nodes"],
+            ["Classifier training pairs", "511,744 (known pairs and up to 50 negatives per site)"],
+        ],
+        col_w=[6.0, 6.5],
+        size=15,
+        row_h=0.52,
+    )
+    s._words = 0
+    done(s)
+
+    s = slide(
+        prs,
+        "Backup: controls of both experiments",
+        (
+            "Experiment 1 used 18 tumor and 18 adjacent samples, four networks and 6,909 leave-one-out trials over 420 kinases. "
+            "Each apparent gain failed a control: the degree-preserving null reproduced about 96 percent of ranks, node2vec seed noise was larger than the effect, a popularity baseline beat every model and kinase identity explained almost all rank variance. "
+            "The mechanism was graph degree from pathway cliques promoted by a spectral embedding defect, which Experiment 2 repairs. In Experiment 2 the spectral seed control and the site-specificity check pass, and 23 kinases pass the per-kinase null."
+        ),
+        backup=True,
+    )
+    _table(
+        s,
+        I(0.4),
+        I(1.3),
+        I(12.5),
+        [
+            ["Control", "Pipeline", "Outcome"],
+            [
+                "Degree-preserving null",
+                "Experiment 1, leave-one-out",
+                "failed, 95.8 to 96.2% identical ranks",
+            ],
+            ["Seed control", "Experiment 1, node2vec", "failed, noise 0.373 against effect 0.249"],
+            ["Popularity baseline", "Experiment 1, all models", "model loses, 25.0 against 74.0"],
+            [
+                "Site dependence",
+                "Experiment 1, spectral on context",
+                "effect removed, eta squared 0.9997",
+            ],
+            ["Seed control", "Experiment 2, spectral, all three models", "passed, 0 of 299"],
+            ["Site specificity", "Experiment 2, pair-only", "passed, 261 of 299 reach a top 10"],
+            [
+                "Degree-preserving null, per kinase",
+                "Experiment 2, pair-only",
+                "23 candidates, margins 1 to 5",
+            ],
+            ["Seed control", "Experiment 2, Residual2Vec", "failed, 299 of 299 flagged"],
+        ],
+        col_w=[3.6, 4.4, 4.5],
+        size=15,
+        row_h=0.55,
+        highlight=(5, 6, 7),
+    )
+    s._words = 0
+    done(s)
+
+    s = slide(
+        prs,
+        "Backup: activity and expression",
+        (
+            "RokaiXplorer scores 162 kinases at a minimum of two substrates; the largest z scores are CDK2 64.05, CDK1 63.94 and CDC7 42.67, all up in tumor. "
+            "Of the 23 candidates, 6 are scored at two substrates and 2 of them agree in direction with the network shift, CDKL5 and HCK. "
+            "For expression, protein is measured for 19 candidates and 18 differ; RNA for all 23 and 19 differ, which only says the candidates are expressed and regulated in this cohort. "
+            "The scatter compares activity from known substrates with activity from motif-predicted substrates: 41 of 108 kinases change direction, 39 of them with a weak known-substrate signal."
+        ),
+        backup=True,
+    )
+    txt(
+        s,
+        I(0.5),
+        I(1.3),
+        I(6.1),
+        I(5.3),
+        bul(
+            [
+                "RokaiXplorer: 162 kinases scored at 2 or more substrates",
+                "Largest z: CDK2 64.05, CDK1 63.94, CDC7 42.67 (up in tumor)",
+                "Candidates scored: 6; 2 agree in direction (CDKL5, HCK)",
+                "Candidate expression: protein differs for 18 of 19, RNA for 19 of 23",
+            ],
+            size=16,
+        ),
+        count=False,
+    )
+    s.shapes.add_picture(str(FIG_ACT), I(7.0), I(1.2), height=I(5.55))
+    done(s)
+
+    prs.save(str(OUT))
+    print(f"wrote {OUT} ({len(prs.slides)} slides)")
+    for n, t, w in WORDS:
+        flag = "  <-- over 40" if w > 40 else ""
+        print(f"  {n:>2} {w:>3} words  {t}{flag}")
+
+
+if __name__ == "__main__":
+    build()
