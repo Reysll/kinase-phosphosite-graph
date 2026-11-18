@@ -35,6 +35,7 @@ phosphosites have no known kinases". The gap is not merely large, it
 is also **structurally uneven**. Maier et al. (2025) report that approximately
 150 kinases have no known substrates at all, and that roughly 80% of annotated
 phosphosites are attributed to just 20% of kinases.
+<!-- TODO: confirm both Maier et al. (2025) figures in the full text; neither is in its abstract. Needham et al. (2019), cited in Section 1.2, gives almost 90% on the top 20%. -->
 
 This imbalance produces a self-reinforcing bias often called the streetlight
 effect: well-studied kinases accumulate more annotations, which makes them

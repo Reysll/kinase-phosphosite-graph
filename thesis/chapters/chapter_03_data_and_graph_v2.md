@@ -256,10 +256,9 @@ three tables.
 |---|---|---|---|
 | phosphosites | 57,919 | 165 / 165 | 63% |
 | proteins | 11,175 genes | 165 / 165 | 19% |
-| RNA-seq | 17,733 genes | 159 / 159 | none |
+| RNA-seq | 17,734 genes normal, 17,733 tumor | 159 / 159 | none |
 
-Values are log2 intensities, ranging from 12.5 to 38.6 in the phosphosite
-table, and not ratios. The phosphosite tables hold 510 cells with the log2 of
+Values are log2 intensities and not ratios. In the phosphosite table as supplied they range from 7.15 to 38.6, and from 12.45 to 38.6 after the 70% coverage filter described below. The phosphosite tables hold 510 cells with the log2 of
 a zero intensity, which are read as missing; no filter count changes because
 of them. A phosphosite row is keyed by Ensembl gene, Ensembl protein, residue
 and position, and carries the 15-residue sequence window around the site. The
@@ -582,7 +581,7 @@ one edge per site instead of being dropped, which is the same treatment the
 liver multi-site peptides required. This raises `dephosphorylates` from 329
 to **946**.
 
-The file names 115 distinct phosphatases and 114 reach the node table. An
+The corrected file names 114 distinct phosphatases and all 114 reach the node table. A count of 115 includes ERBB2, which appears as a phosphatase only in the reversed row. An
 earlier count of 250 phosphatases, reported by a previous student, is not
 reproducible from this file.
 

@@ -32,10 +32,8 @@ The difficulty is that this assignment is largely unknown.
 
 More than 95% of reported human phosphosites have no known
 kinase (Deznabi et al., 2020). The gap is not merely large; it is unevenly
-distributed in a way that compounds it. Approximately 80% of
-annotated phosphosites are attributed to just 20% of kinases, and
-roughly one hundred and fifty human kinases have no known substrate at all
-(Maier et al., 2025; Needham et al., 2019).
+distributed in a way that compounds it. Almost 90% of the phosphosites with an assigned kinase are assigned to the top 20% of kinases (Needham et al., 2019), and roughly one hundred and fifty human kinases have no known substrate at all (Maier et al., 2025).
+<!-- TODO: confirm the figure of about 150 kinases in the full text of Maier et al. (2025); its abstract says about 30% of kinases have no known target. -->
 
 This is a streetlight effect. A kinase becomes well annotated because reagents
 exist for it, which is partly a consequence of its already being well
@@ -166,8 +164,7 @@ the context effect, the baseline reaches a median adjusted rank of 25.0
 against the model's 74.0, and kinase identity accounts for 99.97% of rank
 variance across 3,228 sites; the ranking is degree-ordered at Spearman -0.9995.
 Applied to Experiment 2, a decomposition of the classifier's score shows that a
-feature depending only on the kinase carries 99.3% of the score variance
-across kinases at a site, which gives every site the same ranking. A model
+feature depending only on the kinase carries 99.3% of the score variance across kinases at a site in a 500-site sample of the cancer graph, which gives every site the same ranking. A model
 with only pair features, the cosine similarity of the kinase and site
 embeddings and the Kinase Library motif percentile, removes it: 261 of 299
 kinases reach a top 10 somewhere, against 27, and known kinase-site pairs

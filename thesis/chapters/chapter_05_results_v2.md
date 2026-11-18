@@ -53,9 +53,7 @@ The largest effect attributable to the seed alone is a rank-biserial of 0.373
 and a median paired difference of 17 ranks, against 0.249 and 7 ranks for the
 context effect. Changing nothing but the seed moves the generic network
 further than switching to the liver network does. Across the three seeds that
-network's median adjusted rank spans 40 ranks, 188 to 148, and six runs
-produced six different top-ranked kinases, each taking the top position in
-the large majority of its own trials. Appendix Table F.2 gives the five
+network's median adjusted rank spans 40 ranks, 188 to 148, and the six runs produced five distinct top-ranked kinases, with ULK1 first in both seed-42 runs, each taking the top position in the large majority of its own trials. Appendix Table F.2 gives the five
 contrasts.
 
 A single-seed node2vec comparison on these data is therefore not interpretable
@@ -251,7 +249,7 @@ carries this forward as a recommendation.
 The negative sampler truncates an ordered candidate list instead of sampling
 it, so only **55 of 420** candidate kinases are ever used as a negative and
 87.0% of those scored never are. A rerun with uniform random
-negatives, six runs and 10.4 hours of compute, settles what that costs. With
+negatives, six leave-one-out runs and 7.06 hours of logged compute, settles what that costs. With
 all 420 kinases used as negatives the generic network moves from a median
 adjusted rank of 79 to 74 and the liver network barely moves, the context
 effect shrinks from +0.380 to +0.283, site invariance gets **worse** with eta
@@ -285,7 +283,7 @@ returned a result that removes the interpretation instead of supporting it.
 | Control | Outcome |
 |---|---|
 | degree-preserving null | **failed.** 95.8 to 96.2% identical ranks; 100% of the necroptosis shift; within-category shifts correlate with the null at r = 0.9944 |
-| seed control, node2vec | **failed.** Seed noise of 0.373 exceeds the context effect of 0.249; six runs give six different top kinases |
+| seed control, node2vec | **failed.** Seed noise of 0.373 exceeds the context effect of 0.249; six runs give five distinct top kinases |
 | popularity baseline | **model loses.** Median 25.0 against 74.0, Hit@20 45.1 against 22.0% |
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
@@ -349,8 +347,7 @@ every one of the eight focus sites of Section 5.16. Adding the motif feature
 raises the count to 90 and halves the median rank of known pairs, but the
 motif-augmented model still puts TRPM7, MAP3K20, CDK13 and NEK3 at the head of
 almost every focus site. Section 4.4.2 gives the reason: in that model the
-kinase-only term carries 99.3% of the variance of the score across kinases at a
-site, and the cosine and motif terms 0.4%. Removing the kinase-only and
+kinase-only term carries 99.3% of the variance of the score across kinases at a site in a 500-site sample of the cancer graph, and the cosine and motif terms 0.4%. Removing the kinase-only and
 site-only terms brings the count to 261 in the cancer graph and 267 in the
 healthy graph, so nearly every one of the 299 kinases is a top-10 prediction
 somewhere, and the known pairs improve again, to a median rank of 25 with 345
@@ -487,8 +484,7 @@ one rank larger.
 The same rule over the same fifty nulls was applied to each of the three
 models, and the candidate lists barely overlap (Table 5.8).
 
-**Table 5.8.** The tumor shift under the three Experiment 2 models, each
-against its own fifty nulls.
+**Table 5.8.** The tumor shift under the three Experiment 2 models, each against its own fifty nulls. Shifts are paired: a kinase's rank difference is taken site by site and summarized by its median over sites.
 
 | Measure | Embedding-feature | Motif-augmented | Pair-only |
 |---|---|---|---|
@@ -700,9 +696,7 @@ annotation. The ablations are more exposed: 7 of the 60 embedding-feature
 candidates are flagged, BCR, BLVRA, KHK, PCK1, PIK3R1, PRKAG2 and STK19, and
 both motif-augmented candidates that gain relevance in tumor, TGM2 and PHKA1,
 are. The pair-only model's motif-missing feature contributes here: 56 of the
-299 ranked kinases have no Kinase Library matrix, and most of them are
-metabolic kinases or proteins without a protein kinase domain, which the
-negative weight on the missing indicator demotes at every site.
+299 ranked kinases have no Kinase Library matrix, 30 of them flagged catalytic and 26 not, and the negative weight on the missing indicator demotes all of them at every site.
 
 ## 5.23 Alternatives Not Adopted
 
@@ -729,8 +723,7 @@ sites. Pathway cliques were therefore kept.
 **Residual2Vec.** Both forms of Residual2Vec (Section 4.12.2) failed the seed
 control, so neither could be used for the comparison.
 
-**Table 5.12.** The seed control for the spectral embedding and for
-Residual2Vec: the healthy graph embedded twice under seeds 42 and 7.
+**Table 5.12.** The seed control for the spectral embedding and for Residual2Vec: the healthy graph embedded twice under seeds 42 and 7. Shifts here are unpaired: the difference between a kinase's two median ranks. This is why the spectral row, which is the embedding-feature model, shows 15 where the paired measure of Table 5.8 shows 12.
 
 | Embedding | Kinases | Seed control: kinases flagged | Seed control: median absolute shift | Healthy against cancer: median absolute shift |
 |---|---|---|---|---|

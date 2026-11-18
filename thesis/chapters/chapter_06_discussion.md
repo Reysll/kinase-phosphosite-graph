@@ -15,8 +15,7 @@ They are taken in the order they were applied.
 **The seed control removed the node2vec results.** Refitting the same embedding
 on the same graph under a different random seed moved the median adjusted rank
 by more than switching from the generic graph to the liver graph did, 17 ranks
-against 7, with a rank-biserial of 0.373 against 0.249. Six runs produced six
-different most-predicted kinases, each dominating the large majority of trials.
+against 7, with a rank-biserial of 0.373 against 0.249. Six runs produced five distinct most-predicted kinases, with ULK1 first in both seed-42 runs, each dominating the large majority of trials.
 Every node2vec comparison in the earlier reporting of this work was a single
 seed,
 so each of those comparisons was measuring an effect smaller than its own noise
@@ -73,7 +72,7 @@ The repair has two halves and both are necessary. Requesting a buffer of
 eigenvectors above the null space raises the median across-seed per-dimension
 correlation from 0.0009 to 1.0000 but leaves only 21 of 32 dimensions
 reproducible; discarding one vector per component as well brings it to 32 of
-32. Verified end to end on a shared-node graph built from the Experiment 1 workbook, the seed control flagged 423 of 432 kinases before the repair and **0** after, and on the Experiment 2 graphs it is zero for every model.
+32. Verified end to end on a shared-node graph built from the Experiment 1 workbook, the seed control flagged 423 of the 430 kinases tested before the repair and **0** of 432 after, and on the Experiment 2 graphs it is zero for every model.
 
 That is the one result in this thesis that is unambiguously a contribution. It is also what makes the Experiment 2 comparison interpretable at all: before the
 repair, that comparison could not distinguish a real shift from a change of
@@ -166,8 +165,7 @@ graphs on one node set, the embedding-feature model still ranked the same five
 kinases at the head of every focus site and let only 27 of 299 kinases reach a
 top 10 anywhere. The reason is in the features and not in the embedding. A
 feature that depends only on the kinase adds the same amount to that kinase at
-every site, and in the motif-augmented model such a term carried 99.3% of the
-score variance across kinases at a site. A classifier given a kinase's own
+every site, and in the motif-augmented model such a term carried 99.3% of the score variance across kinases at a site in a 500-site sample of the cancer graph. A classifier given a kinase's own
 embedding learns a base rate for each kinase, and a base rate is a ranking
 that does not depend on the site.
 
@@ -266,12 +264,8 @@ in phosphosite abundance tracking a rise in p62 is the expected observation in
 this disease, and no site change in this thesis is corrected for the abundance
 of its protein.
 
-Three of the four kinases annotated to the pair are supported by a direct
-assay and the fourth is not. Linares et al. (2011) report that CDK1
-phosphorylates p62 at T269 and S272 and that the pair accounts for most of
-p62's phosphorylation by CDK1 in mitosis. Linares et al. (2015) call p38delta,
-the product of MAPK13, a direct T269/S272 kinase and place the pair in amino
-acid signaling to mTORC1, and Zhang et al. (2018) report the same kinase
+Three of the four kinases annotated to the pair have published support and the fourth was not found to. Linares et al. (2011) report that CDK1
+phosphorylates p62 at T269 and S272. Linares et al. (2015) place p38delta, the product of MAPK13, in a MEK3/6 cascade that phosphorylates p62 and links it to mTORC1 signaling, and Zhang et al. (2018) report the same kinase
 acting on SQSTM1 under proteasomal stress instead. Thinwa et al. (2024) report
 that CDKL5 binds p62 directly and phosphorylates it at T269/S272, in antiviral
 autophagy in neurons. For MAPK12 no primary report isolating it as a direct

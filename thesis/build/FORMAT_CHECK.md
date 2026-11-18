@@ -1,6 +1,6 @@
 # Format check
 
-`thesis/build/thesis.pdf`, built 2026-11-13 by `thesis/build/rebuild.sh`
+`thesis/build/thesis.pdf`, built 2026-11-18 by `thesis/build/rebuild.sh`
 (three passes of `build_docx.py`, Word through `docx2pdf`, and `index_pages.py`),
 checked by `thesis/build/format_check.py`. 172 PDF pages: 6 blank, roman iii to 17, arabic 1 to 148.
 
@@ -28,10 +28,10 @@ Rev 1 notes. Every rule is measured on the rendered PDF or on the document XML.
 | 17 | Level 3 headings indented, bold, not italic, ending with a period, run in | PASS | run-in Level 3 headings found: ['The defect.', 'The repair.', 'A remaining limitation.'] |
 | 18 | Every table and figure titled 'Table X.Y:' or 'Figure X.Y:' | PASS | 49 tables, 13 figures; old-style captions: none |
 | 19 | Figures centered | PASS | 14 figure images, max offset from center 0.1 pt |
-| 20 | 'Table X continued' at the top left of each continuation page | PASS | continuation pages: {'Table A.4': [147], 'Table A.5': [149]}; splits recorded: ['Table A.4', 'Table A.5'] |
+| 20 | 'Table X continued' at the top left of each continuation page | PASS | continuation pages: {'Table A.4': [148], 'Table A.5': [150]}; splits recorded: ['Table A.4', 'Table A.5'] |
 | 21 | References single spaced within, double between, hanging indent | PASS | 31 entries; hanging indent 0.5 in, single spacing, 12 pt after: True |
 | 22 | A title page per appendix: two lines at the 2-inch margin, not bold | PASS | 7 of 7 appendices; header tops at [144] pt (2 in = 144) |
-| 23 | Landscape page numbers on the left margin | PASS | landscape pages [153]; number x [25] |
+| 23 | Landscape page numbers on the left margin | PASS | landscape pages [154]; number x [25] |
 | 24 | Vita states the degree as earned | PASS | Master of Science in Computer Science, The University of Texas Rio Grande Valley, December 2026 |
 | 25 | No blank line at the top of a page | PASS | pages whose first line sits one line low: none |
 

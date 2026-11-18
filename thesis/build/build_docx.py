@@ -638,7 +638,12 @@ def _add_code(doc, code_lines):
         depth = (len(line) - len(body)) // 4
         _code_tabs(p, depth)
         _run(p, "\t" * depth + (body if body else " "), size=SMALL_PT, mono=True)
-    _para(doc, double=False, indent=False, space=6)
+    # Word requires a paragraph after a table; keep it one point tall so a listing
+    # that ends at the foot of a page does not spill onto an otherwise empty page.
+    after = _para(doc, double=False, indent=False, space=6)
+    after.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+    after.paragraph_format.line_spacing = Pt(1)
+    after.add_run("").font.size = Pt(1)
 
 
 def _split_row(line):

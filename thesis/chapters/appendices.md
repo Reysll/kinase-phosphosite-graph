@@ -416,8 +416,7 @@ for any reported result.
 The leave-one-out cost is dominated by the trial loop and not by the
 embedding, which is fitted once per run. The Experiment 2 cost is set by the
 two embeddings and two fits per run: the pair-only model trains on its three
-features in about 7 seconds per graph, against 90 seconds or more with
-embedding features.
+features in about 7 seconds per graph, against about 19 seconds for the embedding-feature model (16 to 47 seconds over its runs) and a median of 94 seconds for the motif-augmented model (48 to 247 seconds over 104 fits).
 
 ## E.3 Memory
 

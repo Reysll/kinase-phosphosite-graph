@@ -231,7 +231,7 @@ the cosine and the motif terms, can make a ranking specific to a site.
 
 How much of the ranking each block carries was measured directly. For the
 motif-augmented model, the logit of each of the 299 ranked kinases was split
-into its kinase-only part and its pair part at each of 500 sites, and the
+into its kinase-only part and its pair part at each site of a 500-site sample of the cancer graph, and the
 variance of each part across kinases was taken within the site. The
 kinase-only part explained **99.3%** of the within-site variance of the logit
 and the pair part **0.4%**, with twice their covariance contributing the
@@ -305,10 +305,7 @@ become the negatives at every site. Measured on the frozen trial set of
 Experiment 1, only **55 of 420** candidate kinases are ever used as a negative
 and **361 of the 415 scored kinases, 87.0%**, never are.
 
-The defect was audited in two stages and the distinction matters. A **local**
-test asks whether the 55 ever-negative kinases are pushed down relative to the
-other 360, and it detects nothing, with p between 0.060 and 0.840 across six
-tests. That test cannot detect a **global** effect: if the classifier only ever
+The defect was audited in two stages and the distinction matters. A **local** test asks whether the ever-negative kinases are pushed down relative to the others, 54 against 361 of the 415 scored kinases in the predict-all runs and 47 against 308 of the 355 held-out kinases in leave-one-out, and it detects nothing, with p between 0.060 and 0.840 across eight tests. That test cannot detect a **global** effect: if the classifier only ever
 separates positives from the same 55 kinases, it learns a direction in feature
 space that shifts every kinase's score. A rerun with uniform random negatives
 was therefore performed, six runs in all, and it establishes that the global
@@ -724,7 +721,7 @@ the natural remedy for the hub bias that Experiment 1 found, and it was tested
 in two forms.
 
 The matrix factorization form factorizes a truncated residual matrix. On the
-healthy graph, 32,384 nodes and 3,757,943 edges, that matrix has 528 million
+healthy graph, 32,384 nodes and 3,757,936 edges, that matrix has 528 million
 nonzeros, about half of all entries, and the reference implementation stores it
 as a sparse matrix that needs a single array of 3.93 GiB and runs out of memory
 on a 16 GB machine. A matrix-free implementation was therefore written that
@@ -786,8 +783,7 @@ reproducible comparison between two graphs possible; on the Experiment 2
 graphs it also drops eight informative vectors, equally in every model. The
 negative sampler is a head slice over 55 of 420 kinases, whose global effect is
 real and measured. And a feature that depends only on the kinase gives every
-site the same ranking: in Experiment 2 such a term carried 99.3% of the
-within-site score variance, which is why the final model keeps only the
+site the same ranking: in Experiment 2 such a term carried 99.3% of the within-site score variance in a 500-site sample of the cancer graph, which is why the final model keeps only the
 cosine, motif and motif-missing pair features.
 
 Experiment 2 measures context as the paired per-site rank shift of each of 299

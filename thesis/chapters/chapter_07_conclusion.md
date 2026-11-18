@@ -112,7 +112,7 @@ would have detected the problem at the first reported result.
 
 **Decompose the score within a site before reading a ranking.** A feature that
 depends only on the kinase gives every site the same ranking, and in
-Experiment 2 such a term carried 99.3% of the within-site score variance while
+Experiment 2 such a term carried 99.3% of the within-site score variance in a 500-site sample of the cancer graph while
 the model's recovery of known pairs looked reasonable. Splitting the logit
 into its kinase-only and pair parts takes minutes and shows at once whether a
 per-site ranking is per-site.

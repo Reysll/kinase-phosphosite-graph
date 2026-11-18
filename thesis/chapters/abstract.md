@@ -17,8 +17,7 @@ over 420 kinases and 6,909 trials. Their apparent improvements, including a necr
 Experiment 2 built two graphs of 32,523 nodes from the 165 tumor and 165
 normal samples of the CoPheeMap hepatocellular carcinoma cohort, identical
 except for their co-phosphorylation edges. A decomposition of the classifier's
-score showed that features depending only on the kinase carried 99.3% of the
-variance across kinases at a site, so the final model uses only pair features,
+score showed that features depending only on the kinase carried 99.3% of the variance across kinases at a site in a 500-site sample of the cancer graph, so the final model uses only pair features,
 the cosine similarity of kinase and site embeddings and the Kinase Library
 motif percentile. It places 261 of the 299 detected kinases in some site's top
 10 and ranks known kinase-site pairs at a median of 25 of 299. Against 50
