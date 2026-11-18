@@ -3,15 +3,17 @@
     .venv312/Scripts/python -m presentation.build_defense
     powershell -NoProfile -File presentation\\render_slides.ps1 -Deck presentation\\defense_deck.pptx -Out presentation\\render_defense
 
-Look and logo from the CWRU results deck (presentation/build_slides.py, built on
-"Advisor meeting - project status.pptx"): 16:9, Calibri, UTRGV orange C24E10,
-light tint F6ECE6. Every number comes from thesis/chapters (the source of
+Built on the visual reference thesis/CWRU_results_2026-11-13_short (2).pptx, which
+is read and never written: its title slide (re-texted), its CONTENT layout (title
+style and the "Leon Lopez and Ayati, UTRGV" footer), its slide-number field, its
+icons and its site-rank dot plot. 16:9, Calibri, UTRGV orange C24E10, tint F6ECE6. Every number comes from thesis/chapters (the source of
 thesis/build/thesis.pdf), outputs_v3/RESULTS_SUMMARY.md sections 1 to 17 or
 outputs_v5/kinase_report.csv. Prints the body word count of every slide.
 """
 
 from __future__ import annotations
 
+import copy
 import io
 import re
 from pathlib import Path
@@ -31,16 +33,26 @@ from presentation.build_slides import (
     INK,
     LIGHT,
     ORANGE,
-    TEMPLATE,
     WHITE,
     _arrow,
-    _clear,
     _rect,
     _table,
     _text,
 )
 
+REFERENCE = Path("thesis/CWRU_results_2026-11-13_short (2).pptx")
 OUT = Path("presentation/defense_deck.pptx")
+# icons of the reference deck: (slide number, picture name)
+ICON_SRC = {
+    "tube": (2, "Image 0"), "target": (2, "Image 1"), "network": (2, "Image 2"),
+    "database": (3, "Image 0"), "book": (3, "Image 1"), "fingerprint": (3, "Image 2"),
+    "layers": (3, "Image 4"), "eraser": (3, "Image 5"), "dots": (5, "Image 2"),
+    "sort": (5, "Image 3"), "balance": (5, "Image 4"), "ruler": (14, "Image 0"),
+    "shuffle": (14, "Image 1"), "puzzle": (14, "Image 2"), "flask": (14, "Image 3"),
+    "question": (14, "Image 4"),
+}
+ICONS: dict[str, bytes] = {}
+REF: dict = {}
 FIG_COPHOS = Path("thesis/figures/fig_3_2_cophos.png")
 FIG_ACT = Path("thesis/figures/fig_5_7_activity.png")
 
@@ -52,25 +64,30 @@ WORDS: list[tuple[int, str, int]] = []
 
 
 # ---------------------------------------------------------------- helpers --
-def slide(prs, title, notes, *, backup=False):
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    _rect(s, 0, 0, prs.slide_width, I(0.18), ORANGE)
-    _text(
-        s,
-        I(0.35),
-        I(0.26),
-        I(12.3),
-        I(0.75),
-        [title],
-        size=28,
-        color=ORANGE,
-        bold=True,
-        anchor=MSO_ANCHOR.MIDDLE,
+def load_reference() -> Presentation:
+    """Open the reference deck, keep its title slide, harvest icons, dot plot and slide-number field."""
+    prs = Presentation(str(REFERENCE))
+    slides = list(prs.slides)
+    for key, (n, name) in ICON_SRC.items():
+        ICONS[key] = next(sh for sh in slides[n - 1].shapes if sh.name == name).image.blob
+    REF["dotplot"] = next(sh for sh in slides[11].shapes if sh.name == "Image 0").image.blob
+    REF["sldnum"] = copy.deepcopy(
+        next(sh for sh in slides[1].shapes if sh.name.startswith("Slide Number"))._element
     )
-    _rect(s, I(0.37), I(1.0), I(12.52), I(0.03), ORANGE)
-    n = len(prs.slides)
-    tag = f"Backup {n}" if backup else str(n)
-    _text(s, I(11.9), I(7.05), I(1.1), I(0.3), [tag], size=11, color=GREY, align=PP_ALIGN.RIGHT)
+    REF["content"] = next(l for l in prs.slide_layouts if l.name == "CONTENT")
+    ids = prs.slides._sldIdLst
+    for sid in list(ids)[1:]:
+        prs.part.drop_rel(sid.get(qn("r:id")))
+        ids.remove(sid)
+    return prs
+
+
+def slide(prs, title, notes, *, backup=False):
+    s = prs.slides.add_slide(REF["content"])
+    s.placeholders[100].text_frame.text = title
+    num = copy.deepcopy(REF["sldnum"])
+    num.find(".//" + qn("p:cNvPr")).set("id", str(max(int(e.get("id")) for e in s.shapes._spTree.iter(qn("p:cNvPr"))) + 1))
+    s.shapes._spTree.append(num)
     s.notes_slide.notes_text_frame.text = notes
     s._words = 0  # body words, counted by txt()
     s._title = title
@@ -131,6 +148,15 @@ def card(
 
 
 def badge(s, l, t, d, glyph, *, fill=ORANGE, size=None):
+    if glyph in ICONS:  # orange circle with a reference icon, as in the reference deck
+        c = s.shapes.add_shape(MSO_SHAPE.OVAL, l, t, d, d)
+        c.fill.solid()
+        c.fill.fore_color.rgb = fill
+        c.line.fill.background()
+        c.shadow.inherit = False
+        k = int(d * 0.48)
+        s.shapes.add_picture(io.BytesIO(ICONS[glyph]), l + (d - k) // 2, t + (d - k) // 2, k, k)
+        return c
     c = s.shapes.add_shape(MSO_SHAPE.OVAL, l, t, d, d)
     c.fill.solid()
     c.fill.fore_color.rgb = fill
@@ -314,42 +340,30 @@ def done(s):
 
 # ----------------------------------------------------------------- slides --
 def build() -> None:
-    prs = Presentation(str(TEMPLATE))
-    logo = _clear(prs)
+    prs = load_reference()
+    # 1 title: the reference title slide, re-texted ---------------------------
+    s = prs.slides[0]
 
-    # 1 title ------------------------------------------------------------
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    _rect(s, 0, 0, prs.slide_width, I(0.18), ORANGE)
-    if logo:
-        s.shapes.add_picture(io.BytesIO(logo), I(0.39), I(0.47), width=I(1.5))
-    _text(
-        s,
-        I(0.8),
-        I(1.75),
-        I(11.73),
-        I(4.9),
-        [
-            (
-                "Context-Aware Kinase-Substrate Association Prediction",
-                {"size": 34, "bold": True, "color": ORANGE, "space": 0},
-            ),
-            (
-                "in a Heterogeneous Graph of Liver Cancer Phosphoproteomics",
-                {"size": 34, "bold": True, "color": ORANGE, "space": 22},
-            ),
-            ("Master of Science thesis defense, Computer Science", {"size": 21, "space": 20}),
-            ("Salvador Leon Lopez", {"size": 22, "bold": True, "space": 14}),
-            (
-                "Committee: Dr. Marzieh Ayati (Chair), Dr. Hateng Tang, Dr. Sergei Chuprov",
-                {"size": 17, "space": 6},
-            ),
-            (
-                "The University of Texas Rio Grande Valley, December 2026",
-                {"size": 16, "color": GREY},
-            ),
-        ],
-        align=PP_ALIGN.CENTER,
-    )
+    def retext(shape, lines):
+        paras = shape.text_frame.paragraphs
+        for i, para in enumerate(paras):
+            runs = para.runs
+            if i < len(lines):
+                runs[0].text = lines[i]
+                for r in runs[1:]:
+                    r._r.getparent().remove(r._r)
+            else:
+                para._p.getparent().remove(para._p)
+
+    sh = {x.name: x for x in s.shapes}
+    retext(sh["Text 1"], ["Context-Aware Kinase-Substrate Association Prediction in a Heterogeneous Graph of Liver Cancer Phosphoproteomics"])
+    retext(sh["Text 2"], ["Master of Science thesis defense"])
+    retext(sh["Text 3"], [
+        "Salvador Leon Lopez  |  Advisor: Dr. Marzieh Ayati",
+        "Committee: Dr. Marzieh Ayati (Chair), Dr. Hateng Tang, Dr. Sergei Chuprov",
+        "Department of Computer Science, UTRGV  |  December 2026",
+    ])
+    sh["Text 1"].text_frame.paragraphs[0].runs[0].font.size = Pt(28)
     s.notes_slide.notes_text_frame.text = (
         "Good morning, and thank you for being here. My name is Salvador Leon Lopez, and this is my master's thesis in "
         "computer science, supervised by Dr. Marzieh Ayati. The thesis is about a prediction problem on a graph: given a "
@@ -717,9 +731,11 @@ def build() -> None:
     ]
     for i, (h, b) in enumerate(steps):
         x = I(0.45 + i * 2.13)
-        box(s, x, I(1.45), I(1.85), I(1.35), [h, b], fill=ORANGE if i in (0, 5) else LIGHT, size=17)
+        box(s, x, I(1.6), I(1.85), I(1.4), [h, b], fill=ORANGE if i in (0, 5) else LIGHT, size=17)
+        badge(s, x + I(0.6), I(1.15), I(0.65), ["database", "network", "dots", "sort", "balance", "target"][i],
+              fill=RGBColor(0x8E, 0x38, 0x0B) if i in (0, 5) else ORANGE)
         if i < 5:
-            arrow(s, x + I(1.87), I(2.12), x + I(2.11), I(2.12))
+            arrow(s, x + I(1.87), I(2.3), x + I(2.11), I(2.3))
     card(
         s,
         I(0.5),
@@ -779,7 +795,7 @@ def build() -> None:
             [a, b],
             hsize=19,
             bsize=16,
-            icon=str(i + 1),
+            icon=["database", "book", "fingerprint", "network", "layers", "eraser"][i],
             fill=LIGHT,
         )
     done(s)
@@ -1165,7 +1181,7 @@ def build() -> None:
         I(6.3),
         I(1.3),
         I(3.4),
-        I(4.9),
+        I(4.55),
         labels3,
         [("kinases", (27, 90, 261))],
         [ORANGE],
@@ -1181,7 +1197,7 @@ def build() -> None:
         I(9.75),
         I(1.3),
         I(3.3),
-        I(4.9),
+        I(4.55),
         labels3,
         [("rank", (63, 32, 25))],
         [ORANGE],
@@ -1200,7 +1216,7 @@ def build() -> None:
         [("Cancer graph, 13,051 sites, 1,407 known pairs. Models: embedding-feature, motif-augmented, pair-only (final)", {"size": 13, "color": GREY})],
         count=False,
     )
-    box(s, I(0.5), I(6.3), I(12.4), I(0.65), ["Dropping the kinase-only features made rankings depend on the site"],
+    box(s, I(0.5), I(6.05), I(12.4), I(0.65), ["Dropping the kinase-only features made rankings depend on the site"],
         fill=ORANGE, edge=ORANGE, size=17)
     done(s)
 
@@ -1433,7 +1449,7 @@ def build() -> None:
         ["Beats all 50 random networks", "and passes a Holm-corrected z test"],
         hsize=18,
         bsize=15,
-        icon="!",
+        icon="balance",
     )
     txt(
         s,
@@ -1494,7 +1510,7 @@ def build() -> None:
         I(0.3),
         I(1.15),
         I(7.4),
-        I(5.95),
+        I(5.6),
         [c for c, _ in cand],
         [("median shift", tuple(v for _, v in cand))],
         [MID],
@@ -1545,32 +1561,17 @@ def build() -> None:
         prs,
         "Case studies: known kinases found at their sites",
         (
-            "At the level of single sites the final model finds known kinases near the top. At NPM1 S70 the known kinases CDK2 and CDK1 rank first and second of 299 in the tumor graph, and at MCM2 S139 the known kinase CSNK2A1 ranks second; the first model had them at 17, 18 and 45. "
+            "The plot shows each known kinase's rank at its site in the normal graph, open circles, and the tumor graph, filled, on a log scale; grey labels mark known pairs the model ranks poorly. At NPM1 S70 the known kinases CDK2 and CDK1 rank first and second of 299 in the tumor graph, and at MCM2 S139 the known kinase CSNK2A1 ranks second; the first model had them at 17, 18 and 45. "
             "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this switch is up 1.58 log2 units in tumor, about three times as much. "
             "CDKL5 ranks third there in tumor, up from fifth in normal, and it is one of our 23 candidates. "
             "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known switches change, gives CDKL5 the highest activity of any kinase, and a 2024 study reports that CDKL5 phosphorylates p62 at exactly these sites. "
             "One caution: the activity score and the site's own rise share two of the same five sites, so they are not fully independent."
         ),
     )
-    ch = chart(
-        s,
-        XL_CHART_TYPE.BAR_CLUSTERED,
-        I(0.3),
-        I(1.2),
-        I(6.4),
-        I(5.0),
-        ["CDK2 at NPM1 S70", "CDK1 at NPM1 S70", "CDKL5 at SQSTM1 S272", "CSNK2A1 at MCM2 S139"],
-        [("Pair-only (final)", (1, 2, 3, 2)), ("Embedding-feature", (17, 18, 222, 45))],
-        [ORANGE, MID],
-        legend=True,
-        gap=50,
-        overlap=-10,
-        reverse=True,
-        vmax=240,
-        vmin=0,
-        font=13,
-        title="Rank of the known kinase at its site, tumor graph (of 299, lower is better)",
-    )
+    s.shapes.add_picture(io.BytesIO(REF["dotplot"]), I(0.35), I(1.4), width=I(6.45))
+    txt(s, I(0.45), I(5.0), I(6.3), I(0.8), [
+        ("Rank of each known kinase at its site, normal and tumor graph (log scale). Grey labels: known pairs the model ranks poorly.",
+         {"size": 12, "color": GREY})], count=False)
     card(
         s,
         I(6.95),
@@ -1641,7 +1642,7 @@ def build() -> None:
             I(1.7),
             h,
             b,
-            icon="x",
+            icon=["shuffle", "sort", "dots", "network"][i],
             hsize=19,
             bsize=16,
         )
@@ -1688,7 +1689,7 @@ def build() -> None:
             size=19,
         ),
         hsize=20,
-        icon="!",
+        icon="ruler",
     )
     card(
         s,
@@ -1707,7 +1708,7 @@ def build() -> None:
             size=19,
         ),
         hsize=20,
-        icon=">",
+        icon="target",
     )
     done(s)
 
