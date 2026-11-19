@@ -7,13 +7,15 @@ at the 80th percentile with the blockwise module, applies the same
 same-peptide filter the builder applies, and compares them with the
 site_corr_* edges of outputs/rebuild_union_edges.csv.gz: the same ordered
 pairs, the same relation names (and so the same signs), weights within 1e-6
-and the same n_common. Reads the workbook and the edge file, and writes what it
-prints to thesis/analysis/out/verify_blockwise_corr.txt. Exits non-zero on any
-mismatch.
+and the same n_common. Opens the workbook read-only and records its md5 before
+and after. Reads the edge file, and writes what it prints to
+thesis/analysis/out/verify_blockwise_corr.txt. Exits non-zero on any mismatch or
+if the workbook's md5 changes.
 """
 
 from __future__ import annotations
 
+import hashlib
 import sys
 import time
 from pathlib import Path
@@ -32,14 +34,19 @@ OUT = Path("thesis/analysis/out/verify_blockwise_corr.txt")
 TOL = 1e-6
 
 
+def md5(path: Path) -> str:
+    return hashlib.md5(path.read_bytes()).hexdigest()
+
+
 def main() -> int:
+    md5_before = md5(XLSX)
     ph = pd.read_excel(XLSX, sheet_name="Phosphorylation", header=1)
     ctrl, tumour = _find_control_sample_columns(list(ph.columns))
     old = pd.read_csv(EDGES)
     declared = set(pd.read_csv(NODES, usecols=["node_id"])["node_id"].astype(str))
 
     ok = True
-    report = []
+    report = [f"workbook md5 before: {md5_before}"]
     for cols, pos, neg in (
         (ctrl, "site_corr_ctrl_pos", "site_corr_ctrl_neg"),
         (tumour, "site_corr_cancer_pos", "site_corr_cancer_neg"),
@@ -72,8 +79,11 @@ def main() -> int:
         report.append(line)
         if only_new or only_old or dw > TOL or dc:
             ok = False
+    md5_after = md5(XLSX)
+    report.append(f"workbook md5 after:  {md5_after}")
+    ok = ok and md5_after == md5_before
     verdict = "MATCH" if ok else "MISMATCH"
-    print(verdict)
+    print(report[0], report[-1], verdict, sep=chr(10))
     OUT.write_text("\n".join(report + [verdict]) + "\n", encoding="utf-8")
     return 0 if ok else 1
 

@@ -41,7 +41,7 @@ be built. Their releases are recorded in Section 3.3 and Appendix G.3.
 | coverage filter and symbol map | `python -m scripts.copheemap.preprocess_copheemap` | `14276ac` |
 | UniProt window mapping, Table 3.5 | `python -m scripts.copheemap.map_sites_uniprot` | `14276ac` |
 | edge-rule table, Table 3.8 | `python -m scripts.copheemap.edge_rule_table` | `14276ac` |
-| block-wise correlation, verified on the Experiment 1 workbook | `python -m scripts.copheemap.verify_blockwise_corr` | `b98a161` |
+| block-wise correlation, verified on the Experiment 1 workbook | `python -m scripts.copheemap.verify_blockwise_corr`, output `thesis/analysis/out/verify_blockwise_corr.txt` | current |
 | the two graphs, Tables 3.6 and 3.7 | `python -m src.graph.build_copheemap_network` | `eefa029` |
 | co-phosphorylation distribution, Figure 3.2 | `python -m scripts.copheemap.cophos_distribution_v3` | `825f3ad` |
 | PhosphoSitePlus audit, Section 3.9 | `python -m scripts.copheemap.psp_audit_v3` | `825f3ad` |
