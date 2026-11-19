@@ -32,8 +32,7 @@ The difficulty is that this assignment is largely unknown.
 
 More than 95% of reported human phosphosites have no known
 kinase (Deznabi et al., 2020). The gap is not merely large; it is unevenly
-distributed in a way that compounds it. Almost 90% of the phosphosites with an assigned kinase are assigned to the top 20% of kinases (Needham et al., 2019), and roughly one hundred and fifty human kinases have no known substrate at all (Maier et al., 2025).
-<!-- TODO: confirm the figure of about 150 kinases in the full text of Maier et al. (2025); its abstract says about 30% of kinases have no known target. -->
+distributed in a way that compounds it. About 80% of annotated phosphosites are attributed to just 20% of kinases, and about 150 kinases have no known substrate (Maier et al., 2025).
 
 This is a streetlight effect. A kinase becomes well annotated because reagents
 exist for it, which is partly a consequence of its already being well

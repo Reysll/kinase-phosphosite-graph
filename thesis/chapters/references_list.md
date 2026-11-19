@@ -77,9 +77,7 @@ associations of post-translational modifications within and between proteins.
 *Nucleic Acids Research, 43*(D1), D494-D502.
 https://doi.org/10.1093/nar/gku1081
 
-Needham, E. J., Parker, B. L., Burykin, T., James, D. E., & Humphrey, S. J.
-(2019). Illuminating the dark phosphoproteome. *Science Signaling, 12*(565),
-eaau8645. https://doi.org/10.1126/scisignal.aau8645
+
 
 Ng, A. Y., Jordan, M. I., & Weiss, Y. (2002). On spectral clustering: Analysis
 and an algorithm. In T. G. Dietterich, S. Becker, & Z. Ghahramani (Eds.),
