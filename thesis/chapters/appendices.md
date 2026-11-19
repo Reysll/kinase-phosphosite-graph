@@ -267,8 +267,9 @@ experimental collaborator.
 The file is `outputs_v3/diffsites/diffsites_all.csv`, one row per measured
 site, with the site identifier, the log2 fold change, the Welch p value and its
 Benjamini-Hochberg adjustment. Two limitations apply to every row and are
-restated here because the file will be read on its own: the pairing used by
-the paired check is inferred from the sample numbering, and no change is
+restated here because the file will be read on its own: the paired check
+matches normal and tumor columns by position, a correspondence the files do not
+document, and no change is
 corrected for the abundance of its protein.
 
 # APPENDIX D: CODE LISTINGS

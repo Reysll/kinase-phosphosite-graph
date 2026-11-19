@@ -41,7 +41,7 @@ S70 and CSNK2A1 second at MCM2 S139, and one case where the network, an
 independent activity estimate and the site's own change agree: CDKL5 at SQSTM1
 S272, ranked third of 299 in tumor, with the highest RokaiXplorer activity of
 any kinase and the site up 1.58 log2 units. Separately, 1,854 differential
-phosphosites, computed from the measurements alone and unchanged by pairing,
+phosphosites, computed from the measurements alone and almost unchanged by matching columns,
 are the deliverable least dependent on any modeling choice.
 
 ### 7.1.1 What Was Contributed
@@ -184,13 +184,13 @@ the other annotated kinases detected in the cohort, since the literature
 supports all three in different settings. The same design applies to CDK2 and
 CDK1 at NPM1 S70 and to CSNK2A1 at MCM2 S139.
 
-### 7.3.5 Protein-Corrected Differential Sites and the Pairing
+### 7.3.5 Protein-Corrected Differential Sites and the Sample Correspondence
 
 The CoPheeMap protein table makes a protein-corrected differential analysis
 possible, expressing each site's change relative to its protein's abundance,
 and that is the single improvement that would most strengthen the differential
-deliverable. The sample pairing, inferred from the numbering, should be
-confirmed with the data provider before any paired analysis is reported as
+deliverable. The correspondence between normal and tumor columns, read from the sample
+labels, should be confirmed with the data provider before any paired analysis is reported as
 such.
 
 ## 7.4 Closing

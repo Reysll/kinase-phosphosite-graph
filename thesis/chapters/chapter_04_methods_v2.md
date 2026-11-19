@@ -690,9 +690,9 @@ values, tumor against normal, with Benjamini-Hochberg correction across all
 13,051. The log2 fold change is the tumor mean minus the normal mean. A site is
 called differential when its adjusted p is below 0.05 and its absolute log2
 fold change is at least 1. With about 155 samples per group most sites reach
-significance, so the fold-change cutoff is what selects. A paired t test over
-the 165 inferred pairs (Section 3.3.2) is run on the same sites as a check on
-the unpaired result.
+significance, so the fold-change cutoff is what selects. A paired t test that
+matches the normal and tumor columns by position (Section 3.3.2) is run on the
+same sites as a check on the unpaired result.
 
 ## 4.12 Alternatives Tested and Not Adopted
 

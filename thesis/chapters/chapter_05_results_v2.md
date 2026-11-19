@@ -650,11 +650,10 @@ An analysis independent of the graph and the model was run on the
 phosphosites themselves (Section 4.11.4). Of the 13,051 measured sites, 10,663
 differ between tumor and normal at a Benjamini-Hochberg adjusted p below 0.05,
 and **1,854** also have an absolute log2 fold change of at least 1, 742 up in
-tumor and 1,112 down. The paired t test over the 165 inferred pairs gives
+tumor and 1,112 down. The paired t test that matches columns by position gives
 1,850 differential sites; 1,849 are differential under both tests, 5 under the
 Welch test only, whose paired fold change falls just below 1, and 1 under the
-paired test only, and no site changes direction. Pairing therefore does not
-change the differential set. Appendix C describes the deliverable file.
+paired test only, and no site changes direction. Matching the columns therefore leaves the differential set almost unchanged. Appendix C describes the deliverable file.
 
 ## 5.21 Case Study: CDKL5 at SQSTM1 S272
 

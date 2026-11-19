@@ -13,7 +13,7 @@ Liver FC. Section 3.2 describes those four networks, and Chapter V reports
 their results.
 
 **Experiment 2** builds a pair of graphs from the CoPheeMap release of a
-hepatocellular carcinoma cohort of 165 tumor and 165 adjacent normal samples.
+hepatocellular carcinoma cohort of 165 tumor and 165 normal samples.
 The two graphs are built in one pass, share an identical node set and share
 every edge except one relation. That single difference is co-phosphorylation:
 the healthy graph takes the correlation structure of the normal samples and
@@ -244,9 +244,14 @@ and adjacent non-tumour tissues". Every Experiment 1 result is computed over the
 ### 3.3.2 The CoPheeMap HCC Cohort
 
 Experiment 2 uses the hepatocellular carcinoma release of CoPheeMap (Shi,
-2024), which distributes the phosphoproteomic, proteomic and RNA-seq
-measurements of the Gao et al. (2019) cohort as separate Normal and Tumor
-tables. The archive's checksum was verified on download. Table 3.4 gives the
+2024). Its record states that the data come from the proteogenomic study of Gao
+et al. (2019) and were processed by the CPTAC pipelines. The phosphosite and
+protein tables each hold 165 tumor and 165 normal samples, as separate Normal
+and Tumor tables. The RNA-seq tables hold 159 samples per condition, the patient
+count published by Gao et al. (2019), and all 159 labels are among the 165; the
+files do not explain the difference.
+<!-- TODO: replace the previous sentence with the advisor's answer on whether the 165 samples per condition are 159 patients plus repeated or extra samples. -->
+The archive's checksum was verified on download. Table 3.4 gives the
 three tables.
 
 **Table 3.4.** The CoPheeMap HCC tables as supplied.
@@ -271,13 +276,14 @@ keeps 13,130 sites and 8,370 proteins, and requiring it within the normal and
 within the tumor samples separately keeps 13,117 and 8,368. The pooled rule is
 used; the alternatives differ from it by at most 15 sites.
 
-**Pairing.** Normal and tumor sample labels never coincide, but column *i* of
-the normal table and column *i* of the tumor table differ by exactly one in
-every case, for example 111 and 112, and the RNA-seq tables follow the same
-scheme. This reads as one patient per pair, giving 165 pairs. The files do not
-state it, so the pairing is an inference. Every correlation in the graph is
-computed within one condition and does not use it; it enters only as a check
-on the differential-site analysis in Section 4.11.4.
+**Sample labels.** Normal and tumor sample labels never coincide. Column *i* of
+the normal table and column *i* of the tumor table carry labels that differ by
+one, for example 111 and 112, in the phosphosite, protein and RNA-seq tables. The
+files do not say what this numbering means and they record no patient
+identifiers, so this thesis does not state how many patients the samples
+represent. Every correlation in the graph is computed within one condition and
+does not use the correspondence between columns. It enters only as a check on
+the differential-site analysis in Section 4.11.4.
 
 ### 3.3.3 Site Mapping to UniProt Canonical Positions
 
@@ -670,7 +676,7 @@ windows, all 14,596 known kinase-site labels are retained, and the structural
 defects found in Experiment 1 are absent from the build. Each graph has 15
 components with a giant component of 32,348 of 32,384 nodes.
 
-Two things in this chapter are open rather than settled. The pairing of the
-CoPheeMap samples is inferred from their numbering. And the correlation
+Two things in this chapter are open rather than settled. The correspondence
+between the normal and tumor columns of CoPheeMap is not documented in its files. And the correlation
 threshold is a percentile with no significance control, which Chapter VI
 returns to.

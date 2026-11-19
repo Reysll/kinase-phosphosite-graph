@@ -321,10 +321,12 @@ unfair to the protein kinases the library does not cover.
 genes with 19% of cells missing, so a correction is possible, but no site
 change reported here was expressed relative to its protein's abundance.
 
-**The pairing is inferred.** The 165 normal and tumor samples pair one to one
-by their numbering, and a paired test gives the same differential set as the
-unpaired one, 1,850 against 1,854 sites. The files do not state the pairing,
-and the correlations, computed within one condition, do not use it.
+**The sample correspondence is not documented.** The 165 normal and 165 tumor
+samples can be matched by the numbering of their labels, and a test using that
+match gives nearly the same differential set as the unpaired test, 1,850 against
+1,854 sites. The files do not state that the matched samples come from one
+patient, and the correlations, computed within one condition, do not use the
+match.
 
 **The data come from one study.** Experiment 1 uses a workbook of 18 tumor and
 18 adjacent non-tumor samples provided by Dr. Marzieh Ayati, who identified it as

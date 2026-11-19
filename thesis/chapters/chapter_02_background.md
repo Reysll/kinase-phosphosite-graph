@@ -270,10 +270,10 @@ carcinoma. They were provided by Dr. Marzieh Ayati, who selected and preprocesse
 them before this work began and identified them as a subset of the cohort of
 Gao et al. (2019), an integrated proteogenomic characterization of HBV-related
 hepatocellular carcinoma that comprises 159 patients. Section 3.3 gives the full description of the file as
-received. Experiment 2 uses the CoPheeMap release of the data of the same
-study (Shi, 2024), which distributes phosphosite, protein and RNA-seq
-measurements for 165 tumor and 165 adjacent normal samples; Section 3.3.2
-describes it.
+received. Experiment 2 uses the CoPheeMap release (Shi, 2024), which its record
+attributes to the same study and which distributes phosphosite and protein
+measurements for 165 tumor and 165 normal samples and RNA-seq measurements for
+159 of each; Section 3.3.2 describes it.
 
 ## 2.7 Inferring Kinase Activity from Phosphoproteomics
 
