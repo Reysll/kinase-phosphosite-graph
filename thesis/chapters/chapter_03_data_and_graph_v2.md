@@ -314,9 +314,7 @@ sites match a PhosphoSitePlus human kinase-substrate window.
 
 ## 3.4 Experiment 2: The Shared Node Set
 
-The node set is derived once and is identical in both graphs. It contains
-every measured phosphosite and protein that passes the coverage filter, every
-human kinase named in PhosphoSitePlus together with the substrate sites it names and their proteins and every phosphatase named in DEPOD with its sites.
+The node set is derived once and is identical in both graphs. It contains every measured phosphosite and protein that passes the coverage filter, every phosphatase named in DEPOD with its sites and every human kinase named in PhosphoSitePlus together with the substrate sites it names and their proteins.
 Keeping the PhosphoSitePlus substrate sites that the cohort does not measure is
 a design decision with a measured reason: restricting the nodes to measured
 sites would keep only the known kinase-site pairs that fall on measured sites,
