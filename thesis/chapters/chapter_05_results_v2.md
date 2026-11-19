@@ -280,11 +280,7 @@ returned a result that removes the interpretation instead of supporting it.
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
 Eight conclusions that the Experiment 1 rankings and analyses might appear to
-support do not survive this evidence. They include a network difference read
-from single-seed node2vec comparisons, the dominance of a few kinases at the
-top rank as a property of the method, the necroptosis cluster as a
-liver-specific result and the statement that the spectral embedding fixes
-node2vec's hub bias. Section 7.1.2 lists them.
+support do not survive this evidence: a network difference read from single-seed node2vec comparisons, the dominance of a few kinases at the top rank as a property of the method and not of one seed, the necroptosis cluster as a liver-specific result, the statement that the spectral embedding halves the median rank as a per-kinase effect, the KSEA figure of 17 of 64 significant kinases under a one-tailed convention applied to absolute scores, the attribution of a runtime difference to a batching parameter, the claim that the correlation threshold preferentially admits low-sample pairs and TTK as a kinase whose shift the null failed to reproduce. Two general statements about spectral embedding also fail on these data: that the normalized Laplacian penalizes high-degree nodes by construction and that spectral embeddings do not share node2vec's hub bias. Section 7.1.2 lists them.
 
 The four controls agree on one reading, and Section 5.6 identifies the
 mechanism behind it: the context edges acted through node degree and not
