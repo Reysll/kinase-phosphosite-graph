@@ -16,15 +16,14 @@ They are taken in the order they were applied.
 on the same graph under a different random seed moved the median adjusted rank
 by more than switching from the generic graph to the liver graph did, 17 ranks
 against 7, with a rank-biserial of 0.373 against 0.249. Six runs produced five distinct most-predicted kinases, with ULK1 first in both seed-42 runs, each dominating the large majority of trials.
-Every node2vec comparison in the earlier reporting of this work was a single
-seed,
+Each node2vec network comparison in Section 5.1 used a single seed,
 so each of those comparisons was measuring an effect smaller than its own noise
 floor. The first lesson is that a stochastic embedding needs a seed control reported beside
 every comparison that uses it, not a sensitivity check deferred to the end.
 
 **The degree-preserving null removed the spectral results.** Rewiring the liver
 correlation edges while preserving every node's degree left 95.8 to 96.2% of trials at an identical rank, reproduced the generic-to-liver improvement exactly and reproduced 100% of the one biologically
-coherent cluster identified earlier in this work. The within-category metric adopted to
+coherent cluster of Section 5.3. The within-category metric adopted to
 replace prediction performance behaves the same way: 184 of 415 kinases differ
 from the null at a false discovery rate below 0.05, but 159 of those 184 have a
 median shift of exactly zero ranks and none exceeds two, and across all kinases
@@ -49,8 +48,8 @@ the spectral model on a context network is not making per-site predictions. It
 is producing one ordering of kinases and applying it everywhere. The median
 rank of 74 is a property of that ordering. A model of this shape can score well
 on a ranking metric while answering a different question from the one posed,
-and no amount of significance testing on the ranking metric would have revealed
-that. It took a variance decomposition.
+and significance testing on the ranking metric could not reveal that,
+whereas a variance decomposition did.
 
 Two of these controls are standard practice in network representation learning
 and two are less common. The lesson worth carrying is not that the controls exist but that each one overturned a result that looked sound without it.
@@ -65,7 +64,7 @@ The spectral embedding was not reproducible across seeds, and the reason was a
 single line of indexing. The normalized Laplacian of a graph with C connected
 components has a C-dimensional null space, and the implementation discarded one
 eigenvector where it should discard C. On the Experiment 1 networks, with 122
-components, that shipped between a third and a half of the embedding as the
+components, that placed between a third and a half of the embedding as the
 square root of the degree sequence at an R squared of 1.0000.
 
 The repair has two halves and both are necessary. Requesting a buffer of
@@ -102,8 +101,7 @@ reproduces the result because the null preserves degree exactly and degree is
 all the ranking uses. Ranks are site-invariant because degree is a per-kinase
 constant. The popularity baseline is competitive because substrate count and
 pathway breadth are both measures of how well studied a kinase is, correlated
-enough that one can stand in for the other. And the hub kinases that dominated
-the top-one tables are simply the highest-degree nodes.
+enough that one can stand in for the other. The kinases most often ranked first are the highest-degree nodes.
 
 What context actually did is now clear. Adding roughly 1.7 million
 co-phosphorylation edges changed the degree sequence, and changing the degree
@@ -364,7 +362,7 @@ within node type would be a reasonable check and was not run.
 If the spectral repair changes the ranking as well as its reproducibility, the
 Experiment 1 conclusions are about a defective embedding and not about spectral
 embeddings. This is likely true and is stated as such: Experiment 1 should be
-read as an evaluation of the pipeline as it existed, and the rerun that would
+read as an evaluation of the unrepaired pipeline, and the rerun that would
 settle it is the first item of Section 7.3.
 
 If the selection of a kinase depends on details of the design that are not
@@ -386,9 +384,9 @@ of the problem in features that depend only on the kinase. Without them the
 rankings become site-specific, known pairs are recovered better and a small set of kinases shifts between the healthy and the cancer graph by more than
 fifty degree-preserving rewirings, by margins of a few ranks.
 
-Three outputs stand on their own. A control suite that any context-aware
-network comparison can be run through, including the within-site variance
-decomposition that exposes a fixed ordering. A set of 23 candidate kinases and
-a site-level case, CDKL5 at SQSTM1 S272, with their weaknesses quantified.
-And 1,854 differential phosphosites computed from the measurements alone,
-independent of the graph and the model.
+The work has three outputs. The first is a control suite that any
+context-aware network comparison can be run through, including the within-site
+variance decomposition that exposes a fixed ordering. The second is a set of 23
+candidate kinases and a site-level case, CDKL5 at SQSTM1 S272, with their
+weaknesses quantified. The third is 1,854 differential phosphosites computed
+from the measurements alone, independent of the graph and the model.

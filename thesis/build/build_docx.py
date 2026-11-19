@@ -120,7 +120,10 @@ def _add_inline(p, text, *, size=BODY_PT):
         elif part.startswith("*") and part.endswith("*") and len(part) > 2:
             _run(p, part[1:-1], size=size, italic=True)
         elif part.startswith("`") and part.endswith("`"):
-            _run(p, part[1:-1], size=size, mono=True)
+            # A command flag's leading hyphens become non-breaking hyphens, so
+            # Word cannot split `--source` across two lines at the hyphen.
+            code = re.sub(r"(?<![\w-])-+(?=\w)", lambda m: "‑" * len(m.group()), part[1:-1])
+            _run(p, code, size=size, mono=True)
         else:
             _run(p, part, size=size)
 
@@ -1179,6 +1182,8 @@ def build(out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
     print(f"wrote {out_path}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=BUILD / "thesis.docx")

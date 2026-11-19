@@ -15,7 +15,7 @@ events.
 
 The object of interest in this thesis is one association in that network: the
 statement that a particular kinase phosphorylates a particular site on a
-particular protein. Call it a kinase-substrate association. Knowing which
+particular protein. This statement is called a kinase-substrate association. Knowing which
 kinase acts on a site is what converts a phosphoproteomic measurement into a
 biological inference. A list of sites whose phosphorylation changed between
 tumor and normal tissue says that signaling has been rewired; the same list
@@ -144,8 +144,7 @@ but never declared as nodes, and none is present in the Experiment 2 build.
 **A diagnosis and repair of a defect in spectral graph embedding.** The
 normalized Laplacian of a graph with C connected components has a
 C-dimensional null space, and the implementation in use discarded one
-eigenvector where it should discard C. On the graphs in question this shipped
-the square root of the degree sequence as between a third and a half of the
+eigenvector where it should discard C. On the graphs in question this placed the square root of the degree sequence as between a third and a half of the
 embedding, at an R squared of 1.0000, and made the embedding irreproducible
 across random seeds. The repair raises the per-dimension across-seed
 correlation from a median of 0.0009 to 1.0000 with all thirty-two dimensions

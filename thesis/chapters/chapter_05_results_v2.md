@@ -57,8 +57,7 @@ network's median adjusted rank spans 40 ranks, 188 to 148, and the six runs prod
 contrasts.
 
 A single-seed node2vec comparison on these data is therefore not interpretable
-on its own, and the hub-monopoly tables describe a property of one seed and not
-of the method.
+on its own, and the dominance of a few kinases at the top rank is a property of one seed and not of the method.
 
 ## 5.3 The Degree-Preserving Null
 
@@ -91,15 +90,12 @@ generic network instead of better. Appendix Table F.3 gives the categories.
 
 **Figure 5.1.** Rank agreement between the real liver network and the degree-preserving null, as a two-dimensional histogram of adjusted rank under each over the 6,894 trials, with the identity line drawn and the tie fraction annotated.
 
-The one biologically coherent finding the earlier work produced was a cluster
+The one biologically coherent pattern in the Experiment 1 rankings was a cluster
 of kinases gaining predicted relevance under the liver networks, IRAK4,
 RIPK1, RIPK3, TRPM7 and MLKL, of which three are the core necroptosis
 pathway. Scored against the null, **100% of that shift is
 reproduced**, so the cluster follows from those kinases' degree and not
-from which sites the correlation edges connect. One kinase, TTK, was reported
-as an exception the null did not reproduce; its shift was one rank, a median
-of 6 to 7, which is too small to evaluate against a null, and the exception
-is retracted.
+from which sites the correlation edges connect. TTK shifts by one rank, a median of 6 to 7, which is too small to evaluate against a null, so it is not treated as an exception.
 
 Within-category ranking, adopted as the primary metric for this comparison,
 removes the unfairness of making a kinase with three known
@@ -195,7 +191,7 @@ implementation requested 33 eigenvectors and discarded one, which is correct
 only for a connected graph, and the embedding graphs had 34, 116 and 122
 connected components of size two or more, and of 72 eigenvalues computed for them, 13, 18 and 17 were numerically zero, below 1e-6. Null vectors restricted to
 the giant component are scalar multiples of the square root of degree, and the
-shipped null dimensions regress on it at **R squared = 1.0000**, against
+null dimensions placed in the embedding regress on it at **R squared = 1.0000**, against
 0.0011 for generic's informative dimensions. Retaining only eigenvectors with
 eigenvalue above 1e-6 leaves **0 of 32** dimensions correlated with degree.
 
@@ -213,11 +209,10 @@ prediction target.
 | `dephosphorylates` | 1 | 0.0% |
 
 The chain is therefore complete: pathway annotation breadth determines degree,
-degree is shipped as a third to a half of the spectral embedding through the
+degree is placed as a third to a half of the spectral embedding through the
 undiscarded null space, and the resulting ranking is degree-ordered. That
 single mechanism accounts for the null reproducing the result, for site
-invariance, for the popularity baseline's strength and for the hub behavior
-reported earlier as a finding.
+invariance, for the popularity baseline's strength and for the hub behavior.
 
 ### 5.6.1 The Site Embeddings Are Collapsed
 
@@ -262,7 +257,7 @@ is not the explanation for anything in Experiment 1.
 
 ## 5.8 KSEA and the Rankings
 
-Two points about the KSEA results on the Experiment 1 workbook. Under a
+Two results concern KSEA on the Experiment 1 workbook. Under a
 two-tailed test, **12 of 64** scoreable kinases reach an adjusted p below 0.05,
 not the 17 of 64 obtained by applying a one-tailed test to the absolute score.
 And KSEA and the model rankings do not nominate disjoint kinase sets: the sets
@@ -286,10 +281,12 @@ returned a result that removes the interpretation instead of supporting it.
 | popularity baseline | **model loses.** Median 25.0 against 74.0, Hit@20 45.1 against 22.0% |
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
-Eight claims do not survive this evidence and are not made in this thesis.
-They include the node2vec single-seed comparisons, the hub-monopoly tables, the
-necroptosis cluster as a liver-specific result and the statement that the
-spectral embedding fixes node2vec's hub bias. Section 7.1.2 lists them.
+Eight conclusions that the Experiment 1 rankings and analyses might appear to
+support do not survive this evidence. They include a network difference read
+from single-seed node2vec comparisons, the dominance of a few kinases at the
+top rank as a property of the method, the necroptosis cluster as a
+liver-specific result and the statement that the spectral embedding fixes
+node2vec's hub bias. Section 7.1.2 lists them.
 
 The four controls agree on one reading, and Section 5.6 identifies the
 mechanism behind it: the context edges acted through node degree and not
@@ -444,7 +441,7 @@ absolute median shift. A negative shift means a better rank in tumor. Margin
 is the absolute median shift minus the largest absolute null shift over 50
 nulls. Holm is the Holm-adjusted p of the z test; 0.000 is below 0.0005.
 
-| Kinase | Median shift | Sites improved | Null maximum | Margin | Holm | Stratum | Test 2 |
+| Kinase | Median shift | Sites improved | Null maximum | Margin | Holm | Stratum | Detected by |
 |---|---|---|---|---|---|---|---|
 | GAK | -9 | 60.3% | 4 | 5 | 0.000 | poor | both |
 | MAP3K3 | +9 | 36.3% | 4 | 5 | 0.000 | average | phospho |
@@ -590,7 +587,7 @@ at TOP2A S1106. Under the motif-augmented model TRPM7 and MAP3K20 head all
 eight sites, and under the embedding-feature model TRPM7, CHEK2, LRRK2, MLKL
 and CHEK1 fill the top five of all eight.
 
-## 5.17 Test 1: Kinase Activity by RokaiXplorer
+## 5.17 The RokaiXplorer Activity Check
 
 RokaiXplorer scores 162 kinases at a minimum of two substrates and 234 at a
 minimum of one. At two substrates 148 of the 162 are significant at FDR 0.1,
@@ -612,20 +609,22 @@ examines it.
 ## 5.18 Activity from Known and Motif-Predicted Substrates
 
 The two activity estimates of Section 4.11.2 score 118 kinases from their
-PhosphoSitePlus substrates (v1) and 243 from their motif-predicted substrates
-(v2), and 108 kinases are scored both ways. Only 8 of the 118 reach
-Benjamini-Hochberg significance under v1, against 203 of the 243 under v2,
+curated PhosphoSitePlus substrates and 243 from their motif-predicted
+substrates, and 108 kinases are scored both ways. Only 8 of the 118 reach
+Benjamini-Hochberg significance with curated substrates, against 203 of the
+243 with motif-predicted substrates,
 because a motif-predicted substrate set is far larger than a curated one.
 
 Of the 108 kinases scored both ways, **41 change direction** between the two
-estimates, and **39 of those 41** have an absolute v1 z below 1.96 (Figure
+estimates, and **39 of those 41** have an absolute curated-substrate z below 1.96 (Figure
 5.7). A kinase's inferred activity therefore depends on which substrates are
 attributed to it, but the changes of direction fall almost entirely on
 kinases whose curated substrates gave no significant signal to begin with.
-Of the 20 kinases whose v1 z is at least 1.96 in absolute value, 18 keep their direction under v2. Of the 23 pair-only candidates, 4 are scored both ways and
+Of the 20 kinases whose curated-substrate z is at least 1.96 in absolute value,
+18 keep their direction with motif-predicted substrates. Of the 23 pair-only candidates, 4 are scored both ways and
 2 of them change direction.
 
-**Figure 5.7.** Kinase activity from PhosphoSitePlus substrates (v1) against activity from motif-predicted substrates with a Kinase Library percentile of at least 90 (v2), as KSEA z scores, with the 1.96 lines dashed. The eight kinases that change direction with the largest absolute v2 z are labeled.
+**Figure 5.7.** Kinase activity from curated PhosphoSitePlus substrates against activity from motif-predicted substrates with a Kinase Library percentile of at least 90, as KSEA z scores, with the 1.96 lines dashed. The eight kinases that change direction with the largest absolute motif-predicted-substrate z are labeled.
 
 ## 5.19 Kinase Expression
 

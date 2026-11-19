@@ -111,8 +111,7 @@ edges and those below the corresponding negative cut become negative edges,
 with the same percentile applied to all three types. The threshold is taken
 over all pairwise correlations pooled, with no reference to how many samples
 each rests on, and no significance test or multiple-testing correction is
-applied at any stage of edge selection. Section 6.4 records that as a
-limitation.
+applied at any stage of edge selection. Section 6.5.1 records that as a limitation.
 
 ### 3.2.3 The Node Table and the Graph an Embedding Sees
 

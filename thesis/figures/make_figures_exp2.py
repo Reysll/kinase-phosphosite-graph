@@ -142,8 +142,15 @@ def fig_5_6_margins() -> None:
 
 
 def fig_5_7_activity() -> None:
-    """Kinase activity from known and from motif-predicted substrates."""
-    shutil.copyfile("outputs_v3/figures/activity_v1_v2.png", OUT / "fig_5_7_activity.png")
+    """Kinase activity from curated and from motif-predicted substrates.
+
+    Redrawn from outputs_v3/kinase_report.csv by the same plotting code that
+    drew outputs_v3/figures/activity_v1_v2.png, with the axis labels naming the
+    two substrate sets; the data and the layout are unchanged.
+    """
+    from scripts.copheemap.activity_figure_v3 import main as draw
+
+    draw(OUT / "fig_5_7_activity.png")
 
 
 FIGS = {"3_2": fig_3_2_cophos, "3_3": fig_3_3_components, "4_3": fig_4_3_spectrum,

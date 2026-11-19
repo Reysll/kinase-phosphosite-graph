@@ -17,7 +17,7 @@ not, and establishing that is the principal finding of that experiment. The
 degree-preserving null reproduces 95.8 to 96.2% of trial ranks exactly and
 100% of the one biologically coherent cluster, the popularity baseline beats every model and kinase identity explains 99.97% of rank variance. The
 mechanism is identified rather than inferred: graph degree is 95.5% pathway
-clique membership, the undiscarded Laplacian null space ships the square root
+clique membership, the undiscarded Laplacian null space places the square root
 of degree as a third to a half of the spectral embedding, and the resulting
 ranking is degree-ordered at Spearman -0.9995.
 
@@ -33,8 +33,8 @@ overlap, because their rankings were a fixed ordering of kinases.
 
 **RQ3. Can the pipeline nominate validation candidates a collaborator can
 test?** Yes, at two levels and with their weaknesses measured. At the kinase
-level, 23 candidates with small, consistent tumor shifts, from all three
-annotation strata. At the site level, rankings that recover known pairs at
+level the pipeline nominates 23 candidates with small, consistent tumor shifts,
+from all three annotation strata. At the site level it gives rankings that recover known pairs at
 the sites the research group follows, CDK2 and CDK1 first and second at NPM1
 S70 and CSNK2A1 second at MCM2 S139, and one case where the network, an
 independent activity estimate and the site's own change agree: CDKL5 at SQSTM1
@@ -45,7 +45,7 @@ are the deliverable least dependent on any modeling choice.
 
 ### 7.1.1 What Was Contributed
 
-Four things.
+This work makes four contributions.
 
 A two-graph construction on one shared node set at cohort scale: 32,523 nodes
 from 330 samples, correlations over 85,157,775 site pairs computed block-wise,
@@ -71,21 +71,24 @@ graph-independent set of 1,854 differential phosphosites.
 
 ### 7.1.2 Claims the Controls Do Not Support
 
-Eight claims do not hold under the controls of Chapter V and are not made in
-this thesis: the node2vec single-seed network comparisons, the top-one
-hub-monopoly tables, the necroptosis cluster as a liver-specific result, the
-statement that the spectral embedding halves the median rank as a per-kinase
-effect, the KSEA figure of 17 of 64 significant kinases under a one-tailed
-convention applied to absolute scores, the attribution of a runtime difference
-to a batching parameter, the claim that the correlation threshold
-preferentially admits low-sample pairs and TTK as a kinase whose shift the null
-failed to reproduce.
+Eight conclusions that the Experiment 1 rankings and analyses might appear to
+support do not survive the controls of Chapter V: a network difference read
+from single-seed node2vec comparisons, the dominance of a few kinases at the
+top rank as a property of the method and not of one seed, the necroptosis
+cluster as a liver-specific result, the statement that the spectral embedding
+halves the median rank as a per-kinase effect, the KSEA figure of 17 of 64
+significant kinases under a one-tailed convention applied to absolute scores,
+the attribution of a runtime difference to a batching parameter, the claim
+that the correlation threshold preferentially admits low-sample pairs and TTK
+as a kinase whose shift the null failed to reproduce.
 
-Two further statements about spectral embedding do not hold here: that the
+Two general statements about spectral embedding that might be expected to
+apply also fail on these data: that the
 normalized Laplacian penalizes high-degree nodes by construction, which holds
 for the non-trivial eigenvectors and not for the null space, and that spectral
 embeddings do not share node2vec's hub bias, which is inverted on these data.
-Two Experiment 2 statements are not made either: that the candidate lists of
+Two conclusions that the Experiment 2 results might appear to support also
+do not survive its controls: that the candidate lists of
 the embedding-feature or motif-augmented models describe tumor-specific
 kinases, since their rankings are a fixed ordering, and that Residual2Vec
 replicates the spectral result, since its seed control is not zero.
@@ -106,7 +109,7 @@ solver returns as many zero eigenvalues as there are components.
 **Report a degree baseline beside every result.** Node degree, with no
 embedding and no model, predicted the Experiment 1 ranking at Spearman -0.9995.
 A degree baseline is cheaper to compute than any model in this thesis and
-would have detected the problem at the first reported result.
+would have detected the problem in the first comparison.
 
 **Decompose the score within a site before reading a ranking.** A feature that
 depends only on the kinase gives every site the same ranking, and in
@@ -141,8 +144,7 @@ pathway size remains untested.
 ### 7.3.1 Rerun the Experiment 1 Comparison on a Repaired Pipeline
 
 Every Experiment 1 result was produced by the unrepaired spectral embedding
-and by features that carry a per-kinase constant, so Experiment 1 evaluates
-the pipeline as it existed and not the method as such. Rerunning the
+and by features that carry a per-kinase constant, so Experiment 1 evaluates the unrepaired pipeline and not the method as such. Rerunning the
 four-network leave-one-out comparison with the null space discarded and the
 pair-only features would establish whether the context effect, the popularity
 baseline's advantage and the site invariance are properties of those defects
@@ -203,9 +205,9 @@ two graphs built on one node set and the per-kinase constant removed from the
 features, and what remains is a site-specific ranking that recovers known
 biology and a small, measured tumor shift for 23 kinases.
 
-What the project delivers is a foundation with a first result on it. A
-repaired embedding with its verification, two graphs on one shared node set so
-that the comparison between them is clean, a validation framework that caught
-a fixed ordering twice, a pair-only model whose rankings vary by site, a short
-list of candidate kinases with one site-level case where independent evidence
-agrees, and a differential phosphosite set that depends on no model at all.
+The project delivers a repaired embedding with its verification, two graphs on
+one shared node set so that the comparison between them is clean, a validation
+framework that caught a fixed ordering twice, a pair-only model whose rankings
+vary by site, a short list of candidate kinases with one site-level case where
+independent evidence agrees and a differential phosphosite set that depends on
+no model at all.

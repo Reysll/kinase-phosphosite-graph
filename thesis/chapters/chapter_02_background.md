@@ -177,8 +177,7 @@ eigenvalues encode the coarse community structure of the graph. Spectral
 methods have a long history in clustering and dimensionality reduction (Ng et
 al., 2002; Shi & Malik, 2000; von Luxburg, 2007).
 
-The degree normalization is frequently described, including in the source
-comments of the implementation used here, as making spectral embedding a
+The degree normalization is frequently described as making spectral embedding a
 natural remedy for the degree sensitivity of random-walk methods. That description is correct only for the **non-trivial** eigenvectors,
 and the qualifier is not a technicality. It is the subject of a defect
 diagnosed in Section 4.2.3 and of the principal mechanism reported in Section

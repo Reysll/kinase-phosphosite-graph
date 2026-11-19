@@ -86,7 +86,7 @@ The first is that the retained dimensions are not informative. Any orthonormal
 basis of the null space is a valid answer, and on a graph with C components the
 null vectors restricted to a component are scalar multiples of the square root
 of the degree. On the Experiment 1 networks, which have 34, 116 and 122
-components of size two or more, 13 to 18 of 72 computed eigenvalues were numerically zero, below 1e-6, and the shipped null dimensions regressed on
+components of size two or more, 13 to 18 of 72 computed eigenvalues were numerically zero, below 1e-6, and the null dimensions placed in the embedding regressed on
 the square root of degree at **R-squared = 1.0000**, against 0.0011 for the
 informative dimensions. So between a third and a half of the embedding was the
 degree sequence rescaled.
@@ -466,7 +466,7 @@ specific to it.
 The significance convention matters too. The published figure of 17 of 64
 scoreable kinases at adjusted p below 0.05 uses a one-tailed test applied to
 the absolute score. The two-tailed figure is **12 of 64** and is the one used
-in this thesis, with 17 of 64 cited once as the original convention.
+in this thesis, with 17 of 64 given once for the one-tailed convention.
 
 ## 4.9 Predict-All Inference
 
@@ -512,17 +512,17 @@ graphs, took 3.3 to 5.1 minutes and peaked at 2.03 GiB.
 
 ## 4.10 Experiment 2: The Tumor Shift
 
-### 4.10.1 The Strict Set and Test 2
+### 4.10.1 The Strict Set and the Kinase Detection Filter
 
-Test 2 asks whether a kinase is observed in the cohort at all. A kinase passes
+The kinase detection filter asks whether a kinase is observed in the cohort
+at all. A kinase passes
 when it is in the coverage-filtered protein table or has at least one measured
 phosphosite of its own after the coverage filter. Of the 435 candidate
 kinases, 262 pass on protein, 206 on a phosphosite and 169 on both, so **299
-pass**. RNA-seq is not used for Test 2.
+pass**. RNA-seq is not used for the filter.
 
-Test 2 labels the ranking and does not change the model. The classifier is
-trained on all 435 candidates, so its training is identical whatever Test 2
-says, and the 299 passing kinases are then ranked among themselves at each
+The filter labels the ranking and does not change the model. The classifier is
+trained on all 435 candidates, so its training is identical whatever the filter says, and the 299 passing kinases are then ranked among themselves at each
 site, 1 to 299, in the order the full scoring gives them. Excluding kinases
 from training instead would change the negatives and therefore every score.
 Only the 13,051 measured sites are ranked, since only they have a
@@ -623,7 +623,7 @@ The flag labels results and removes nothing.
 
 ## 4.11 Experiment 2: Supporting Analyses
 
-### 4.11.1 Test 1: Kinase Activity by RokaiXplorer
+### 4.11.1 The RokaiXplorer Activity Check
 
 RokaiXplorer (Yılmaz et al., 2024) is an interactive application for
 phosphoproteomic analysis built on RoKAI, which infers kinase activity by
@@ -661,12 +661,13 @@ times the square root of their number, the KSEA z score, with a two-sided
 normal p value and Benjamini-Hochberg correction. Two substrate sets are
 compared, each requiring at least two substrates:
 
-- **v1**: the kinase's PhosphoSitePlus substrate sites among the measured
+- **curated substrates**: the kinase's PhosphoSitePlus substrate sites among the measured
   sites;
-- **v2**: the measured sites at which the kinase's Kinase Library percentile
+- **motif-predicted substrates**: the measured sites at which the kinase's Kinase Library percentile
   is at least 90.
 
-A kinase whose v1 and v2 scores have opposite signs changes direction
+A kinase whose curated-substrate and motif-predicted-substrate scores have
+opposite signs changes direction
 depending only on how its substrates are defined.
 
 ### 4.11.3 Kinase Expression
@@ -774,7 +775,7 @@ embeddings of a graph that has had the prediction target removed. Two
 evaluation regimes serve two purposes, recovery of known biology by
 leave-one-out in Experiment 1 and a complete rank matrix by predict-all in
 Experiment 2. Three implementation facts are load-bearing in Chapter V. The
-spectral embedding shipped the Laplacian null space as between a third and a
+spectral embedding placed the Laplacian null space as between a third and a
 half of its dimensions until it was repaired, and the repair is what makes a
 reproducible comparison between two graphs possible; on the Experiment 2
 graphs it also drops eight informative vectors, equally in every model. The

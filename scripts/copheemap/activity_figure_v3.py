@@ -34,12 +34,15 @@ def _spread(y: np.ndarray, gap: float) -> np.ndarray:
     return out - max(0.0, (out[-1] - y[-1]) / 2) if len(out) else out
 
 
-def main() -> None:
+def main(fig_path: Path = FIG) -> None:
     r = pd.read_csv(REPORT, index_col=0).dropna(subset=["act_v1_z", "act_v2_z"])
     x, y = r["act_v1_z"], r["act_v2_z"]
     flip = np.sign(x) != np.sign(y)
     n_small = int((flip & (x.abs() < Z)).sum())
-    caption = f"{int(flip.sum())} of {len(r)} kinases change direction; {n_small} of those have |v1 z| < 1.96."
+    caption = (
+        f"{int(flip.sum())} of {len(r)} kinases change direction; "
+        f"{n_small} of those have |curated-substrate z| < 1.96."
+    )
 
     ink, muted, grey, accent = "#2b2b2b", "#6b7280", "#a3a8ae", "#c2410c"
     fig, ax = plt.subplots(figsize=(7.2, 6.4), dpi=200)
@@ -87,8 +90,8 @@ def main() -> None:
                 arrowprops=dict(arrowstyle="-", color=muted, lw=0.6, shrinkA=2, shrinkB=3),
             )
     ax.set_xlim(min(xmin, -Z) - 3.2, max(xmax, Z) + 0.6)
-    ax.set_xlabel("activity v1: PhosphoSitePlus substrates (KSEA z)", color=ink)
-    ax.set_ylabel("activity v2: substrates with motif percentile >= 90 (KSEA z)", color=ink)
+    ax.set_xlabel("activity from curated substrates, PhosphoSitePlus (KSEA z)", color=ink)
+    ax.set_ylabel("activity from motif-predicted substrates, percentile >= 90 (KSEA z)", color=ink)
     ax.tick_params(colors=muted)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
@@ -97,7 +100,7 @@ def main() -> None:
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     fig.text(0.5, 0.01, caption, ha="center", va="bottom", fontsize=9, color=ink)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(FIG)
+    fig.savefig(fig_path)
     plt.close(fig)
     print(caption)
     print(f"labelled: {', '.join(lab.index)}")

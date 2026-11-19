@@ -12,7 +12,7 @@
 | platform | Windows 10 build 19045, single workstation |
 | physical memory | 15.9 GiB |
 | repository HEAD at the time of writing | `54cc5c8` |
-| R, used only by Test 1 | R 4.6.2, per-user install, not on `PATH` |
+| R, used only by the RokaiXplorer activity check | R 4.6.2, per-user install, not on `PATH` |
 
 Every command below is run from the repository root with the first
 interpreter, except where the Kinase Library or the Residual2Vec environment is
@@ -20,7 +20,8 @@ named. The two separate environments keep those packages' dependencies out of
 the main one. The bare `python` on this machine is a different installation and
 lacks the dependencies.
 
-Test 1 is the one result not produced by a Python interpreter. RokaiXplorer
+The RokaiXplorer activity check is the one result not produced by a Python
+interpreter. RokaiXplorer
 v1.0.0 was cloned from its public repository, its dependencies installed by the
 `install_dependencies.R` that it ships, and the application launched with
 `shiny::runApp` under R 4.6.2 on this same workstation, served on the local
@@ -101,7 +102,7 @@ analyses.
 
 | Result | Section | Command | Commit |
 |---|---|---|---|
-| Test 2, the strict set | 4.10.1 | `python -m src_prediction.runners.run_kinase_filters --source copheemap` | `20c1be5` |
+| kinase detection filter, the strict set | 4.10.1 | `python -m src_prediction.runners.run_kinase_filters --source copheemap` | `20c1be5` |
 | Kinase Library windows | 4.4.3 | `python -m scripts.copheemap.motif_windows_v4` | `de95913` |
 | Kinase Library percentiles | 4.4.3 | Kinase Library environment: `python -I scripts/copheemap/kinlib_score_v4.py` | `de95913` |
 | catalytic flag | 4.10.6 | `python -I scripts/copheemap/catalytic_v3.py` | `0a8f4a0` |
@@ -114,11 +115,11 @@ analyses.
 | pair-only model: real, seed control, 50 nulls | 5.10 to 5.16 | `powershell -File scripts/copheemap/run_overnight_v5.ps1` | `86290bc` |
 | pair-only model: analysis | 5.10 to 5.16 | `python -m scripts.copheemap.after_v5` | `86290bc` |
 | candidate and focus-site tables | 5.13, 5.16, B | `python -m thesis.analysis.v5_tables` | `ee16847` |
-| Test 1 input | 4.11.1 | `python -m src_prediction.runners.run_rokai_prep --source copheemap` | `8c310be` |
-| Test 1 result | 5.17 | RokaiXplorer v1.0.0, local Shiny application, minimum substrates 2 and 1 | not scriptable |
+| RokaiXplorer activity check, input | 4.11.1 | `python -m src_prediction.runners.run_rokai_prep --source copheemap` | `8c310be` |
+| RokaiXplorer activity check, result | 5.17 | RokaiXplorer v1.0.0, local Shiny application, minimum substrates 2 and 1 | not scriptable |
 | differential phosphosites, Welch and paired | 5.20, C | `python -m scripts.copheemap.diffsites_v3`, then `python -m scripts.copheemap.paired_check_v3` | `56d38f0`, `825f3ad` |
 | kinase expression | 5.19 | `python -m scripts.copheemap.kinase_expression_v3` | `522c3a1` |
-| activity v1 and v2, kinase report | 5.18 | `python -m scripts.copheemap.kinase_report_v3` | `522c3a1` |
+| activity from curated and motif-predicted substrates, kinase report | 5.18 | `python -m scripts.copheemap.kinase_report_v3` | `522c3a1` |
 | pathway-node graph | 4.12.1 | `python -m src.graph.build_copheemap_pathway_nodes` | `2be5b89` |
 | pathway-node comparison, 500 sites | 5.23 | `python -m scripts.copheemap.smoke_v4` | `066b0ca` |
 | Residual2Vec, stochastic gradient | 5.23 | Residual2Vec environment: `scripts/copheemap/r2v_feasibility_v3.py` | `825f3ad` |
@@ -155,7 +156,7 @@ measured. Source: `thesis/analysis/out/v5_candidates.csv`.
 
 **Table B.1.** Supporting evidence for the 23 pair-only candidates.
 
-| Kinase | Mean shift | Catalytic | Known sites | Motif matrix | RokaiXplorer z, min 2 | RokaiXplorer z, min 1 | Protein log2FC | Protein BH | RNA log2FC | RNA BH | Activity v1 z | Activity v2 z |
+| Kinase | Mean shift | Catalytic | Known sites | Motif matrix | RokaiXplorer z, min 2 | RokaiXplorer z, min 1 | Protein log2FC | Protein BH | RNA log2FC | RNA BH | Activity z, curated substrates | Activity z, motif-predicted substrates |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GAK | -12.9 | yes | 3 | yes | - | - | +0.11 | 5.1e-05 | -0.03 | 0.642 | - | -0.49 |
 | MAP3K3 | +11.3 | yes | 8 | yes | - | - | - | - | -0.06 | 0.297 | - | -8.72 |
