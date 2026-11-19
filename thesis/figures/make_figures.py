@@ -234,58 +234,109 @@ def fig_3_3_components() -> None:
 
 
 def fig_4_1_pipeline() -> None:
-    """The pipeline, with the controls attached to what each one tests."""
-    fig, ax = plt.subplots(figsize=(6.2, 3.6))
+    """The final pipeline, from the two sample sets to the two evaluations."""
+    from matplotlib.patches import FancyArrowPatch, Rectangle
+
+    ink, muted = "#222222", "#555555"
+    styles = {
+        "input": ("#f3f3f3", C_GREY),
+        "graph": ("#eef3f8", C_MAIN),
+        "eval": ("#fdf3f3", C_ALT),
+    }
+    fig, ax = plt.subplots(figsize=(6.5, 5.0))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 100)
     ax.axis("off")
-    steps = [
-        "graph",
-        "strip\nphosphorylates",
-        "embed\nnodes",
-        "pair\nfeatures",
-        "logistic\nregression",
-        "rank kinases\nper site",
-    ]
-    xs = np.linspace(0.08, 0.92, len(steps))
-    for x, s in zip(xs, steps):
-        ax.add_patch(
-            plt.Rectangle((x - 0.065, 0.60), 0.13, 0.17, fc="#eef3f8", ec=C_MAIN, lw=1.0, zorder=2)
+
+    def box(x0, x1, y0, y1, title, body, kind="graph"):
+        fc, ec = styles[kind]
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=fc, ec=ec, lw=0.9, zorder=2))
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        ax.text(
+            cx,
+            cy + 2.3,
+            title,
+            ha="center",
+            va="center",
+            fontsize=8,
+            fontweight="bold",
+            color=ink,
+            zorder=3,
         )
-        ax.text(x, 0.685, s, ha="center", va="center", fontsize=7.5, zorder=3)
-    for a, b in zip(xs[:-1], xs[1:]):
-        ax.annotate(
-            "",
-            xy=(b - 0.068, 0.685),
-            xytext=(a + 0.068, 0.685),
-            arrowprops=dict(arrowstyle="->", color="#555555", lw=0.9),
+        ax.text(
+            cx,
+            cy - 2.2,
+            body,
+            ha="center",
+            va="center",
+            fontsize=7,
+            color=muted,
+            linespacing=1.1,
+            zorder=3,
         )
 
-    controls = [
-        (xs[0], "degree-preserving\nnull", "is it the degree\nsequence?"),
-        (xs[2], "seed control", "is it embedding\nrandomness?"),
-        (xs[4], "popularity\nbaseline", "does the model beat\nthe annotation prior?"),
-        (xs[5], "site-dependence\ndecomposition", "does the rank\ndepend on the site?"),
-    ]
-    for x, name, question in controls:
-        ax.annotate(
-            "",
-            xy=(x, 0.40),
-            xytext=(x, 0.585),
-            arrowprops=dict(arrowstyle="->", color=C_ALT, lw=0.9, linestyle=":"),
-        )
+    def arrow(p, q, color=muted):
         ax.add_patch(
-            plt.Rectangle((x - 0.085, 0.22), 0.17, 0.18, fc="#fdf3f3", ec=C_ALT, lw=0.9, zorder=2)
+            FancyArrowPatch(
+                p,
+                q,
+                arrowstyle="-|>",
+                mutation_scale=7,
+                lw=0.9,
+                color=color,
+                shrinkA=0,
+                shrinkB=0,
+                zorder=1,
+            )
         )
-        ax.text(x, 0.31, name, ha="center", va="center", fontsize=7, zorder=3, color=C_ALT)
-        ax.text(x, 0.15, question, ha="center", va="top", fontsize=6.5, color="#555555")
+
+    def side_input(x, label, y_from=27):
+        ax.text(
+            x, 25, label, ha="center", va="center", fontsize=7, color=muted, linespacing=1.1
+        )
+        arrow((x, y_from), (x, 32), color=C_GREY)
+
+    box(6, 46, 88, 99, "CoPheeMap HCC", "165 normal and 165 tumor samples", "input")
+    box(54, 94, 88, 99, "Curated sources", "PhosphoSitePlus, DEPOD, STRING,\nMSigDB, PTMsigDB", "input")
+    box(28, 72, 72, 83, "Shared node set", "32,523 nodes, one set for both graphs")
+    arrow((26, 88), (40, 83))
+    arrow((74, 88), (60, 83))
+    box(6, 46, 56, 67, "Healthy graph", "shared edges + co-phosphorylation\nfrom the normal samples")
+    box(54, 94, 56, 67, "Cancer graph", "shared edges + co-phosphorylation\nfrom the tumor samples")
+    arrow((40, 72), (26, 67))
+    arrow((60, 72), (74, 67))
+
+    ax.add_patch(Rectangle((1, 21), 98, 30, fc="none", ec="#bbbbbb", lw=0.8, ls="--", zorder=1))
     ax.text(
-        0.5,
-        0.92,
-        "Two evaluation regimes consume the ranking: leave-one-out and predict-all",
-        ha="center",
-        fontsize=8,
+        2.2, 48.6, "run separately on each graph", fontsize=7, style="italic", color=muted, va="center"
     )
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
+    arrow((26, 56), (26, 51))
+    arrow((74, 56), (74, 51))
+    xs = [(3, 25), (28, 50), (53, 73), (76, 97)]
+    box(*xs[0], 32, 45, "Spectral embedding", "32 dimensions,\nnull space removed")
+    box(*xs[1], 32, 45, "Pair-only features", "cosine, motif percentile,\nmotif missing")
+    box(*xs[2], 32, 45, "Logistic regression", "trained on\n435 kinases")
+    box(*xs[3], 32, 45, "Rank kinases", "299 kinases at\n13,051 sites")
+    for a, b in zip(xs[:-1], xs[1:]):
+        arrow((a[1], 38.5), (b[0], 38.5))
+    side_input(14, "known kinase-site edges\nremoved (used only as labels)", y_from=28)
+    side_input(39, "Kinase Library motif scores")
+    side_input(63, "PhosphoSitePlus labels")
+
+    box(6, 46, 2, 15, "Held-out evaluation", "five-fold, 1,407 known pairs,\nin each graph", "eval")
+    box(
+        54,
+        94,
+        2,
+        15,
+        "Tumor shift",
+        "per-site rank change, against 50\ndegree-preserving nulls",
+        "eval",
+    )
+    ax.plot([86, 86], [32, 18], color=muted, lw=0.9, zorder=1)
+    ax.plot([26, 86], [18, 18], color=muted, lw=0.9, zorder=1)
+    arrow((26, 18), (26, 15))
+    arrow((74, 18), (74, 15))
     save(fig, "fig_4_1_pipeline")
 
 

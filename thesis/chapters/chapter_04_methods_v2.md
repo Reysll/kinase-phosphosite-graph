@@ -28,7 +28,7 @@ Experiment 2 required, which is the main methodological step between the two
 experiments. The methods are presented with their defects in place, because
 the defects are findings.
 
-**Figure 4.1.** The pipeline as a flow diagram: graph, strip the target, embed, pair features, train, score, rank, with the two evaluation regimes as branches and the controls attached to the branch each one tests.
+**Figure 4.1.** The final pipeline. Two graphs are built from 165 normal and 165 tumor samples on one shared node set. Spectral embedding, pair-only features and logistic regression run on each graph, and the rankings go to held-out evaluation and to the tumor shift against 50 degree-preserving nulls.
 
 ## 4.2 Node Embeddings
 

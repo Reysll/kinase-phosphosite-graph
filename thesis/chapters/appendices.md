@@ -541,7 +541,7 @@ is drawn from data, a CSV of the plotted values beside it.
 | 3.1 | `outputs_v3/graph/copheemap_edges.csv.gz`, relation counts | `make_figures.py`, `fig_3_1_schema` |
 | 3.2 | `outputs_v3/figures/cophos_distribution.png` and its bins | `scripts/copheemap/cophos_distribution_v3.py` |
 | 3.3 | `outputs_v3/graph/copheemap_{nodes,edges}.csv.gz` | `thesis/analysis/copheemap_audit.py` |
-| 4.1 | none; drawn from the design of Chapter IV | `make_figures.py`, `fig_4_1_pipeline` |
+| 4.1 | the design of Chapter IV; counts as in `outputs_v3/graph/copheemap_meta.json` and `thesis/analysis/out/heldout_cv_summary.csv` | `make_figures.py`, `fig_4_1_pipeline` |
 | 4.2 | `thesis/analysis/out/spectral_repair_build_a.csv`, `thesis/figures/fig_4_2_seedcorr.csv` | `make_figures.py`, `fig_4_3_seedcorr` |
 | 4.3 | `outputs_v4/smoke/smoke_stats.json`, eigenvalues | `make_figures_exp2.py`, `fig_4_3_spectrum` |
 | 5.1 | `outputs_prediction/liver_multi_kinase_spectral/results.csv.gz` and `thesis/analysis/out/null/null_spectral_seed1_results.csv.gz` | `make_figures.py`, `fig_5_1_null_vs_real` |
