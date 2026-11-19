@@ -30,15 +30,13 @@ translationally important as well as biologically interesting.
 Although high-throughput mass spectrometry has cataloged hundreds of thousands
 of human phosphorylation sites, the enzyme responsible for most of them is
 unknown. Deznabi et al. (2020) state that "more than 95% of the reported human
-phosphosites have no known kinases". The gap is not merely large, it
-is also **structurally uneven**. Maier et al. (2025) report that about 80% of annotated
+phosphosites have no known kinases". The gap is large and **structurally uneven**. Maier et al. (2025) report that about 80% of annotated
 phosphosites are attributed to just 20% of kinases and that about 150 kinases
 have no known substrate.
 
 This imbalance produces a self-reinforcing bias often called the streetlight
 effect: well-studied kinases accumulate more annotations, which makes them
-easier to study further, while understudied kinases remain dark. For machine
-learning the consequence is direct. A model trained on existing annotations
+easier to study further, while understudied kinases remain dark. This imbalance directly affects machine learning. A model trained on existing annotations
 inherits the imbalance, and an evaluation built from the same annotations
 rewards a model for performing well on kinases that were already well
 characterized. Chapter V returns to this point with a quantitative
@@ -98,8 +96,7 @@ surrounding sites phosphorylated by a given kinase, then scan candidate sites
 for matches to that motif. Motif-based scoring is fast, interpretable and effective for kinases with sharply defined specificity. Its limitations are
 twofold. Many kinases share highly similar motifs, so sequence alone cannot
 distinguish family members, and a motif model requires enough known substrates
-to be estimated in the first place, which excludes exactly the understudied
-kinases that matter most.
+to be estimated in the first place, which excludes the understudied kinases this thesis is concerned with.
 
 The Kinase Library (Johnson et al., 2023; Yaron-Barir et al., 2024) removes the
 second limitation for most of the kinome. It measures the intrinsic substrate
@@ -183,7 +180,7 @@ and the qualifier is not a technicality. It is the subject of a defect
 diagnosed in Section 4.2.3 and of the principal mechanism reported in Section
 5.6.
 
-The reason is the null space. The normalized Laplacian is positive
+The null space explains this. The normalized Laplacian is positive
 semi-definite and its smallest eigenvalue is always zero, with multiplicity
 equal to the number of connected components C of the graph. Those C
 eigenvectors carry no community structure: restricted to a single component,
@@ -218,22 +215,20 @@ model is responding to the degree sequence and not to the specific pattern
 of connections. This thesis applies that diagnostic directly in Chapter V,
 using double-edge-swap randomization that preserves each node's degree exactly.
 
-Three points about the diagnostic are worth stating in advance, because this
-thesis is largely an account of what it returned.
+Three points about the diagnostic matter here, because much of this thesis
+reports what it returned.
 
-The diagnostic is cheap and decisive. One rewiring plus one rerun costs the
+The diagnostic is inexpensive and gives a clear answer. One rewiring plus one rerun costs the
 same as the result it tests, and on the data here it returned 95.8 to 96.2% identical ranks, which is not a borderline outcome requiring careful
 interpretation.
 
-It is also not a substitute for asking what degree **is**. In a graph built by
+It does not by itself show what degree measures. In a graph built by
 expanding pathway memberships into cliques, a node's degree is close to a count
-of how many annotated pathways it belongs to, so degree bias and annotation
-bias are the same bias wearing two names. Section 5.6 reports that 95.5% of the degree of a candidate kinase in these graphs comes from one
+of how many annotated pathways it belongs to, so in such a graph degree bias and annotation bias coincide. Section 5.6 reports that 95.5% of the degree of a candidate kinase in these graphs comes from one
 relation, pathway co-membership.
 
-And a degree-preserving null is a strong control, strong enough that it removes
-any effect acting through connectivity whether or not that effect is
-biological. Section 6.6 states that as a threat to the validity of the findings
+A degree-preserving null is also strong enough to remove any effect acting
+through connectivity, whether or not that effect is biological. Section 6.6 states that as a threat to the validity of the findings
 reported here.
 
 Degree bias can also be addressed in the embedding itself. Residual2Vec
@@ -340,7 +335,7 @@ headline results rather than qualifying it.
 Two design requirements follow, and both are easy to violate. A baseline must
 be given the same information the model has, not more: counting substrates over
 all known edges, instead of over the edges the model trains on, confers a
-2.11-fold advantage. And it must rank the same candidate set, since a model
+2.11-fold advantage. It must also rank the same candidate set, since a model
 that scores 415 kinases and a baseline that scores 420 are not answering the
 same question. Section 4.7.3 records how both are enforced.
 
@@ -361,13 +356,13 @@ random-walk methods, and Section 2.5.2 states the condition under which that
 description holds.
 
 Two questions have been less thoroughly examined than the methods themselves,
-and they are the gap this thesis addresses. Whether the apparent benefit of
+and they are the gap this thesis addresses: whether the apparent benefit of
 adding context to a biological graph reflects the biological content of the
-added edges or merely their effect on connectivity. And whether a model built
+added edges or merely their effect on connectivity and whether a model built
 this way outperforms the annotation prior it inherits from its own training
 labels.
 
-The work answers both. A heterogeneous
+Both are addressed here. A heterogeneous
 protein-phosphosite network is built from six curated resources and extended
 with liver cancer phosphoproteomic co-phosphorylation, in two graphs that share
 one node set and differ only in which samples their correlation edges come

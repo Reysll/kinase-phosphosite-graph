@@ -18,15 +18,14 @@ between two graphs requires; it is the regime of Experiment 2. The second
 regime exists because the first can only ever evaluate the kinase that
 happened to be held out.
 
-The chapter is organized around a claim it has to earn: that a measured
-difference between two graphs is a property of the biology those graphs encode
-rather than of the embedding, the features, the classifier, the sampler or the
+The chapter is organized around one claim: that a measured difference between two graphs
+reflects the biology those graphs encode and not the embedding, the features, the classifier, the sampler or the
 random seed. Section 4.7 describes the controls that test that claim in
 Experiment 1, and Section 4.10 the controls and the selection rule of
 Experiment 2. Section 4.4 describes the change of feature design that
 Experiment 2 required, which is the main methodological step between the two
-experiments. The methods are presented with their defects in place, because
-the defects are findings.
+experiments. The methods are described as they were run, including their defects, because
+those defects are among the results.
 
 **Figure 4.1.** The final pipeline. Two graphs are built from 165 normal and 165 tumor samples on one shared node set. Spectral embedding, pair-only features and logistic regression run on each graph, and the rankings go to held-out evaluation and to the tumor shift against 50 degree-preserving nulls.
 
@@ -48,7 +47,7 @@ al., 2014) and takes a faster path that skips the transition-probability
 precomputation. Settings are 32 dimensions, walk length 10, 25 walks per node,
 window 5 and minimum count 1, on the directed graph.
 
-Two settings differ between callers and the difference is not cosmetic. The
+Two settings differ between callers, and the difference affects the results. The
 implementation's own defaults for thread count and for training batch size are
 not the values the prediction runs use. Batch size changes how the corpus is
 fed to the training routine and therefore changes the result, not only the
@@ -88,7 +87,7 @@ null vectors restricted to a component are scalar multiples of the square root
 of the degree. On the Experiment 1 networks, which have 34, 116 and 122
 components of size two or more, 13 to 18 of 72 computed eigenvalues were numerically zero, below 1e-6, and the null dimensions placed in the embedding regressed on
 the square root of degree at **R-squared = 1.0000**, against 0.0011 for the
-informative dimensions. So between a third and a half of the embedding was the
+informative dimensions. Between a third and a half of the embedding was therefore the
 degree sequence rescaled.
 
 The second is that the embedding is not reproducible. Asking for 33 vectors
@@ -119,18 +118,17 @@ reproducible.
 Appendix Table G.2 gives the archived output for each build.
 
 
-The two builds disagree about how bad the unrepaired code is, and the
-disagreement is informative rather than contradictory. The solver is asked for
+The unrepaired code performs worse on build A than on build B, for the reason
+given next. The solver is asked for
 33 vectors regardless of C, so the number left over above the null space is
 33 minus C: four on build A and twelve on build B. With four the solver has
 almost no room and returns a different basis for each starting vector, which is
 the 0.0009. With twelve it mostly converges and 25 of 32 dimensions come out
 reproducible.
 
-Two things follow. The defect's severity is a property of the graph and not
+Two conclusions follow. The defect's severity is a property of the graph and not
 only of the code, so the same implementation can look broken on one build and
-nearly sound on another, which is exactly the kind of failure that survives
-casual testing. And even on the favorable build the original configuration
+nearly sound on another, and casual testing can miss the failure. Even on the favorable build the original configuration
 leaves 7 of 32 dimensions irreproducible, where the repair leaves none. The
 repair is therefore worth applying at any C.
 
@@ -162,8 +160,7 @@ not bear on the comparison between them.
 Two properties that a spectral embedding might be expected to have do not hold
 on the Experiment 1 graphs, where they are inverted. High-degree nodes are
 penalized by construction for the non-trivial eigenvectors but not for the null
-space, which is one reason discarding the null space matters. And the spectral
-embedding does share node2vec's hub bias there: Section 5.6 reports its
+space, which is one reason discarding the null space matters. The spectral embedding also shares node2vec's hub bias there: Section 5.6 reports its
 ranking correlating with graph degree at Spearman -0.9995, against node2vec's
 -0.4362.
 
@@ -458,8 +455,7 @@ rewarded through a lower standard error and not penalized.
 
 Two implementation notes bear on Chapter V. The fold change is computed as the
 log2 of the ratio of means across conditions, which is not the same quantity as
-the mean of the per-sample log2 ratios. And a peptide carrying more than one
-phosphate is credited entirely to a single site whenever only one site is
+the mean of the per-sample log2 ratios. A peptide carrying more than one phosphate is credited entirely to a single site whenever only one site is
 localized on it, so a site can inherit the abundance of a peptide that is not
 specific to it.
 
@@ -501,9 +497,8 @@ machine with 15.9 GiB that also holds the graph, the embedding and the
 training matrix. The loop iterates the chunk's site list and not a
 dictionary, which is what preserves emission order.
 
-Chunking was verified identical and not assumed equivalent. A 150-site run of the pair-only model at a chunk size of 40, four chunks instead of one, reproduces the unchunked run **bit for bit** in both graphs: 44,850 rows each, scores exactly equal with a maximum absolute difference of zero, ranks equal on every row and the row order unchanged.
-This is expected from the construction, since the feature builder is row-wise,
-but it was checked because the alternative was to trust it.
+Chunked and unchunked scoring were compared and found identical. A 150-site run of the pair-only model at a chunk size of 40, four chunks instead of one, reproduces the unchunked run **bit for bit** in both graphs: 44,850 rows each, scores exactly equal with a maximum absolute difference of zero, ranks equal on every row and the row order unchanged.
+This is expected from the construction, since the feature builder is row-wise, and it was also checked directly.
 
 Peak memory is measured by the process asking the operating system for its own
 high-water mark and not by polling from outside, which misses a short run's
@@ -764,7 +759,7 @@ with the tie counted against the kinase. This has a floor of 1/(N+1), and under
 Benjamini-Hochberg the k-th smallest p-value is adjusted to p times n over k,
 so reaching a false discovery rate of q at the floor requires more than p times
 n over q kinases to sit at the floor together. At N = 50 and n = 299 that is
-59 kinases for q = 0.10. This is arithmetic rather than evidence, and it is why
+59 kinases for q = 0.10. This limit follows from the number of draws and is not evidence, which is why
 the candidate rule of Section 4.10.3 combines beating every null with a z test
 and does not rest on an empirical p.
 
@@ -774,13 +769,13 @@ The pipeline is a logistic regression over pair features built from node
 embeddings of a graph that has had the prediction target removed. Two
 evaluation regimes serve two purposes, recovery of known biology by
 leave-one-out in Experiment 1 and a complete rank matrix by predict-all in
-Experiment 2. Three implementation facts are load-bearing in Chapter V. The
+Experiment 2. Chapter V depends on three implementation facts. The
 spectral embedding placed the Laplacian null space as between a third and a
 half of its dimensions until it was repaired, and the repair is what makes a
 reproducible comparison between two graphs possible; on the Experiment 2
 graphs it also drops eight informative vectors, equally in every model. The
 negative sampler is a head slice over 55 of 420 kinases, whose global effect is
-real and measured. And a feature that depends only on the kinase gives every
+real and measured. A feature that depends only on the kinase gives every
 site the same ranking: in Experiment 2 such a term carried 99.3% of the within-site score variance in a 500-site sample of the cancer graph, which is why the final model keeps only the
 cosine, motif and motif-missing pair features.
 

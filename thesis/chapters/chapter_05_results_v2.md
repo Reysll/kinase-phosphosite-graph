@@ -195,7 +195,7 @@ null dimensions placed in the embedding regress on it at **R squared = 1.0000**,
 0.0011 for generic's informative dimensions. Retaining only eigenvectors with
 eigenvalue above 1e-6 leaves **0 of 32** dimensions correlated with degree.
 
-Degree itself is pathway annotation. Of the edges touching a candidate kinase,
+Degree itself largely reflects pathway annotation. Of the edges touching a candidate kinase,
 excluding the prediction target, 95.5% are pathway edges (Table 5.3).
 
 **Table 5.3.** Edges touching a candidate kinase, by relation, excluding the
@@ -259,8 +259,7 @@ is not the explanation for anything in Experiment 1.
 
 Two results concern KSEA on the Experiment 1 workbook. Under a
 two-tailed test, **12 of 64** scoreable kinases reach an adjusted p below 0.05,
-not the 17 of 64 obtained by applying a one-tailed test to the absolute score.
-And KSEA and the model rankings do not nominate disjoint kinase sets: the sets
+not the 17 of 64 obtained by applying a one-tailed test to the absolute score. KSEA and the model rankings do not nominate disjoint kinase sets: the sets
 overlap in 0, 1 and 3 kinases at the top ten, twenty and fifty cutoffs, against
 0.56, 1.50 and 3.56 expected by chance, with no significant depletion in any of
 the six comparisons tested. The two methods nominate few kinases in common,
@@ -313,9 +312,8 @@ pair-only model alike. Under the pair-only model a single site of 13,051 has
 any pair whose rank moves between the two seeds, and every other pair is
 identical. The real comparison is far from that floor: between the healthy and
 the cancer graph, the absolute rank change of a kinase at a site has a median
-of 12 ranks and a 90th percentile of 57. So the embedding does not move the
-ranks, and whatever moves them between the healthy and the cancer graph is the
-graph.
+of 12 ranks and a 90th percentile of 57. The embedding therefore does not move the ranks, and the differences between
+the healthy and the cancer rankings come from the graphs.
 
 ## 5.11 Site Specificity: From Embedding Features to Pair Features
 
@@ -504,7 +502,7 @@ candidates do not survive: MYLK, the first by margin with a median shift of
 -116 ranks, shifts by -17 under the motif-augmented model and is not a
 candidate under either later model, and EEF2K and GAK reverse sign.
 
-This is a finding about the measurement and not only about the kinases. A
+This result concerns the measurement as well as the kinases. A
 kinase-level shift is the sum of a per-kinase constant and a site-dependent
 part, and under the two ablations the constant dominates (Section 5.11), so
 their candidate lists record how a fixed ordering of kinases moved between two
@@ -682,7 +680,7 @@ The four agree in direction: the site rises, the kinase's inferred activity rise
 tumor than in normal. Under the embedding-feature model the same kinase lost predicted relevance in tumor, with a median shift of +12 ranks, and ranked in the bottom third at the site, so
 the agreement is a property of the pair-only model. Two qualifications apply.
 The RokaiXplorer score and the site's own rise share two of the five
-substrate sites, so they are not independent observations. And the site change is not corrected for the abundance of p62 protein, which is upregulated in the development of hepatocellular carcinoma (Umemura et al., 2016).
+substrate sites, so they are not independent observations. The site change is also not corrected for the abundance of p62 protein, which is upregulated in the development of hepatocellular carcinoma (Umemura et al., 2016).
 
 ## 5.22 Non-Catalytic Kinases
 

@@ -467,8 +467,7 @@ design in their site correlations alone.
 
 Two kinds of identifier work are needed. STRING names proteins by Ensembl
 protein identifier, so an interaction edge cannot be attached to a graph node
-without a map from `9606.ENSP...` to a gene symbol. And several sources name
-the same protein by different symbols, so a decision is needed about which
+without a map from `9606.ENSP...` to a gene symbol. Several sources also name the same protein by different symbols, so a decision is needed about which
 symbol the graph uses.
 
 ### 3.6.1 The Identifier Map
@@ -553,9 +552,9 @@ beside the same audit of the Experiment 2 build.
 | components, embedding graph | 122 with correlation edges, 998 base only | 15 healthy, 15 cancer, 113 base only |
 | largest component | 17,463 of 17,731, 98.5% | 32,348 of 32,384, 99.9% |
 
-The component count matters beyond tidiness. The spectral embedding of Section
+The component count affects the embedding. The spectral embedding of Section
 4.2.3 has one null dimension per connected component, so a graph with 122
-components and a graph with 15 are not merely cosmetically different.
+components and a graph with 15 differ in that respect.
 
 ## 3.8 The Phosphatase Source: A Correction and an Expansion
 
@@ -673,7 +672,6 @@ windows, all 14,596 known kinase-site labels are retained, and the structural
 defects found in Experiment 1 are absent from the build. Each graph has 15
 components with a giant component of 32,348 of 32,384 nodes.
 
-Two things in this chapter are open rather than settled. The correspondence
-between the normal and tumor columns of CoPheeMap is not documented in its files. And the correlation
-threshold is a percentile with no significance control, which Chapter VI
+Two points in this chapter remain open. The correspondence
+between the normal and tumor columns of CoPheeMap is not documented in its files, and the correlation threshold is a percentile with no significance control, which Chapter VI
 returns to.

@@ -24,22 +24,20 @@ interrogate and which inhibitors might matter. In cancer specifically, where
 kinases are among the most tractable drug targets, the assignment of sites to
 kinases is the step that connects a measurement to an intervention.
 
-The difficulty is that this assignment is largely unknown.
+This assignment, however, is largely unknown.
 
 ## 1.2 The Annotation Gap and Its Bias
 
 <!-- source: thesis/references.md, Annotation gap section, verified quotes -->
 
 More than 95% of reported human phosphosites have no known
-kinase (Deznabi et al., 2020). The gap is not merely large; it is unevenly
-distributed in a way that compounds it. About 80% of annotated phosphosites are attributed to just 20% of kinases, and about 150 kinases have no known substrate (Maier et al., 2025).
+kinase (Deznabi et al., 2020). The gap is large, and its uneven distribution makes it worse. About 80% of annotated phosphosites are attributed to just 20% of kinases, and about 150 kinases have no known substrate (Maier et al., 2025).
 
 This is a streetlight effect. A kinase becomes well annotated because reagents
 exist for it, which is partly a consequence of its already being well
 annotated. The result is that curated resources such as PhosphoSitePlus
 (Hornbeck et al., 2012) are both the best available ground truth and a biased
-sample of the underlying biology, dense where the literature is dense and empty
-where it is not. Any method trained on such a resource inherits the bias, and
+sample of the underlying biology, dense for well-studied proteins and sparse elsewhere. Any method trained on such a resource inherits the bias, and
 any method evaluated on it is rewarded for reproducing it.
 
 Because that bias is a gradient and not a binary, this thesis stratifies
@@ -52,8 +50,7 @@ method that helps only where annotation is already dense does not address the
 gap the streetlight effect describes. Section 4.6.4 gives the ranking rule that
 follows from them.
 
-That observation has a methodological consequence which this thesis takes
-seriously and which the field often does not. A model that learns how
+That observation has a methodological consequence for this thesis. A model that learns how
 well-studied each kinase is will score well against a curated benchmark, and it
 will score well for a reason that has nothing to do with the biology the
 benchmark is a sample of. Distinguishing a method that has learned biology from
@@ -74,9 +71,8 @@ not that it does so in hepatocellular carcinoma.
 
 Phosphoproteomic measurements of a specific tissue carry exactly the
 information a curated resource lacks. If two phosphosites rise and fall
-together across a cohort of tumors, that covariation is evidence about the
-machinery operating in that tissue, and it is evidence no amount of literature
-curation supplies. The natural hypothesis, and the one this thesis set out to
+together across a cohort of tumors, that covariation is evidence about the machinery operating in that tissue,
+which literature curation does not supply. The natural hypothesis, and the one this thesis set out to
 test, is that adding such covariation to a knowledge graph of curated
 associations should improve the assignment of kinases to sites in that tissue,
 and should improve it most for the understudied kinases that the curated
@@ -96,8 +92,7 @@ the subject of the case study in Chapter V.
 ## 1.4 Research Questions
 
 The work is organized around three questions. They are stated in the order they
-must be answered, because the second is the one the first is usually mistaken
-for.
+must be answered, because an answer to RQ1 is often taken as an answer to RQ2.
 
 **RQ1.** Does adding tissue-specific co-phosphorylation evidence to a
 heterogeneous graph of curated kinase-substrate associations change which
@@ -114,7 +109,7 @@ kinase-substrate pairs that an experimental collaborator can test, with the
 strength of each nomination quantified and not asserted?
 
 RQ1 is a question about measurement, RQ2 about validity and RQ3 about output,
-and the work answers all three. Adding the evidence changes the ranking
+and this thesis addresses all three. Adding the evidence changes the ranking
 measurably. The controls establish that in the original design the change
 acted through node degree and not through which sites the added edges
 connect, and they identify the two mechanisms that made it do so, both of
@@ -123,8 +118,7 @@ breadth as degree, and an embedding defect that promoted degree into a third
 of its dimensions. In Experiment 2, where both graphs share one node set and
 the features carry no per-kinase constant, the change is site-specific, and 23
 of 299 kinases shift by more than every one of fifty degree-preserving
-rewirings, by small margins. The validation framework that answers RQ2 is
-itself one of the results.
+rewirings, by small margins. The validation framework that answers RQ2 is also a result of this thesis.
 
 ## 1.5 Contributions
 
@@ -180,8 +174,8 @@ differential phosphosites are computed from the measurements alone.
 
 ## 1.6 Conventions
 
-Every number in this thesis is traceable to the output file that produced it,
-and an effect size accompanies every p-value, because several results here are
+Every measured result in this thesis is traceable to the output file that
+produced it, apart from the approximate sweep time in Table E.1, and an effect size accompanies every p-value, because several results here are
 significant and negligible at the same time. The claims the controls do not
 support are collected in one place, Section 7.1.2.
 

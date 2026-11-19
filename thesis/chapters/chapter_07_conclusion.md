@@ -101,9 +101,8 @@ from preference. They are ordered by how much evidence supports them.
 **Discard the entire Laplacian null space, not one eigenvector.** Requesting
 one eigenvector more than the dimensions wanted and dropping one is correct
 only on a connected graph, and biological graphs are frequently not connected.
-The cost of the repair is one count of connected components and a slightly
-larger eigensolver request, and it is the difference between an embedding that
-is reproducible across seeds and one that is not. Check, as well, that the
+The repair costs one count of connected components and a slightly larger
+eigensolver request, and it makes the embedding reproducible across seeds. Check, as well, that the
 solver returns as many zero eigenvalues as there are components.
 
 **Report a degree baseline beside every result.** Node degree, with no
@@ -196,8 +195,7 @@ such.
 ## 7.4 Closing
 
 The work set out to show that tissue-specific co-phosphorylation improves
-context-aware kinase-substrate prediction. In Experiment 1 it did not, and the
-reason is known in full: the graph encoded pathway annotation breadth as
+context-aware kinase-substrate prediction. In Experiment 1 it did not, for three traced reasons: the graph encoded pathway annotation breadth as
 degree, a defective spectral embedding promoted degree to a third of its
 dimensions, and the model ranked kinases by how well studied they are. In
 Experiment 2 each link of that chain was addressed, the embedding repaired, the

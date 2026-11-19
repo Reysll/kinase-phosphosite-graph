@@ -2,10 +2,9 @@
 
 ## 6.1 What the Controls Revealed
 
-The central result of this thesis is about method rather than about biology.
+The central result of this thesis concerns method and not biology.
 A pipeline that produced a statistically significant, biologically plausible
-and internally consistent set of findings turned out to be producing them
-through node degree and not through the hypothesis it was built to test.
+and internally consistent set of findings was found to produce them through node degree and not through the hypothesis it was built to test.
 Four controls established that, and each identified a specific part of the
 pipeline as the source, which is what Experiment 2 was built around.
 They are taken in the order they were applied.
@@ -27,9 +26,8 @@ coherent cluster of Section 5.3. The within-category metric adopted to
 replace prediction performance behaves the same way: 184 of 415 kinases differ
 from the null at a false discovery rate below 0.05, but 159 of those 184 have a
 median shift of exactly zero ranks and none exceeds two, and across all kinases
-the real shift and the null shift correlate at 0.9944. Significance without an
-effect size is what that looks like, and the two were reported together
-precisely so it would be visible.
+the real shift and the null shift correlate at 0.9944. This is statistical significance without a meaningful effect size, and the
+two were reported together to show it.
 
 **The popularity baseline removed the claim of utility.** Ranking kinases by
 substrate count with no graph, no embedding and no classifier reaches a median
@@ -37,9 +35,7 @@ adjusted rank of 25.0 against the best model's 74.0, and a Hit@20 of 45.1%
 against 22.0. The baseline is built at parity, counting substrates over the
 same training edges and ranking the same candidate set, which removes a
 2.11-fold information advantage. The models retain an advantage in one place,
-the poor substrate-count category, with rank-biserial between +0.48 and +0.81,
-and that is the part of the problem the motivation in Chapter I actually cares
-about. It is a narrow result, and it is what the pipeline contributes.
+the poor substrate-count category, with rank-biserial between +0.48 and +0.81, which is the part of the problem that motivates Chapter I. This narrow result is what the pipeline contributes.
 
 **The site-dependence check removed the interpretation.** With kinase identity
 accounting for 99.97% of the variance in within-site rank, and the
@@ -52,9 +48,9 @@ and significance testing on the ranking metric could not reveal that,
 whereas a variance decomposition did.
 
 Two of these controls are standard practice in network representation learning
-and two are less common. The lesson worth carrying is not that the controls exist but that each one overturned a result that looked sound without it.
-A control applied after the fact is a correction; applied beforehand it is a
-design.
+and two are less common. Each control overturned a result that looked sound without it.
+A control can correct a result after the fact or, applied beforehand, form
+part of the design.
 
 ### 6.1.1 The One Positive Methodological Result
 
@@ -73,7 +69,7 @@ correlation from 0.0009 to 1.0000 but leaves only 21 of 32 dimensions
 reproducible; discarding one vector per component as well brings it to 32 of
 32. Verified end to end on a shared-node graph built from the Experiment 1 workbook, the seed control flagged 423 of the 430 kinases tested before the repair and **0** of 432 after, and on the Experiment 2 graphs it is zero for every model.
 
-That is the one result in this thesis that is unambiguously a contribution. It is also what makes the Experiment 2 comparison interpretable at all: before the
+This repair is a methodological contribution of this thesis. It is also what makes the Experiment 2 comparison interpretable at all: before the
 repair, that comparison could not distinguish a real shift from a change of
 starting vector.
 
@@ -81,20 +77,18 @@ starting vector.
 
 <!-- source: Chapter V, section 5.6 -->
 
-The failures of Section 6.1 have one mechanical cause, and tracing it is more
-useful than cataloguing the failures separately.
+The failures of Section 6.1 have one mechanical cause, traced below.
 
 A kinase's degree in the embedding graph is 95.5% the number of MSigDB
 pathway cliques it belongs to. Pathway membership is expanded into a clique, so
 a kinase in a large annotated pathway acquires hundreds of edges for one
-annotation. Degree is therefore an annotation-breadth statistic wearing the
-costume of a network property.
+annotation. Degree here therefore measures annotation breadth, although it appears to be a
+network property.
 
 The undiscarded Laplacian null space then puts that statistic directly into the
 embedding, as the square root of degree, in a third to a half of the
 dimensions. The classifier reads it through the K block of the feature vector,
-which is constant for a given kinase across every site. And the resulting
-ranking is degree-ordered at Spearman -0.9995.
+which is constant for a given kinase across every site. The resulting ranking is degree-ordered at Spearman -0.9995.
 
 Every Experiment 1 finding follows from that chain. The degree-preserving null
 reproduces the result because the null preserves degree exactly and degree is
@@ -103,11 +97,10 @@ constant. The popularity baseline is competitive because substrate count and
 pathway breadth are both measures of how well studied a kinase is, correlated
 enough that one can stand in for the other. The kinases most often ranked first are the highest-degree nodes.
 
-What context actually did is now clear. Adding roughly 1.7 million
+The effect of context can now be stated. Adding roughly 1.7 million
 co-phosphorylation edges changed the degree sequence, and changing the degree
-sequence changed the ranking. The edges did their work through their count and
-not through their endpoints, which is exactly what the degree-preserving null
-was constructed to detect and did.
+sequence changed the ranking. The edges acted through their number and not through their endpoints, which
+the degree-preserving null was constructed to detect and did detect.
 
 ### 6.2.1 The Site Embeddings Collapse
 
@@ -124,8 +117,7 @@ is the eigenvalue separating the informative eigenvectors from the null space,
 is 3.68e-03 for the liver network against 3.53e-02 for generic, an order of
 magnitude smaller. Nearly two million edges thresholded at the pooled 80th
 percentile of absolute correlation make the graph so densely and uniformly
-connected that its low-frequency structure is nearly degenerate. A site's
-embedding then says little more than that it is a site.
+connected that its low-frequency structure is nearly degenerate. A site's embedding then carries little site-specific information.
 
 ### 6.2.2 Why a Magnitude Threshold Is the Right Filter
 
@@ -140,14 +132,14 @@ systematically the low-abundance ones, and at the strictest setting it strands
 collapse to 0.37 and more than doubles the spectral gap while retaining all
 3,228 sites.
 
-This is the most actionable recommendation the thesis produces, and it is
+This is the most directly applicable recommendation in this thesis, and it is
 untested on held-out ranks. Only the embeddings were measured. Whether a
 magnitude-thresholded graph predicts better is an open question and is listed
 as such in Section 7.3.
 
 ### 6.2.3 The Clique Expansion Itself
 
-The deeper issue sits one level further back. Expanding a pathway into a clique
+A further cause lies in the graph construction. Expanding a pathway into a clique
 encodes a set membership as pairwise evidence, so one annotation of a pathway
 with n members becomes n choose 2 edges. With 90.6% of the Generic
 network's edges and 95.5% of kinase degree coming from that expansion,
@@ -173,8 +165,7 @@ and the motif-missing flag, the score of a kinase at a site depends on the
 pair, so the ranking can differ from site to site, and it does: 261 of 299
 kinases reach a top 10 somewhere and no kinase moves uniformly between the two
 graphs. Known pairs are recovered better as well, at a median rank of 25
-against 63, so site specificity was not bought at the expense of the known
-biology. The motif term supplies what the network cannot, which kinases could
+against 63, so site specificity did not reduce the recovery of known pairs. The motif term supplies what the network cannot, which kinases could
 phosphorylate a given sequence, and the cosine supplies what the motif cannot,
 which kinases sit near the site in this tissue's network.
 
@@ -302,8 +293,7 @@ rank at a median of 102 and 69, far below the pairs of rich kinases.
 
 **One embedding carries every result.** Residual2Vec, the natural second
 embedding, could not be used because its seed control was far from zero, so
-no second embedding confirms the spectral list. And the spectral solver itself
-returns only seven of the fifteen null vectors of the Experiment 2 graphs, so
+no second embedding confirms the spectral list. The spectral solver itself returns only seven of the fifteen null vectors of the Experiment 2 graphs, so
 the repair drops eight informative low-frequency vectors as well. All three
 models share that embedding, so the limitation does not bear on the
 comparison between them, but it does bear on what the network contributes.
@@ -338,15 +328,12 @@ Three implementation defects are documented and were not fixed. The negative
 sampler is a head slice over a fixed candidate order, whose global effect was
 measured in Experiment 1 and found real but not explanatory; Experiment 2 uses
 the same sampler for all three models, so their comparison is not affected by
-it. The correlation threshold applies a percentile with no significance
-control. And the truncated identifier map cost 1.5% of candidate interaction
-rows in every Experiment 1 result. Each is reported with its extent and not
-with an assurance that it does not matter.
+it. The correlation threshold applies a percentile with no significance control. The truncated identifier map cost 1.5% of candidate interaction
+rows in every Experiment 1 result. The extent of each is reported.
 
 ## 6.6 Threats to Validity
 
-Three things would overturn conclusions in this thesis, and naming them is more
-useful than defending against them.
+Three conditions would overturn conclusions in this thesis.
 
 If the degree-preserving null is too strong a control, the conclusions drawn
 from it are too strong too. The null preserves the degree sequence exactly and
