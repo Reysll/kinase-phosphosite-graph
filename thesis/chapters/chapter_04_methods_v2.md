@@ -350,8 +350,7 @@ index, identical unrankable set and 355 distinct held-out kinases.
 ### 4.6.2 A Single Trial
 
 For trial i with held-out edge (k, s), the model is refitted on the training
-matrix with that edge's row masked, every candidate kinase is scored against
-site s, and the position of k in the descending score order is recorded. The
+matrix with that edge's row masked, every candidate kinase is scored against site s and the position of k in the descending score order is recorded. The
 embedding is **not** recomputed per trial. It is fitted once per run on the
 graph with `phosphorylates` removed, which is what makes 6,909 trials
 affordable, and is sound because the embedding never saw any label.
@@ -427,8 +426,7 @@ is used in Section 4.12.2.
 ### 4.7.3 The Popularity Baseline
 
 The baseline ranks kinases by their substrate count with no embedding, no
-features and no classifier, breaking ties by identifier to match the scoring
-code, and applying the same adjusted-rank rule. Parity with the models
+features and no classifier, breaking ties by identifier to match the scoring code and applying the same adjusted-rank rule. Parity with the models
 requires two conditions, and both are easy to miss. Substrate counts are taken
 over the 6,909 training edges and not over all 14,596 known edges, which
 removes a 2.11-fold information advantage, and the baseline ranks the same 415
@@ -490,7 +488,7 @@ reported for Experiment 2 is measured on training labels.
 Held-out accuracy is measured separately by five-fold cross-validation over
 the 1,407 known pairs whose site is measured and whose kinase is in the strict
 set, split by pair with a fixed seed: each fold's pairs are removed from the
-positive labels, the model is retrained with the same negatives, and the 299
+positive labels, the model is retrained with the same negatives and the 299
 kinases are ranked at the fold's sites.
 
 ### 4.9.1 Chunking the Scoring

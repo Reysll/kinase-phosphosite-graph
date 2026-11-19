@@ -244,7 +244,7 @@ case where all lines of evidence meet is CDKL5 at SQSTM1 S272.
 
 At SQSTM1 S272 the pair-only model ranks CDKL5 third of 299 in tumor and fifth
 in normal, the site rises 1.58 log2 units in tumor, RokaiXplorer gives CDKL5
-the highest activity of any kinase, and CDKL5 is a candidate that gains
+the highest activity of any kinase and CDKL5 is a candidate that gains
 predicted relevance in tumor. The four agree, and the embedding-feature model,
 which ranked CDKL5 at 222 at the site and as a kinase that loses relevance in
 tumor, did not. The agreement is less than four independent observations: the
@@ -381,8 +381,7 @@ kinase-substrate prediction was tested under controls twice. In Experiment 1
 the apparent support is explained by node degree, and the mechanism is traced
 in full, from pathway clique expansion to graph degree to the Laplacian null
 space to a degree-ordered, site-invariant ranking. In Experiment 2 both ends of
-that chain were acted on: the embedding was repaired, the two graphs share one
-node set, and a decomposition of the classifier's score located the last part
+that chain were acted on: the embedding was repaired, the two graphs share one node set and a decomposition of the classifier's score located the last part
 of the problem in features that depend only on the kinase. Without them the
 rankings become site-specific, known pairs are recovered better and a small set of kinases shifts between the healthy and the cancer graph by more than
 fifty degree-preserving rewirings, by margins of a few ranks.

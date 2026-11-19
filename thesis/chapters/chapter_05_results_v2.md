@@ -302,7 +302,7 @@ reports, removes the per-kinase constant from the features.
 ## 5.10 The Experiment 2 Graphs and the Seed Control
 
 The Experiment 2 graphs are those of Chapter III: 32,523 nodes shared by both,
-2,126,905 shared edges, and 1,703,156 normal and 1,703,157 tumor
+2,126,905 shared edges and 1,703,156 normal and 1,703,157 tumor
 co-phosphorylation edges, overlapping in 13.1% of their site pairs. Each
 embedding graph has 15 components with a giant component of 32,348 of 32,384
 nodes. Every Experiment 2 result is computed on the strict set of Section

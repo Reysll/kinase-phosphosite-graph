@@ -15,8 +15,7 @@ of 13,051.
 **RQ2. Does any such change survive the controls?** In Experiment 1 it does
 not, and establishing that is the principal finding of that experiment. The
 degree-preserving null reproduces 95.8 to 96.2% of trial ranks exactly and
-100% of the one biologically coherent cluster, the popularity baseline beats
-every model, and kinase identity explains 99.97% of rank variance. The
+100% of the one biologically coherent cluster, the popularity baseline beats every model and kinase identity explains 99.97% of rank variance. The
 mechanism is identified rather than inferred: graph degree is 95.5% pathway
 clique membership, the undiscarded Laplacian null space ships the square root
 of degree as a third to a half of the spectral embedding, and the resulting
@@ -57,8 +56,7 @@ conditions.
 
 A diagnosis and repair of the spectral embedding's null-space defect, with
 per-dimension across-seed correlation raised from 0.0009 to 1.0000 and 32 of 32
-dimensions reproducible, a seed control of zero on every Experiment 2 model,
-and an identified remaining limitation, the solver's return of seven of fifteen
+dimensions reproducible, a seed control of zero on every Experiment 2 model and an identified remaining limitation, the solver's return of seven of fifteen
 null vectors on the Experiment 2 graphs.
 
 A validation framework of a degree-preserving null, a seed control, a

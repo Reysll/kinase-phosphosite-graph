@@ -83,7 +83,7 @@ and should improve it most for the understudied kinases that the curated
 resource serves worst.
 
 Hepatocellular carcinoma is a reasonable place to test this. It is a common and
-lethal cancer, its signaling biology is actively studied, and two
+lethal cancer, its signaling biology is actively studied and two
 phosphoproteomic datasets were available for this work: a workbook of eighteen
 tumor and eighteen adjacent non-tumor samples, used in Experiment 1, and the
 CoPheeMap release of 165 tumor and 165 normal samples
@@ -193,8 +193,7 @@ network methods, graph representation learning and its known degree bias,
 context-specific biological networks, kinase activity inference and evaluation practice.
 
 **Chapter III** describes the data sources and the construction of the two
-graphs, including the identifier work, the corrections applied to the
-phosphatase source, and the audit of Experiment 1 that motivated the
+graphs, including the identifier work, the corrections applied to the phosphatase source and the audit of Experiment 1 that motivated the
 rebuild.
 
 **Chapter IV** describes the methods: the embeddings and the null-space repair,
@@ -208,8 +207,7 @@ designs, the candidate kinases against fifty nulls, the focus sites, the
 supporting analyses and the alternatives tested.
 
 **Chapter VI** discusses what the controls revealed, traces the mechanism by
-which context entered through degree, states what the candidates are and are not
-evidence for, and lists the limitations and the threats to validity.
+which context entered through degree, states what the candidates are and are not evidence for and lists the limitations and the threats to validity.
 
 **Chapter VII** answers the research questions, gives six methodological
 recommendations and sets out the experiments that would settle what remains

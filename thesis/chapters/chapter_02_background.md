@@ -6,8 +6,7 @@ Protein phosphorylation is the reversible attachment of a phosphate group to a
 specific amino acid residue, most often serine, threonine or tyrosine. The
 reaction is catalyzed by protein kinases and reversed by protein phosphatases.
 Because adding a phosphate changes the local charge and shape of a protein, it
-can switch enzymatic activity on or off, create or destroy a binding surface for
-another protein, or mark a protein for degradation. Phosphorylation is therefore
+can switch enzymatic activity on or off, create or destroy a binding surface for another protein or mark a protein for degradation. Phosphorylation is therefore
 one of the principal mechanisms by which cells transmit information from the
 membrane to the nucleus and by which they respond to stress, growth signals and damage.
 
@@ -287,7 +286,7 @@ et al., 2017). The score takes the form
 $$\text{score} = \frac{(\bar{s} - \bar{p})\sqrt{m}}{\delta}$$
 
 where `s̄` is the mean log fold-change of the kinase's substrates, `p̄` the
-global mean, `m` the number of substrates observed, and `δ` the global standard
+global mean, `m` the number of substrates observed and `δ` the global standard
 deviation. The `√m` term in the numerator rewards larger substrate sets through
 a smaller standard error.
 
