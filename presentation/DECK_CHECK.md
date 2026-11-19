@@ -2,7 +2,7 @@
 
 Every number and named result on the slides and in the speaker notes, checked against the built thesis (HEAD 050f1a5, `thesis/build/thesis.pdf`) and `thesis/audit/CLAIMS.csv`. Page is the printed thesis page of the matching sentence (negative numbers are front-matter pages). The CLAIMS.csv column gives the ledger status of that value on that page; "no ledger row" means the value sits in a table or in prose the ledger does not record as a number.
 
-This is the check of the rebuilt deck (31 slides). The first check, of the deck before the fixes (commit 1f13aec, committed as abd9ecc), found 241 MATCH, 4 DIFFERENT and 13 NOT IN THESIS over 258 rows, with 11 wording flags. In none of the DIFFERENT rows was the deck value the correct one. What changed:
+This is the check of the rebuilt deck (31 slides), last rerun after the slide 17, 19 and 20 fixes. The first check, of the deck before the fixes (commit 1f13aec, committed as abd9ecc), found 241 MATCH, 4 DIFFERENT and 13 NOT IN THESIS over 258 rows, with 11 wording flags. In none of the DIFFERENT rows was the deck value the correct one. What changed:
 
 - DIFFERENT, fixed: "45 percent" in the top 20 is now 44.6% (slide 18); "the two earlier designs" is now the two designs that kept each kinase's own coordinates (slide 19); "tumor-normal pairing of samples" is now the undocumented sample correspondence of Section 6.5 (slide 22); the Experiment 1 popularity result is no longer set beside Experiment 2 ranks (slide 10).
 - NOT IN THESIS, removed: the CSNK2A1 z score 39.57, CDK1 protein and RNA log2 changes, "about three times" and the fold seed 20261112; the date December 2026 is now the placeholder [DEFENSE DATE].
@@ -11,10 +11,10 @@ This is the check of the rebuilt deck (31 slides). The first check, of the deck 
 
 | Status | Rows |
 |---|---:|
-| MATCH | 251 |
+| MATCH | 255 |
 | DIFFERENT | 0 |
 | NOT IN THESIS | 7 |
-| Total | 258 |
+| Total | 262 |
 
 | Slide | Deck value | Thesis value | Page | CLAIMS.csv | Status | Note |
 |---:|---|---|---:|---|---|---|
@@ -173,6 +173,10 @@ This is the check of the rebuilt deck (31 slides). The first check, of the deck 
 | 20 | dot plot of 9 known pairs | Table 5.10 ranks | 90 | no ledger row | MATCH | checked point by point |
 | 20 | of 299 | 299 | 106 | MATCH | MATCH |  |
 | 20 | CDKL5 one of 23 candidates | candidate | 87 | no ledger row | MATCH | 23 |
+| 20 | CDKL5 activity +0.448 at z 24.15, at two or more substrates | +0.448, z 24.15 | 95 | MATCH | MATCH |  |
+| 20 | z = mean substrate z times sqrt(number) | Section 4.11 | 65 | no ledger row | MATCH |  |
+| 20 | backup slide 30 |  |  |  | MATCH | slide reference, not a result |
+| 20 | CDKL5 third / fifth | 3 / 5 | 106 | MATCH | MATCH |  |
 | 21 | 95.8 to 96.2% identical ranks | 95.8 to 96.2% | 99 | MATCH | MATCH |  |
 | 21 | 27 of 299 in any top 10 | 27 | 82 | MATCH | MATCH |  |
 | 21 | Residual2Vec seed shift 65 against 80 | 65 / 80 | 97 | MATCH | MATCH |  |

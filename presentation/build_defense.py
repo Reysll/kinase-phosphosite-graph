@@ -1662,7 +1662,7 @@ def build() -> None:
             "For example CDKL5 at SQSTM1 S272 is fifth in the normal graph and third in the tumor graph, a shift of minus 2; over all 13,051 sites its median shift is minus 5. "
             "To know whether a shift is bigger than chance, we build 50 fake tumor networks by randomly rewiring the tumor co-phosphorylation edges while every site keeps the same number of edges, like shuffling who is friends with whom while everyone keeps the same number of friends. "
             "A kinase is a candidate only if its real shift beats all 50 fakes and a significance test against them survives Holm correction for testing 299 kinases. "
-            "As a sanity check, embedding the same normal graph twice leaves every kinase's median shift at zero, while real tumor versus normal moves a kinase's rank at a site by a median of 12."
+            "As a sanity check, embedding the same normal graph twice leaves every kinase's median shift at zero, while between the real tumor and normal graphs the absolute rank change of a kinase at a site has a median of 12, taken over every kinase at every site."
         ),
     )
     box(
@@ -1737,7 +1737,10 @@ def build() -> None:
                 "Seed control: 0 of 299 kinases move",
                 {"size": 16, "bold": True, "space": 6},
             ),
-            ("Tumor vs normal: median move of 12 ranks", {"size": 16}),
+            (
+                "Tumor vs normal: a kinase's rank at a site changes by a median of 12, over all kinase-site pairs",
+                {"size": 16},
+            ),
         ],
     )
     done(s)
@@ -1841,7 +1844,7 @@ def build() -> None:
             "The list also depends on the model: the two designs that kept each kinase's own coordinates as a feature gave 60 and 5 candidates with almost no overlap, so a list like this should be reported with the model that made it."
         ),
     )
-    chart(
+    ch = chart(
         s,
         XL_CHART_TYPE.BAR_CLUSTERED,
         I(0.3),
@@ -1860,6 +1863,15 @@ def build() -> None:
         title="Median shift in rank, tumor minus normal (negative = up in tumor)",
         label_pos=XL_LABEL_POSITION.OUTSIDE_END,
     )
+    # label every one of the 23 categories: tick-label frequency 1, never automatic skipping
+    cat_ax = ch._chartSpace.find(".//" + qn("c:catAx"))
+    nmll = cat_ax.find(qn("c:noMultiLvlLbl"))
+    for tag in ("c:tickLblSkip", "c:tickMarkSkip"):
+        el = cat_ax.makeelement(qn(tag), {"val": "1"})
+        if nmll is not None:
+            nmll.addprevious(el)
+        else:
+            cat_ax.append(el)
     chart(
         s,
         XL_CHART_TYPE.COLUMN_CLUSTERED,
@@ -1900,9 +1912,9 @@ def build() -> None:
         (
             "These are focus sites selected for this thesis, and the plot shows each known kinase's rank at its site in the normal graph, open circles, and the tumor graph, filled, on a log scale. "
             "At NPM1 S70 the known kinases CDK2 and CDK1 rank first and second of 299 in the tumor graph, and at MCM2 S139 the known kinase CSNK2A1 ranks second; the embedding-feature model had them at 17, 18 and 45. "
-            "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this site rises 1.58 log2 units in tumor. "
-            "CDKL5 ranks third there in tumor, up from fifth in normal, and it is one of the 23 candidates. "
-            "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known sites change, gives CDKL5 the highest activity of any kinase, and a 2024 study reports that CDKL5 phosphorylates p62 at T269 and S272. "
+            "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this site rises 1.58 log2 units in tumor; CDKL5, one of the 23 candidates, ranks third there in tumor, up from fifth in normal. "
+            "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known sites change, gives CDKL5 the highest activity of any kinase, +0.448 at a z score of 24.15, and a 2024 study reports that CDKL5 phosphorylates p62 at T269 and S272. "
+            "CDK2 and CDK1 have larger z scores, on backup slide 30, because the z score is the mean of a kinase's substrate z values times the square root of their number, so it grows with the number of substrate sites. "
             "One caution: the activity score and the site's own rise share two of the same five sites, so they are not fully independent."
         ),
     )
@@ -1930,7 +1942,7 @@ def build() -> None:
         "CDKL5 at SQSTM1 S272 (p62)",
         [
             "Site up 1.58 log2 units in tumor; CDKL5 ranks 3 (normal: 5)",
-            "Highest RokaiXplorer activity of any kinase, +0.448",
+            "Highest RokaiXplorer activity of any kinase at two or more substrates, +0.448 (z = 24.15)",
             "Literature: CDKL5 phosphorylates p62 at T269 and S272",
         ],
         icon="1",
