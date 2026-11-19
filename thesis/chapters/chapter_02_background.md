@@ -264,13 +264,12 @@ connectivity as well as information, and if a model is sensitive to connectivity
 alone then adding edges can appear to help for reasons unrelated to the biology
 being encoded.
 
-The liver cancer measurements used here provide protein and phosphoprotein
-abundance for hepatocellular carcinoma tumor tissue and adjacent non-tumor
-tissue. The dataset is a processed subset of 18 tumor and 18 matched adjacent
-non-tumor samples from the integrated proteogenomic characterization of
-HBV-related hepatocellular carcinoma reported by Gao et al. (2019), selected
-and preprocessed by Dr. Marzieh Ayati before this work began, from a published
-cohort of 159 patients. Section 3.3 gives the full description of the file as
+The liver cancer measurements of Experiment 1 provide protein and phosphoprotein
+abundance for 18 tumor and 18 adjacent non-tumor samples of hepatocellular
+carcinoma. They were provided by Dr. Marzieh Ayati, who selected and preprocessed
+them before this work began and identified them as a subset of the cohort of
+Gao et al. (2019), an integrated proteogenomic characterization of HBV-related
+hepatocellular carcinoma that comprises 159 patients. Section 3.3 gives the full description of the file as
 received. Experiment 2 uses the CoPheeMap release of the data of the same
 study (Shi, 2024), which distributes phosphosite, protein and RNA-seq
 measurements for 165 tumor and 165 adjacent normal samples; Section 3.3.2

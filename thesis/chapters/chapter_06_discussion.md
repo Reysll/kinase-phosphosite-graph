@@ -326,10 +326,11 @@ by their numbering, and a paired test gives the same differential set as the
 unpaired one, 1,850 against 1,854 sites. The files do not state the pairing,
 and the correlations, computed within one condition, do not use it.
 
-**The cohort is one study.** Both experiments draw on the cohort of Gao et al.
-(2019), Experiment 1 on a processed subset of 18 tumor and 18 adjacent samples
-and Experiment 2 on the full CoPheeMap release. No result here is replicated in
-a second cohort.
+**The data come from one study.** Experiment 1 uses a workbook of 18 tumor and
+18 adjacent non-tumor samples provided by Dr. Marzieh Ayati, who identified it as
+a subset of Gao et al. (2019). Experiment 2 uses the CoPheeMap release, whose
+record attributes it to the same study. No result here is replicated in a second
+cohort.
 
 ### 6.5.1 Known Defects Left in Place
 

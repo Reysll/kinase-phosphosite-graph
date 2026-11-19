@@ -601,7 +601,7 @@ The file behind each row of Table 3.3, as the file was received.
 | STRING, protein info | `9606.protein.info.v12.5.txt.gz` | 12.5 |
 | STRING, aliases | `9606.protein.aliases.v12.5.txt.gz` | 12.5 |
 | PTMcode2 | `PTMcode2_associations_between_proteins.txt.gz` | as supplied, not enabled |
-| Liver proteomics workbook | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | a processed subset of 18 tumor and 18 matched adjacent non-tumor samples from Gao et al. (2019), selected and preprocessed by Dr. Marzieh Ayati before this work began |
+| Liver proteomics workbook | `LiverCancer_ProtExp_Phospho_casecntrl.xlsx` | 18 tumor and 18 adjacent non-tumor samples, provided, selected and preprocessed by Dr. Marzieh Ayati before this work began and identified by Dr. Ayati as a subset of Gao et al. (2019) |
 | CoPheeMap HCC | `copheemap_hcc.tar.gz` | Zenodo record 10.5281/zenodo.14553766, md5 `6b67ac84db568b9fc6b77950d7f06a70` |
 | UniProt reference proteome | UP000005640, canonical sequences and Ensembl mapping | release 2026_03; domain table release 2026_04 |
 | Kinase Library | the `kinase-library` package | 1.8.0 |

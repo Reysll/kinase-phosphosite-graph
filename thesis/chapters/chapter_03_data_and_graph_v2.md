@@ -231,16 +231,15 @@ the phosphorylation sheet is used to build edges, because 444 rows is too few
 to support protein co-expression correlation and the surviving 96 are fewer
 still.
 
-The dataset is a processed subset of 18 tumor and 18 matched adjacent
-non-tumor samples from Gao et al. (2019), an integrated proteogenomic
-characterization of HBV-related hepatocellular carcinoma, selected and
-preprocessed by Dr. Marzieh Ayati before this work began. Both sheets carry
-their original captions, "Table S4 Detailed information of unique proteins
+The workbook was provided by Dr. Marzieh Ayati, who selected and preprocessed
+the data before this work began and identified it as a subset of 18 tumor and
+18 adjacent non-tumor samples from Gao et al. (2019), an integrated
+proteogenomic characterization of HBV-related hepatocellular carcinoma. This
+identification was not verified independently. Both sheets carry captions
+consistent with it, "Table S4 Detailed information of unique proteins
 identified in HCC tumour tissues" and "Table S11 Identified and quantified
 phosphopeptides, phosphosites and corresponding phosphoproteins in HCC tumour
-and adjacent non-tumour tissues". The published cohort is 159 patients, so the
-eighteen pairs here are a subset of it and not the whole study. Every
-Experiment 1 result is computed over the 36 channels the workbook holds.
+and adjacent non-tumour tissues". Every Experiment 1 result is computed over the 36 channels the workbook holds.
 
 ### 3.3.2 The CoPheeMap HCC Cohort
 
