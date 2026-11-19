@@ -116,9 +116,7 @@ reproducible.
 | B, 19,476 edge-bearing nodes, C = 21 | 33 vectors, drop 1 (original) | 1.0000 | 25 of 32 |
 | B, 19,476 edge-bearing nodes, C = 21 | C + 33 vectors, drop all C (the repair) | **1.0000** | **32 of 32** |
 
-Sources: build A, `thesis/analysis/out/spectral_repair_build_a.txt`, written by
-`thesis/analysis/spectral_repair_build_a.py` from `outputs/rebuild_edges.csv.gz`;
-build B, `thesis/figures/fig_4_2_seedcorr.csv`.
+Appendix Table G.2 gives the archived output for each build.
 
 
 The two builds disagree about how bad the unrepaired code is, and the

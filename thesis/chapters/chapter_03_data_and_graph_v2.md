@@ -655,9 +655,7 @@ The block-wise correlation computation of Section 3.5.1 was verified against
 the pairwise implementation used before it, on the Experiment 1 workbook at
 the 80th percentile: it reproduces that implementation's correlation edges
 exactly, with the same ordered pairs, the same relation names, weights within
-2e-11 (largest difference 1.79e-11) and identical shared-sample counts. The
-check is `scripts/copheemap/verify_blockwise_corr.py` and its output is
-`thesis/analysis/out/verify_blockwise_corr.txt`.
+2e-11 (largest difference 1.79e-11) and identical shared-sample counts. Appendix Table A.2 gives the check and its archived output.
 
 The build records its own provenance in a metadata file: the node set
 selected, the settings in force, every relation count and the revision of the
