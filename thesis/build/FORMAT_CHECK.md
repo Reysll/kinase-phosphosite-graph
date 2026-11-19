@@ -1,6 +1,6 @@
 # Format check
 
-`thesis/build/thesis.pdf`, built 2026-11-18 by `thesis/build/rebuild.sh`
+`thesis/build/thesis.pdf`, built 2026-11-19 by `thesis/build/rebuild.sh`
 (three passes of `build_docx.py`, Word through `docx2pdf`, and `index_pages.py`),
 checked by `thesis/build/format_check.py`. 173 PDF pages: 6 blank, roman iii to 17, arabic 1 to 149.
 
@@ -29,7 +29,7 @@ Rev 1 notes. Every rule is measured on the rendered PDF or on the document XML.
 | 18 | Every table and figure titled 'Table X.Y:' or 'Figure X.Y:' | PASS | 49 tables, 13 figures; old-style captions: none |
 | 19 | Figures centered | PASS | 14 figure images, max offset from center 0.0 pt |
 | 20 | 'Table X continued' at the top left of each continuation page | PASS | continuation pages: none; splits recorded: none |
-| 21 | References single spaced within, double between, hanging indent | PASS | 31 entries; hanging indent 0.5 in, single spacing, 12 pt after: True |
+| 21 | References single spaced within, double between, hanging indent | PASS | 32 entries; hanging indent 0.5 in, single spacing, 12 pt after: True |
 | 22 | A title page per appendix: two lines at the 2-inch margin, not bold | PASS | 7 of 7 appendices; header tops at [144] pt (2 in = 144) |
 | 23 | Landscape page numbers on the left margin | PASS | landscape pages [155]; number x [25] |
 | 24 | Vita states the degree as earned | PASS | Master of Science in Computer Science, The University of Texas Rio Grande Valley, December 2026 |
