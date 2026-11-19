@@ -19,8 +19,7 @@ kinase-to-protein relationship. Second, phosphorylation is **context-dependent
 and transient**: which kinase acts on a given site depends on the tissue, the cell state and the presence of disease. A kinase-substrate relationship
 observed in one cellular context does not necessarily hold in another.
 
-The set of human protein kinases, collectively the kinome, comprises roughly 500
-enzymes. Dysregulation of kinase signaling is a recurring feature of cancer, and
+The set of human protein kinases, collectively the kinome, comprises roughly 500 enzymes (Manning et al., 2002). Dysregulation of kinase signaling is a recurring feature of cancer, and
 kinases are among the most successfully drugged protein families, which makes
 the identification of disease-relevant kinase-substrate relationships
 translationally important as well as biologically interesting.
@@ -30,7 +29,7 @@ translationally important as well as biologically interesting.
 Although high-throughput mass spectrometry has cataloged hundreds of thousands
 of human phosphorylation sites, the enzyme responsible for most of them is
 unknown. Deznabi et al. (2020) state that "more than 95% of the reported human
-phosphosites have no known kinases". The gap is large and **structurally uneven**. Maier et al. (2025) report that about 80% of annotated
+phosphosites have no known kinases" (p. 3652). The gap is large and **structurally uneven**. Maier et al. (2025) report that about 80% of annotated
 phosphosites are attributed to just 20% of kinases and that about 150 kinases
 have no known substrate.
 
@@ -64,10 +63,10 @@ dephosphorylation counterpart to the kinase annotations (Damle & Köhn, 2019).
 **MSigDB** and **PTMsigDB** provide pathway membership at the protein level and
 at the post-translational-modification site level respectively, allowing
 proteins or sites that participate in the same biological process to be linked
-(Krug et al., 2019; Liberzon et al., 2011). The MSigDB export used here is a
-curated collection whose largest contributors are Reactome, BioCarta, the
-Pathway Interaction Database and KEGG; the Reactome sets are the single largest
-block (Milacic et al., 2024).
+(Krug et al., 2019; Liberzon et al., 2011). The MSigDB export used here is a curated collection whose largest
+contributors, counted from the export, are Reactome (Milacic et al., 2024),
+BioCarta, the Pathway Interaction Database and KEGG; the Reactome sets are the
+single largest block.
 
 **STRING** supplies physical and high-confidence functional associations
 between proteins, and also supplies the identifier map from Ensembl protein
@@ -171,8 +170,7 @@ where `A` is the adjacency matrix and `D` the diagonal degree matrix, each row
 and column of `A` is scaled by the inverse square root of the corresponding
 node's degree. The eigenvectors associated with the smallest non-trivial
 eigenvalues encode the coarse community structure of the graph. Spectral
-methods have a long history in clustering and dimensionality reduction (Ng et
-al., 2002; Shi & Malik, 2000; von Luxburg, 2007).
+methods have a long history in clustering and dimensionality reduction (Ng et al., 2002; J. Shi & Malik, 2000; von Luxburg, 2007).
 
 The degree normalization is frequently described as making spectral embedding a
 natural remedy for the degree sensitivity of random-walk methods. That description is correct only for the **non-trivial** eigenvectors,
@@ -263,7 +261,7 @@ carcinoma. They were provided by Dr. Marzieh Ayati, who selected and preprocesse
 them before this work began and identified them as a subset of the cohort of
 Gao et al. (2019), an integrated proteogenomic characterization of HBV-related
 hepatocellular carcinoma that comprises 159 patients. Section 3.3 gives the full description of the file as
-received. Experiment 2 uses the CoPheeMap release (Shi, 2024), which its record
+received. Experiment 2 uses the CoPheeMap release (Z. Shi, 2024), which its record
 attributes to the same study and which distributes phosphosite and protein
 measurements for 165 tumor and 165 normal samples and RNA-seq measurements for
 159 of each; Section 3.3.2 describes it.

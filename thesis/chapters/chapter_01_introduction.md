@@ -7,8 +7,8 @@ modification in eukaryotic biology. A protein kinase transfers a phosphate
 group from ATP onto a serine, threonine or tyrosine residue of a substrate
 protein, and that single chemical change can alter the substrate's
 conformation, its catalytic activity, its binding partners, its subcellular
-location or its rate of degradation. The human genome encodes roughly five
-hundred protein kinases, and the sites they act on number in the hundreds of
+location or its rate of degradation. The human genome encodes roughly five hundred protein kinases (Manning et
+al., 2002), and the sites they act on number in the hundreds of
 thousands. Signal transduction, cell-cycle progression, metabolic regulation
 and programmed cell death are all implemented largely through networks of such
 events.
@@ -82,8 +82,7 @@ Hepatocellular carcinoma is a reasonable place to test this. It is a common and
 lethal cancer, its signaling biology is actively studied and two
 phosphoproteomic datasets were available for this work: a workbook of eighteen
 tumor and eighteen adjacent non-tumor samples, used in Experiment 1, and the
-CoPheeMap release of 165 tumor and 165 normal samples
-(Shi, 2024), used in Experiment 2. The disease also supplies a
+CoPheeMap release of 165 tumor and 165 normal samples (Z. Shi, 2024), used in Experiment 2. The disease also supplies a
 relevant precedent: p62, the product of the SQSTM1 gene, is necessary and
 sufficient for liver tumor induction in mice and its abundance in non-tumor
 liver predicts recurrence (Umemura et al., 2016), and one of its phosphosites is

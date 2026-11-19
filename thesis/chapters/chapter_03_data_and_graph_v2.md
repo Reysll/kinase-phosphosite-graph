@@ -192,8 +192,8 @@ multi-site expansion that raised its edge count.
 MSigDB (Liberzon et al., 2011) and PTMsigDB (Krug et al., 2019) supply pathway
 co-membership at the protein and the site level respectively. Both are expanded
 into cliques, subject to the size limits in Section 3.5.2. The MSigDB file is a
-curated-collection export of 4,762 gene sets. Of these, 1,273 carry the name of
-a source pathway database, 674 from Reactome (Milacic et al., 2024), 217 from
+curated-collection export of 4,762 gene sets. Of these, counted from the export's set names, 1,273 carry the name of a
+source pathway database, 674 from Reactome (Milacic et al., 2024), 217 from
 BioCarta, 196 from the Pathway Interaction Database and 186 from KEGG, and the
 remaining 3,489 are expression-derived sets named after their first author.
 Pathway memberships were taken from an MSigDB curated-collection export held by
@@ -237,12 +237,11 @@ identification was not verified independently. Both sheets carry captions
 consistent with it, "Table S4 Detailed information of unique proteins
 identified in HCC tumour tissues" and "Table S11 Identified and quantified
 phosphopeptides, phosphosites and corresponding phosphoproteins in HCC tumour
-and adjacent non-tumour tissues". Every Experiment 1 result is computed over the 36 channels the workbook holds.
+and adjacent non-tumour tissues." Every Experiment 1 result is computed over the 36 channels the workbook holds.
 
 ### 3.3.2 The CoPheeMap HCC Cohort
 
-Experiment 2 uses the hepatocellular carcinoma release of CoPheeMap (Shi,
-2024). Its record states that the data come from the proteogenomic study of Gao
+Experiment 2 uses the hepatocellular carcinoma release of CoPheeMap (Z. Shi, 2024). Its record states that the data come from the proteogenomic study of Gao
 et al. (2019) and were processed by the CPTAC pipelines. The phosphosite and
 protein tables each hold 165 tumor and 165 normal samples, as separate Normal
 and Tumor tables. The RNA-seq tables hold 159 samples per condition, the patient
