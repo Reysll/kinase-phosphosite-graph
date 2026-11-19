@@ -131,8 +131,9 @@ a model may learn the former while appearing to learn the latter.
 Methods that explicitly target understudied kinases have also been proposed.
 DeepKinZero (Deznabi et al., 2020) uses zero-shot learning to transfer
 information to kinases with no training substrates, an approach
-motivated by the same annotation imbalance that motivates the stratified
-modeling in this thesis.
+motivated by the same annotation imbalance that motivates the stratified modeling in this thesis.
+
+The closest precedent for using co-phosphorylation to assign kinases is CoPheeMap (Jiang et al., 2025). Jiang et al. trained a machine learning model on phosphoproteomic data from eleven cancer types, hepatocellular carcinoma among them, to predict which phosphosite pairs are co-regulated, and the resulting network connects 26,280 phosphosites. A second model, CoPheeKSA, predicts 24,015 associations between 9,399 phosphosites and 104 serine/threonine kinases. This thesis differs from that work in four respects. It places co-phosphorylation in a heterogeneous graph beside curated kinase-substrate, phosphatase-substrate, pathway and protein interaction evidence. It builds a tumor and a normal graph on one shared node set and tests each kinase's shift between them against degree-preserving nulls. It ranks 299 kinases, tyrosine kinases among them, where CoPheeKSA covers 104 serine/threonine kinases. It is restricted to liver cancer, using the hepatocellular carcinoma data released with that study (Z. Shi, 2024).
 
 ## 2.5 Graph Representation Learning
 
@@ -261,10 +262,7 @@ carcinoma. They were provided by Dr. Marzieh Ayati, who selected and preprocesse
 them before this work began and identified them as a subset of the cohort of
 Gao et al. (2019), an integrated proteogenomic characterization of HBV-related
 hepatocellular carcinoma that comprises 159 patients. Section 3.3 gives the full description of the file as
-received. Experiment 2 uses the CoPheeMap release (Z. Shi, 2024), which its record
-attributes to the same study and which distributes phosphosite and protein
-measurements for 165 tumor and 165 normal samples and RNA-seq measurements for
-159 of each; Section 3.3.2 describes it.
+received. Experiment 2 uses the hepatocellular carcinoma data of the CoPheeMap study (Jiang et al., 2025), whose data availability statement gives the processed matrices as a Zenodo record (Z. Shi, 2024) and whose methods attribute them to the proteogenomic study of Gao et al. (2019). The release distributes phosphosite and protein measurements for 165 tumor and 165 normal samples and RNA-seq measurements for 159 of each; Section 3.3.2 describes it.
 
 ## 2.7 Inferring Kinase Activity from Phosphoproteomics
 

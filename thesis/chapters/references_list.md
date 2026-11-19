@@ -26,6 +26,8 @@ resource for investigating the structure and function of experimentally
 determined post-translational modifications in man and mouse. *Nucleic Acids
 Research, 40*(D1), D261–D270. https://doi.org/10.1093/nar/gkr1122
 
+Jiang, W., Jaehnig, E. J., Liao, Y., Shi, Z., Yaron-Barir, T. M., Johnson, J. L., Cantley, L. C., & Zhang, B. (2025). Deciphering the dark cancer phosphoproteome using machine-learned co-regulation of phosphosites. *Nature Communications, 16*(1), Article 2766. https://doi.org/10.1038/s41467-025-57993-2
+
 Johnson, J. L., Yaron, T. M., Huntsman, E. M., Kerelsky, A., Song, J., Regev,
 A., Lin, T.-Y., Liberatore, K., Cizin, D. M., Cohen, B. M., Vasan, N., Ma, Y.,
 Krismer, K., Robles, J. T., van de Kooij, B., van Vlimmeren, A. E.,

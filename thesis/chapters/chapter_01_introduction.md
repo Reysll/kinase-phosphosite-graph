@@ -81,8 +81,7 @@ resource serves worst.
 Hepatocellular carcinoma is a reasonable place to test this. It is a common and
 lethal cancer, its signaling biology is actively studied and two
 phosphoproteomic datasets were available for this work: a workbook of eighteen
-tumor and eighteen adjacent non-tumor samples, used in Experiment 1, and the
-CoPheeMap release of 165 tumor and 165 normal samples (Z. Shi, 2024), used in Experiment 2. The disease also supplies a
+tumor and eighteen adjacent non-tumor samples, used in Experiment 1, and the processed hepatocellular carcinoma data of the CoPheeMap study, 165 tumor and 165 normal samples (Jiang et al., 2025; Z. Shi, 2024), used in Experiment 2. The disease also supplies a
 relevant precedent: p62, the product of the SQSTM1 gene, is necessary and
 sufficient for liver tumor induction in mice and its abundance in non-tumor
 liver predicts recurrence (Umemura et al., 2016), and one of its phosphosites is

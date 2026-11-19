@@ -240,7 +240,7 @@ and adjacent non-tumour tissues." Every Experiment 1 result is computed over the
 
 ### 3.3.2 The CoPheeMap HCC Cohort
 
-Experiment 2 uses the hepatocellular carcinoma release of CoPheeMap (Z. Shi, 2024). Its record states that the data come from the proteogenomic study of Gao
+Experiment 2 uses hepatocellular carcinoma data from the CoPheeMap study. CoPheeMap is a network of co-regulated phosphosites that Jiang et al. (2025) built by machine learning from the phosphoproteomes of eleven cancer types, hepatocellular carcinoma among them, and the study gives its processed hepatocellular carcinoma matrices as the Zenodo record of Z. Shi (2024), the release used here. That record states that the data come from the proteogenomic study of Gao
 et al. (2019) and were processed by the CPTAC pipelines. The phosphosite and
 protein tables each hold 165 tumor and 165 normal samples, as separate Normal
 and Tumor tables. The RNA-seq tables hold 159 samples per condition, the patient
