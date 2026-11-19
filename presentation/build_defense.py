@@ -2414,6 +2414,68 @@ def build() -> None:
     s.shapes.add_picture(str(FIG_ACT), I(7.0), I(1.2), height=I(5.55))
     done(s)
 
+    s = slide(
+        prs,
+        "Backup: related work, CoPheeMap and CoPheeKSA",
+        (
+            "The closest precedent for using co-phosphorylation to assign kinases is CoPheeMap, by Jiang et al. (2025). "
+            "They trained a machine learning model on phosphoproteomic data from eleven cancer types, hepatocellular carcinoma among them, to predict which phosphosite pairs are co-regulated, and the resulting network connects 26,280 phosphosites. "
+            "A second model, CoPheeKSA, predicts 24,015 associations between 9,399 phosphosites and 104 serine/threonine kinases. "
+            "This thesis differs in four respects: co-phosphorylation sits in a heterogeneous graph beside curated evidence, a tumor and a normal graph are compared against degree-preserving nulls, 299 kinases are ranked with tyrosine kinases among them and the work is restricted to liver cancer. "
+            "The hepatocellular carcinoma data used here are the release of that same study, on Zenodo (Z. Shi, 2024)."
+        ),
+        backup=True,
+    )
+    card(
+        s,
+        I(0.5),
+        I(1.35),
+        I(5.9),
+        I(3.9),
+        "What Jiang et al. (2025) built",
+        bul(
+            [
+                "CoPheeMap: a machine-learned network of co-regulated phosphosites, 26,280 sites",
+                "Trained on phosphoproteomes of eleven cancer types, hepatocellular carcinoma among them",
+                "CoPheeKSA: 24,015 associations between 9,399 phosphosites and 104 serine/threonine kinases",
+            ],
+            size=17,
+        ),
+        hsize=19,
+        icon="network",
+        count=False,
+    )
+    card(
+        s,
+        I(6.75),
+        I(1.35),
+        I(6.1),
+        I(3.9),
+        "How this thesis differs",
+        bul(
+            [
+                "Co-phosphorylation in a heterogeneous graph beside curated kinase-substrate, phosphatase-substrate, pathway and interaction evidence",
+                "A tumor and a normal graph on one node set; each kinase's shift tested against degree-preserving nulls",
+                "Ranks 299 kinases, tyrosine kinases among them",
+                "Liver cancer only, using the HCC data released with that study (Z. Shi, 2024)",
+            ],
+            size=17,
+        ),
+        hsize=19,
+        icon="target",
+        count=False,
+    )
+    txt(
+        s,
+        I(0.5),
+        I(5.4),
+        I(12.3),
+        I(0.4),
+        [("Thesis Section 2.4.3", {"size": 13, "color": GREY})],
+        count=False,
+    )
+    done(s)
+
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     prs.save(str(out))
     print(f"wrote {out} ({len(prs.slides)} slides)")
