@@ -459,7 +459,7 @@ the mean of the per-sample log2 ratios. A peptide carrying more than one phospha
 localized on it, so a site can inherit the abundance of a peptide that is not
 specific to it.
 
-The significance convention matters too. The published figure of 17 of 64
+The significance convention matters too. The one-tailed count of 17 of 64
 scoreable kinases at adjusted p below 0.05 uses a one-tailed test applied to
 the absolute score. The two-tailed figure is **12 of 64** and is the one used
 in this thesis, with 17 of 64 given once for the one-tailed convention.
