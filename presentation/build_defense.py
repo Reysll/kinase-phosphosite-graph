@@ -241,6 +241,7 @@ def pill(s, l, t, label, fill):
 
 def node(s, l, t, d, fill, label="", lsize=11, lcolor=WHITE):
     c = badge(s, l, t, d, label, fill=fill, size=lsize)
+    c.text_frame.word_wrap = False
     c.text_frame.paragraphs[0].runs[0].font.color.rgb = lcolor
     return c
 
@@ -1007,7 +1008,7 @@ def build() -> None:
         "S3": (6.7, 2.6),
         "S4": (6.6, 4.7),
     }
-    D = {"A": 0.7, "B": 0.7, "K": 0.7, "S1": 0.5, "S2": 0.5, "S3": 0.5, "S4": 0.5}
+    D = {"A": 0.85, "B": 0.85, "K": 0.85, "S1": 0.55, "S2": 0.55, "S3": 0.55, "S4": 0.55}
 
     def edge(a, b, color, w, dash=False):
         c = line(
@@ -1030,9 +1031,9 @@ def build() -> None:
         edge(a, b, ORANGE, 4)
     edge("K", "S2", DARK, 2.5, dash=True)
     for k, lab, col in [("A", "protein", MID), ("B", "protein", MID), ("K", "kinase", DARK)]:
-        node(s, I(P[k][0]), I(P[k][1]), I(D[k]), col, lab, lsize=10)
+        node(s, I(P[k][0]), I(P[k][1]), I(D[k]), col, lab, lsize=12)
     for k in ("S1", "S2", "S3", "S4"):
-        node(s, I(P[k][0]), I(P[k][1]), I(D[k]), TINT2, "site", lsize=9, lcolor=INK)
+        node(s, I(P[k][0]), I(P[k][1]), I(D[k]), TINT2, "site", lsize=12, lcolor=INK)
     leg = [
         (ORANGE, False, 4, "Co-phosphorylation (measured): differs between graphs"),
         (MID, False, 2.5, "Interactions, pathways, phosphatases (prior network)"),
@@ -1854,7 +1855,7 @@ def build() -> None:
         reverse=True,
         vmin=-15,
         vmax=20,
-        font=11,
+        font=12,
         point_colors=[ORANGE if v < 0 else MID for _, v in cand],
         title="Median shift in rank, tumor minus normal (negative = up in tumor)",
         label_pos=XL_LABEL_POSITION.OUTSIDE_END,

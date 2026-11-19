@@ -2,18 +2,22 @@
 
 Every number and named result on the slides and in the speaker notes, checked against the built thesis (HEAD 050f1a5, `thesis/build/thesis.pdf`) and `thesis/audit/CLAIMS.csv`. Page is the printed thesis page of the matching sentence (negative numbers are front-matter pages). The CLAIMS.csv column gives the ledger status of that value on that page; "no ledger row" means the value sits in a table or in prose the ledger does not record as a number.
 
-This is the check of the deck as it stood before the fixes (commit 1f13aec). Every DIFFERENT row is fixed with the thesis value or wording; in none of them is the deck value the correct one. NOT IN THESIS rows are either arithmetic on thesis values, values verified in `outputs_v5/kinase_report.csv`, or values the thesis does not state, which are removed.
+This is the check of the rebuilt deck (31 slides). The first check, of the deck before the fixes (commit 1f13aec, committed as abd9ecc), found 241 MATCH, 4 DIFFERENT and 13 NOT IN THESIS over 258 rows, with 11 wording flags. In none of the DIFFERENT rows was the deck value the correct one. What changed:
+
+- DIFFERENT, fixed: "45 percent" in the top 20 is now 44.6% (slide 18); "the two earlier designs" is now the two designs that kept each kinase's own coordinates (slide 19); "tumor-normal pairing of samples" is now the undocumented sample correspondence of Section 6.5 (slide 22); the Experiment 1 popularity result is no longer set beside Experiment 2 ranks (slide 10).
+- NOT IN THESIS, removed: the CSNK2A1 z score 39.57, CDK1 protein and RNA log2 changes, "about three times" and the fold seed 20261112; the date December 2026 is now the placeholder [DEFENSE DATE].
+- NOT IN THESIS, kept: the 30-minute talk length, the arithmetic 908 / 13,051 = 7.0% and 3 - 5 = -2, and the slide 4 histogram, its bins, "half have 10 or fewer" and CDK1's 693 sites, all verified in `outputs_v5/kinase_report.csv`.
+- Wording: every flag except one is resolved. The remaining flag is the slide 23 card text "Showed that early rankings followed network structure, not the tissue, and fixed it", kept as specified.
 
 | Status | Rows |
 |---|---:|
-| MATCH | 241 |
-| DIFFERENT | 4 |
-| NOT IN THESIS | 13 |
+| MATCH | 251 |
+| DIFFERENT | 0 |
+| NOT IN THESIS | 7 |
 | Total | 258 |
 
-| Slide | Deck value | Thesis value | Page | Status | Note |
-|---:|---|---|---:|---|---|
-| 1 | December 2026 | degree date December 2026 (Vita) | 149 | no ledger row | NOT IN THESIS | defense date, not a thesis result |
+| Slide | Deck value | Thesis value | Page | CLAIMS.csv | Status | Note |
+|---:|---|---|---:|---|---|---|
 | 1 | 30 minutes |  |  |  | NOT IN THESIS | talk length, not a result |
 | 3 | roughly five hundred kinases | roughly five hundred protein kinases | 1 | no ledger row | MATCH |  |
 | 3 | hundreds of thousands of sites | hundreds of thousands | 1 | no ledger row | MATCH |  |
@@ -35,10 +39,14 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 5 | 63% of cells missing | 63% missing | 30 | MATCH | MATCH |  |
 | 5 | protein table 11,175 genes | 11,175 genes | 30 | MATCH | MATCH |  |
 | 5 | RNA table 17,733 genes | 17,733 (17,734 normal, 17,733 tumor) | 27 | MATCH | MATCH | Table 3.4 gives 17,734 normal and 17,733 tumor |
+| 5 | CoPheeMap study, Jiang et al. (2025) | Jiang et al. (2025) | 29 | no ledger row | MATCH |  |
+| 5 | Zenodo release, Z. Shi (2024) | Z. Shi (2024) | 29 | no ledger row | MATCH |  |
 | 6 | 165 tumor and 165 normal samples | 165 / 165 | 3 | MATCH | MATCH |  |
 | 6 | 14,596 kinase-site pairs | 14,596 | 5 | MATCH | MATCH |  |
 | 6 | 435 kinases | 435 | 53 | MATCH | MATCH |  |
 | 6 | STRING confidence above 700 | above 700 | 28 | MATCH | MATCH |  |
+| 6 | CoPheeMap study, Jiang et al. (2025) | Jiang et al. (2025) | 29 | no ledger row | MATCH |  |
+| 6 | Zenodo release, Z. Shi (2024) | Z. Shi (2024) | 29 | no ledger row | MATCH |  |
 | 7 | 57,919 rows | 57,919 | 30 | MATCH | MATCH |  |
 | 7 | 13,132 kept | 13,132 | 31 | MATCH | MATCH |  |
 | 7 | measured in at least 70% of samples | 70% of 330 | 30 | MATCH | MATCH |  |
@@ -60,16 +68,12 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 9 | strongest 2% in each direction | 98th percentile per sign | 43 | no ledger row | MATCH |  |
 | 9 | at the 99th, about 1,000 sites lose every edge | about a thousand sites | 34 | no ledger row | MATCH |  |
 | 9 | 13.1% of co-phosphorylation edges shared | 13.1% | 43 | no ledger row | MATCH |  |
-| 9 | same order as in the first experiment | same order as Experiment 1 | 34 | no ledger row | MATCH | wording: Experiment 1 is used before it is defined |
 | 9 | 13% shared | 13.1% | 43 | no ledger row | MATCH | 13 |
 | 10 | 18 tumor and 18 adjacent samples (36) | 18 tumor and 18 adjacent | 18 | MATCH | MATCH |  |
 | 10 | Experiment 1 baseline median 25 vs model 74 | 25.0 against 74.0 | 100 | MATCH | MATCH |  |
 | 10 | Experiment 1: 420 kinases | 420 | -17 | not in ledger (front matter) | MATCH |  |
-| 10 | 415 scored | 415 | 54 | MATCH | MATCH |  |
 | 10 | 6,894 trials | 6,894 | 72 | MATCH | MATCH |  |
-| 10 | about 96% of rankings unchanged | 95.8 to 96.2% | 99 | MATCH | MATCH | rounded |
-| 10 | Experiment 1's 25 set beside Experiment 2 ranks |  |  |  | DIFFERENT | flag: Experiment 1 popularity result compared with Experiment 2 ranks |
-| 10 | Experiment 2 ranks among 299 | 299 | 61 | MATCH | MATCH |  |
+| 10 | 95.8 to 96.2% of ranks unchanged | 95.8 to 96.2% | 99 | MATCH | MATCH |  |
 | 12 | 330 samples | 330 | 113 | MATCH | MATCH |  |
 | 12 | 32,523 nodes | 32,523 | 81 | MATCH | MATCH |  |
 | 12 | 299 kinases ranked | 299 | 6 | MATCH | MATCH |  |
@@ -77,7 +81,6 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 12 | 50 random networks | 50 | -16 | not in ledger (front matter) | MATCH |  |
 | 12 | 23 kinases | 23 | -16 | not in ledger (front matter) | MATCH |  |
 | 12 | three-feature model | three features | 53 | no ledger row | MATCH |  |
-| 12 | full thesis abstract in the notes | abstract | -17 | not in ledger (front matter) | MATCH | copied from abstract.md |
 | 13 | 32 numbers per node | 32 dimensions | 114 | MATCH | MATCH |  |
 | 13 | 0 of 299 kinases change median rank (seed control) | 0 flagged of 299 | 97 | MATCH | MATCH |  |
 | 13 | one site of 13,051 changes | one site of 13,051 | 112 | MATCH | MATCH |  |
@@ -117,7 +120,7 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 18 | held-out medians cancer 62 / 32 / 25 | 62 / 32 / 25 | 84 | MATCH | MATCH | Table 5.6 |
 | 18 | random 150 | 150 | 83 | MATCH | MATCH |  |
 | 18 | pair-only held-out top 10 26.9% / 24.3% | 26.9% / 24.3% | 84 | MATCH | MATCH |  |
-| 18 | 45% in the top 20 | 44.6% (held out, both graphs) | 84 | MATCH | DIFFERENT | rounded in the deck; use 44.6% |
+| 18 | 44.6% in the top 20 | 44.6% | 84 | MATCH | MATCH |  |
 | 18 | groups healthy 102 / 44 / 22 | 102 / 44 / 22 | 85 | MATCH | MATCH |  |
 | 18 | groups cancer 69 / 52 / 23 | 69 / 52 / 23 | 85 | MATCH | MATCH |  |
 | 18 | rich 22 to 23 | 22 / 23 | 85 | MATCH | MATCH |  |
@@ -132,7 +135,6 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 19 | 8 of 108 poor, 10 of 94 average, 5 of 97 rich | 8 / 10 / 5 | 88 | MATCH | MATCH |  |
 | 19 | 7.4% / 10.6% / 5.2% | 7.4 / 10.6 / 5.2% | 106 | MATCH | MATCH |  |
 | 19 | other designs gave 60 and 5 candidates | 60 and 5 | 113 | MATCH | MATCH |  |
-| 19 | 'the two earlier designs' |  |  |  | DIFFERENT | flag: 'earlier'; thesis says models that kept the kinase embedding as a feature |
 | 19 | GAK median shift -9 | -9 (Table 5.7) | 87 | MATCH | MATCH |  |
 | 19 | MAP3K3 median shift +9 | +9 (Table 5.7) | 87 | MATCH | MATCH |  |
 | 19 | CDK16 median shift +8 | +8 (Table 5.7) | 87 | MATCH | MATCH |  |
@@ -157,36 +159,32 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 19 | MAP3K1 median shift -3 | -3 (Table 5.7) | 87 | MATCH | MATCH |  |
 | 19 | DAPK3 median shift +2 | +2 (Table 5.7) | 87 | MATCH | MATCH |  |
 | 19 | 50 nulls | 50 | 62 | MATCH | MATCH |  |
+| 19 | shifts over the 13,051 sites | 13,051 | 89 | MATCH | MATCH |  |
 | 20 | CDK2, CDK1 first and second at NPM1 S70 | 1 and 2 | 90 | MATCH | MATCH |  |
 | 20 | CSNK2A1 second at MCM2 S139 | 2 | 90 | MATCH | MATCH |  |
 | 20 | first model: 17, 18 and 45 | 17, 18, 45 (embedding-feature, cancer) | 90 | MATCH | MATCH | Table 5.10 |
 | 20 | S272 up 1.58 log2 | 1.58 | 94 | MATCH | MATCH |  |
-| 20 | about three times as much |  |  |  | NOT IN THESIS | arithmetic: 2^1.58 |
 | 20 | CDKL5 third in tumor, fifth in normal | 3 / 5 | 106 | MATCH | MATCH |  |
 | 20 | highest RokaiXplorer activity +0.448 | +0.448 | 91 | MATCH | MATCH |  |
 | 20 | 2024 study: CDKL5 phosphorylates p62 | T269 and S272 | 95 | no ledger row | MATCH |  |
 | 20 | share two of five sites | two of five | 95 | no ledger row | MATCH |  |
 | 20 | z 64.05 (CDK2), 63.94 (CDK1) | 64.05 / 63.94 | 91 | MATCH | MATCH |  |
-| 20 | CSNK2A1 z 39.57 |  |  |  | NOT IN THESIS | not stated in the thesis |
-| 20 | CDK1 protein up 1.43 log2 |  |  |  | NOT IN THESIS | not stated in the thesis |
-| 20 | CDK1 RNA up 3.44 log2 |  |  |  | NOT IN THESIS | not stated in the thesis |
+| 20 | focus sites selected for this thesis | selected for this thesis | 89 | no ledger row | MATCH |  |
 | 20 | dot plot of 9 known pairs | Table 5.10 ranks | 90 | no ledger row | MATCH | checked point by point |
 | 20 | of 299 | 299 | 106 | MATCH | MATCH |  |
 | 20 | CDKL5 one of 23 candidates | candidate | 87 | no ledger row | MATCH | 23 |
-| 21 | about 96% of ranks kept | 95.8 to 96.2% | 99 | MATCH | MATCH | rounded |
-| 21 | Experiment 1 data | 18 + 18 | 18 | MATCH | MATCH |  |
-| 21 | four networks | four networks | -17 | not in ledger (front matter) | MATCH |  |
+| 21 | 95.8 to 96.2% identical ranks | 95.8 to 96.2% | 99 | MATCH | MATCH |  |
 | 21 | 27 of 299 in any top 10 | 27 | 82 | MATCH | MATCH |  |
 | 21 | Residual2Vec seed shift 65 against 80 | 65 / 80 | 97 | MATCH | MATCH |  |
+| 21 | matrix factorization seed shift 42 | 42 | 97 | MATCH | MATCH |  |
 | 21 | pathway nodes less site-specific | less site-specific | 96 | no ledger row | MATCH |  |
-| 21 | 36 samples | 18 + 18 | 18 | MATCH | MATCH | 36 |
+| 21 | matrix factorization seed shift 42 | 42 | 97 | MATCH | MATCH |  |
 | 22 | margins 1 to 5 | 1 to 5 | 108 | MATCH | MATCH |  |
 | 22 | no motif matrix for 56 of 299 | 56 | 96 | MATCH | MATCH |  |
-| 22 | 'tumor-normal pairing ... inferred from numbering' | sample correspondence not documented | 109 | no ledger row | DIFFERENT | flag: 'paired'; thesis wording is that the correspondence is not documented |
 | 23 | 32,523 nodes | 32,523 | 113 | MATCH | MATCH |  |
 | 23 | median rank 25 of 299 | 25 of 299 | -16 | not in ledger (front matter) | MATCH |  |
 | 23 | 23 candidate kinases | 23 | 85 | MATCH | MATCH |  |
-| 23 | 1,854 differential sites | 1,854 | 6 | MATCH | MATCH | dropped in Part 2: no main slide introduces it |
+| 23 | 32,523 nodes from 330 samples | 330 | 113 | MATCH | MATCH |  |
 | 24 | random median 150 | 150 | 82 | MATCH | MATCH |  |
 | 24 | random 3.3% / 6.7% | 3.3 / 6.7% | 82 | MATCH | MATCH |  |
 | 24 | random MRR 0.021 | 0.021 | 84 | MATCH | MATCH |  |
@@ -230,7 +228,6 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 27 | Table 5.6 rows | Table 5.6 | 84 | no ledger row | MATCH | all rows checked |
 | 27 | group table | Table B group medians | 85 | no ledger row | MATCH |  |
 | 27 | 84% / 77% keep training rank, none moves more than 4 | 84 / 77 / 4 | 84 | MATCH | MATCH |  |
-| 27 | fold seed 20261112 |  |  |  | NOT IN THESIS | the thesis says 'a fixed seed' without the value |
 | 27 | 1,407 pairs | 1,407 | 60 | MATCH | MATCH |  |
 | 27 | Embedding-feature healthy: 69 / 68 / 4.2% / 11.3% / 0.028 | same (Table 5.6) | 84 | no ledger row | MATCH |  |
 | 27 | Embedding-feature cancer: 63 / 62 / 3.9% / 12.4% / 0.029 | same (Table 5.6) | 84 | no ledger row | MATCH |  |
@@ -263,7 +260,6 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 29 | eta squared 0.9997 | 0.9997 | 80 | MATCH | MATCH |  |
 | 29 | 261 of 299 | 261 | -16 | not in ledger (front matter) | MATCH |  |
 | 29 | Residual2Vec 299 of 299 flagged | 299 / 299 | 97 | MATCH | MATCH |  |
-| 29 | about 96% | 95.8 to 96.2% | 6 | MATCH | MATCH | rounded |
 | 29 | Experiment 2 seed control 0 of 299 | 0 of 299 | 97 | MATCH | MATCH |  |
 | 29 | 23 candidates, margins 1 to 5 | 23, 1 to 5 | 6 | MATCH | MATCH |  |
 | 30 | 162 kinases at two substrates | 162 | 91 | MATCH | MATCH |  |
@@ -271,19 +267,18 @@ This is the check of the deck as it stood before the fixes (commit 1f13aec). Eve
 | 30 | 6 candidates scored, 2 agree (CDKL5, HCK) | same | 91 | no ledger row | MATCH |  |
 | 30 | protein 18 of 19, RNA 19 of 23 | same | 94 | no ledger row | MATCH |  |
 | 30 | 41 of 108 change direction, 39 weak | same | 92 | no ledger row | MATCH |  |
+| 30 | 39 with /curated-substrate z/ below 1.96 | 1.96 | 92 | MATCH | MATCH |  |
+| 31 | CoPheeMap network of 26,280 phosphosites | 26,280 | 13 | NO SOURCE | MATCH |  |
+| 31 | eleven cancer types | eleven (11) | 13 | NO SOURCE | MATCH | 11 |
+| 31 | CoPheeKSA: 24,015 associations, 9,399 phosphosites, 104 serine/threonine kinases | same | 13 | no ledger row | MATCH |  |
+| 31 | ranks 299 kinases, tyrosine kinases among them | 299 | 13 | no ledger row | MATCH |  |
+| 31 | Jiang et al. (2025) | Jiang et al. (2025) | 13 | no ledger row | MATCH |  |
+| 31 | Z. Shi (2024) | Z. Shi (2024) | 14 | no ledger row | MATCH |  |
+| 31 | Section 2.4.3 | 2.4.3 | 13 | no ledger row | MATCH |  |
+| 31 | four differences | four | 13 | no ledger row | MATCH |  |
 
 ## Wording the thesis has replaced
 
 | Slide | Flag | Context |
 |---:|---|---|
-| 4 | 'not X but Y' turn | a man searching for his keys under a streetlight, not because he lost them there but because that is where the  |
-| 6 | 'not X but Y' turn | ses remove the phosphate from which sites. UniProt, not shown, gives the standard position numbering, so a site  |
-| 10 | 'earlier' | redict them. We measured this in Experiment 1, an earlier version of the project on a smaller 36-sample dat |
-| 11 | sentence-initial And/So | So the goal is to predict which kinase acts at each s |
-| 15 | sentence-initial And/So |  the same famous places first whatever you ordered. So the same few kinases topped every site: in the can |
-| 18 | sentence-initial And/So | dden pairs of poorly studied kinases at 102 and 69. So the streetlight effect is reduced, not removed: po |
-| 18 | 'not X but Y' turn | nases at 102 and 69. So the streetlight effect is reduced, not removed: poorly studied kinases are still ranked well abo |
-| 19 | 'earlier' | arned that the list depends on the model: the two earlier designs gave 60 and 5 candidates with almost no o |
-| 19 | sentence-initial And/So | etworks, and those margins are small, 1 to 5 ranks. So these are consistent but modest tendencies spread  |
-| 19 | 'not X but Y' turn | t modest tendencies spread over thousands of sites, not large jumps at a few. On the right, the candidates come from every anno |
-| 22 | 'paired' | amount of the protein itself and the tumor-normal pairing of samples is inferred from their numbering. The nex |
+| 23 | 'not X but Y' turn | wed that early rankings followed network structure, not the tissue, and fixed it // 3 // Validation framework // Cont |
