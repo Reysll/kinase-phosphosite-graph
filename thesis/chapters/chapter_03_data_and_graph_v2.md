@@ -581,9 +581,7 @@ one edge per site instead of being dropped, which is the same treatment the
 liver multi-site peptides required. This raises `dephosphorylates` from 329
 to **946**.
 
-The corrected file names 114 distinct phosphatases and all 114 reach the node table. A count of 115 includes ERBB2, which appears as a phosphatase only in the reversed row. An
-earlier count of 250 phosphatases, reported by a previous student, is not
-reproducible from this file.
+The corrected file names 114 distinct phosphatases and all 114 reach the node table. A count of 115 includes ERBB2, which appears as a phosphatase only in the reversed row.
 
 ## 3.9 The PhosphoSitePlus Audit
 
