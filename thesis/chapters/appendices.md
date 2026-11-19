@@ -598,7 +598,7 @@ The file behind each row of Table 3.3, as the file was received.
 |---|---|---|
 | PhosphoSitePlus | `Kinase_Substrate_Dataset.tsv` | as supplied |
 | DEPOD | `PPase_protSubtrates_201903.xls` | 201903, from `https://depod.zellbiologie.uni-bonn.de/download.php` |
-| MSigDB | `MsigDB.txt` | a curated-collection export held by the research group; the release was not recorded. Section 3.3 gives the evidence for the collection |
+| MSigDB | `MsigDB.txt` | a curated-collection export held by the laboratory of Dr. Marzieh Ayati; the release was not recorded. Section 3.3 gives the evidence for the collection |
 | PTMsigDB | `PTMsigDB.txt` | as supplied |
 | STRING, interactions | `high_confidence_score.csv` | filtered above the 700 confidence cutoff |
 | STRING, protein info | `9606.protein.info.v12.5.txt.gz` | 12.5 |

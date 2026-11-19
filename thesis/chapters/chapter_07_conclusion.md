@@ -33,8 +33,7 @@ overlap, because their rankings were a fixed ordering of kinases.
 **RQ3. Can the pipeline nominate validation candidates a collaborator can
 test?** Yes, at two levels and with their weaknesses measured. At the kinase
 level the pipeline nominates 23 candidates with small, consistent tumor shifts,
-from all three annotation strata. At the site level it gives rankings that recover known pairs at
-the sites the research group follows, CDK2 and CDK1 first and second at NPM1
+from all three annotation strata. At the site level it gives rankings that recover known pairs at the eight focus sites of Section 5.16, CDK2 and CDK1 first and second at NPM1
 S70 and CSNK2A1 second at MCM2 S139, and one case where the network, an
 independent activity estimate and the site's own change agree: CDKL5 at SQSTM1
 S272, ranked third of 299 in tumor, with the highest RokaiXplorer activity of

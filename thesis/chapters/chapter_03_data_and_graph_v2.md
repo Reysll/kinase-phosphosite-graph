@@ -196,8 +196,7 @@ curated-collection export of 4,762 gene sets. Of these, counted from the export'
 source pathway database, 674 from Reactome (Milacic et al., 2024), 217 from
 BioCarta, 196 from the Pathway Interaction Database and 186 from KEGG, and the
 remaining 3,489 are expression-derived sets named after their first author.
-Pathway memberships were taken from an MSigDB curated-collection export held by
-the research group; the exact release of that export was not recorded. The
+Pathway memberships were taken from an MSigDB curated-collection export held by the laboratory of Dr. Marzieh Ayati; the exact release of that export was not recorded. The
 collection was identified from the file itself, which is two columns, a set
 name and its gene list, with no header line and no version row: the mix of
 source-database and author-named sets given above is that of MSigDB's curated

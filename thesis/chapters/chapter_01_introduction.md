@@ -166,8 +166,7 @@ fifty degree-preserving nulls, 23 of the 299 kinases detected in the cohort
 shift between the healthy and the cancer graph by more than every null and
 pass a Holm-corrected test, by margins of 1 to 5 ranks, and the comparison of
 three feature designs shows that such a kinase list depends on the design. At
-the site level the model recovers known pairs at sites followed by the research
-group, among them CDKL5 at SQSTM1 S272, where the network rank, an independent
+the site level the model recovers known pairs at eight focus sites selected for this thesis, among them CDKL5 at SQSTM1 S272, where the network rank, an independent
 activity estimate and the site's own rise in tumor agree. Separately, 1,854
 differential phosphosites are computed from the measurements alone.
 

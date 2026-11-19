@@ -541,7 +541,7 @@ site, and it is read beside the median shift and not in place of it.
 
 ## 5.16 Focus Sites
 
-Eight sites followed by the research group were examined individually: NPM1
+Eight focus sites selected for this thesis were examined individually: NPM1
 S254, T199 and S70, SQSTM1 T269 and S272, TOP2A S1106, TPX2 S738 and MCM2 S139.
 Table 5.10 gives the rank of every known PhosphoSitePlus kinase of these sites
 that is among the 299 ranked kinases. NPM1 S254 and TOP2A S1106 have none.
