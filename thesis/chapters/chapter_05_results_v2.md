@@ -209,8 +209,7 @@ prediction target.
 | `dephosphorylates` | 1 | 0.0% |
 
 The chain is therefore complete: pathway annotation breadth determines degree,
-degree is placed as a third to a half of the spectral embedding through the
-undiscarded null space, and the resulting ranking is degree-ordered. That
+degree is placed as a third to a half of the spectral embedding through the undiscarded null space and the resulting ranking is degree-ordered. That
 single mechanism accounts for the null reproducing the result, for site
 invariance, for the popularity baseline's strength and for the hub behavior.
 
@@ -247,7 +246,7 @@ negatives, six leave-one-out runs and 7.06 hours of logged compute, settles what
 all 420 kinases used as negatives the generic network moves from a median
 adjusted rank of 79 to 74 and the liver network barely moves, the context
 effect shrinks from +0.380 to +0.283, site invariance gets **worse** with eta
-squared rising from 0.9997 to 1.0000, and the baseline's global advantage is
+squared rising from 0.9997 to 1.0000 and the baseline's global advantage is
 unchanged at -0.742 against -0.758.
 
 Four results are therefore known not to be sampler artifacts: the
@@ -649,8 +648,7 @@ differ between tumor and normal at a Benjamini-Hochberg adjusted p below 0.05,
 and **1,854** also have an absolute log2 fold change of at least 1, 742 up in
 tumor and 1,112 down. The paired t test that matches columns by position gives
 1,850 differential sites; 1,849 are differential under both tests, 5 under the
-Welch test only, whose paired fold change falls just below 1, and 1 under the
-paired test only, and no site changes direction. Matching the columns therefore leaves the differential set almost unchanged. Appendix C describes the deliverable file.
+Welch test only, whose paired fold change falls just below 1 and 1 under the paired test only, and no site changes direction. Matching the columns therefore leaves the differential set almost unchanged. Appendix C describes the deliverable file.
 
 ## 5.21 Case Study: CDKL5 at SQSTM1 S272
 

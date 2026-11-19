@@ -6,7 +6,7 @@ The prediction problem is posed as binary classification over kinase and site
 pairs. A node embedding is computed on a graph from which the prediction target
 has been removed, a kinase and a site are combined into a feature vector, a
 logistic regression is trained on known kinase-substrate edges as positives and
-unlabeled pairs as negatives, and for a given site every candidate kinase is
+unlabeled pairs as negatives and for a given site every candidate kinase is
 scored and ranked.
 
 Two evaluation regimes are used. **Leave-one-out** holds out one known edge at
@@ -612,8 +612,7 @@ then synonym, then the reference proteome's identifier mapping. By this rule
 407 of the 435 candidates are catalytic and 28 are not. The flag is open to
 question in a few cases: FAM20C is a secreted-pathway protein kinase that the
 rule marks non-catalytic only because UniProt annotates no domain for it, ILK
-passes through PF07714 although it is often described as a pseudokinase, and
-CKB passes through a phosphagen kinase domain although it is a creatine kinase.
+passes through PF07714 although it is often described as a pseudokinase and CKB passes through a phosphagen kinase domain although it is a creatine kinase.
 The flag labels results and removes nothing.
 
 ## 4.11 Experiment 2: Supporting Analyses

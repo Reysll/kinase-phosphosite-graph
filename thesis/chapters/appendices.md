@@ -23,7 +23,7 @@ lacks the dependencies.
 The RokaiXplorer activity check is the one result not produced by a Python
 interpreter. RokaiXplorer
 v1.0.0 was cloned from its public repository, its dependencies installed by the
-`install_dependencies.R` that it ships, and the application launched with
+`install_dependencies.R` that it ships and the application launched with
 `shiny::runApp` under R 4.6.2 on this same workstation, served on the local
 loopback address. Running it locally pins the version to a checkout. Its
 inputs and settings are recorded in Section 4.11.1 and Section A.5.

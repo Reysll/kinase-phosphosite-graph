@@ -153,7 +153,7 @@ annotation-count baseline at parity with the model and a decomposition of how
 much of a kinase's rank depends on the site. Applied to Experiment 1, the
 rewiring reproduces 95.8 to 96.2% of trial ranks exactly, seed noise exceeds
 the context effect, the baseline reaches a median adjusted rank of 25.0
-against the model's 74.0, and kinase identity accounts for 99.97% of rank
+against the model's 74.0 and kinase identity accounts for 99.97% of rank
 variance across 3,228 sites; the ranking is degree-ordered at Spearman -0.9995.
 Applied to Experiment 2, a decomposition of the classifier's score shows that a
 feature depending only on the kinase carries 99.3% of the score variance across kinases at a site in a 500-site sample of the cancer graph, which gives every site the same ranking. A model
@@ -192,7 +192,7 @@ rebuild.
 **Chapter IV** describes the methods: the embeddings and the null-space repair,
 the leakage guard, the pair features, the classifier and its negative sampler,
 the two evaluation regimes, the controls, the feature design of Experiment 2
-with its tumor-shift test and supporting analyses, and the alternatives tested.
+with its tumor-shift test and supporting analyses and the alternatives tested.
 
 **Chapter V** reports the results: the validation framework applied to
 Experiment 1, then for Experiment 2 the site specificity of three feature

@@ -18,8 +18,7 @@ degree-preserving null reproduces 95.8 to 96.2% of trial ranks exactly and
 100% of the one biologically coherent cluster, the popularity baseline beats every model and kinase identity explains 99.97% of rank variance. The
 mechanism is identified rather than inferred: graph degree is 95.5% pathway
 clique membership, the undiscarded Laplacian null space places the square root
-of degree as a third to a half of the spectral embedding, and the resulting
-ranking is degree-ordered at Spearman -0.9995.
+of degree as a third to a half of the spectral embedding and the resulting ranking is degree-ordered at Spearman -0.9995.
 
 In Experiment 2 the answer is yes for a minority of kinases. With the
 embedding repaired, one shared node set and features that carry no per-kinase
@@ -196,8 +195,7 @@ such.
 
 The work set out to show that tissue-specific co-phosphorylation improves
 context-aware kinase-substrate prediction. In Experiment 1 it did not, for three traced reasons: the graph encoded pathway annotation breadth as
-degree, a defective spectral embedding promoted degree to a third of its
-dimensions, and the model ranked kinases by how well studied they are. In
+degree, a defective spectral embedding promoted degree to a third of its dimensions and the model ranked kinases by how well studied they are. In
 Experiment 2 each link of that chain was addressed, the embedding repaired, the
 two graphs built on one node set and the per-kinase constant removed from the
 features, and what remains is a site-specific ranking that recovers known

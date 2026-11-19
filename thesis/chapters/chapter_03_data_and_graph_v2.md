@@ -176,8 +176,7 @@ contribution each makes.
 
 PhosphoSitePlus (Hornbeck et al., 2012) supplies both the prediction target and
 the kinase vocabulary. Of its 23,820 rows, 14,676 have a human kinase acting on
-a human substrate, 14,663 of those give the modified residue in a parseable
-form such as `S473`, and those reduce to **14,596 distinct kinase, substrate,
+a human substrate, 14,663 of those give the modified residue in a parseable form such as `S473` and those reduce to **14,596 distinct kinase, substrate,
 site triples**, which is exactly the number of `phosphorylates` edges in the
 built graph. The thirteen rows lost carry a residue designation the parser does
 not accept. The kinase vocabulary is taken more broadly, as every distinct gene
@@ -319,8 +318,7 @@ sites match a PhosphoSitePlus human kinase-substrate window.
 
 The node set is derived once and is identical in both graphs. It contains
 every measured phosphosite and protein that passes the coverage filter, every
-human kinase named in PhosphoSitePlus together with the substrate sites it
-names and their proteins, and every phosphatase named in DEPOD with its sites.
+human kinase named in PhosphoSitePlus together with the substrate sites it names and their proteins and every phosphatase named in DEPOD with its sites.
 Keeping the PhosphoSitePlus substrate sites that the cohort does not measure is
 a design decision with a measured reason: restricting the nodes to measured
 sites would keep only the known kinase-site pairs that fall on measured sites,
@@ -377,7 +375,7 @@ shared block plus the two tumor sets.
 as numerous as the sites. `phosphorylates` is the prediction target and is
 removed before any embedding is computed, for the reason given in Section 4.3.
 
-**Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and phosphosite, with the relations drawn as labeled edges, co-phosphorylation distinguished as the only difference between the two graphs, and `phosphorylates` marked as the prediction target.
+**Figure 3.1.** Schema of the heterogeneous graph. Two node types, protein and phosphosite, with the relations drawn as labeled edges, co-phosphorylation distinguished as the only difference between the two graphs and `phosphorylates` marked as the prediction target.
 
 ### 3.5.1 Co-Phosphorylation Edges
 
@@ -668,8 +666,7 @@ edges from 165 normal samples for the healthy graph and 1,703,157 from 165
 tumor samples for the cancer graph, selected at the 98th percentile per sign
 and per condition and overlapping in 13.1% of their site pairs. The 13,051
 measured sites are placed on UniProt canonical positions by their sequence
-windows, all 14,596 known kinase-site labels are retained, and the structural
-defects found in Experiment 1 are absent from the build. Each graph has 15
+windows, all 14,596 known kinase-site labels are retained and the structural defects found in Experiment 1 are absent from the build. Each graph has 15
 components with a giant component of 32,348 of 32,384 nodes.
 
 Two points in this chapter remain open. The correspondence
