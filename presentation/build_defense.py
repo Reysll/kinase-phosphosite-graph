@@ -22,7 +22,12 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION, XL_TICK_LABEL_POSITION
+from pptx.enum.chart import (
+    XL_CHART_TYPE,
+    XL_LABEL_POSITION,
+    XL_LEGEND_POSITION,
+    XL_TICK_LABEL_POSITION,
+)
 from pptx.oxml.ns import qn
 from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
@@ -46,11 +51,21 @@ REFERENCE = Path("thesis/CWRU_results_2026-11-13_short (2).pptx")
 OUT = Path("presentation/defense_deck.pptx")
 # icons of the reference deck: (slide number, picture name)
 ICON_SRC = {
-    "tube": (2, "Image 0"), "target": (2, "Image 1"), "network": (2, "Image 2"),
-    "database": (3, "Image 0"), "book": (3, "Image 1"), "fingerprint": (3, "Image 2"),
-    "layers": (3, "Image 4"), "eraser": (3, "Image 5"), "dots": (5, "Image 2"),
-    "sort": (5, "Image 3"), "balance": (5, "Image 4"), "ruler": (14, "Image 0"),
-    "shuffle": (14, "Image 1"), "puzzle": (14, "Image 2"), "flask": (14, "Image 3"),
+    "tube": (2, "Image 0"),
+    "target": (2, "Image 1"),
+    "network": (2, "Image 2"),
+    "database": (3, "Image 0"),
+    "book": (3, "Image 1"),
+    "fingerprint": (3, "Image 2"),
+    "layers": (3, "Image 4"),
+    "eraser": (3, "Image 5"),
+    "dots": (5, "Image 2"),
+    "sort": (5, "Image 3"),
+    "balance": (5, "Image 4"),
+    "ruler": (14, "Image 0"),
+    "shuffle": (14, "Image 1"),
+    "puzzle": (14, "Image 2"),
+    "flask": (14, "Image 3"),
     "question": (14, "Image 4"),
 }
 ICONS: dict[str, bytes] = {}
@@ -91,7 +106,9 @@ def slide(prs, title, notes, *, backup=False):
     s = prs.slides.add_slide(REF["content"])
     s.placeholders[100].text_frame.text = title
     num = copy.deepcopy(REF["sldnum"])
-    num.find(".//" + qn("p:cNvPr")).set("id", str(max(int(e.get("id")) for e in s.shapes._spTree.iter(qn("p:cNvPr"))) + 1))
+    num.find(".//" + qn("p:cNvPr")).set(
+        "id", str(max(int(e.get("id")) for e in s.shapes._spTree.iter(qn("p:cNvPr"))) + 1)
+    )
     s.shapes._spTree.append(num)
     s.notes_slide.notes_text_frame.text = notes
     s._words = 0  # body words, counted by txt()
@@ -112,8 +129,22 @@ def bul(items, size=18):
 
 
 def card(
-    s, l, t, w, h, head, body, *, fill=LIGHT, line=None, hsize=17, bsize=15, icon=None, count=True,
-    tcolor=INK, icon_fill=ORANGE,
+    s,
+    l,
+    t,
+    w,
+    h,
+    head,
+    body,
+    *,
+    fill=LIGHT,
+    line=None,
+    hsize=17,
+    bsize=15,
+    icon=None,
+    count=True,
+    tcolor=INK,
+    icon_fill=ORANGE,
 ):
     sh = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, l, t, w, h)
     sh.adjustments[0] = 0.06
@@ -147,7 +178,10 @@ def card(
             t + I(0.72),
             w - I(0.3),
             h - I(0.8),
-            [p if isinstance(p, tuple) else (p, {"size": bsize, "space": 4, "color": tcolor}) for p in paras],
+            [
+                p if isinstance(p, tuple) else (p, {"size": bsize, "space": 4, "color": tcolor})
+                for p in paras
+            ],
             count=count,
         )
     return sh
@@ -384,13 +418,21 @@ def build() -> None:
                 para._p.getparent().remove(para._p)
 
     sh = {x.name: x for x in s.shapes}
-    retext(sh["Text 1"], ["Context-Aware Kinase-Substrate Association Prediction in a Heterogeneous Graph of Liver Cancer Phosphoproteomics"])
+    retext(
+        sh["Text 1"],
+        [
+            "Context-Aware Kinase-Substrate Association Prediction in a Heterogeneous Graph of Liver Cancer Phosphoproteomics"
+        ],
+    )
     retext(sh["Text 2"], ["Master of Science thesis defense"])
-    retext(sh["Text 3"], [
-        "Salvador Leon Lopez  |  Advisor: Dr. Marzieh Ayati",
-        "Committee: Dr. Marzieh Ayati (Chair), Dr. Hateng Tang, Dr. Sergei Chuprov",
-        "Department of Computer Science, UTRGV  |  December 2026",
-    ])
+    retext(
+        sh["Text 3"],
+        [
+            "Salvador Leon Lopez  |  Advisor: Dr. Marzieh Ayati",
+            "Committee: Dr. Marzieh Ayati (Chair), Dr. Hateng Tang, Dr. Sergei Chuprov",
+            "Department of Computer Science, UTRGV  |  December 2026",
+        ],
+    )
     sh["Text 1"].text_frame.paragraphs[0].runs[0].font.size = Pt(28)
     s.notes_slide.notes_text_frame.text = (
         "Good morning, and thank you for being here. My name is Salvador Leon Lopez, and this is my master's thesis in "
@@ -404,37 +446,44 @@ def build() -> None:
     # 2 the problem ------------------------------------------------------
     s = slide(
         prs,
-        "Cells run on switches, and cancer rewires them",
+        "Phosphorylation controls proteins, and cancer changes it",
         (
-            "Every cell is full of molecular machines, and those machines are turned on and off by tiny chemical switches. "
-            "A family of enzymes called kinases does the switching, a bit like hands flipping light switches. "
-            "In cancer this switching is rewired, so different switches end up on or off than in healthy tissue. "
-            "Kinases are among the most tractable drug targets in cancer, which is why it matters which kinase flips which switch. "
-            "The catch, and the subject of this thesis, is that for most switches nobody knows which kinase is responsible."
+            "A protein is a chain of amino acids folded into a shape, and a phosphosite is one amino acid on that chain where a small chemical group called a phosphate can attach. "
+            "Attaching the phosphate is called phosphorylation, and it works like an on/off signal for the protein: it changes what the protein does. "
+            "Kinases are the enzymes that attach the phosphate and phosphatases are the enzymes that remove it. "
+            "Tumors have different sites phosphorylated than healthy tissue, and kinases are among the most tractable drug targets in cancer, so it matters which kinase phosphorylates which site. "
+            "The catch, and the subject of this thesis, is that for most sites nobody knows which kinase is responsible."
         ),
     )
     steps = [
         (
             "1",
-            "Machines and switches",
-            "Proteins are machines; phosphosites are their switches",
+            "Proteins and phosphosites",
+            "A protein is a folded chain of amino acids; a phosphosite is a spot where a phosphate attaches",
         ),
-        ("2", "Kinases flip them", "A kinase is the hand that flips a switch on"),
-        ("3", "Cancer rewires", "Tumors have different switches on"),
+        (
+            "2",
+            "Kinases add, phosphatases remove",
+            "A kinase attaches the phosphate; a phosphatase takes it off",
+        ),
+        ("3", "Cancer changes the pattern", "Tumors have different sites phosphorylated"),
         ("4", "Drug targets", "Among the most tractable cancer drug targets"),
     ]
     for i, (g, h, b) in enumerate(steps):
         x = I(0.5 + i * 3.15)
-        card(s, x, I(1.45), I(2.85), I(2.0), h, b, icon=g, hsize=17, bsize=16)
+        card(s, x, I(1.4), I(2.85), I(2.55), h, b, icon=g, hsize=15, bsize=15)
         if i < 3:
-            arrow(s, x + I(2.88), I(2.45), x + I(3.12), I(2.45))
+            arrow(s, x + I(2.88), I(2.65), x + I(3.12), I(2.65))
     box(
         s,
         I(1.6),
-        I(4.1),
+        I(4.35),
         I(10.1),
         I(1.45),
-        ["Which kinase flips which switch in liver cancer?", "For most switches, nobody knows."],
+        [
+            "Which kinase phosphorylates which site in liver cancer?",
+            "For most sites, nobody knows.",
+        ],
         fill=ORANGE,
         edge=ORANGE,
         size=24,
@@ -444,43 +493,62 @@ def build() -> None:
     # 3 biology primer ---------------------------------------------------
     s = slide(
         prs,
-        "Biology in one slide: machines, switches and hands",
+        "Biology in one slide: proteins, phosphosites and kinases",
         (
-            "A protein is a machine in the cell, built from a chain of building blocks called amino acids. "
-            "A phosphosite is one specific switch on that machine: a single amino acid, a serine, threonine or tyrosine, that can carry a small chemical tag called a phosphate. "
-            "Phosphorylation is flipping the switch on by attaching that tag; the kinase is the hand that does it, and the phosphatase is the hand that flips it back by removing the tag. "
+            "A protein is a chain of amino acids, drawn here as beads on a strand, and the chain folds into a shape that sets what the protein does. "
+            "A phosphosite is one amino acid on that chain, a serine, threonine or tyrosine, where a small chemical group called a phosphate can attach. "
+            "Phosphorylation is attaching that phosphate, which changes what the protein does; a kinase is the enzyme that attaches it and a phosphatase is the enzyme that removes it. "
             "Site names read like addresses: NPM1 S70 means the serine, letter S, at position 70 of the protein NPM1, and T would mean threonine and Y tyrosine. "
             "The human genome has roughly five hundred kinases, and the sites they act on number in the hundreds of thousands."
         ),
     )
-    # machine with switches
-    m = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, I(1.0), I(3.2), I(4.6), I(1.7))
-    m.adjustments[0] = 0.25
-    m.fill.solid()
-    m.fill.fore_color.rgb = LIGHT
-    m.line.color.rgb = ORANGE
-    m.line.width = Pt(1.5)
-    m.shadow.inherit = False
-    txt(
-        s,
-        I(1.0),
-        I(4.1),
-        I(4.6),
-        I(0.6),
-        [("Protein NPM1 (the machine)", {"size": 16, "bold": True, "align": PP_ALIGN.CENTER})],
-    )
-    for j, (lab, on) in enumerate([("S70", True), ("T199", False), ("S254", False)]):
-        x = I(1.55 + j * 1.45)
-        node(s, x, I(2.8), I(0.8), ORANGE if on else WHITE, "P" if on else "", lsize=20)
+    # protein as a wavy strand of amino-acid beads; three sites are larger beads
+    import math
+
+    def cy(x):
+        return 3.25 + 0.2 * math.sin(2 * math.pi * (x - 1.0) / 1.45)
+
+    sites = [(1.95, "S70", True), (3.40, "T199", False), (4.85, "S254", False)]
+    xs = [1.0 + k * 0.24 for k in range(20)]
+    xs = [x for x in xs if all(abs(x - sx) > 0.42 for sx, _, _ in sites)]
+    pts = sorted(xs + [sx for sx, _, _ in sites])
+    for a, b in zip(pts, pts[1:]):
+        line(s, I(a), I(cy(a)), I(b), I(cy(b)), color=ORANGE, w=1.5)
+    for x in xs:
+        node(s, I(x - 0.1), I(cy(x) - 0.1), I(0.2), LIGHT)
+        s.shapes[-1].line.color.rgb = ORANGE
+    for sx, lab, on in sites:
+        node(
+            s,
+            I(sx - 0.36),
+            I(cy(sx) - 0.36),
+            I(0.72),
+            ORANGE if on else WHITE,
+            "P" if on else "",
+            lsize=20,
+        )
         s.shapes[-1].line.color.rgb = ORANGE
         txt(
             s,
-            x - I(0.2),
-            I(3.62),
+            I(sx - 0.6),
+            I(cy(sx) + 0.4),
             I(1.2),
             I(0.4),
             [(lab, {"size": 14, "bold": True, "align": PP_ALIGN.CENTER})],
         )
+    txt(
+        s,
+        I(0.8),
+        I(4.05),
+        I(5.2),
+        I(0.6),
+        [
+            (
+                "Protein NPM1 (a chain of amino acids)",
+                {"size": 16, "bold": True, "align": PP_ALIGN.CENTER},
+            )
+        ],
+    )
     card(
         s,
         I(0.6),
@@ -488,7 +556,7 @@ def build() -> None:
         I(2.5),
         I(1.15),
         "Kinase",
-        "adds P: switch on",
+        "adds P",
         icon="+",
         hsize=17,
         bsize=15,
@@ -500,28 +568,28 @@ def build() -> None:
         I(2.5),
         I(1.15),
         "Phosphatase",
-        "removes P: switch off",
+        "removes P",
         icon="-",
         hsize=17,
         bsize=15,
     )
-    arrow(s, I(1.85), I(2.45), I(1.95), I(2.8))
-    arrow(s, I(4.85), I(2.45), I(4.65), I(2.8))
+    arrow(s, I(1.85), I(2.45), I(1.95), I(cy(1.95) - 0.36))
+    arrow(s, I(4.85), I(2.45), I(4.85), I(cy(4.85) - 0.36))
     txt(
         s,
         I(1.0),
-        I(5.15),
+        I(4.65),
         I(4.8),
         I(0.5),
-        [("P = phosphate tag; orange switch is on", {"size": 13, "color": GREY})],
+        [("P = phosphate; orange site is phosphorylated", {"size": 13, "color": GREY})],
         count=False,
     )
     gl = [
-        ("Protein", "a machine in the cell"),
-        ("Phosphosite", "one switch on that machine"),
-        ("Phosphorylation", "flipping the switch on with a phosphate tag"),
-        ("Kinase", "the hand that flips it on"),
-        ("Phosphatase", "the hand that flips it back"),
+        ("Protein", "a chain of amino acids folded into a shape"),
+        ("Phosphosite", "an amino acid on the chain (S, T or Y) where a phosphate fits"),
+        ("Phosphorylation", "attaching the phosphate, which changes what the protein does"),
+        ("Kinase", "the enzyme that attaches it"),
+        ("Phosphatase", "the enzyme that removes it"),
         ("NPM1 S70", "the serine (S) at position 70 of NPM1"),
     ]
     y = 1.35
@@ -543,7 +611,7 @@ def build() -> None:
         "The streetlight effect: we only know where we looked",
         (
             "There is an old joke about a man searching for his keys under a streetlight, not because he lost them there but because that is where the light is. "
-            "Biology has the same problem: a few famous kinases have been studied over and over, so they own most of the known switches, while most switches have no known kinase at all. "
+            "Biology has the same problem: a few famous kinases have been studied over and over, so they account for most of the known sites, while most sites have no known kinase at all. "
             "In our cohort only 908 of the 13,051 measured sites, about 7 percent, have a kinase recorded in the main curated database, PhosphoSitePlus. "
             "On the right, the 299 kinases we rank are grouped by how many known substrate sites they have: half have 10 or fewer, while CDK1 alone has 693. "
             "We call kinases with 5 or fewer known sites poor, 6 to 20 average and more than 20 rich, and we report results for each group, because a method that only helps rich kinases does not help with this problem."
@@ -618,12 +686,12 @@ def build() -> None:
     # 4 measurement ------------------------------------------------------
     s = slide(
         prs,
-        "Our data: measuring the switches in liver tissue",
+        "Our data: measuring phosphorylation in liver tissue",
         (
-            "Mass spectrometry is the instrument that produces the data. Think of it as a very precise scale that weighs fragments of proteins and tells us, for each switch, how much of it is in the on state in a tissue sample. "
-            "The cohort is hepatocellular carcinoma, a common and lethal liver cancer, with 165 tumor samples and 165 adjacent normal samples; the files suggest one normal sample per tumor by their numbering, but they do not state it. "
-            "The result is a table with one row per phosphosite and one column per sample; each cell says how much of that switch is on. "
-            "The table is mostly empty: 63 percent of the cells are missing, because the instrument does not detect every switch in every sample. "
+            "Mass spectrometry is the instrument that produces the data. Think of it as a very precise scale that weighs fragments of proteins and tells us how much of each site is phosphorylated in a tissue sample. "
+            "The cohort is hepatocellular carcinoma, a common and lethal liver cancer, with 165 tumor and 165 normal samples. "
+            "The result is a table with one row per phosphosite and one column per sample; each cell says how much of that site is phosphorylated. "
+            "The table is mostly empty: 63 percent of the cells are missing, because the instrument does not detect every site in every sample. "
             "The same cohort also has protein and RNA tables, which we use to check which kinases are present in the tissue; the missing values are why we filter sites, which comes up shortly."
         ),
     )
@@ -674,7 +742,7 @@ def build() -> None:
         I(0.7),
         [
             (
-                "Schematic. Row = one switch, column = one sample, white = missing",
+                "Schematic. Row = one phosphosite, column = one sample, white = missing",
                 {"size": 13, "color": GREY},
             )
         ],
@@ -685,14 +753,21 @@ def build() -> None:
         I(7.3),
         I(1.4),
         I(5.4),
-        "165 + 165",
-        "tumor and adjacent normal liver samples, CoPheeMap HCC cohort",
+        "330",
+        "165 tumor and 165 normal samples, CoPheeMap HCC cohort",
     )
     stat(s, I(7.3), I(2.95), I(5.4), "57,919", "phosphosites measured")
     stat(s, I(7.3), I(4.5), I(5.4), "63%", "of the table's cells are missing")
     pill(s, I(7.3), I(5.95), "Measured in tissue", ROLE["measured"])
-    txt(s, I(7.3), I(6.45), I(5.7), I(0.4),
-        [("also protein (11,175 genes) and RNA (17,733 genes)", {"size": 13, "color": GREY})], count=False)
+    txt(
+        s,
+        I(7.3),
+        I(6.45),
+        I(5.7),
+        I(0.4),
+        [("also protein (11,175 genes) and RNA (17,733 genes)", {"size": 13, "color": GREY})],
+        count=False,
+    )
     done(s)
 
     # 8 data sources, color coded by role ----------------------------------
@@ -703,28 +778,80 @@ def build() -> None:
             "Each color is a role. Orange is what we measured ourselves: the CoPheeMap liver cohort, the only source that knows anything about this tissue and the only difference between our tumor and normal networks. "
             "Dark orange is the answer key: PhosphoSitePlus, a curated database of kinase-substrate pairs reported in published work, which we use to train and test the model and remove from the network so it cannot leak. "
             "The light orange card is sequence evidence: the Kinase Library tested each kinase on libraries of synthetic peptides, so it can score how well the short sequence around any site fits a kinase, like checking which key shape a lock takes, and it is independent of PhosphoSitePlus. "
-            "The pale cards are prior network knowledge: STRING lists protein-protein interactions with a confidence score, MSigDB and PTMsigDB group proteins and sites into pathways, and DEPOD lists which phosphatases switch which sites off. "
+            "The pale cards are prior network knowledge: STRING lists protein-protein interactions with a confidence score, MSigDB and PTMsigDB group proteins and sites into pathways, and DEPOD lists which phosphatases remove the phosphate from which sites. "
             "UniProt, not shown, gives the standard position numbering, so a site measured in the cohort can be matched to the same site in the databases."
         ),
     )
-    legend = [("Measured in tissue", ROLE["measured"]), ("Answer key", ROLE["key"]),
-              ("Sequence evidence", ROLE["sequence"]), ("Prior network", ROLE["prior"])]
+    legend = [
+        ("Measured in tissue", ROLE["measured"]),
+        ("Answer key", ROLE["key"]),
+        ("Sequence evidence", ROLE["sequence"]),
+        ("Prior network", ROLE["prior"]),
+    ]
     for i, (lab, col) in enumerate(legend):
         pill(s, I(0.5 + i * 3.1), I(1.2), lab, col)
     cards_ = [
-        ("CoPheeMap HCC", "database", "measured", "165 tumor and 165 normal liver samples, measured by mass spectrometry", "Used for: co-phosphorylation edges"),
-        ("PhosphoSitePlus", "book", "key", "Curated known pairs: 14,596 kinase-site pairs, 435 kinases", "Used for: training and test labels"),
-        ("Kinase Library", "fingerprint", "sequence", "Each kinase tested on synthetic peptides; scores sequence fit", "Used for: motif fit at every site"),
-        ("STRING", "network", "prior", "Protein-protein interactions, confidence above 700", "Used for: machines that work together"),
-        ("MSigDB, PTMsigDB", "layers", "prior", "Pathway sets of proteins and of sites", "Used for: shared processes"),
-        ("DEPOD", "eraser", "prior", "Curated phosphatase-substrate pairs", "Used for: the off switches"),
+        (
+            "CoPheeMap HCC",
+            "database",
+            "measured",
+            "165 tumor and 165 normal samples of liver tissue, measured by mass spectrometry",
+            "Used for: co-phosphorylation edges",
+        ),
+        (
+            "PhosphoSitePlus",
+            "book",
+            "key",
+            "Curated known pairs: 14,596 kinase-site pairs, 435 kinases",
+            "Used for: training and test labels",
+        ),
+        (
+            "Kinase Library",
+            "fingerprint",
+            "sequence",
+            "Each kinase tested on synthetic peptides; scores sequence fit",
+            "Used for: motif fit at every site",
+        ),
+        (
+            "STRING",
+            "network",
+            "prior",
+            "Protein-protein interactions, confidence above 700",
+            "Used for: proteins that work together",
+        ),
+        (
+            "MSigDB, PTMsigDB",
+            "layers",
+            "prior",
+            "Pathway sets of proteins and of sites",
+            "Used for: shared processes",
+        ),
+        (
+            "DEPOD",
+            "eraser",
+            "prior",
+            "Curated phosphatase-substrate pairs",
+            "Used for: links for phosphate removal",
+        ),
     ]
     for i, (h, ic, role, how, why) in enumerate(cards_):
         r_, c_ = divmod(i, 3)
         dark = role in ("measured", "key")
-        card(s, I(0.5 + c_ * 4.15), I(1.85 + r_ * 2.45), I(3.9), I(2.2), h, [how, why], hsize=19, bsize=15,
-             icon=ic, fill=ROLE[role], tcolor=WHITE if dark else INK,
-             icon_fill=DARK if role == "measured" else ORANGE)
+        card(
+            s,
+            I(0.5 + c_ * 4.15),
+            I(1.85 + r_ * 2.45),
+            I(3.9),
+            I(2.2),
+            h,
+            [how, why],
+            hsize=19,
+            bsize=15,
+            icon=ic,
+            fill=ROLE[role],
+            tcolor=WHITE if dark else INK,
+            icon_fill=DARK if role == "measured" else ORANGE,
+        )
     done(s)
 
     # 9 funnels ----------------------------------------------------------
@@ -849,18 +976,34 @@ def build() -> None:
         prs,
         "How our graph looks",
         (
-            "Here is what we built. Every node is either a protein, a machine, or a phosphosite, a switch, and kinases and phosphatases are proteins with a label. "
-            "The edges keep the colors of the data they come from: grey edges are prior knowledge such as interactions and pathways, thin dark edges attach each switch to its machine, and orange edges are co-phosphorylation from our measurements. "
+            "Here is what we built. Every node is either a protein or a phosphosite, and kinases and phosphatases are proteins with a label. "
+            "The edges keep the colors of the data they come from: grey edges are prior knowledge such as interactions and pathways, thin dark edges attach each site to its protein, and orange edges are co-phosphorylation from our measurements. "
             "The dashed dark edges are the known kinase-site pairs from the answer key; they are taken out of the network before the model looks at it and used only as labels. "
             "The real graph has 32,523 nodes, about 2.1 million shared edges and about 1.7 million co-phosphorylation edges. "
             "We built it twice on exactly the same nodes, once with normal and once with tumor co-phosphorylation, so the only difference between the two is the tissue data."
         ),
     )
-    P = {"A": (1.0, 1.7), "B": (1.0, 4.4), "K": (3.4, 5.0), "S1": (5.0, 1.6), "S2": (5.0, 3.6), "S3": (6.7, 2.6), "S4": (6.6, 4.7)}
+    P = {
+        "A": (1.0, 1.7),
+        "B": (1.0, 4.4),
+        "K": (3.4, 5.0),
+        "S1": (5.0, 1.6),
+        "S2": (5.0, 3.6),
+        "S3": (6.7, 2.6),
+        "S4": (6.6, 4.7),
+    }
     D = {"A": 0.7, "B": 0.7, "K": 0.7, "S1": 0.5, "S2": 0.5, "S3": 0.5, "S4": 0.5}
 
     def edge(a, b, color, w, dash=False):
-        c = line(s, I(P[a][0] + D[a] / 2), I(P[a][1] + D[a] / 2), I(P[b][0] + D[b] / 2), I(P[b][1] + D[b] / 2), color=color, w=w)
+        c = line(
+            s,
+            I(P[a][0] + D[a] / 2),
+            I(P[a][1] + D[a] / 2),
+            I(P[b][0] + D[b] / 2),
+            I(P[b][1] + D[b] / 2),
+            color=color,
+            w=w,
+        )
         if dash:
             c.line.dash_style = MSO_LINE.DASH
 
@@ -875,22 +1018,41 @@ def build() -> None:
         node(s, I(P[k][0]), I(P[k][1]), I(D[k]), col, lab, lsize=10)
     for k in ("S1", "S2", "S3", "S4"):
         node(s, I(P[k][0]), I(P[k][1]), I(D[k]), TINT2, "site", lsize=9, lcolor=INK)
-    leg = [(ORANGE, False, 4, "Co-phosphorylation (measured): differs between graphs"),
-           (MID, False, 2.5, "Interactions, pathways, phosphatases (prior network)"),
-           (INK, False, 1.25, "Site on its protein"),
-           (DARK, True, 2.5, "Known pair (answer key): removed, used as label")]
+    leg = [
+        (ORANGE, False, 4, "Co-phosphorylation (measured): differs between graphs"),
+        (MID, False, 2.5, "Interactions, pathways, phosphatases (prior network)"),
+        (INK, False, 1.25, "Site on its protein"),
+        (DARK, True, 2.5, "Known pair (answer key): removed, used as label"),
+    ]
     for i, (col, dash, w, lab) in enumerate(leg):
         y = 1.45 + i * 0.62
         c = line(s, I(8.0), I(y + 0.2), I(8.8), I(y + 0.2), color=col, w=w)
         if dash:
             c.line.dash_style = MSO_LINE.DASH
         txt(s, I(9.0), I(y), I(4.0), I(0.5), [(lab, {"size": 14})])
-    txt(s, I(8.0), I(4.15), I(5.0), I(1.5), [
-        ("32,523 nodes", {"size": 20, "bold": True, "color": ORANGE, "space": 0}),
-        ("22,445 sites, 10,078 proteins", {"size": 14, "space": 8}),
-        ("2.1M shared + 1.7M co-phosphorylation edges per graph", {"size": 15, "bold": True})])
-    box(s, I(0.5), I(6.05), I(12.3), I(0.75), ["What we did: built it twice on one node set, with normal or tumor co-phosphorylation"],
-        fill=LIGHT, edge=LIGHT, size=16)
+    txt(
+        s,
+        I(8.0),
+        I(4.15),
+        I(5.0),
+        I(1.5),
+        [
+            ("32,523 nodes", {"size": 20, "bold": True, "color": ORANGE, "space": 0}),
+            ("22,445 sites, 10,078 proteins", {"size": 14, "space": 8}),
+            ("2.1M shared + 1.7M co-phosphorylation edges per graph", {"size": 15, "bold": True}),
+        ],
+    )
+    box(
+        s,
+        I(0.5),
+        I(6.05),
+        I(12.3),
+        I(0.75),
+        ["What we did: built it twice on one node set, with normal or tumor co-phosphorylation"],
+        fill=LIGHT,
+        edge=LIGHT,
+        size=16,
+    )
     done(s)
 
     # 10 network ---------------------------------------------------------
@@ -899,7 +1061,7 @@ def build() -> None:
         "Co-phosphorylation: the tissue signal in the graph",
         (
             "This slide zooms in on the orange edges, the only part of the graph that comes from the tissue. "
-            "The new ingredient is co-phosphorylation: two switches that rise and fall together across the samples, like two lights in a building that always go on and off together, probably share a controller. "
+            "The new ingredient is co-phosphorylation: two sites that rise and fall together across the samples, like two lights in a building that always go on and off together, probably share a controller. "
             "We compute that correlation for all 85 million pairs of measured sites, once over the normal samples and once over the tumor samples, and keep only the strongest 2 percent in each direction, the 98th percentile. "
             "That gives about 1.7 million edges per graph, the same order as in the first experiment, and nearly every measured site keeps at least one; one step stricter, about a thousand sites lose all of them. "
             "The two graphs share every other edge, so any difference in predictions comes from co-phosphorylation alone; only 13 percent of their co-phosphorylation edges are the same pair in both."
@@ -932,9 +1094,7 @@ def build() -> None:
         I(5.55),
         I(12.4),
         I(0.95),
-        [
-            "The two graphs differ only in co-phosphorylation edges; 13.1% are shared"
-        ],
+        ["The two graphs differ only in co-phosphorylation edges; 13.1% are shared"],
         fill=LIGHT,
         edge=LIGHT,
         size=17,
@@ -948,18 +1108,42 @@ def build() -> None:
         (
             "Now the problem this thesis is about. Because the answer key piles up on a few famous kinases, a model trained on it sees those kinases far more often and learns to predict them. "
             "We measured this in Experiment 1, an earlier version of the project on a smaller 36-sample dataset: simply ranking kinases by how many known substrates they have, with no network and no model, beat every model, at a median rank of 25 against 74. "
+            "Experiment 1 ranked among 420 candidate kinases, 415 of which could be scored, over 6,894 leave-one-out trials; Experiment 2 ranks among 299, so this 25 is not the same measure as the Experiment 2 median ranks later in the talk. "
             "The network adds a second bias: when we rewired the liver edges at random, about 96 percent of the rankings stayed exactly the same, because they followed node degree, the number of connections a node has, and not the tissue data. "
-            "The result is the same famous kinases predicted at every switch, whatever the liver data say. "
+            "The result is the same famous kinases predicted at every site, whatever the liver data say. "
             "That is the streetlight effect built into the predictions, and it is what the rest of the work sets out to reduce."
         ),
     )
-    probs = [("book", "The answer key is skewed", "Known pairs pile up on a few famous kinases, so the model sees them most"),
-             ("sort", "Models learn fame", "Ranking kinases by known-substrate count alone beat every Experiment 1 model: median rank 25 vs 74"),
-             ("shuffle", "Structure leaks in", "Randomly rewired networks kept about 96% of rankings: they followed node degree")]
+    probs = [
+        (
+            "book",
+            "The answer key is skewed",
+            "Known pairs pile up on a few famous kinases, so the model sees them most",
+        ),
+        (
+            "sort",
+            "Models learn fame",
+            "Experiment 1: ranking kinases by known-substrate count alone beat every model, median rank 25 vs 74",
+        ),
+        (
+            "shuffle",
+            "Structure leaks in",
+            "Randomly rewired networks kept about 96% of rankings: they followed node degree",
+        ),
+    ]
     for i, (ic, h, b) in enumerate(probs):
         card(s, I(0.5 + i * 4.15), I(1.45), I(3.9), I(2.2), h, b, icon=ic, hsize=19, bsize=17)
-    box(s, I(0.5), I(4.15), I(12.3), I(1.3), ["The same famous kinases are predicted at every site,", "whatever the tissue data say"],
-        fill=ORANGE, edge=ORANGE, size=22)
+    box(
+        s,
+        I(0.5),
+        I(4.15),
+        I(12.3),
+        I(1.3),
+        ["The same famous kinases are predicted at every site,", "whatever the tissue data say"],
+        fill=ORANGE,
+        edge=ORANGE,
+        size=22,
+    )
     done(s)
 
     # 6 goal and RQs -----------------------------------------------------
@@ -967,7 +1151,7 @@ def build() -> None:
         prs,
         "Goal and research questions",
         (
-            "So the goal is to predict which kinase acts at each switch in liver cancer while reducing that bias, so that the tumor and normal measurements, and not fame, drive the answer. "
+            "So the goal is to predict which kinase acts at each site in liver cancer while reducing that bias, so that the tumor and normal measurements, and not fame, drive the answer. "
             "The first question is whether adding liver data to the network changes the predictions at all. "
             "The second, and the one the first is usually mistaken for, is whether a change is real biology or a side effect of how the network is built. "
             "The third is practical: can the pipeline point to specific kinases and sites a lab could test, with the strength of each claim measured."
@@ -1000,7 +1184,18 @@ def build() -> None:
         ("RQ3", "Is it useful?", "Can it nominate pairs a lab can test?"),
     ]
     for i, (g, h, b) in enumerate(rq):
-        card(s, I(0.6 + i * 4.15), I(2.45), I(3.85), I(2.4), f"{g}: {h}", b, icon=g[-1], hsize=19, bsize=17)
+        card(
+            s,
+            I(0.6 + i * 4.15),
+            I(2.45),
+            I(3.85),
+            I(2.4),
+            f"{g}: {h}",
+            b,
+            icon=g[-1],
+            hsize=19,
+            bsize=17,
+        )
     done(s)
 
     # 7 whole project ----------------------------------------------------
@@ -1015,7 +1210,7 @@ def build() -> None:
         (
             "Here is the whole pipeline before we go into each step. Measurements and curated databases go in, and we build two networks that are identical except for one kind of edge, learned from tumor or from normal samples. "
             "Each network is turned into coordinates and a model scores every kinase at every site; then we compare each kinase's ranking between the tumor and the normal network against 50 random networks. "
-            "In three sentences: we built two matched networks of liver switches; a simple model ranks kinases at each switch and recovers known pairs well; and 23 kinases shift between tumor and normal more than chance allows, with one switch where independent evidence agrees. "
+            "In three sentences: we built two matched networks of liver phosphosites; a simple model ranks kinases at each site and recovers known pairs well; and 23 kinases shift between tumor and normal more than chance allows, with one site where independent evidence agrees. "
             "The full abstract, for reference: " + abstract
         ),
     )
@@ -1030,8 +1225,14 @@ def build() -> None:
     for i, (h, b) in enumerate(steps):
         x = I(0.45 + i * 2.13)
         box(s, x, I(1.6), I(1.85), I(1.4), [h, b], fill=ORANGE if i in (0, 5) else LIGHT, size=17)
-        badge(s, x + I(0.6), I(1.15), I(0.65), ["database", "network", "dots", "sort", "balance", "target"][i],
-              fill=RGBColor(0x8E, 0x38, 0x0B) if i in (0, 5) else ORANGE)
+        badge(
+            s,
+            x + I(0.6),
+            I(1.15),
+            I(0.65),
+            ["database", "network", "dots", "sort", "balance", "target"][i],
+            fill=RGBColor(0x8E, 0x38, 0x0B) if i in (0, 5) else ORANGE,
+        )
         if i < 5:
             arrow(s, x + I(1.87), I(2.3), x + I(2.11), I(2.3))
     card(
@@ -1177,12 +1378,21 @@ def build() -> None:
         (
             "To score one kinase at one site we use only two pieces of evidence about the pair, plus a flag. "
             "The first is network closeness: how close the kinase and the site sit on the map, measured as the cosine similarity of their coordinates. "
-            "The second is motif fit from the Kinase Library: each kinase prefers a particular short sequence around the switch, like a key that fits some locks better than others, and the percentile says how well this site fits this kinase. "
+            "The second is motif fit from the Kinase Library: each kinase prefers a particular short sequence around the site, like a key that fits some locks better than others, and the percentile says how well this site fits this kinase. "
             "The flag marks pairs with no motif score, and a logistic regression, a weighted sum turned into a probability, combines them; it learns its weights from the known pairs, and closeness and motif fit both count positively. "
             "The weights shown are for the healthy graph, and the cancer graph's are nearly identical. Every kinase gets a score at the site, and we sort them into a ranking from 1 to 299."
         ),
     )
-    box(s, I(0.5), I(2.2), I(2.3), I(1.3), ["Kinase at a site", "e.g. CDKL5 at SQSTM1 S272"], fill=LIGHT, size=18)
+    box(
+        s,
+        I(0.5),
+        I(2.2),
+        I(2.3),
+        I(1.3),
+        ["Kinase at a site", "e.g. CDKL5 at SQSTM1 S272"],
+        fill=LIGHT,
+        size=18,
+    )
     feats = [
         ("Network closeness", "cosine of coordinates, weight +0.35"),
         ("Motif fit", "Kinase Library percentile, weight +0.67"),
@@ -1226,7 +1436,7 @@ def build() -> None:
         "Removing the fame bias: pair-only features",
         (
             "Our first models also gave the classifier each kinase's own coordinates, and they looked reasonable on paper. "
-            "When we split the score into parts, the part that depends only on the kinase explained 99.3 percent of the variation between kinases at a site, and the pair part only 0.4 percent. "
+            "When we split the score into parts, the part that depends only on the kinase explained 99.3 percent of the variation between kinases at a site, on a 500-site sample of the cancer graph, and the pair part only 0.4 percent. "
             "In plain terms the model ranked kinases by fame, like a restaurant guide that puts the same famous places first whatever you ordered. "
             "So the same few kinases topped every site: in the cancer graph only 27 of 299 kinases ever reached a top 10 with the first model. "
             "Keeping only the pair features fixed this: 261 kinases reach some site's top 10, and known pairs rank better, at a median of 25 instead of 63."
@@ -1260,6 +1470,7 @@ def build() -> None:
         [
             ("99.3%", {"size": 40, "bold": True, "color": MID, "space": 0}),
             ("of the ranking at a site came from the kinase alone", {"size": 16}),
+            ("on a 500-site sample of the cancer graph", {"size": 14}),
         ],
     )
     labels3 = ["Embedding", "Motif", "Pair-only"]
@@ -1301,11 +1512,25 @@ def build() -> None:
         I(5.4),
         I(5.5),
         I(1.2),
-        [("Cancer graph, 13,051 sites, 1,407 known pairs. Models: embedding-feature, motif-augmented, pair-only (final)", {"size": 13, "color": GREY})],
+        [
+            (
+                "Cancer graph, 13,051 sites, 1,407 known pairs. Models: embedding-feature, motif-augmented, pair-only (final)",
+                {"size": 13, "color": GREY},
+            )
+        ],
         count=False,
     )
-    box(s, I(0.5), I(6.05), I(12.4), I(0.65), ["Dropping the kinase-only features made rankings depend on the site"],
-        fill=ORANGE, edge=ORANGE, size=17)
+    box(
+        s,
+        I(0.5),
+        I(6.05),
+        I(12.4),
+        I(0.65),
+        ["Dropping the kinase-only features made rankings depend on the site"],
+        fill=ORANGE,
+        edge=ORANGE,
+        size=17,
+    )
     done(s)
 
     # 14 evaluation ------------------------------------------------------
@@ -1650,16 +1875,27 @@ def build() -> None:
         "Case studies: known kinases found at their sites",
         (
             "The plot shows each known kinase's rank at its site in the normal graph, open circles, and the tumor graph, filled, on a log scale; grey labels mark known pairs the model ranks poorly. At NPM1 S70 the known kinases CDK2 and CDK1 rank first and second of 299 in the tumor graph, and at MCM2 S139 the known kinase CSNK2A1 ranks second; the first model had them at 17, 18 and 45. "
-            "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this switch is up 1.58 log2 units in tumor, about three times as much. "
+            "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this site is up 1.58 log2 units in tumor, about three times as much. "
             "CDKL5 ranks third there in tumor, up from fifth in normal, and it is one of our 23 candidates. "
-            "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known switches change, gives CDKL5 the highest activity of any kinase, and a 2024 study reports that CDKL5 phosphorylates p62 at exactly these sites. "
+            "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known sites change, gives CDKL5 the highest activity of any kinase, and a 2024 study reports that CDKL5 phosphorylates p62 at exactly these sites. "
             "One caution: the activity score and the site's own rise share two of the same five sites, so they are not fully independent."
         ),
     )
     s.shapes.add_picture(io.BytesIO(REF["dotplot"]), I(0.35), I(1.4), width=I(6.45))
-    txt(s, I(0.45), I(5.0), I(6.3), I(0.8), [
-        ("Rank of each known kinase at its site, normal and tumor graph (log scale). Grey labels: known pairs the model ranks poorly.",
-         {"size": 12, "color": GREY})], count=False)
+    txt(
+        s,
+        I(0.45),
+        I(5.0),
+        I(6.3),
+        I(0.8),
+        [
+            (
+                "Rank of each known kinase at its site, normal and tumor graph (log scale). Grey labels: known pairs the model ranks poorly.",
+                {"size": 12, "color": GREY},
+            )
+        ],
+        count=False,
+    )
     card(
         s,
         I(6.95),
