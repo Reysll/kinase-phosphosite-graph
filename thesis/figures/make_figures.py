@@ -134,6 +134,12 @@ def fig_3_1_schema() -> None:
         xytext=(0.14, 0.605),
         arrowprops=dict(arrowstyle="<->", color=C_GREY, lw=1.0),
     )
+    rel = pd.read_csv("outputs_v3/graph/copheemap_edges.csv.gz", usecols=["relation"])[
+        "relation"
+    ].value_counts()
+    healthy = int(rel[rel.index.str.startswith("site_corr_ctrl")].sum())
+    cancer = int(rel[rel.index.str.startswith("site_corr_cancer")].sum())
+    shared = int(rel.sum()) - healthy - cancer
     ax.text(
         0.025,
         0.50,
@@ -146,7 +152,7 @@ def fig_3_1_schema() -> None:
     ax.text(
         0.50,
         0.05,
-        "Shared by both graphs: 1,396,759 edges.  Healthy adds 1,674,351, cancer adds 1,832,766.",
+        f"Shared by both graphs: {shared:,} edges.  Healthy adds {healthy:,}, cancer adds {cancer:,}.",
         fontsize=7.5,
         ha="center",
         color="#333333",

@@ -122,6 +122,7 @@ analyses.
 | pathway-node comparison, 500 sites | 5.23 | `python -m scripts.copheemap.smoke_v4` | `066b0ca` |
 | Residual2Vec, stochastic gradient | 5.23 | Residual2Vec environment: `scripts/copheemap/r2v_feasibility_v3.py` | `825f3ad` |
 | Residual2Vec, matrix factorization seed control | 5.23 | `python -m src_prediction.runners.run_rank_shift --embedding r2v_mf --seed-control` | `78d3c6d` |
+| chunking check, 150 sites | 4.9.1 | `python -m thesis.analysis.chunk_check`, output `thesis/analysis/out/chunk_check/chunk_check.txt` | current |
 | Experiment 2 figures | III to V | `python -m thesis.figures.make_figures_exp2` | `54cc5c8` |
 
 A single pair-only run is driven directly by
@@ -406,7 +407,7 @@ for any reported result.
 |---|---|
 | spectral leave-one-out, 6,909 trials | about 62 min per run |
 | node2vec leave-one-out, 6,909 trials | 357 to 378 min per run, 3.1 to 3.3 s per trial |
-| Experiment 1 predict-all sweep, 12 combinations | about 30 min in total |
+| Experiment 1 predict-all sweep, 12 combinations | roughly 30 min in total, approximate, from a development run |
 | Experiment 2 graph build | 2.6 min |
 | embedding-feature model, real, seed control and 50 nulls with the Residual2Vec runs | 12.2 h |
 | motif-augmented model, 52 runs | 6.0 h |
@@ -535,7 +536,7 @@ is drawn from data, a CSV of the plotted values beside it.
 
 | Figure | Source file | Produced by |
 |---|---|---|
-| 3.1 | none; drawn from the relation list of Table 3.7 | `make_figures.py`, `fig_3_1_schema` |
+| 3.1 | `outputs_v3/graph/copheemap_edges.csv.gz`, relation counts | `make_figures.py`, `fig_3_1_schema` |
 | 3.2 | `outputs_v3/figures/cophos_distribution.png` and its bins | `scripts/copheemap/cophos_distribution_v3.py` |
 | 3.3 | `outputs_v3/graph/copheemap_{nodes,edges}.csv.gz` | `thesis/analysis/copheemap_audit.py` |
 | 4.1 | none; drawn from the design of Chapter IV | `make_figures.py`, `fig_4_1_pipeline` |
@@ -575,7 +576,7 @@ is drawn from data, a CSV of the plotted values beside it.
 | 5.12 | `outputs_v3/after_v3b/after_v3b.txt`, `outputs_v3/r2v_mf/r2v_mf_audit.txt` | `after_v3b.py`, `run_rank_shift --embedding r2v_mf` |
 | 5.13, 5.14 | the tables above, as cited in each row | see Appendix A.4 and A.5 |
 | C.1 | `outputs_v3/diffsites/diffsites_report.txt`, `outputs_v3/diffsites/paired_report.txt` | `diffsites_v3.py`, `paired_check_v3.py` |
-| E.1 | the run logs in `outputs_v3/logs/`, `outputs_v4/logs/`, `outputs_v5/logs/` | the overnight scripts |
+| E.1 | the run logs in `thesis/analysis/out/logs/`, `thesis/analysis/out/null/run_spectral.log`, `outputs_v3/logs/`, `outputs_v4/logs/`, `outputs_v5/logs/` | the overnight scripts |
 | F.1 | `thesis/analysis/out/stat_tests_trial_level.csv` | `thesis/analysis/stat_tests.py` |
 | F.2 | `thesis/analysis/out/seedvar_compare.csv` | `thesis/analysis/seedvar_compare.py` |
 | F.3 | `thesis/analysis/out/null_compare.csv` | `thesis/analysis/null_compare.py` |

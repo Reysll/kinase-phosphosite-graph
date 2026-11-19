@@ -86,8 +86,7 @@ The first is that the retained dimensions are not informative. Any orthonormal
 basis of the null space is a valid answer, and on a graph with C components the
 null vectors restricted to a component are scalar multiples of the square root
 of the degree. On the Experiment 1 networks, which have 34, 116 and 122
-components of size two or more, 13 to 18 of the 33 computed eigenvalues were
-numerically zero at about 1.7e-08, and the shipped null dimensions regressed on
+components of size two or more, 13 to 18 of 72 computed eigenvalues were numerically zero, below 1e-6, and the shipped null dimensions regressed on
 the square root of degree at **R-squared = 1.0000**, against 0.0011 for the
 informative dimensions. So between a third and a half of the embedding was the
 degree sequence rescaled.
@@ -501,10 +500,7 @@ machine with 15.9 GiB that also holds the graph, the embedding and the
 training matrix. The loop iterates the chunk's site list and not a
 dictionary, which is what preserves emission order.
 
-Chunking was verified identical and not assumed equivalent. A 150-site run at
-a chunk size of 40, four chunks instead of one, reproduces the unchunked run
-**bit for bit**: 64,800 rows each, scores exactly equal with a maximum absolute
-difference of zero, ranks equal on every row and the row order unchanged.
+Chunking was verified identical and not assumed equivalent. A 150-site run of the pair-only model at a chunk size of 40, four chunks instead of one, reproduces the unchunked run **bit for bit** in both graphs: 44,850 rows each, scores exactly equal with a maximum absolute difference of zero, ranks equal on every row and the row order unchanged.
 This is expected from the construction, since the feature builder is row-wise,
 but it was checked because the alternative was to trust it.
 

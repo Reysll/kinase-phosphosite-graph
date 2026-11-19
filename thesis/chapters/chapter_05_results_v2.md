@@ -193,8 +193,7 @@ all six combinations.
 Degree enters the embedding through the defect described in Section 4.2.3. The
 implementation requested 33 eigenvectors and discarded one, which is correct
 only for a connected graph, and the embedding graphs had 34, 116 and 122
-connected components of size two or more, so 13, 18 and 17 of the 33 computed
-eigenvalues were numerically zero at about 1.7e-08. Null vectors restricted to
+connected components of size two or more, and of 72 eigenvalues computed for them, 13, 18 and 17 were numerically zero, below 1e-6. Null vectors restricted to
 the giant component are scalar multiples of the square root of degree, and the
 shipped null dimensions regress on it at **R squared = 1.0000**, against
 0.0011 for generic's informative dimensions. Retaining only eigenvectors with
