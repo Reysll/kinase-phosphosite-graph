@@ -565,7 +565,7 @@ is drawn from data, a CSV of the plotted values beside it.
 | 3.6, 3.9 to 3.11 | `thesis/analysis/out/copheemap_audit.txt` | `thesis/analysis/copheemap_audit.py` |
 | 3.7 | `outputs_v3/graph/copheemap_meta.json` | `src/graph/build_copheemap_network.py` |
 | 3.8 | `outputs_v3/edge_rules/edge_rule_table.csv` | `scripts/copheemap/edge_rule_table.py` |
-| 4.1 | `thesis/analysis/out/spectral_repair_build_a.txt`, `thesis/figures/fig_4_2_seedcorr.csv` | `thesis/analysis/spectral_repair_build_a.py`, `make_figures.py` |
+| 4.1 | `thesis/analysis/out/spectral_repair_build_a.txt`, measured from `outputs/rebuild_edges.csv.gz` (untracked, not under version control; md5 `8994ff2cd551bdaf5228143172d5412a`); `thesis/figures/fig_4_2_seedcorr.csv` | `thesis/analysis/spectral_repair_build_a.py`, `make_figures.py` |
 | 4.2, 4.3 | none; the designs of Chapter IV | written in place |
 | 5.1 to 5.4 | the Experiment 1 outputs of Appendix A.4 | see Appendix A.4 |
 | 5.5 | `outputs_v3/strict50/`, `outputs_v4/after_rank_shift_v3graph/after_v4.txt`, `outputs_v5/after_v5/after_v5.txt` | `after_v4.py`, `after_v5.py` |
