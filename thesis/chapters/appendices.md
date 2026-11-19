@@ -51,12 +51,13 @@ set, the options in force, every relation count and the code revision.
 
 ## A.3 Audit
 
-**Table A.3.** Audit commands. The CoPheeMap sample-label comparison of Section 3.3.2 is `python -m thesis.analysis.copheemap_sample_labels`, output `thesis/analysis/out/copheemap_sample_labels.txt`.
+**Table A.3.** Audit commands.
 
 | Result | Command |
 |---|---|
 | audit of the Experiment 2 build, Tables 3.9 to 3.11 and Figure 3.3 | `python -m thesis.analysis.copheemap_audit` |
 | audit of the Experiment 1 networks, Section 3.7 | `python -m thesis.analysis.graph_protein_audit` |
+| CoPheeMap sample labels, Section 3.3.2 | `python -m thesis.analysis.copheemap_sample_labels`, output `thesis/analysis/out/copheemap_sample_labels.txt` |
 
 ## A.4 The Experiment 1 Validation Suite
 
