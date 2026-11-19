@@ -1,0 +1,8 @@
+CoPheeMap sample labels, from the table headers
+
+phosphosite: 165 normal, 165 tumor; labels shared between conditions 0; normal minus tumor label at the same position: +1 in 163, -1 in 2, other 0
+protein: 165 normal, 165 tumor; labels shared between conditions 0; normal minus tumor label at the same position: +1 in 163, -1 in 2, other 0
+RNA-seq: 159 normal, 159 tumor; labels shared between conditions 0; normal minus tumor label at the same position: +1 in 157, -1 in 2, other 0
+
+Normal: phosphosite and protein labels identical True; RNA-seq labels among them 159 of 159; phosphosite labels without RNA-seq 6
+Tumor: phosphosite and protein labels identical True; RNA-seq labels among them 159 of 159; phosphosite labels without RNA-seq 6
