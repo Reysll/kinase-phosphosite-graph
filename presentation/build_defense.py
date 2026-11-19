@@ -6,9 +6,10 @@
 Built on the visual reference thesis/CWRU_results_2026-11-13_short (2).pptx, which
 is read and never written: its title slide (re-texted), its CONTENT layout (title
 style and the "Leon Lopez and Ayati, UTRGV" footer), its slide-number field, its
-icons and its site-rank dot plot. 16:9, Calibri, UTRGV orange C24E10, tint F6ECE6. Every number comes from thesis/chapters (the source of
-thesis/build/thesis.pdf), outputs_v3/RESULTS_SUMMARY.md sections 1 to 17 or
-outputs_v5/kinase_report.csv. Prints the body word count of every slide.
+icons and its site-rank dot plot. 16:9, Calibri, UTRGV orange C24E10, tint F6ECE6. The thesis
+(thesis/build/thesis.pdf) is the source of truth for every number; presentation/DECK_CHECK.md
+checks each one against it. The slide 4 histogram comes from outputs_v5/kinase_report.csv, which
+the thesis does not tabulate. Prints the body word count of every slide.
 """
 
 from __future__ import annotations
@@ -430,7 +431,7 @@ def build() -> None:
         [
             "Salvador Leon Lopez  |  Advisor: Dr. Marzieh Ayati",
             "Committee: Dr. Marzieh Ayati (Chair), Dr. Hateng Tang, Dr. Sergei Chuprov",
-            "Department of Computer Science, UTRGV  |  December 2026",
+            "Department of Computer Science, UTRGV  |  [DEFENSE DATE]",
         ],
     )
     sh["Text 1"].text_frame.paragraphs[0].runs[0].font.size = Pt(28)
@@ -463,7 +464,7 @@ def build() -> None:
         ),
         (
             "2",
-            "Kinases add, phosphatases remove",
+            "Add and remove",
             "A kinase attaches the phosphate; a phosphatase takes it off",
         ),
         ("3", "Cancer changes the pattern", "Tumors have different sites phosphorylated"),
@@ -471,13 +472,13 @@ def build() -> None:
     ]
     for i, (g, h, b) in enumerate(steps):
         x = I(0.5 + i * 3.15)
-        card(s, x, I(1.4), I(2.85), I(2.55), h, b, icon=g, hsize=15, bsize=15)
+        card(s, x, I(1.55), I(2.85), I(2.05), h, b, icon=g, hsize=15, bsize=15)
         if i < 3:
-            arrow(s, x + I(2.88), I(2.65), x + I(3.12), I(2.65))
+            arrow(s, x + I(2.88), I(2.58), x + I(3.12), I(2.58))
     box(
         s,
         I(1.6),
-        I(4.35),
+        I(4.1),
         I(10.1),
         I(1.45),
         [
@@ -610,7 +611,7 @@ def build() -> None:
         prs,
         "The streetlight effect: we only know where we looked",
         (
-            "There is an old joke about a man searching for his keys under a streetlight, not because he lost them there but because that is where the light is. "
+            "The name comes from the story of a man who searches for his lost keys under a streetlight because that is the only place he can see. "
             "Biology has the same problem: a few famous kinases have been studied over and over, so they account for most of the known sites, while most sites have no known kinase at all. "
             "In our cohort only 908 of the 13,051 measured sites, about 7 percent, have a kinase recorded in the main curated database, PhosphoSitePlus. "
             "On the right, the 299 kinases we rank are grouped by how many known substrate sites they have: half have 10 or fewer, while CDK1 alone has 693. "
@@ -689,7 +690,7 @@ def build() -> None:
         "Our data: measuring phosphorylation in liver tissue",
         (
             "Mass spectrometry is the instrument that produces the data. Think of it as a very precise scale that weighs fragments of proteins and tells us how much of each site is phosphorylated in a tissue sample. "
-            "The cohort is hepatocellular carcinoma, a common and lethal liver cancer, with 165 tumor and 165 normal samples. "
+            "The data are the hepatocellular carcinoma measurements of the CoPheeMap study by Jiang et al. (2025), released on Zenodo by Z. Shi (2024): 165 tumor and 165 normal samples of a common and lethal liver cancer. "
             "The result is a table with one row per phosphosite and one column per sample; each cell says how much of that site is phosphorylated. "
             "The table is mostly empty: 63 percent of the cells are missing, because the instrument does not detect every site in every sample. "
             "The same cohort also has protein and RNA tables, which we use to check which kinases are present in the tissue; the missing values are why we filter sites, which comes up shortly."
@@ -754,7 +755,21 @@ def build() -> None:
         I(1.4),
         I(5.4),
         "330",
-        "165 tumor and 165 normal samples, CoPheeMap HCC cohort",
+        "165 tumor and 165 normal samples",
+    )
+    txt(
+        s,
+        I(x0),
+        I(6.2),
+        I(6.4),
+        I(0.5),
+        [
+            (
+                "HCC data from the CoPheeMap study (Jiang et al., 2025)",
+                {"size": 14, "bold": True, "space": 0},
+            ),
+            ("Zenodo release (Z. Shi, 2024)", {"size": 14, "bold": True}),
+        ],
     )
     stat(s, I(7.3), I(2.95), I(5.4), "57,919", "phosphosites measured")
     stat(s, I(7.3), I(4.5), I(5.4), "63%", "of the table's cells are missing")
@@ -775,11 +790,11 @@ def build() -> None:
         prs,
         "Our data: six sources, each with a job",
         (
-            "Each color is a role. Orange is what we measured ourselves: the CoPheeMap liver cohort, the only source that knows anything about this tissue and the only difference between our tumor and normal networks. "
+            "Each color is a role. Orange is the tissue measurement: the hepatocellular carcinoma data of the CoPheeMap study, the only source that knows anything about this tissue and the only difference between our tumor and normal networks. "
             "Dark orange is the answer key: PhosphoSitePlus, a curated database of kinase-substrate pairs reported in published work, which we use to train and test the model and remove from the network so it cannot leak. "
             "The light orange card is sequence evidence: the Kinase Library tested each kinase on libraries of synthetic peptides, so it can score how well the short sequence around any site fits a kinase, like checking which key shape a lock takes, and it is independent of PhosphoSitePlus. "
-            "The pale cards are prior network knowledge: STRING lists protein-protein interactions with a confidence score, MSigDB and PTMsigDB group proteins and sites into pathways, and DEPOD lists which phosphatases remove the phosphate from which sites. "
-            "UniProt, not shown, gives the standard position numbering, so a site measured in the cohort can be matched to the same site in the databases."
+            "The pale cards are prior network knowledge: STRING lists protein-protein interactions with a confidence score, MSigDB and PTMsigDB group proteins and sites into pathways and DEPOD lists which phosphatases remove the phosphate from which sites. "
+            "UniProt, which is off the slide, gives the standard position numbering, so a site measured in the cohort can be matched to the same site in the databases."
         ),
     )
     legend = [
@@ -792,10 +807,10 @@ def build() -> None:
         pill(s, I(0.5 + i * 3.1), I(1.2), lab, col)
     cards_ = [
         (
-            "CoPheeMap HCC",
+            "CoPheeMap HCC data",
             "database",
             "measured",
-            "165 tumor and 165 normal samples of liver tissue, measured by mass spectrometry",
+            "165 tumor and 165 normal samples; Jiang et al. (2025), Zenodo release (Z. Shi, 2024)",
             "Used for: co-phosphorylation edges",
         ),
         (
@@ -859,7 +874,7 @@ def build() -> None:
         prs,
         "From raw data to what we rank",
         (
-            "Not everything measured can be used. For sites, we keep a row only if it is measured in at least 70 percent of the 330 samples, the thesis gives no deeper reason for 70 percent, but requiring it in tumor alone or in each group separately changes the count by at most 15 sites, so the choice barely matters. "
+            "Not everything measured can be used. For sites, we keep a row only if it is measured in at least 70 percent of the 330 samples; requiring it in tumor alone or in each group separately changes the count by at most 15 sites. "
             "We then place each site on the standard UniProt numbering using its surrounding sequence, which leaves 13,051 sites, and 908 of them have a known kinase. "
             "For kinases, PhosphoSitePlus names 435, and we rank the 299 that are actually observed in this cohort, as a protein or through one of their own sites, since the question is which kinases act in this tissue; all 435 are still used for training. "
             "We only rank measured sites, because only they have tumor and normal measurements of their own."
@@ -977,7 +992,7 @@ def build() -> None:
         "How our graph looks",
         (
             "Here is what we built. Every node is either a protein or a phosphosite, and kinases and phosphatases are proteins with a label. "
-            "The edges keep the colors of the data they come from: grey edges are prior knowledge such as interactions and pathways, thin dark edges attach each site to its protein, and orange edges are co-phosphorylation from our measurements. "
+            "The edges keep the colors of the data they come from: grey edges are prior knowledge such as interactions and pathways, thin dark edges attach each site to its protein and orange edges are co-phosphorylation from our measurements. "
             "The dashed dark edges are the known kinase-site pairs from the answer key; they are taken out of the network before the model looks at it and used only as labels. "
             "The real graph has 32,523 nodes, about 2.1 million shared edges and about 1.7 million co-phosphorylation edges. "
             "We built it twice on exactly the same nodes, once with normal and once with tumor co-phosphorylation, so the only difference between the two is the tissue data."
@@ -1063,7 +1078,7 @@ def build() -> None:
             "This slide zooms in on the orange edges, the only part of the graph that comes from the tissue. "
             "The new ingredient is co-phosphorylation: two sites that rise and fall together across the samples, like two lights in a building that always go on and off together, probably share a controller. "
             "We compute that correlation for all 85 million pairs of measured sites, once over the normal samples and once over the tumor samples, and keep only the strongest 2 percent in each direction, the 98th percentile. "
-            "That gives about 1.7 million edges per graph, the same order as in the first experiment, and nearly every measured site keeps at least one; one step stricter, about a thousand sites lose all of them. "
+            "That gives about 1.7 million edges per graph, and nearly every measured site keeps at least one; one step stricter, at the 99th percentile, about a thousand sites lose all of them. "
             "The two graphs share every other edge, so any difference in predictions comes from co-phosphorylation alone; only 13 percent of their co-phosphorylation edges are the same pair in both."
         ),
     )
@@ -1107,12 +1122,24 @@ def build() -> None:
         "The problem: the bias carries into the predictions",
         (
             "Now the problem this thesis is about. Because the answer key piles up on a few famous kinases, a model trained on it sees those kinases far more often and learns to predict them. "
-            "We measured this in Experiment 1, an earlier version of the project on a smaller 36-sample dataset: simply ranking kinases by how many known substrates they have, with no network and no model, beat every model, at a median rank of 25 against 74. "
-            "Experiment 1 ranked among 420 candidate kinases, 415 of which could be scored, over 6,894 leave-one-out trials; Experiment 2 ranks among 299, so this 25 is not the same measure as the Experiment 2 median ranks later in the talk. "
-            "The network adds a second bias: when we rewired the liver edges at random, about 96 percent of the rankings stayed exactly the same, because they followed node degree, the number of connections a node has, and not the tissue data. "
-            "The result is the same famous kinases predicted at every site, whatever the liver data say. "
-            "That is the streetlight effect built into the predictions, and it is what the rest of the work sets out to reduce."
+            "We measured this in Experiment 1: a curated network and three liver versions of it, built from 18 tumor and 18 adjacent non-tumor samples, tested by hiding known pairs one at a time over 420 kinases. "
+            "There, simply ranking kinases by how many known substrates they have, with no network and no model, reached a median rank of 25 against 74 for the best model, over the 6,894 trials that could be ranked. "
+            "The network added a second bias: when we rewired the liver edges at random while every node kept its number of connections, 95.8 to 96.2 percent of the rankings stayed exactly the same, because they followed node degree and not the tissue data. "
+            "Experiment 2, the rest of this talk, is built to reduce both biases."
         ),
+    )
+    txt(
+        s,
+        I(0.5),
+        I(1.2),
+        I(12.3),
+        I(0.7),
+        [
+            (
+                "Experiment 1: a curated network and three liver versions of it, built from 18 tumor and 18 adjacent non-tumor samples, tested by leave-one-out over 420 kinases",
+                {"size": 16},
+            )
+        ],
     )
     probs = [
         (
@@ -1128,15 +1155,15 @@ def build() -> None:
         (
             "shuffle",
             "Structure leaks in",
-            "Randomly rewired networks kept about 96% of rankings: they followed node degree",
+            "Experiment 1: random rewiring kept 95.8 to 96.2% of ranks; they followed node degree",
         ),
     ]
     for i, (ic, h, b) in enumerate(probs):
-        card(s, I(0.5 + i * 4.15), I(1.45), I(3.9), I(2.2), h, b, icon=ic, hsize=19, bsize=17)
+        card(s, I(0.5 + i * 4.15), I(2.05), I(3.9), I(2.2), h, b, icon=ic, hsize=19, bsize=17)
     box(
         s,
         I(0.5),
-        I(4.15),
+        I(4.6),
         I(12.3),
         I(1.3),
         ["The same famous kinases are predicted at every site,", "whatever the tissue data say"],
@@ -1151,9 +1178,9 @@ def build() -> None:
         prs,
         "Goal and research questions",
         (
-            "So the goal is to predict which kinase acts at each site in liver cancer while reducing that bias, so that the tumor and normal measurements, and not fame, drive the answer. "
+            "The goal is to predict which kinase acts at each site in liver cancer while reducing that bias, so that the tumor and normal measurements carry weight in the answer. "
             "The first question is whether adding liver data to the network changes the predictions at all. "
-            "The second, and the one the first is usually mistaken for, is whether a change is real biology or a side effect of how the network is built. "
+            "The second is whether a change is real biology or a side effect of how the network is built. "
             "The third is practical: can the pipeline point to specific kinases and sites a lab could test, with the strength of each claim measured."
         ),
     )
@@ -1199,19 +1226,15 @@ def build() -> None:
     done(s)
 
     # 7 whole project ----------------------------------------------------
-    abstract = " ".join(
-        ln.strip()
-        for ln in Path("thesis/chapters/abstract.md").read_text(encoding="utf-8").splitlines()
-        if ln.strip() and not ln.startswith("#") and not ln.startswith("**Keywords")
-    )
     s = slide(
         prs,
         "Our methodology at a glance",
         (
             "Here is the whole pipeline before we go into each step. Measurements and curated databases go in, and we build two networks that are identical except for one kind of edge, learned from tumor or from normal samples. "
-            "Each network is turned into coordinates and a model scores every kinase at every site; then we compare each kinase's ranking between the tumor and the normal network against 50 random networks. "
-            "In three sentences: we built two matched networks of liver phosphosites; a simple model ranks kinases at each site and recovers known pairs well; and 23 kinases shift between tumor and normal more than chance allows, with one site where independent evidence agrees. "
-            "The full abstract, for reference: " + abstract
+            "Each network is turned into coordinates and a model scores every kinase at every site. "
+            "We then compare each kinase's ranking between the tumor and the normal network against 50 random networks. "
+            "In short, a three-feature model ranks the hidden known pairs at a median of 25 of 299, and 23 kinases shift between tumor and normal more than any of the random networks, with one site where independent evidence agrees. "
+            "The next slides take these steps one at a time."
         ),
     )
     steps = [
@@ -1438,7 +1461,7 @@ def build() -> None:
             "Our first models also gave the classifier each kinase's own coordinates, and they looked reasonable on paper. "
             "When we split the score into parts, the part that depends only on the kinase explained 99.3 percent of the variation between kinases at a site, on a 500-site sample of the cancer graph, and the pair part only 0.4 percent. "
             "In plain terms the model ranked kinases by fame, like a restaurant guide that puts the same famous places first whatever you ordered. "
-            "So the same few kinases topped every site: in the cancer graph only 27 of 299 kinases ever reached a top 10 with the first model. "
+            "As a result the same few kinases topped every site: in the cancer graph only 27 of 299 kinases ever reached a top 10 with the first model. "
             "Keeping only the pair features fixed this: 261 kinases reach some site's top 10, and known pairs rank better, at a median of 25 instead of 63."
         ),
     )
@@ -1539,7 +1562,7 @@ def build() -> None:
         "How we evaluate: hide known pairs, then find them",
         (
             "To test the model fairly we hide some of the answers. We take the 1,407 known kinase-site pairs at measured sites and split them into five groups; each group in turn is hidden from training and the model is retrained on the rest; then we see where the hidden kinase lands among the 299 at its site. "
-            "The median rank is the middle of those ranks: 25 means half the hidden kinases are in the top 25. "
+            "The median rank is the middle of those ranks: 25 means half the hidden pairs are in the top 25. "
             "Top 10 and top 20 are the share of hidden pairs ranked within the first 10 or 20, which is what a biologist would actually read. "
             "Mean reciprocal rank averages one over the rank, so rank 1 counts 1, rank 2 counts a half and rank 100 almost nothing; it rewards getting the answer near the very top. "
             "A random ordering would score a median of 150, 3.3 percent in the top 10, 6.7 percent in the top 20 and a mean reciprocal rank of 0.021."
@@ -1621,7 +1644,7 @@ def build() -> None:
         count=False,
     )
     mets = [
-        ("Median rank", "middle rank of the hidden kinases", "random: 150"),
+        ("Median rank", "middle rank of the hidden pairs", "random: 150"),
         ("Top 10 / top 20", "share ranked in the first 10 or 20", "random: 3.3% / 6.7%"),
         ("Mean reciprocal rank", "average of 1 / rank", "random: 0.021"),
     ]
@@ -1723,10 +1746,10 @@ def build() -> None:
         prs,
         "Prediction performance on hidden pairs",
         (
-            "Here are the hidden-pair results. The final pair-only model puts the hidden kinase at a median rank of 24 in the healthy graph and 25 in the cancer graph, against 150 for a random order; about a quarter of hidden pairs land in the top 10 and 45 percent in the top 20. "
+            "Here are the hidden-pair results. The final pair-only model puts the hidden kinase at a median rank of 24 in the healthy graph and 25 in the cancer graph, against 150 for a random order; about a quarter of hidden pairs land in the top 10 and 44.6 percent in the top 20. "
             "These are the same values the model gets on pairs it trained on, so the model is not memorizing the answer key: the known pairs never enter the map, and the model has only three weights. "
             "On the right is the same result by kinase group. Rich kinases are found best, at a median of 22 to 23; average kinases at 44 to 52; and the 23 hidden pairs of poorly studied kinases at 102 and 69. "
-            "So the streetlight effect is reduced, not removed: poorly studied kinases are still ranked well above random, but well below the famous ones."
+            "The streetlight effect is therefore smaller but still present: the hidden pairs of poorly studied kinases rank well above random and well below those of rich kinases."
         ),
     )
     ch = chart(
@@ -1812,9 +1835,9 @@ def build() -> None:
         (
             "Twenty-three of the 299 kinases pass the rule. The chart shows each one's median shift; orange bars moved up in tumor, which is 9 of them, and grey bars moved down, 14 of them. "
             "They are listed by margin, how far the real shift beats the strongest of the 50 fake networks, and those margins are small, 1 to 5 ranks. "
-            "So these are consistent but modest tendencies spread over thousands of sites, not large jumps at a few. "
+            "These are small, consistent shifts spread over the 13,051 sites. "
             "On the right, the candidates come from every annotation group, 8 poor, 10 average and 5 rich, so poorly studied kinases are not left out. "
-            "We also learned that the list depends on the model: the two earlier designs gave 60 and 5 candidates with almost no overlap, so a list like this should always be reported with the model that made it."
+            "The list also depends on the model: the two designs that kept each kinase's own coordinates as a feature gave 60 and 5 candidates with almost no overlap, so a list like this should be reported with the model that made it."
         ),
     )
     chart(
@@ -1874,10 +1897,11 @@ def build() -> None:
         prs,
         "Case studies: known kinases found at their sites",
         (
-            "The plot shows each known kinase's rank at its site in the normal graph, open circles, and the tumor graph, filled, on a log scale; grey labels mark known pairs the model ranks poorly. At NPM1 S70 the known kinases CDK2 and CDK1 rank first and second of 299 in the tumor graph, and at MCM2 S139 the known kinase CSNK2A1 ranks second; the first model had them at 17, 18 and 45. "
-            "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this site is up 1.58 log2 units in tumor, about three times as much. "
-            "CDKL5 ranks third there in tumor, up from fifth in normal, and it is one of our 23 candidates. "
-            "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known sites change, gives CDKL5 the highest activity of any kinase, and a 2024 study reports that CDKL5 phosphorylates p62 at exactly these sites. "
+            "These are focus sites selected for this thesis, and the plot shows each known kinase's rank at its site in the normal graph, open circles, and the tumor graph, filled, on a log scale. "
+            "At NPM1 S70 the known kinases CDK2 and CDK1 rank first and second of 299 in the tumor graph, and at MCM2 S139 the known kinase CSNK2A1 ranks second; the embedding-feature model had them at 17, 18 and 45. "
+            "The clearest case is CDKL5 at SQSTM1 S272, where SQSTM1 is the protein p62, which is necessary and sufficient for liver tumor induction in mice, and this site rises 1.58 log2 units in tumor. "
+            "CDKL5 ranks third there in tumor, up from fifth in normal, and it is one of the 23 candidates. "
+            "Independently, RokaiXplorer, a tool that infers a kinase's activity from how its known sites change, gives CDKL5 the highest activity of any kinase, and a 2024 study reports that CDKL5 phosphorylates p62 at T269 and S272. "
             "One caution: the activity score and the site's own rise share two of the same five sites, so they are not fully independent."
         ),
     )
@@ -1890,7 +1914,7 @@ def build() -> None:
         I(0.8),
         [
             (
-                "Rank of each known kinase at its site, normal and tumor graph (log scale). Grey labels: known pairs the model ranks poorly.",
+                "Focus sites selected for this thesis. Rank of each known kinase at its site, normal and tumor graph (log scale). Grey labels: known pairs the model ranks poorly.",
                 {"size": 12, "color": GREY},
             )
         ],
@@ -1906,7 +1930,7 @@ def build() -> None:
         [
             "Site up 1.58 log2 units in tumor; CDKL5 ranks 3 (normal: 5)",
             "Highest RokaiXplorer activity of any kinase, +0.448",
-            "Literature: CDKL5 phosphorylates p62 at S272",
+            "Literature: CDKL5 phosphorylates p62 at T269 and S272",
         ],
         icon="1",
         hsize=18,
@@ -1920,8 +1944,8 @@ def build() -> None:
         I(1.95),
         "CDK2, CDK1 and CSNK2A1",
         [
-            "RokaiXplorer z scores 64.05, 63.94 and 39.57, all up in tumor",
-            "CDK1 protein up 1.43 log2, RNA up 3.44 log2",
+            "CDK2 and CDK1: the two largest RokaiXplorer z scores, 64.05 and 63.94, both up in tumor",
+            "Embedding-feature model: CDK2, CDK1 and CSNK2A1 at 17, 18 and 45",
         ],
         icon="2",
         hsize=18,
@@ -1934,26 +1958,26 @@ def build() -> None:
         prs,
         "What did not work, and what it taught us",
         (
-            "The final design is the result of several approaches that failed tests, and the tests are part of the contribution. "
-            "In Experiment 1, a smaller 36-sample dataset and four networks, the liver networks looked better than the generic one, but randomly rewired networks reproduced about 96 percent of the rankings exactly, and the ranking turned out to be node degree, how many connections a node has. "
+            "The final design is the result of several approaches that failed their tests. "
+            "In Experiment 1 the liver networks looked better than the curated one, but randomly rewired networks reproduced 95.8 to 96.2 percent of the rankings exactly, and the ranking turned out to be node degree, how many connections a node has. "
             "In Experiment 2 the first models ranked kinases by fame, as we saw. "
-            "Residual2Vec, an embedding designed to remove degree bias, changed so much between random seeds that rerunning the same graph moved ranks by 65 against 80 for tumor versus normal, so it could not be used. "
-            "Replacing pathway cliques with pathway nodes made rankings less site-specific, so cliques were kept."
+            "Residual2Vec, an embedding designed to remove degree bias, failed its seed control in both forms: rerunning the stochastic form on the same graph moved a kinase's median rank by 65 ranks, against 80 between the healthy and the cancer graph, and the matrix factorization form still moved it by 42. "
+            "Adding pathway nodes made rankings less site-specific than linking pathway members directly, so the pathway cliques were kept."
         ),
     )
     fails = [
         (
             "Experiment 1 networks",
-            "Random rewiring kept about 96% of ranks: the ranking was node degree",
+            "Random rewiring kept 95.8 to 96.2% of ranks: the ranking was node degree",
         ),
         ("Kinase-only features", "Only 27 of 299 kinases ever reached a top 10"),
         (
             "Residual2Vec embedding",
-            "Seed noise of 65 ranks against a tumor effect of 80",
+            "Rerun on the same graph: median ranks move 65, against 80 for healthy vs cancer; 42 in the matrix factorization form",
         ),
         (
             "Pathway nodes",
-            "Less site-specific than pathway cliques",
+            "Adding pathway nodes made rankings less site-specific than linking pathway members directly",
         ),
     ]
     for i, (h, b) in enumerate(fails):
@@ -1968,7 +1992,7 @@ def build() -> None:
             b,
             icon=["shuffle", "sort", "dots", "network"][i],
             hsize=19,
-            bsize=16,
+            bsize=15,
         )
     box(
         s,
@@ -1976,7 +2000,7 @@ def build() -> None:
         I(5.45),
         I(12.3),
         I(0.75),
-        ["Lesson: test every gain against a control built to fake it"],
+        ["Each apparent gain was tested against a control that could reproduce it"],
         fill=ORANGE,
         edge=ORANGE,
         size=18,
@@ -1988,11 +2012,11 @@ def build() -> None:
         prs,
         "Limitations and future work",
         (
-            "There are real limits. The candidate shifts are small, 1 to 5 ranks beyond the strongest random network, and more random networks could only remove candidates. "
-            "We hid single pairs, not whole sites or whole kinases, which would be the harder and more realistic test. "
-            "All results rest on one embedding, because the second one failed its seed test, and on one cohort, so nothing is replicated yet. "
-            "The motif evidence misses 56 of the 299 kinases, site changes are not corrected for the amount of the protein itself and the tumor-normal pairing of samples is inferred from their numbering. "
-            "The next steps follow directly: harder hold-outs, a stable second embedding, a second cohort and laboratory tests of the top pairs."
+            "The thesis lists seven limitations in the order of how much they constrain, and the first five are on the slide. "
+            "The candidate margins are 1 to 5 ranks over the strongest of fifty random networks, and more random networks could only remove candidates. "
+            "We hid single pairs while the other known kinases of the same site stayed in training, and every result rests on one embedding because Residual2Vec failed its seed control. "
+            "The other two are that the correspondence between the normal and the tumor samples is not documented and that all the data come from one study, so nothing is replicated in a second cohort yet. "
+            "The future work follows from these: rerun Experiment 1 on the repaired pipeline, hide whole sites and whole kinases, find a stable second embedding and test the top pairs in the laboratory."
         ),
     )
     card(
@@ -2005,10 +2029,10 @@ def build() -> None:
         bul(
             [
                 "Small effects: margins of 1 to 5 ranks",
-                "Hidden by pair, not by site or kinase",
-                "One embedding, one cohort",
-                "No motif for 56 of 299 kinases",
-                "Site changes not corrected for protein amount",
+                "Held out by pair, not by site or kinase",
+                "One embedding carries every result",
+                "No motif matrix for 56 of 299 kinases",
+                "No site change is protein-corrected",
             ],
             size=19,
         ),
@@ -2024,9 +2048,9 @@ def build() -> None:
         "Future work",
         bul(
             [
+                "Rerun Experiment 1 on the repaired pipeline",
                 "Hide whole sites and whole kinases",
                 "A stable second embedding",
-                "Replicate in a second liver cohort",
                 "Lab tests: CDKL5 at SQSTM1 S272, CDK2 and CDK1 at NPM1 S70",
             ],
             size=19,
@@ -2041,17 +2065,30 @@ def build() -> None:
         prs,
         "Contributions",
         (
-            "To close, four contributions. First, a pair of tumor and normal graphs built at cohort scale on one shared node set, so that the only difference between them is co-phosphorylation. "
-            "Second, a validation framework of random rewiring, a seed control, a popularity baseline and a score decomposition, which exposed two artifacts, together with a repaired embedding that passes its seed test. "
-            "Third, a pair-only model whose rankings are site-specific and that finds hidden known pairs at a median rank of 25 of 299. "
-            "Fourth, 23 candidate kinases with their weaknesses measured, the CDKL5 case at SQSTM1 S272 and 1,854 differential phosphosites that depend on no model. Thank you, I am happy to take questions."
+            "To close, four contributions. First, a tumor and a normal graph built at cohort scale on one shared node set, so that the only difference between them is co-phosphorylation. "
+            "Second, a diagnosis and repair of a defect in the spectral embedding that had placed node degree into the coordinates; after the repair, embedding the same graph twice gives the same ranks. "
+            "Third, a validation framework of random rewiring, a seed control, a popularity baseline and a score decomposition, which led to a pair-only model whose rankings are site-specific and that finds hidden known pairs at a median rank of 25 of 299. "
+            "Fourth, 23 candidate kinases and the CDKL5 case at SQSTM1 S272, with their weaknesses measured. "
+            "Thank you; I am happy to take questions."
         ),
     )
     contrib = [
-        ("Matched graphs", "Tumor and normal graphs on one node set, 32,523 nodes"),
-        ("Validation framework", "Exposed degree and fixed-ordering artifacts; repaired embedding"),
-        ("Site-specific model", "Hidden known pairs at median rank 25 of 299"),
-        ("Candidates for the lab", "23 kinases, CDKL5 at SQSTM1 S272, 1,854 differential sites"),
+        (
+            "Matched graphs",
+            "Tumor and normal graphs on one node set: 32,523 nodes from 330 samples",
+        ),
+        (
+            "Diagnosis and repair",
+            "Showed that early rankings followed network structure, not the tissue, and fixed it",
+        ),
+        (
+            "Validation framework",
+            "Controls that led to a site-specific model: hidden known pairs at median rank 25 of 299",
+        ),
+        (
+            "Candidates for the lab",
+            "23 kinases and CDKL5 at SQSTM1 S272, with their weaknesses measured",
+        ),
     ]
     for i, (h, b) in enumerate(contrib):
         card(
@@ -2213,7 +2250,7 @@ def build() -> None:
         prs,
         "Backup: hidden-pair results, all models and groups",
         (
-            "Five-fold cross-validation by pair over the 1,407 known pairs, seed 20261112. The training-recovery median is shown for comparison and equals the held-out median within one rank for every model. "
+            "Five-fold cross-validation by pair over the 1,407 known pairs, split with a fixed seed. The training-recovery median is shown for comparison and equals the held-out median within one rank for every model. "
             "Under the pair-only model 84 percent of hidden pairs in the healthy graph and 77 percent in the cancer graph keep exactly their training rank, and none moves by more than 4. "
             "Per-fold numbers are not reported in the thesis or the results summary, so they are not shown here."
         ),
@@ -2305,7 +2342,7 @@ def build() -> None:
         "Backup: controls of both experiments",
         (
             "Experiment 1 used 18 tumor and 18 adjacent samples, four networks and 6,909 leave-one-out trials over 420 kinases. "
-            "Each apparent gain failed a control: the degree-preserving null reproduced about 96 percent of ranks, node2vec seed noise was larger than the effect, a popularity baseline beat every model and kinase identity explained almost all rank variance. "
+            "Each apparent gain failed a control: the degree-preserving null reproduced 95.8 to 96.2 percent of ranks, node2vec seed noise was larger than the effect, a popularity baseline beat every model and kinase identity explained almost all rank variance. "
             "The mechanism was graph degree from pathway cliques promoted by a spectral embedding defect, which Experiment 2 repairs. In Experiment 2 the spectral seed control and the site-specificity check pass, and 23 kinases pass the per-kinase null."
         ),
         backup=True,
@@ -2353,7 +2390,7 @@ def build() -> None:
             "RokaiXplorer scores 162 kinases at a minimum of two substrates; the largest z scores are CDK2 64.05, CDK1 63.94 and CDC7 42.67, all up in tumor. "
             "Of the 23 candidates, 6 are scored at two substrates and 2 of them agree in direction with the network shift, CDKL5 and HCK. "
             "For expression, protein is measured for 19 candidates and 18 differ; RNA for all 23 and 19 differ, which only says the candidates are expressed and regulated in this cohort. "
-            "The scatter compares activity from known substrates with activity from motif-predicted substrates: 41 of 108 kinases change direction, 39 of them with a weak known-substrate signal."
+            "The scatter compares activity from known substrates with activity from motif-predicted substrates: 41 of 108 kinases change direction, and 39 of those have an absolute curated-substrate z below 1.96."
         ),
         backup=True,
     )
