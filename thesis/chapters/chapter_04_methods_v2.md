@@ -116,6 +116,11 @@ reproducible.
 | B, 19,476 edge-bearing nodes, C = 21 | 33 vectors, drop 1 (original) | 1.0000 | 25 of 32 |
 | B, 19,476 edge-bearing nodes, C = 21 | C + 33 vectors, drop all C (the repair) | **1.0000** | **32 of 32** |
 
+Sources: build A, `thesis/analysis/out/spectral_repair_build_a.txt`, written by
+`thesis/analysis/spectral_repair_build_a.py` from `outputs/rebuild_edges.csv.gz`;
+build B, `thesis/figures/fig_4_2_seedcorr.csv`.
+
+
 The two builds disagree about how bad the unrepaired code is, and the
 disagreement is informative rather than contradictory. The solver is asked for
 33 vectors regardless of C, so the number left over above the null space is
@@ -135,7 +140,7 @@ Dropping the whole null space also removes the degree channel. Keeping only
 eigenvectors whose eigenvalue exceeds 1e-6 leaves **0 of 32** dimensions
 correlated with the square root of degree.
 
-**Figure 4.2.** Per-dimension correlation between seeds 42 and 7 under the configurations of Table 4.1, as overlaid strips of 32 points.
+**Figure 4.2.** Per-dimension correlation between seeds 42 and 7 under the five configurations of Table 4.1, one row of 32 cells per configuration.
 
 The repair is optional and off by default, so every result produced before it
 reproduces unchanged. Every Experiment 2 run has it on, and Section 4.10.4

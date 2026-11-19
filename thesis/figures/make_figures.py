@@ -359,53 +359,53 @@ def fig_4_2_spectrum() -> None:
 
 
 def fig_4_3_seedcorr() -> None:
-    """Per-dimension across-seed correlation under the three configurations."""
-    import networkx as nx
+    """Per-dimension across-seed correlation for every row of Table 4.1, from saved files."""
+    from matplotlib.colors import LinearSegmentedColormap
 
-    from src_prediction.embeddings.embedding_strategy import SpectralEmbeddingStrategy
+    a = pd.read_csv(AOUT / "spectral_repair_build_a.csv")
+    b = pd.read_csv(OUT / "fig_4_2_seedcorr.csv")
+    rows = [
+        (f"A  {name}", g.sort_values("dimension")["abs_corr"].to_numpy())
+        for name, g in a.groupby("configuration", sort=False)
+    ]
+    rows += [
+        ("B  33 vectors, drop 1 (original)", b.iloc[:, 0].to_numpy()),
+        ("B  C + 33 vectors, drop all C (the repair)", b.iloc[:, 1].to_numpy()),
+    ]
+    mat = np.vstack([v for _, v in rows])
 
-    g = _healthy_embedding_graph()
-    c = nx.number_connected_components(g)
-
-    def fit(seed, drop):
-        s = SpectralEmbeddingStrategy(dimensions=32, random_state=seed, drop_null_space=drop)
-        return s.fit(g)
-
-    def percorr(a, b):
-        keys = sorted(set(a) & set(b))
-        A = np.array([a[k] for k in keys])
-        B = np.array([b[k] for k in keys])
-        return np.array([abs(np.corrcoef(A[:, i], B[:, i])[0, 1]) for i in range(A.shape[1])])
-
-    runs = {
-        "k = 33, drop 1\n(original)": percorr(fit(42, False), fit(7, False)),
-        f"k = C + 33, drop all C\n(the repair, C = {c})": percorr(fit(42, True), fit(7, True)),
-    }
-    fig, ax = plt.subplots(figsize=(6.8, 2.8))
-    for i, ((label, v), col) in enumerate(zip(runs.items(), (C_ALT, C_MAIN))):
-        ax.scatter(
-            np.arange(1, len(v) + 1),
-            v,
-            s=18,
-            color=col,
-            label=f"{label}  median {np.median(v):.4f}, {(v > 0.9).sum()}/32 above 0.9",
-            zorder=3 - i,
-            alpha=0.9,
-        )
-    ax.axhline(0.9, color=C_GREY, lw=0.8, ls=":")
-    ax.set_ylim(-0.03, 1.05)
+    fig, ax = plt.subplots(figsize=(6.5, 2.1))
+    cmap = LinearSegmentedColormap.from_list("corr", ["#ffffff", C_MAIN])
+    mesh = ax.pcolormesh(
+        np.arange(0.5, 33.5),
+        np.arange(0, len(rows) + 1),
+        mat,
+        cmap=cmap,
+        vmin=0,
+        vmax=1,
+        edgecolors="#d5d5d5",
+        linewidth=0.3,
+    )
+    ax.invert_yaxis()
+    ax.axhline(3, color="#444444", lw=1.0)
+    ax.set_yticks(np.arange(len(rows)) + 0.5)
+    ax.set_yticklabels([name for name, _ in rows], fontsize=7.5)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xticks([1, 8, 16, 24, 32])
     ax.set_xlabel("embedding dimension")
-    ax.set_ylabel("|corr| between seeds 42 and 7")
-    ax.legend(
-        loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0, frameon=False
-    )
-    ax.set_title(
-        f"Current union build, {len(g):,} nodes, C = {c}. The repair fixes the "
-        "remaining dimensions.",
-        fontsize=8.5,
-    )
+    for i, (_, v) in enumerate(rows):
+        ax.text(
+            33.0,
+            i + 0.5,
+            f"median {np.median(v):.4f}; {(v > 0.9).sum()} of 32 above 0.9",
+            va="center",
+            fontsize=7.5,
+        )
+    cax = fig.add_axes([0.2, -0.2, 0.3, 0.04])
+    bar = fig.colorbar(mesh, cax=cax, orientation="horizontal")
+    bar.set_label("|corr| between seeds 42 and 7", fontsize=7.5)
+    bar.ax.tick_params(labelsize=7)
     save(fig, "fig_4_2_seedcorr")
-    pd.DataFrame(runs).to_csv(OUT / "fig_4_2_seedcorr.csv", index=False)
 
 
 # ------------------------------------------------------------------ Chapter V

@@ -1,0 +1,97 @@
+configuration,dimension,abs_corr
+"33 vectors, drop 1 (original)",1,0.9999999999999841
+"33 vectors, drop 1 (original)",2,0.9999999999998729
+"33 vectors, drop 1 (original)",3,0.050376188936150965
+"33 vectors, drop 1 (original)",4,0.09958492354293295
+"33 vectors, drop 1 (original)",5,0.10011288356379218
+"33 vectors, drop 1 (original)",6,0.10034354326058009
+"33 vectors, drop 1 (original)",7,0.7193166909469044
+"33 vectors, drop 1 (original)",8,0.2711112314087402
+"33 vectors, drop 1 (original)",9,0.06352470050600939
+"33 vectors, drop 1 (original)",10,0.016574921105021984
+"33 vectors, drop 1 (original)",11,1.5566356314167742e-05
+"33 vectors, drop 1 (original)",12,0.8713970226913632
+"33 vectors, drop 1 (original)",13,0.0005461223954541368
+"33 vectors, drop 1 (original)",14,0.008527327244917459
+"33 vectors, drop 1 (original)",15,0.0038952909601939283
+"33 vectors, drop 1 (original)",16,0.00017135163311575454
+"33 vectors, drop 1 (original)",17,0.00035908346826567537
+"33 vectors, drop 1 (original)",18,0.0004108174979732403
+"33 vectors, drop 1 (original)",19,0.0004833221537813128
+"33 vectors, drop 1 (original)",20,0.0008812583204082384
+"33 vectors, drop 1 (original)",21,0.0002441186803338329
+"33 vectors, drop 1 (original)",22,0.000125726626476437
+"33 vectors, drop 1 (original)",23,0.00048632190016504185
+"33 vectors, drop 1 (original)",24,0.000975927168385123
+"33 vectors, drop 1 (original)",25,0.0007388405080219774
+"33 vectors, drop 1 (original)",26,0.0016411367640034073
+"33 vectors, drop 1 (original)",27,0.0019319142070685698
+"33 vectors, drop 1 (original)",28,0.0004987154527272218
+"33 vectors, drop 1 (original)",29,0.00034030129086502336
+"33 vectors, drop 1 (original)",30,0.0002065524596217395
+"33 vectors, drop 1 (original)",31,0.00011995464347841973
+"33 vectors, drop 1 (original)",32,0.00018561588891441986
+"C + 33 vectors, drop 1",1,0.9999999999999969
+"C + 33 vectors, drop 1",2,0.999999999999711
+"C + 33 vectors, drop 1",3,0.2576414382012495
+"C + 33 vectors, drop 1",4,0.3725152165265354
+"C + 33 vectors, drop 1",5,0.3005802249106606
+"C + 33 vectors, drop 1",6,0.7177472159046366
+"C + 33 vectors, drop 1",7,0.010394175718840042
+"C + 33 vectors, drop 1",8,0.6446969012054018
+"C + 33 vectors, drop 1",9,0.5141467524766554
+"C + 33 vectors, drop 1",10,0.2752307340027869
+"C + 33 vectors, drop 1",11,0.07111375354953536
+"C + 33 vectors, drop 1",12,0.8532867275769171
+"C + 33 vectors, drop 1",13,0.8532915170884735
+"C + 33 vectors, drop 1",14,1.0
+"C + 33 vectors, drop 1",15,0.9999999999999998
+"C + 33 vectors, drop 1",16,0.9999999999999999
+"C + 33 vectors, drop 1",17,1.0
+"C + 33 vectors, drop 1",18,0.9999999999999996
+"C + 33 vectors, drop 1",19,1.0
+"C + 33 vectors, drop 1",20,0.9999999999999999
+"C + 33 vectors, drop 1",21,0.9999999999999999
+"C + 33 vectors, drop 1",22,0.9999999999999998
+"C + 33 vectors, drop 1",23,0.9999999999999999
+"C + 33 vectors, drop 1",24,1.0
+"C + 33 vectors, drop 1",25,1.0
+"C + 33 vectors, drop 1",26,0.9999999999999998
+"C + 33 vectors, drop 1",27,1.0
+"C + 33 vectors, drop 1",28,1.0
+"C + 33 vectors, drop 1",29,1.0
+"C + 33 vectors, drop 1",30,0.9999999999999997
+"C + 33 vectors, drop 1",31,0.9999999999999999
+"C + 33 vectors, drop 1",32,1.0
+"C + 33 vectors, drop all C (the repair)",1,1.0
+"C + 33 vectors, drop all C (the repair)",2,0.9999999999999997
+"C + 33 vectors, drop all C (the repair)",3,0.9999999999999999
+"C + 33 vectors, drop all C (the repair)",4,1.0
+"C + 33 vectors, drop all C (the repair)",5,0.9999999999999996
+"C + 33 vectors, drop all C (the repair)",6,1.0
+"C + 33 vectors, drop all C (the repair)",7,0.9999999999999999
+"C + 33 vectors, drop all C (the repair)",8,1.0
+"C + 33 vectors, drop all C (the repair)",9,1.0
+"C + 33 vectors, drop all C (the repair)",10,0.9999999999999998
+"C + 33 vectors, drop all C (the repair)",11,1.0
+"C + 33 vectors, drop all C (the repair)",12,1.0
+"C + 33 vectors, drop all C (the repair)",13,0.9999999999999999
+"C + 33 vectors, drop all C (the repair)",14,0.9999999999999999
+"C + 33 vectors, drop all C (the repair)",15,0.9999999999999996
+"C + 33 vectors, drop all C (the repair)",16,0.9999999999999999
+"C + 33 vectors, drop all C (the repair)",17,1.0
+"C + 33 vectors, drop all C (the repair)",18,1.0
+"C + 33 vectors, drop all C (the repair)",19,0.9999999999999998
+"C + 33 vectors, drop all C (the repair)",20,1.0
+"C + 33 vectors, drop all C (the repair)",21,1.0
+"C + 33 vectors, drop all C (the repair)",22,0.9999999999999997
+"C + 33 vectors, drop all C (the repair)",23,1.0
+"C + 33 vectors, drop all C (the repair)",24,1.0
+"C + 33 vectors, drop all C (the repair)",25,0.9999999999999996
+"C + 33 vectors, drop all C (the repair)",26,1.0
+"C + 33 vectors, drop all C (the repair)",27,1.0
+"C + 33 vectors, drop all C (the repair)",28,1.0
+"C + 33 vectors, drop all C (the repair)",29,0.9999999999999999
+"C + 33 vectors, drop all C (the repair)",30,1.0
+"C + 33 vectors, drop all C (the repair)",31,1.0
+"C + 33 vectors, drop all C (the repair)",32,0.9999999999999999

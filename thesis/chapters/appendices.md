@@ -79,7 +79,7 @@ and `outputs/` and writes only into `thesis/analysis/out/`.
 | degree against rank | 5.6 | `python -m thesis.analysis.degree_rank` |
 | eigenvalue spectrum | 5.6.1 | `python -m thesis.analysis.spectral_spectrum` |
 | null-space composition | 5.6.1 | `python -m thesis.analysis.spectral_nullspace` |
-| the repair measured, Table 4.1 | 4.2.3 | `python -m thesis.analysis.spectral_fix` |
+| the repair measured, Table 4.1, build A | 4.2.3 | `python -m thesis.analysis.spectral_repair_build_a` |
 | embedding geometry | 5.6.1 | `python -m thesis.analysis.embedding_geometry` |
 | correlation threshold variants | 5.6.1 | `python -m thesis.analysis.corr_edge_variants --k 96` |
 | negative sampling audit | 5.7 | `python -m thesis.analysis.negative_sampling_audit` |
@@ -540,7 +540,7 @@ is drawn from data, a CSV of the plotted values beside it.
 | 3.2 | `outputs_v3/figures/cophos_distribution.png` and its bins | `scripts/copheemap/cophos_distribution_v3.py` |
 | 3.3 | `outputs_v3/graph/copheemap_{nodes,edges}.csv.gz` | `thesis/analysis/copheemap_audit.py` |
 | 4.1 | none; drawn from the design of Chapter IV | `make_figures.py`, `fig_4_1_pipeline` |
-| 4.2 | `thesis/figures/fig_4_2_seedcorr.csv` | `make_figures.py` |
+| 4.2 | `thesis/analysis/out/spectral_repair_build_a.csv`, `thesis/figures/fig_4_2_seedcorr.csv` | `make_figures.py`, `fig_4_3_seedcorr` |
 | 4.3 | `outputs_v4/smoke/smoke_stats.json`, eigenvalues | `make_figures_exp2.py`, `fig_4_3_spectrum` |
 | 5.1 | `outputs_prediction/liver_multi_kinase_spectral/results.csv.gz` and `thesis/analysis/out/null/null_spectral_seed1_results.csv.gz` | `make_figures.py`, `fig_5_1_null_vs_real` |
 | 5.2 | `thesis/analysis/out/relational_only/degree_rank_{network}_{embedding}.csv` | `make_figures.py`, `fig_5_2_rank_sd` |
@@ -563,7 +563,7 @@ is drawn from data, a CSV of the plotted values beside it.
 | 3.6, 3.9 to 3.11 | `thesis/analysis/out/copheemap_audit.txt` | `thesis/analysis/copheemap_audit.py` |
 | 3.7 | `outputs_v3/graph/copheemap_meta.json` | `src/graph/build_copheemap_network.py` |
 | 3.8 | `outputs_v3/edge_rules/edge_rule_table.csv` | `scripts/copheemap/edge_rule_table.py` |
-| 4.1 | `thesis/figures/fig_4_2_seedcorr.csv` | `make_figures.py` |
+| 4.1 | `thesis/analysis/out/spectral_repair_build_a.txt`, `thesis/figures/fig_4_2_seedcorr.csv` | `thesis/analysis/spectral_repair_build_a.py`, `make_figures.py` |
 | 4.2, 4.3 | none; the designs of Chapter IV | written in place |
 | 5.1 to 5.4 | the Experiment 1 outputs of Appendix A.4 | see Appendix A.4 |
 | 5.5 | `outputs_v3/strict50/`, `outputs_v4/after_rank_shift_v3graph/after_v4.txt`, `outputs_v5/after_v5/after_v5.txt` | `after_v4.py`, `after_v5.py` |
