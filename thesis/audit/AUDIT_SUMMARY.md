@@ -1,5 +1,7 @@
 # Thesis audit summary
 
+> **Errata, 2026-11-18.** This summary is the original audit and three of its findings were wrong. The eigenvalue sentence was marked as matching at "13 to 18 of the 33 computed", but the source reports 72 computed. The Experiment 1 runtimes were reported as having no logs, but logs exist in `thesis/analysis/out/logs/` and `thesis/analysis/out/null/run_spectral.log`. Build A was reported as no longer existing, but it is saved as `outputs/rebuild_edges.csv.gz`. See `RECHECK_TIER1.md` and `RECHECK_TIER2.md`.
+
 Read-only audit of `thesis/build/thesis.pdf` (172 pages, built 2026-11-13) and its chapter sources at HEAD `5406d8e`, against the baseline `b5f9306` (2026-11-04, 143 pages). No thesis file, output or script was changed, and no pipeline or analysis script was run. Counts and medians were read or computed from the saved files by read-only code kept outside the repository. DOIs were looked up in public registries (doi.org, Crossref, DataCite, Europe PMC, Zenodo). Everything written is in `thesis/audit/`.
 
 ## Bottom line
