@@ -36,7 +36,7 @@
     .venv312/Scripts/python -m scripts.copheemap.after_v3b
 
   Start it with:
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'C:\Users\chavy\OneDrive\python\Kinase_Substrate_HGN\scripts\copheemap\run_overnight_v3b.ps1'"
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'L:\Projects\Kinase_Substrate_HGN\scripts\copheemap\run_overnight_v3b.ps1'"
 #>
 
 param(

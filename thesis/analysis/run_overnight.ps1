@@ -16,9 +16,9 @@
         data/ or outputs/ is modified; all new output lands under thesis/analysis/out/.
 
     Examples (-Command form; quote the path and use the call operator &)
-      powershell -ExecutionPolicy Bypass -Command "& 'C:\Users\chavy\OneDrive\python\Kinase_Substrate_HGN\thesis\analysis\run_overnight.ps1'"
-      powershell -ExecutionPolicy Bypass -Command "& 'C:\Users\chavy\OneDrive\python\Kinase_Substrate_HGN\thesis\analysis\run_overnight.ps1' -Steps d"
-      powershell -ExecutionPolicy Bypass -Command "& 'C:\Users\chavy\OneDrive\python\Kinase_Substrate_HGN\thesis\analysis\run_overnight.ps1' -Steps b,c"
+      powershell -ExecutionPolicy Bypass -Command "& 'L:\Projects\Kinase_Substrate_HGN\thesis\analysis\run_overnight.ps1'"
+      powershell -ExecutionPolicy Bypass -Command "& 'L:\Projects\Kinase_Substrate_HGN\thesis\analysis\run_overnight.ps1' -Steps d"
+      powershell -ExecutionPolicy Bypass -Command "& 'L:\Projects\Kinase_Substrate_HGN\thesis\analysis\run_overnight.ps1' -Steps b,c"
 
     Measured runtimes (node2vec LOO is dominated by the trial loop, ~3.1-3.3 s
     per trial over 6,909 trials, i.e. ~6 h per run; spectral LOO ~62 min;

@@ -26,7 +26,7 @@
   graph, and the logged all-sites runs grew about 15 MB per 1,000 sites.
 
   Start it with:
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'C:\Users\chavy\OneDrive\python\Kinase_Substrate_HGN\scripts\copheemap\run_overnight.ps1'"
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "& 'L:\Projects\Kinase_Substrate_HGN\scripts\copheemap\run_overnight.ps1'"
 #>
 
 param(
