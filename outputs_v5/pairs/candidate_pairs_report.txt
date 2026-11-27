@@ -1,0 +1,56 @@
+CANDIDATE KINASE-SUBSTRATE PAIRS, EXPERIMENT 2 PAIR-ONLY CANCER RANKS
+==============================================================================
+
+ranks         : outputs_v5\rank_shift\ranks_cancer_healthy_vs_cancer.csv.gz
+known pairs   : 14,596
+differential  : 1,854 sites, BH < 0.05 and |log2FC| >= 1
+motif matrix  : outputs_v4\kinlib\motif_percentile_all.csv.gz
+cutoffs       : percentile >= 90, present not imputed; cancer rank <= 10
+
+FILTERS
+------------------------------------------------------------------------------
+scored pairs, 299 kinases x 13,051 sites : 3,902,249
+1. not a known association                        : 3,900,842
+2. at a differential site                         : 554,144
+3. motif percentile present and >= 90            : 42,854
+4. cancer rank <= 10                               : 11,876
+
+THE LIST
+------------------------------------------------------------------------------
+11,876 pairs: 234 kinases at 1,780 sites on 1,091 proteins. 1,088 pairs belong to one of the 23 candidate kinases.
+site direction: 4,616 up in tumor, 7,260 down.
+strata: {'rich': 4639, 'average': 3991, 'poor': 3246}
+Selectivity: a site keeps at most 10 pairs, so the 1,780 listed sites admit at most 17,800 pairs and 11,876 of them pass. The list is a screen, not a shortlist.
+
+Top 15 by cancer rank, then motif percentile:
+ kinase         site kinase_stratum  cancer_rank  healthy_rank  motif_percentile  site_log2fc      site_bh  is_1_of_23_candidates
+CSNK2A2   CEBPZ-S629           rich            1             8            100.00     1.108847 2.555653e-27                  False
+CSNK2A2    NPM1-S125           rich            1            21             99.99     1.324957 1.889996e-31                  False
+  BCKDK   ACSL1-S410           poor            1             1             99.98    -2.258083 3.148240e-46                  False
+CSNK2A2 POLR1A-S1429           rich            1             4             99.98     1.015355 6.070326e-17                  False
+  PRKG1     EI24-S46           rich            1            60             99.97    -1.496376 6.008109e-41                  False
+  BCKDK   PPM1K-S248           poor            1             5             99.96    -1.374968 8.561189e-37                  False
+ CAMK2D    SYT9-S207        average            1            17             99.96    -1.591111 4.020262e-39                  False
+   SMG1   TLN1-S1021        average            1            12             99.96    -1.048195 4.608514e-33                  False
+   GRK6  BRCA1-S1342        average            1             2             99.95     1.679232 1.641140e-47                  False
+EIF2AK3   LMNB1-S375           poor            1             4             99.95     1.389774 5.525533e-47                  False
+   WNK3 GPATCH8-S974           poor            1            28             99.94     1.003960 8.903287e-41                  False
+CSNK2A2 HSP90B1-S306           rich            1             3             99.94     1.036320 9.239382e-14                  False
+   GRK2   RSF1-S1282           rich            1            30             99.94     1.335375 7.084883e-32                  False
+   TLK1    SDF4-T186        average            1             3             99.94    -1.411606 6.581570e-27                  False
+CSNK2A2    SLU7-S515           rich            1             5             99.94     1.165152 2.889820e-49                  False
+
+CHECKS
+------------------------------------------------------------------------------
+pairs per kinase, top 10: {'CLK2': 187, 'BCKDK': 186, 'FAM20C': 175, 'MYLK': 171, 'WNK2': 167, 'PRKD3': 164, 'DAPK2': 162, 'WNK3': 161, 'SIK2': 161, 'GRK2': 156}
+  the most frequent kinase holds 187 of 11,876 pairs (1.6%); the top 3 hold 4.6%.
+pairs per protein, top 10: {'SRRM2': 145, 'TNS2': 99, 'TNKS1BP1': 76, 'AKAP12': 75, 'PALM3': 75, 'CPS1': 74, 'MYLK': 60, 'TNS1': 58, 'SORBS2': 57, 'PGM1': 56}
+  the most frequent protein holds 145 of 11,876 pairs (1.2%).
+kinases with no Kinase Library matrix: 56 of 299, so filter 3 can never pass for them.
+  of the 23 candidate kinases, 1 lack a matrix: PIK3C2A.
+differential sites absent from the matrix: 27 of 1,854.
+at the rank cutoff: 1,043 pairs sit exactly at rank 10, so they would leave on any tightening.
+ties at the motif cutoff: 9 pairs sit exactly at percentile 90.
+score ties across the rank 10 boundary: 0 of 1,780 listed sites have the same score at rank 10 and 11, where the kinase node id decides.
+
+Files: outputs_v5\pairs\candidate_pairs.csv, outputs_v5\pairs\candidate_pairs_report.txt

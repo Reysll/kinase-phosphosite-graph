@@ -1,0 +1,18 @@
+model,column,group,n,median_rank,top10_n,top10_pct,top20_n,top20_pct,mrr
+"popularity baseline, both conditions",baseline_rank,all,1407,13.0,652,46.3,838,59.6,0.1729
+"popularity baseline, both conditions",baseline_rank,poor,23,238.0,0,0.0,0,0.0,0.0042
+"popularity baseline, both conditions",baseline_rank,average,119,144.0,0,0.0,0,0.0,0.0072
+"popularity baseline, both conditions",baseline_rank,rich,1265,10.0,652,51.5,838,66.2,0.1916
+"popularity baseline, other known kinases removed",baseline_rank_adjusted,all,1407,12.0,659,46.8,847,60.2,0.176
+"popularity baseline, other known kinases removed",baseline_rank_adjusted,poor,23,238.0,0,0.0,0,0.0,0.0042
+"popularity baseline, other known kinases removed",baseline_rank_adjusted,average,119,143.0,0,0.0,0,0.0,0.0074
+"popularity baseline, other known kinases removed",baseline_rank_adjusted,rich,1265,10.0,659,52.1,847,67.0,0.195
+"pair-only model, healthy",paironly_rank_healthy,all,1407,24.0,379,26.9,627,44.6,0.1102
+"pair-only model, healthy",paironly_rank_healthy,poor,23,102.0,4,17.4,6,26.1,0.0547
+"pair-only model, healthy",paironly_rank_healthy,average,119,44.0,20,16.8,38,31.9,0.079
+"pair-only model, healthy",paironly_rank_healthy,rich,1265,22.0,355,28.1,583,46.1,0.1141
+"pair-only model, cancer",paironly_rank_cancer,all,1407,25.0,342,24.3,627,44.6,0.0972
+"pair-only model, cancer",paironly_rank_cancer,poor,23,69.0,2,8.7,5,21.7,0.0305
+"pair-only model, cancer",paironly_rank_cancer,average,119,52.0,23,19.3,34,28.6,0.0642
+"pair-only model, cancer",paironly_rank_cancer,rich,1265,23.0,317,25.1,588,46.5,0.1016
+"random order, expected",-,all,299,150.0,10,3.3,20,6.7,0.021

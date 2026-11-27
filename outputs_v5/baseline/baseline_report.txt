@@ -1,0 +1,93 @@
+POPULARITY BASELINE, EXPERIMENT 2
+==============================================================================
+
+known associations            : 14,596
+scored kinases                : 299
+measured sites                : 13,051
+evaluated pairs               : 1,407 at 865 sites, folds [282, 282, 281, 281, 281]
+fold assignment               : matches thesis/analysis/out/heldout_cv_pairs.csv.gz
+ordering                      : substrate count descending, kinase node id ascending,
+                                the tie-break of inference_v5.score
+The baseline uses no graph, so one ordering serves healthy and cancer alike.
+
+TIE STRUCTURE OF THE BASELINE, PER FOLD
+------------------------------------------------------------------------------
+ fold  held_out_pairs  train_pairs  distinct_counts  count_at_rank_10  kinases_sharing_it  kinases_with_zero
+    0             282        14314               91             365.0                   1                  5
+    1             282        14314               87             369.0                   1                  5
+    2             281        14315               86             365.0                   1                  5
+    3             281        14315               88             368.0                   1                  6
+    4             281        14315               89             364.0                   1                  5
+Evaluated pairs whose kinase shares its count with another kinase, so that the node id decides: 344 of 1,407.
+
+HELD-OUT RANK OF THE 1,407 PAIRS AMONG 299
+------------------------------------------------------------------------------
+baseline_rank uses the pair-only rule, all 299 ranked and no kinase removed.
+baseline_rank_adjusted removes the site's other known kinases first.
+The pair-only rows are the v5 held-out ranks of heldout_cv.py.
+
+                                           model                 column   group    n  median_rank  top10_n  top10_pct  top20_n  top20_pct    mrr
+            popularity baseline, both conditions          baseline_rank     all 1407         13.0      652       46.3      838       59.6 0.1729
+            popularity baseline, both conditions          baseline_rank    poor   23        238.0        0        0.0        0        0.0 0.0042
+            popularity baseline, both conditions          baseline_rank average  119        144.0        0        0.0        0        0.0 0.0072
+            popularity baseline, both conditions          baseline_rank    rich 1265         10.0      652       51.5      838       66.2 0.1916
+popularity baseline, other known kinases removed baseline_rank_adjusted     all 1407         12.0      659       46.8      847       60.2 0.1760
+popularity baseline, other known kinases removed baseline_rank_adjusted    poor   23        238.0        0        0.0        0        0.0 0.0042
+popularity baseline, other known kinases removed baseline_rank_adjusted average  119        143.0        0        0.0        0        0.0 0.0074
+popularity baseline, other known kinases removed baseline_rank_adjusted    rich 1265         10.0      659       52.1      847       67.0 0.1950
+                        pair-only model, healthy  paironly_rank_healthy     all 1407         24.0      379       26.9      627       44.6 0.1102
+                        pair-only model, healthy  paironly_rank_healthy    poor   23        102.0        4       17.4        6       26.1 0.0547
+                        pair-only model, healthy  paironly_rank_healthy average  119         44.0       20       16.8       38       31.9 0.0790
+                        pair-only model, healthy  paironly_rank_healthy    rich 1265         22.0      355       28.1      583       46.1 0.1141
+                         pair-only model, cancer   paironly_rank_cancer     all 1407         25.0      342       24.3      627       44.6 0.0972
+                         pair-only model, cancer   paironly_rank_cancer    poor   23         69.0        2        8.7        5       21.7 0.0305
+                         pair-only model, cancer   paironly_rank_cancer average  119         52.0       23       19.3       34       28.6 0.0642
+                         pair-only model, cancer   paironly_rank_cancer    rich 1265         23.0      317       25.1      588       46.5 0.1016
+                          random order, expected                      -     all  299        150.0       10        3.3       20        6.7 0.0210
+
+The evaluated pairs are 1,265 rich, 119 average and 23 poor, so the overall row is a rich-kinase number.
+Read the strata with care. A kinase's stratum is cut on its PhosphoSitePlus
+substrate count, which is the quantity the baseline ranks by, so the baseline
+is near its best in rich and near its worst in poor by construction. The
+comparison still answers whether the model adds anything over counting, but
+the per-stratum split is not independent of the baseline.
+
+PAIRED COMPARISON ON THE SAME HELD-OUT PAIRS
+------------------------------------------------------------------------------
+Wilcoxon signed rank, two sided, baseline_rank against the pair-only
+held-out rank. A is the baseline and B is the model, so a positive median
+difference and favours = pair-only mean the model ranks the true kinase
+better. Holm across the eight tests.
+
+  graph   group    n  median_A  median_B  median_paired_diff  rank_biserial  model_wins  baseline_wins  n_ties      p_value       p_holm  significant_holm_0.05   favours
+healthy     all 1407      13.0      24.0                -6.0      -0.224986         546            837      24 4.239361e-13 2.119681e-12                   True  baseline
+healthy    poor   23     238.0     102.0               150.0       0.804348          18              5       0 2.980232e-04 5.960464e-04                   True pair-only
+healthy average  119     144.0      44.0                83.0       0.748039          93             26       0 1.422446e-12 5.689785e-12                   True pair-only
+healthy    rich 1265      10.0      22.0                -8.0      -0.391553         435            806      24 6.586054e-33 4.610238e-32                   True  baseline
+ cancer     all 1407      13.0      25.0                -8.0      -0.248554         528            855      24 1.177316e-15 7.063895e-15                   True  baseline
+ cancer    poor   23     238.0      69.0               179.0       0.840580          18              5       0 4.181769e-04 5.960464e-04                   True pair-only
+ cancer average  119     144.0      52.0                81.0       0.698599          95             24       0 3.746225e-11 1.123868e-10                   True pair-only
+ cancer    rich 1265      10.0      23.0                -9.0      -0.421597         415            826      24 7.043739e-38 5.634991e-37                   True  baseline
+
+DISTINCT KINASES REACHING A TOP 10 AT ANY SITE
+------------------------------------------------------------------------------
+Over the 13,051 measured sites, counts from all 14,596 known
+associations, the setting of the pair-only figures 261 and 267.
+
+baseline, no kinase removed            : 10
+  the fixed top 10                     : CDK1, PRKACA, SRC, CSNK2A1, PRKCA, MAPK1, CDK2, MAPK3, GSK3B, AKT1
+baseline, site's known kinases removed : 15
+pair-only model, cancer                : 261
+pair-only model, healthy               : 267
+
+The baseline ordering is identical at every site, so its top 10 is one
+fixed set of ten kinases. Removing each site's known kinases lets a few
+more enter, and nothing else can.
+
+SANITY CHECK, RANDOM ORDER
+------------------------------------------------------------------------------
+analytic       : top 10 3.3%, top 20 6.7%, median 150.0, MRR 0.021
+200 draws of 1,407 : top 10 3.3%, top 20 6.7%, median 150.6, MRR 0.0209
+The 3.3% top 10 of heldout_cv_summary.txt is 10/299, and it reproduces.
+
+Files: outputs_v5\baseline\baseline_pairs.csv.gz, outputs_v5\baseline\baseline_summary.csv, outputs_v5\baseline\baseline_tests.csv, outputs_v5\baseline\baseline_report.txt
