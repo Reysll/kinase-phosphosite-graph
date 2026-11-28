@@ -94,7 +94,7 @@ form here.
 | f(k, s) | the scorer, a probability in the unit interval | 4.1.1 |
 | rank(k given s) | the position of kinase k among the candidates at site s | 4.1.1 |
 | r_H, r_C | rank in the healthy graph and in the cancer graph, 1 to 299 | 4.10.2 |
-| D(k, s) | the shift, r_C minus r_H. Negative is a better rank in tumor | 4.10.2 |
+| d(k, s) | the shift, r_C minus r_H. Negative is a better rank in tumor | 4.10.2 |
 | N | degree-preserving rewirings drawn, 50 in Experiment 2 | 4.10.3 |
 | eta squared | the share of rank variance carried by kinase identity | 4.7.4 |
 | rho | the Spearman rank correlation | 4.13 |
@@ -373,6 +373,12 @@ libraries and not taken from PhosphoSitePlus, and the percentile is computed
 against the library's own reference phosphoproteome, so a known
 kinase-substrate pair receives no information from its being known.
 
+The running example is a case where the percentile carries the whole
+distinction. CDKL5's Kinase Library percentile is 91.4 at SQSTM1 S272 and 73.6
+at the neighboring T269. The two sites are three residues apart on one protein,
+so their embeddings are close and the cosine term separates them barely; the
+motif term is what the model has to tell them apart with.
+
 ## 4.5 The Classifier and Its Negatives
 
 The classifier is a logistic regression, liblinear solver, maximum 1,000
@@ -650,6 +656,13 @@ Kolmogorov-Smirnov statistic is near 1.0 for a shift of one rank, and an
 unpaired test flags almost every kinase. The percentage of sites improved is
 reported because it shows whether a median shift is a uniform move at every
 site or a site-specific change.
+
+For the running example, d(CDKL5, SQSTM1 S272) is the kinase's rank among the
+299 at that one site in the cancer graph minus its rank there in the healthy
+graph, a single number. The statistic that enters the candidate rule is the
+median of that quantity over all 13,051 measured sites, so a kinase can be a
+candidate on the strength of its behavior across sites while moving little at
+any particular one, and the reverse.
 
 ### 4.10.3 The Null and the Candidate Rule
 

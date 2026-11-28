@@ -1,0 +1,21 @@
+Correlation-edge counts at SITE:SQSTM1-S272, CoPheeMap p98 graph
+
+Read for the running example of Section 3.5.1. The healthy graph carries the
+site_corr_ctrl_* relations and the cancer graph the site_corr_cancer_* ones;
+every other relation is shared by both graphs.
+
+Command:
+  .venv312/Scripts/python -c "import pandas as pd; e=pd.read_csv('outputs_v3/graph/copheemap_edges.csv.gz', usecols=['source','target','relation']); i=e[(e.source=='SITE:SQSTM1-S272')|(e.target=='SITE:SQSTM1-S272')]; print(i.relation.value_counts())"
+
+edges incident to the site : 66
+
+  site_corr_cancer_pos  : 22
+  site_same_pathway     : 21
+  site_corr_cancer_neg  : 15
+  phosphorylates        : 4
+  site_corr_ctrl_pos    : 2
+  has_site              : 1
+  site_corr_ctrl_neg    : 1
+
+healthy correlation edges  : 3   (site_corr_ctrl_pos + site_corr_ctrl_neg)
+cancer correlation edges   : 37   (site_corr_cancer_pos + site_corr_cancer_neg)

@@ -315,6 +315,15 @@ kinase in PhosphoSitePlus once the graph is built. Counted on the window
 itself, which depends neither on numbering nor on gene symbols, 926 measured
 sites match a PhosphoSitePlus human kinase-substrate window.
 
+One of those sites is used as a running example from here to Chapter V.
+`SITE:SQSTM1-S272` is a measured site on p62, the product of the SQSTM1 gene
+introduced in Section 1.3. It is one of the 13,051 measured site nodes, it is
+placed on the UniProt canonical position by its fifteen-residue window and it
+is one of the 908 that carry a known kinase. Its neighbor T269 is the second
+site of the pair and is tracked beside it, because the two sites are three
+residues apart and share their annotated kinases, so anything that separates
+them has to be a property of the site and not of the protein.
+
 ## 3.4 Experiment 2: The Shared Node Set
 
 The node set is derived once and is identical in both graphs. It contains every measured phosphosite and protein that passes the coverage filter, every phosphatase named in DEPOD with its sites and every human kinase named in PhosphoSitePlus together with the substrate sites it names and their proteins.
@@ -432,6 +441,14 @@ the same number of correlation edges, so a difference between them is a
 difference in which sites are connected and not in how many edges each graph
 has. At the 98th percentile, 217 measured sites have no healthy correlation
 edge and 83 no cancer one; all of them keep their `has_site` edge.
+
+The running example shows what that rule does at one site. `SITE:SQSTM1-S272`
+carries **3** correlation edges in the healthy graph and **37** in the cancer
+graph, read from the edge file. Its other 26 edges, the pathway, `has_site` and
+`phosphorylates` ones, are shared by both graphs, so at this site the entire
+difference between the two graphs is 3 edges against 37. That asymmetry is
+permitted by the rule: the percentile fixes the total number of correlation
+edges in each graph, not the number at any one site.
 
 The rule carries no significance test and no multiple-testing correction, as
 in Experiment 1.

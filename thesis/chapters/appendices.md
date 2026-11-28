@@ -256,8 +256,8 @@ direction-specificity and protein-abundance conditions are applied. They cover
 147 in the down, and by annotation stratum
 88 poor, 169 average and 64 rich.
 Of the 278 with a measured protein,
-192 are protein-explained and excluded from Table 5.15.
-The full table, one row per pair with every column of Table 5.15 plus the
+192 are protein-explained and excluded from Table 5.16.
+The full table, one row per pair with every column of Table 5.16 plus the
 protein value and both flags, is
 `outputs_v5/pairs/shortlist_annotated.csv`.
 
@@ -299,7 +299,7 @@ p-value.
 ## B.6 Candidate Pairs in the Down Direction
 
 The down direction yields four pairs, against fifteen reported for the up
-direction in Table 5.15, because only two of the fourteen candidates that rank
+direction in Table 5.16, because only two of the fourteen candidates that rank
 worse in tumor are direction-specific. Three of the four belong to MAP3K3.
 
 **Table B.5.** Candidate kinase and site pairs in the down direction, passing
