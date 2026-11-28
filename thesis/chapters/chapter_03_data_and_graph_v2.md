@@ -9,8 +9,11 @@ biological evidence. Two experiments use two constructions of it.
 **Experiment 1** built a curated network, Generic, and extended it with liver
 cancer phosphoproteomics from a workbook of eighteen tumor and eighteen
 adjacent non-tumor samples into three further networks, Control, Cancer and
-Liver FC. Section 3.2 describes those four networks, and Chapter V reports
-their results.
+Liver FC. It is reported in full because its three structural defects and its
+measured mechanism are the specification Experiment 2 was built to meet, and
+because a reader cannot judge the second construction without seeing what the
+first one got wrong. Section 3.2 describes those four networks, and Chapter V
+reports their results.
 
 **Experiment 2** builds a pair of graphs from the CoPheeMap release of a
 hepatocellular carcinoma cohort of 165 tumor and 165 normal samples.

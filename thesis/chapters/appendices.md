@@ -247,6 +247,84 @@ Ranks are among the 299 kinases; a random order gives a median rank of 150.
 | pair-only | cancer | average (119) | 52 | 19.3% | 28.6% | 0.064 |
 | pair-only | cancer | rich (1,265) | 23 | 25.1% | 46.5% | 0.102 |
 
+## B.5 The Candidate Pair Shortlist
+
+The 321 pairs that pass the direction conditions of Section 5.25, before the
+direction-specificity and protein-abundance conditions are applied. They cover
+17 kinases at 300 sites on 262 proteins,
+174 in the up direction and
+147 in the down, and by annotation stratum
+88 poor, 169 average and 64 rich.
+Of the 278 with a measured protein,
+192 are protein-explained and excluded from Table 5.14.
+The full table, one row per pair with every column of Table 5.14 plus the
+protein value and both flags, is
+`outputs_v5/pairs/shortlist_annotated.csv`.
+
+**Table B.4.** Direction specificity of the 17 shortlist kinases. The shift is
+the cancer rank minus the healthy rank, so a negative median is a better rank
+in tumor. Up and down are the 742 and 1,112 differential sites and non-diff is
+the remaining 11,197 measured sites. The p-value is a two-sided Mann-Whitney
+test of the up-site shifts against the down-site shifts, Holm corrected over
+the 17 kinases. Expected means the medians separate the two site sets in the
+direction the kinase's group predicts. A kinase is direction-specific when both
+of the last two columns are yes. Source:
+`outputs_v5/pairs/direction_specificity.csv`.
+
+| Kinase | Group | n up | n down | Median shift, up | Median shift, down | Median shift, non-diff | p, Holm | Expected | Direction-specific |
+|---|---|---|---|---|---|---|---|---|---|
+| TNIK | up | 742 | 1112 | -23.0 | 4.0 | -11.0 | 8.2e-34 | yes | yes |
+| GAK | up | 742 | 1112 | -2.0 | 13.5 | -12.0 | 1.8e-22 | yes | yes |
+| ROCK1 | up | 742 | 1112 | 0.0 | 6.0 | -5.0 | 1.1e-18 | yes | yes |
+| MAP3K1 | up | 742 | 1112 | -6.0 | -11.0 | -2.0 | 2.2e-12 | no | no |
+| CDKL5 | up | 742 | 1112 | -15.0 | -7.0 | -4.0 | 9.2e-11 | yes | yes |
+| MAP3K11 | up | 742 | 1112 | 2.0 | 9.0 | -9.0 | 3.1e-10 | yes | yes |
+| FAM20C | up | 742 | 1112 | 1.0 | 11.0 | -7.0 | 7.4e-10 | yes | yes |
+| AAK1 | up | 742 | 1112 | 13.0 | 11.0 | -8.0 | 1.0 | no | no |
+| RIPK2 | up | 742 | 1112 | 2.0 | 2.0 | -4.0 | 1.0 | no | no |
+| CDK16 | down | 742 | 1112 | 14.0 | 4.0 | 8.0 | 5.4e-26 | no | no |
+| MAP3K3 | down | 742 | 1112 | 6.0 | 25.0 | 8.0 | 3.0e-23 | yes | yes |
+| MAP4K5 | down | 742 | 1112 | 7.0 | 0.0 | 6.0 | 1.4e-14 | no | no |
+| FGR | down | 742 | 1112 | -2.5 | 5.0 | 6.0 | 8.8e-14 | yes | yes |
+| EIF2AK2 | down | 742 | 1112 | 0.0 | -3.0 | 3.0 | 3.1e-10 | no | no |
+| PRKACB | down | 742 | 1112 | -3.0 | -5.0 | 8.0 | 3.2e-02 | no | no |
+| DAPK3 | down | 742 | 1112 | -2.0 | -1.5 | 3.0 | 1.0 | yes | no |
+| PDK4 | down | 742 | 1112 | -2.0 | -3.0 | 5.0 | 1.0 | no | no |
+
+Five kinases reach a Holm-adjusted p below 0.05 while separating the two site
+sets the wrong way, four of them in the worse-in-tumor group, which is why the
+direction of the medians is a separate condition and not an inference from the
+p-value.
+
+## B.6 Candidate Pairs in the Down Direction
+
+The down direction yields four pairs, against fifteen reported for the up
+direction in Table 5.14, because only two of the fourteen candidates that rank
+worse in tumor are direction-specific. Three of the four belong to MAP3K3.
+
+**Table B.5.** Candidate kinase and site pairs in the down direction, passing
+every condition of Section 5.25 with the matching graph being the healthy one:
+not a known association, a differential site falling in tumor, a Kinase Library
+percentile present and at least 90, a healthy rank of 10 or better, a
+direction-specific kinase, a rank better in the healthy graph than in the
+cancer graph, a healthy rank better than the motif-only rank and not
+protein-explained. Ranks are among the 299 kinases. Source:
+`outputs_v5/pairs/shortlist_body.csv`.
+
+| Kinase | Site | Healthy rank | Cancer rank | Motif-only rank | Motif percentile | Site log2FC | Protein log2FC |
+|---|---|---|---|---|---|---|---|
+| MAP3K3 | PARVA S28 | 1 | 88 | 4 | 99.28 | -1.97 | -0.91 |
+| MAP3K3 | UGP2 S103 | 1 | 4 | 3 | 95.63 | -3.29 | -1.93 |
+| MAP3K3 | CNBP S164 | 1 | 26 | 5 | 95.25 | -1.17 | -0.16 |
+| FGR | TMEM192 Y213 | 3 | 5 | 16 | 95.49 | -1.67 | -0.64 |
+
+MAP3K3 at PARVA S28 ranks first of 299 in the healthy graph and 88th in the
+cancer graph. That is a large shift concentrated in one kinase rather than an
+unstable one: the Experiment 2 seed control moves no kinase at all, including
+MAP3K3 (Section 5.10). The asymmetry between the two directions is reported as
+a result in its own right. On these two graphs the tumor condition yields
+direction-specific gains more readily than direction-specific losses.
+
 # APPENDIX C: THE DIFFERENTIAL PHOSPHOSITE DELIVERABLE
 
 The analysis of Section 5.20 is independent of the graph, the embeddings and

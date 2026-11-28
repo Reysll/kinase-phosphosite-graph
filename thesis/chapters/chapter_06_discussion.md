@@ -234,14 +234,19 @@ case where all lines of evidence meet is CDKL5 at SQSTM1 S272.
 At SQSTM1 S272 the pair-only model ranks CDKL5 third of 299 in tumor and fifth
 in normal, the site rises 1.58 log2 units in tumor, RokaiXplorer gives CDKL5
 the highest activity of any kinase and CDKL5 is a candidate that gains
-predicted relevance in tumor. The four agree, and the embedding-feature model,
-which ranked CDKL5 at 222 at the site and as a kinase that loses relevance in
-tumor, did not. The agreement is less than four independent observations: the
-RokaiXplorer score rests on five substrate sites of which S272 and T269 are
-two, so the site's rise and the activity call share data. What the network
-contributes independently is the site-level rank, which uses no abundance at
-all, and the motif percentile behind it, 91.4 at S272 against 73.6 at T269,
-where CDKL5 ranks 68.
+predicted relevance in tumor. Three of those four agree independently, and the
+embedding-feature model, which ranked CDKL5 at 222 at the site and as a kinase
+that loses relevance in tumor, did not. The fourth is weaker than it looks, in
+two ways. The RokaiXplorer score rests on five substrate sites of which S272
+and T269 are two, so the site's rise and the activity call share data. More
+than that, the site's rise is largely accounted for by the protein that carries
+it: SQSTM1 protein rises 1.16 log2 units in this cohort at an adjusted p of
+2.2e-22, so the site's 1.58 sits within 0.42 of it, and by the rule applied to
+the candidate pairs of Section 5.25 the change is protein-explained. The
+RokaiXplorer activity is computed from the same uncorrected site values and
+inherits the same limitation. What the network contributes independently is the
+site-level rank, which uses no abundance at all, and the motif percentile
+behind it, 91.4 at S272 against 73.6 at T269, where CDKL5 ranks 68.
 
 p62 abundance in hepatocellular carcinoma is established. Umemura et al. (2016)
 show p62 is necessary and sufficient for tumor induction in mice and that high
@@ -250,8 +255,10 @@ through NRF2 and mTORC1, and Taniguchi et al. (2016) review the same protein's
 dual role in protecting against oxidative stress while promoting liver cancer.
 That makes the protein-level confound substantive rather than pro forma: a rise
 in phosphosite abundance tracking a rise in p62 is the expected observation in
-this disease, and no site change in this thesis is corrected for the abundance
-of its protein.
+this disease, and at this site it is what the measurements show. No site change
+in this thesis is expressed relative to its protein, and Section 5.25 reports
+how far that reaches: of the 278 candidate pairs with a measured protein, 192
+move within 1 log2 unit of their protein's own change.
 
 Three of the four kinases annotated to the pair have published support and the fourth was not found to. Linares et al. (2011) report that CDK1
 phosphorylates p62 at T269 and S272. Linares et al. (2015) place p38delta, the product of MAPK13, in a MEK3/6 cascade that phosphorylates p62 and links it to mTORC1 signaling, and Zhang et al. (2018) report the same kinase

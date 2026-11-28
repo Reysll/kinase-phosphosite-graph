@@ -333,7 +333,7 @@ reports, removes the per-kinase constant from the features.
 
 ## 5.10 The Experiment 2 Graphs and the Seed Control
 
-**Question.** RQ1, the size of the change in Experiment 2, and RQ2, its seed control.
+**Question.** RQ1 and RQ2: the size of the change in Experiment 2 and its seed control.
 
 The Experiment 2 graphs are those of Chapter III: 32,523 nodes shared by both,
 2,126,905 shared edges and 1,703,156 normal and 1,703,157 tumor
@@ -457,7 +457,7 @@ rich one.
 
 ## 5.13 The Tumor Shift Against Fifty Nulls
 
-**Question.** RQ2, the fifty nulls, and RQ3, the candidate kinases they select.
+**Question.** RQ2 and RQ3: the fifty nulls and the candidate kinases they select.
 
 Under the pair-only model the median absolute median shift of a kinase between
 the healthy and the cancer graph is 3 ranks, and the median of its largest

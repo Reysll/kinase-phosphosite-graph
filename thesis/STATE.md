@@ -1,6 +1,7 @@
 # Thesis state
 
-Last updated 2026-11-27, after the move to `L:\Projects\Kinase_Substrate_HGN`.
+Last updated 2026-11-27, after the first phase of the restructure in
+`thesis/RESTRUCTURE_PLAN.md`. Project path `L:\Projects\Kinase_Substrate_HGN`.
 Paths are relative to the repository root. Interpreter: `.venv312/Scripts/python`.
 The pre-rebuild recovery point that this file used to hold, the 2026-10-26
 findings table for Experiment 1, is in git history and is superseded by
@@ -65,15 +66,23 @@ within-site score variance in a 500-site sample of the cancer graph.
 | Candidates under the three feature designs | 60, 5 and 23, almost no overlap |
 | CDKL5 at SQSTM1 S272 | rank 5 healthy and 3 cancer, site up 1.58 log2 units, inferred activity +0.448 at z 24.15 |
 | Differential phosphosites | 1,854 of 13,051, 742 up and 1,112 down |
+| Popularity baseline, Experiment 2 held out | median 13.0 against 25.0 overall; model ahead by 179 and 81 ranks for poor and average kinases |
+| Distinct kinases in some top 10, baseline against model | 10 against 261 cancer and 267 healthy |
+| Candidate pairs | 11,876 screened, 321 shortlisted by direction, 102 direction-specific and not protein-explained |
+| Protein-explained shortlist pairs | 192 of the 278 with a measured protein |
+| SQSTM1 protein against its S272 site | protein 1.16, site 1.58, difference 0.42, so protein-explained |
 
 ## The document
 
-`thesis/build/thesis.pdf`, built 2026-11-19 by `thesis/build/rebuild.sh`. 173
-PDF pages, 167 with text, roman iii to xvii and arabic 1 to 149, 49 tables, 13
-figures. All 25 UTRGV format rules pass (`thesis/build/FORMAT_CHECK.md`). The
-claim ledger stands at 2,562 MATCH, 0 MISMATCH and 24 NO SOURCE of 2,586
-claims (`thesis/audit/RECHECK_DECISIONS.md`); every remaining NO SOURCE is a
-literature figure or the one approximate sweep time in Table E.1. Chapter
+`thesis/build/thesis.pdf`, rebuilt 2026-11-27 by `thesis/build/rebuild.sh`.
+186 pages with text, 54 tables, 13 figures. All 25 UTRGV format rules pass
+(`thesis/build/FORMAT_CHECK.md`). The claim ledger stands at 3,040 MATCH, 0
+MISMATCH and 24 NO SOURCE of 3,064 claims; every remaining NO SOURCE is a
+literature figure or the one approximate sweep time in Table E.1. The 478 rows
+added during the restructure were each verified against their source file by a
+reconciliation script before being appended. The page numbers of rows predating
+the restructure are stale, since the body grew, and are corrected in the final
+claim recheck. Chapter
 sources in the build are `chapter_01_introduction.md`,
 `chapter_02_background.md`, `chapter_03_data_and_graph_v2.md`,
 `chapter_04_methods_v2.md`, `chapter_05_results_v2.md`,
@@ -85,21 +94,35 @@ variants of Chapters III, IV and V in the same directory are not built.
 1. **Committee feedback, 2026-11-27.** The computer science sections need to be
    clearer and the research questions need to be answered explicitly. See
    `thesis/COMMITTEE_FEEDBACK.md` and the plan in
-   `thesis/RESTRUCTURE_PLAN.md`. This is the active task.
-2. **CoPheeMap has no publication citation of its own.** The data are cited as
+   `thesis/RESTRUCTURE_PLAN.md`. This is the active task. Phase one is done:
+   plan tasks 1, 2, 3, 8 and 12 and the approved new analyses. Every Chapter V
+   section now names the question it serves, Section 7.1 is one answer per
+   question with Section 7.2 on why the work matters, and Table 1.1 is the
+   roadmap. Awaiting approval before plan task 4 (the notation table and the
+   script-K renaming), task 5 (Algorithms 2, 3 and 5, captioned as figures by
+   amendment 8) and task 7 (the running example). The Appendix H moves and the
+   Chapter II, III and VI trims are not started and are not to be started
+   without instruction.
+2. **One amendment was not followed as written, pending review.** It asked the
+   new Section 5.24 to state that the Experiment 1 popularity baseline won in
+   every group. Section 5.5 and
+   `thesis/analysis/out/popularity_parity_stratified.csv` show it lost to every
+   model on poorly annotated kinases at a rank-biserial of 0.48 to 0.81, so
+   Section 5.24 says that instead. Confirm the wording.
+3. **CoPheeMap has no publication citation of its own.** The data are cited as
    the Zenodo record of Z. Shi (2024). Replace when a CoPheeMap paper is known.
-3. **Acknowledgments wording.** The agency of NIH award 2R01LM012980-05A1 is
+4. **Acknowledgments wording.** The agency of NIH award 2R01LM012980-05A1 is
    not named because it was not verified. Awaiting the advisor.
-4. **Abstract page count convention.** Confirm with the Graduate College
+5. **Abstract page count convention.** Confirm with the Graduate College
    whether "pp." should include blank or unnumbered pages.
-5. **Sample correspondence.** The 165 normal and 165 tumor columns are matched
+6. **Sample correspondence.** The 165 normal and 165 tumor columns are matched
    by their label numbering, which the files do not document. Confirm with the
    data provider before any paired analysis is reported as paired.
-6. **Byte-identical rebuild of the Experiment 2 graph is not claimed.** Two
+7. **Byte-identical rebuild of the Experiment 2 graph is not claimed.** Two
    builds compared by checksum would settle it.
-7. **RokaiXplorer network settings** for the CoPheeMap runs were not recorded,
+8. **RokaiXplorer network settings** for the CoPheeMap runs were not recorded,
    so they are not stated.
-8. **Open research items** are Sections 7.3.1 to 7.3.5: rerun the Experiment 1
+9. **Open research items** are Sections 7.4.1 to 7.4.5: rerun the Experiment 1
    comparison on the repaired pipeline, fold by site and by kinase, find a
    stable debiased embedding, validate the top pairs experimentally and
    protein-correct the differential sites.
