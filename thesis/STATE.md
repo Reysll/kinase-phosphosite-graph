@@ -175,7 +175,7 @@ variants of Chapters III, IV and V in the same directory are not built.
 ## Last commits
 
 ```
-PENDING Remove the redundant chapter summaries, and the ledger REMOVED status
+5af74c0 Remove the redundant chapter summaries, and the ledger REMOVED status
 b7b01eb Remove the redundant chapter summaries, and add significance to Chapter I
 dfb8d05 STATE.md: record the review-fix commit hash
 a64d1ef Review fixes: close the Chapter V numbering gap, Table 1.1 and the pair wording
