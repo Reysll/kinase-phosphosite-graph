@@ -386,6 +386,14 @@ Four controls are used in Experiment 1. Each one answers a specific question of
 the form "would this result appear anyway", and each is reported in Chapter V
 whether it passed or failed.
 
+All four run on Experiment 1, and all four run again on Experiment 2: the
+degree-preserving null as fifty draws with a selection rule (Section 4.10.3),
+the seed control (Section 4.10.4), the popularity baseline on the held-out pairs
+(Section 5.24) and, in place of the variance decomposition of rank, the
+within-site decomposition of the classifier's logit of Section 4.4.2, which is
+the Experiment 2 form of the site test and the control that selected the final
+model.
+
 **Table 4.3.** The controls and what each one rules out.
 
 | Control | Construction | Rules out |
@@ -429,6 +437,18 @@ over the 6,909 training edges and not over all 14,596 known edges, which
 removes a 2.11-fold information advantage, and the baseline ranks the same 415
 kinases the models score. Both variants are computed so the size of that
 advantage is visible.
+
+The Experiment 2 form of the baseline is built the same way on that
+experiment's quantities. Substrate counts are taken over each fold's training
+positives, so the baseline and the model lose the same labels, and the baseline
+ranks the same 299 kinases the models score, on the same 1,407 known pairs and
+the same five folds as the held-out evaluation of Section 4.9. Two details
+differ from the Experiment 1 form. The rank is the rank among all 299 kinases
+at the site with no other kinase removed, because that is the rule the
+Experiment 2 held-out rank uses, where Experiment 1 used the adjusted rank; and
+the baseline uses no graph, so one ordering serves the healthy and the cancer
+condition alike and a single set of figures answers for both. Results are in
+Section 5.24.
 
 ### 4.7.4 Site Dependence
 
