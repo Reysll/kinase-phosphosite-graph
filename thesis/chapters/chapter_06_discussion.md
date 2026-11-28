@@ -13,36 +13,37 @@ They are taken in the order they were applied.
 
 **The seed control removed the node2vec results.** Refitting the same embedding
 on the same graph under a different random seed moved the median adjusted rank
-by more than switching from the generic graph to the liver graph did, 17 ranks
-against 7, with a rank-biserial of 0.373 against 0.249. Six runs produced five distinct most-predicted kinases, with ULK1 first in both seed-42 runs, each dominating the large majority of trials.
-Each node2vec network comparison in Section 5.1 used a single seed,
-so each of those comparisons was measuring an effect smaller than its own noise
-floor. The first lesson is that a stochastic embedding needs a seed control reported beside
+by more than switching from the generic graph to the liver graph did, at a
+rank-biserial of 0.373 against 0.249, and six runs produced five distinct
+most-predicted kinases. Each node2vec network comparison in Section 5.2 used a
+single seed, so each of those comparisons was measuring an effect smaller than
+its own noise floor. The first lesson is that a stochastic embedding needs a seed control reported beside
 every comparison that uses it, not a sensitivity check deferred to the end.
 
 **The degree-preserving null removed the spectral results.** Rewiring the liver
-correlation edges while preserving every node's degree left 95.8 to 96.2% of trials at an identical rank, reproduced the generic-to-liver improvement exactly and reproduced 100% of the one biologically
-coherent cluster of Section 5.3. The within-category metric adopted to
-replace prediction performance behaves the same way: 184 of 415 kinases differ
-from the null at a false discovery rate below 0.05, but 159 of those 184 have a
-median shift of exactly zero ranks and none exceeds two, and across all kinases
-the real shift and the null shift correlate at 0.9944. This is statistical significance without a meaningful effect size, and the
-two were reported together to show it.
+correlation edges while preserving every node's degree left 95.8 to 96.2% of
+trials at an identical rank and reproduced both the generic-to-liver
+improvement and the one biologically coherent cluster of Section 5.4. The
+within-category metric adopted to replace prediction performance behaves the
+same way: it separates a majority of kinases from the null at a false discovery
+rate below 0.05 while almost none of them moves by more than two ranks. This is
+statistical significance without a meaningful effect size, and the two were
+reported together to show it.
 
 **The popularity baseline removed the claim of utility.** Ranking kinases by
 substrate count with no graph, no embedding and no classifier reaches a median
-adjusted rank of 25.0 against the best model's 74.0, and a Hit@20 of 45.1%
-against 22.0. The baseline is built at parity, counting substrates over the
-same training edges and ranking the same candidate set, which removes a
-2.11-fold information advantage. The models retain an advantage in one place,
-the poor substrate-count category, with rank-biserial between +0.48 and +0.81, which is the part of the problem that motivates Chapter I. This narrow result is what the pipeline contributes.
+adjusted rank of 25.0 against the best model's 74.0. The baseline is built at
+parity, counting substrates over the same training edges and ranking the same
+candidate set. The models retain an advantage in one place, the poor
+substrate-count category, which is the part of the problem that motivates
+Chapter I, and Section 5.24 finds the same split in Experiment 2. That narrow
+result is what the pipeline contributes.
 
 **The site-dependence check removed the interpretation.** With kinase identity
-accounting for 99.97% of the variance in within-site rank, and the
-median kinase holding its rank to within about one position across 3,228 sites,
-the spectral model on a context network is not making per-site predictions. It
-is producing one ordering of kinases and applying it everywhere. The median
-rank of 74 is a property of that ordering. A model of this shape can score well
+accounting for 99.97% of the variance in within-site rank, the spectral model
+on a context network is not making per-site predictions. It is producing one
+ordering of kinases and applying it everywhere, and its median rank is a
+property of that ordering. A model of this shape can score well
 on a ranking metric while answering a different question from the one posed,
 and significance testing on the ranking metric could not reveal that,
 whereas a variance decomposition did.
@@ -90,17 +91,17 @@ embedding, as the square root of degree, in a third to a half of the
 dimensions. The classifier reads it through the K block of the feature vector,
 which is constant for a given kinase across every site. The resulting ranking is degree-ordered at Spearman -0.9995.
 
-Every Experiment 1 finding follows from that chain. The degree-preserving null
-reproduces the result because the null preserves degree exactly and degree is
-all the ranking uses. Ranks are site-invariant because degree is a per-kinase
-constant. The popularity baseline is competitive because substrate count and
-pathway breadth are both measures of how well studied a kinase is, correlated
-enough that one can stand in for the other. The kinases most often ranked first are the highest-degree nodes.
+Every Experiment 1 finding follows from that chain, and each of the four
+controls fails for the same reason: the null preserves degree exactly, degree
+is a per-kinase constant, and substrate count and pathway breadth are both
+measures of how well studied a kinase is, correlated enough that one can stand
+in for the other.
 
 The effect of context can now be stated. Adding roughly 1.7 million
 co-phosphorylation edges changed the degree sequence, and changing the degree
-sequence changed the ranking. The edges acted through their number and not through their endpoints, which
-the degree-preserving null was constructed to detect and did detect.
+sequence changed the ranking. The edges acted through their number and not
+through their endpoints, which the degree-preserving null was constructed to
+detect and did detect.
 
 ### 6.2.1 The Site Embeddings Collapse
 
