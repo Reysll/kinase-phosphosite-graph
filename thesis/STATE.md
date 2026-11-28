@@ -166,7 +166,7 @@ variants of Chapters III, IV and V in the same directory are not built.
 ## Last commits
 
 ```
-c246c77 Review fixes: close the Chapter V numbering gap, Table 1.1 and the pair wording
+a64d1ef Review fixes: close the Chapter V numbering gap, Table 1.1 and the pair wording
 872521e Final cleanup: the abstract page count, honest ledger statuses and alt text
 3e9e300 Tasks 14 and 15: cross-reference sweep, page refresh and the full claim recheck
 73c0e30 Chapter VI: trim the repeated figures and the doubled causal chain
