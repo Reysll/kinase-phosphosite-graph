@@ -1,7 +1,8 @@
 # Thesis state
 
 Last updated 2026-11-28, after both phases of the restructure in
-`thesis/RESTRUCTURE_PLAN.md` and the final cleanup that closed it.
+`thesis/RESTRUCTURE_PLAN.md`, the final cleanup that closed it and the
+review fixes that followed.
 Project path `L:\Projects\Kinase_Substrate_HGN`.
 Paths are relative to the repository root. Interpreter: `.venv312/Scripts/python`.
 The pre-rebuild recovery point that this file used to hold, the 2026-10-26
@@ -76,8 +77,8 @@ within-site score variance in a 500-site sample of the cancer graph.
 ## The document
 
 `thesis/build/thesis.pdf`, rebuilt 2026-11-28 by `thesis/build/rebuild.sh`.
-195 pages with text, 57 tables, 16 figures, 8 appendices, and the abstract
-prints that same 195. All 25 UTRGV format rules pass
+196 pages with text, 57 tables, 16 figures, 8 appendices, and the abstract
+prints that same 196. All 25 UTRGV format rules pass
 (`thesis/build/FORMAT_CHECK.md`) and every cross-reference resolves
 (`thesis/build/xref_check.py`, new). The three algorithm boxes, Figures 4.4 to
 4.6, are rendered pseudocode, so each carries alt text in the .docx that says
@@ -126,7 +127,12 @@ variants of Chapters III, IV and V in the same directory are not built.
    larger than the approved cuts. The length was then accepted as it stands:
    the Chapter II and Chapter III moves and the remaining Chapter IV moves are
    closed and are not to be done. What followed was cleanup only, the abstract
-   page count, the ledger statuses and the algorithm alt text.
+   page count, the ledger statuses and the algorithm alt text, then the review
+   fixes: Chapter V renumbered to close the gap the Appendix H move left at
+   5.22, so the chapter now runs 5.1 to 5.25, Table 1.1's section lists
+   corrected, and every description of the 102 candidate pairs made direction
+   aware, since the down group was cut on healthy rank and 43 of the 321
+   shortlisted pairs have no protein measurement.
 2. **One amendment was not followed as written, pending review.** It asked the
    new Section 5.24 to state that the Experiment 1 popularity baseline won in
    every group. Section 5.5 and
@@ -137,13 +143,14 @@ variants of Chapters III, IV and V in the same directory are not built.
    the Zenodo record of Z. Shi (2024). Replace when a CoPheeMap paper is known.
 4. **Acknowledgments wording.** The agency of NIH award 2R01LM012980-05A1 is
    not named because it was not verified. Awaiting the advisor.
-5. **Abstract page count convention.** The abstract prints 195 pp., which is
+5. **Abstract page count convention.** The abstract prints 196 pp., which is
    `index_pages`' count of pages carrying text: the three unnumbered front
-   pages, the 16 roman front-matter pages and the 176 arabic body pages,
-   excluding the 5 blank separators. The convention is stated in the docstring
-   of `_abstract_details` in `thesis/build/build_docx.py`. The two other
-   readings are 200 for every PDF page and 176 for the last arabic page.
-   Confirm with the Graduate College which they want.
+   pages, the 16 roman front-matter pages and the 177 arabic body pages,
+   excluding the 5 blank separators. It is generated from the build, so it
+   moves with the document. The convention is stated in the docstring of
+   `_abstract_details` in `thesis/build/build_docx.py`. The two other readings
+   are 201 for every PDF page and 177 for the last arabic page. Confirm with
+   the Graduate College which they want.
 6. **Sample correspondence.** The 165 normal and 165 tumor columns are matched
    by their label numbering, which the files do not document. Confirm with the
    data provider before any paired analysis is reported as paired.
@@ -159,6 +166,7 @@ variants of Chapters III, IV and V in the same directory are not built.
 ## Last commits
 
 ```
+c246c77 Review fixes: close the Chapter V numbering gap, Table 1.1 and the pair wording
 872521e Final cleanup: the abstract page count, honest ledger statuses and alt text
 3e9e300 Tasks 14 and 15: cross-reference sweep, page refresh and the full claim recheck
 73c0e30 Chapter VI: trim the repeated figures and the doubled causal chain
@@ -166,7 +174,6 @@ variants of Chapters III, IV and V in the same directory are not built.
 ac479a3 The running example, CDKL5 at SQSTM1 S272, through Chapters III to V
 b767357 Chapter IV: three algorithm boxes, captioned as figures
 b96e637 Chapter IV: a formal problem statement and a notation table
-2f94fdd Approved changes: a 3-row Table 1.1 and the evidence map as Table 5.1
 ```
 
 Branch `research/context-model`, pushed to `origin`. The working tree carries

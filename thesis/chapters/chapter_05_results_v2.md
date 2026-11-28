@@ -1,7 +1,7 @@
 # CHAPTER V: RESULTS
 
 This chapter reports Experiment 1 in Sections 5.1 to 5.9 and Experiment 2 in
-Sections 5.10 to 5.26. Results are stated before they are interpreted. Where a
+Sections 5.10 to 5.25. Results are stated before they are interpreted. Where a
 reading is offered it is labeled as such, and Chapter VI carries the extended
 discussion.
 
@@ -48,10 +48,10 @@ in turn.
 | RQ2 | within-site decomposition of the classifier logit | Experiment 2, three feature designs | a kinase-only term carries 99.3% of within-site score variance in a 500-site sample | 5.11 |
 | RQ2 | seed control, the same graph twice | Experiment 2, spectral, all three models | 0 of 299 kinases move | 5.10 |
 | RQ2 | fifty degree-preserving rewirings with a Holm-corrected z test | Experiment 2, pair-only | 32 of 299 beat every null, 23 are candidates, margins 1 to 5 ranks | 5.13 |
-| RQ2 | annotation-count baseline on the held-out pairs | Experiment 2, pair-only | baseline median 13.0 against 25.0 overall, model ahead by 179 and 81 ranks for poor and average kinases | 5.24 |
+| RQ2 | annotation-count baseline on the held-out pairs | Experiment 2, pair-only | baseline median 13.0 against 25.0 overall, model ahead by 179 and 81 ranks for poor and average kinases | 5.23 |
 | RQ3 | candidate rule over the fifty nulls | Experiment 2, pair-only | 23 kinases, 8 of 108 poor, 10 of 94 average, 5 of 97 rich | 5.13 |
 | RQ3 | held-out recovery of known pairs by five-fold cross-validation | Experiment 2, pair-only | 342 of 1,407 in the cancer top 10 at a median rank of 25 of 299, 261 kinases reach a top 10 | 5.12.1 |
-| RQ3 | screen for pairs that are not known associations | Experiment 2, pair-only | 11,876 screened, 321 shortlisted by direction, 102 direction-specific and not protein-explained | 5.25 |
+| RQ3 | screen for pairs that are not known associations | Experiment 2, pair-only | 11,876 screened, 321 shortlisted by direction, 102 direction-specific and not protein-explained | 5.24 |
 | RQ3 | network rank, motif percentile and a known association at one site | Experiment 2, pair-only | CDKL5 at SQSTM1 S272, rank 3 of 299 in tumor; the site rise of 1.58 is within 0.42 of the protein rise of 1.16 | 5.21 |
 | RQ3 | Welch test per site on the measurements alone | Experiment 2, no graph and no model | 1,854 differential sites of 13,051, 742 up and 1,112 down | 5.20 |
 
@@ -345,7 +345,7 @@ deterministic. The baseline winning says report the annotation prior beside
 every result. The site-dependence check failing says decompose the score within
 a site before reading a ranking as a per-site prediction. Experiment 2 meets
 all four, and all four controls are reported again on it: the null in Section
-5.13, the seed control in Section 5.10, the baseline in Section 5.24 and site
+5.13, the seed control in Section 5.10, the baseline in Section 5.23 and site
 dependence in Section 5.11. The baseline is the one that does not change its
 verdict. It still wins overall in Experiment 2, and the result reverses for
 poorly annotated and average kinases, where the model is ahead.
@@ -774,7 +774,7 @@ which is upregulated in the development of hepatocellular carcinoma (Umemura
 et al., 2016), and in this cohort that abundance is measured: SQSTM1 protein
 rises by **1.16** log2 units between tumor and normal at an adjusted p of
 2.2e-22, so the site's rise of 1.58 is within 0.42 log2 units of its protein's
-own rise. By the rule used to filter the candidate pairs of Section 5.25, which
+own rise. By the rule used to filter the candidate pairs of Section 5.24, which
 marks a site change as protein-explained when the protein moves the same way
 and the difference is below 1 log2 unit, S272 is protein-explained. The
 RokaiXplorer activity score is computed from the same uncorrected site values,
@@ -806,7 +806,7 @@ this section and are part of the example, not footnotes to it.
 | qualification | SQSTM1 protein change | up 1.16, so the site is within 0.42 and is protein-explained |
 | qualification | shared data | the activity score and the site's rise share two of the five substrate sites |
 
-## 5.23 Alternatives Not Adopted
+## 5.22 Alternatives Not Adopted
 
 **Question.** RQ2, constructions tested and not adopted.
 
@@ -820,7 +820,7 @@ shift could not be told apart from rerunning the same graph. One embedding
 therefore carries every Experiment 2 result. Appendix H.3 gives both
 comparisons with their tables.
 
-## 5.24 The Popularity Baseline in Experiment 2
+## 5.23 The Popularity Baseline in Experiment 2
 
 **Question.** RQ2, the annotation-count baseline.
 
@@ -892,7 +892,7 @@ In Experiment 1 the baseline also won overall, and the direction also reversed
 for poorly annotated kinases, where every model beat it at a rank-biserial of
 0.48 to 0.81 on global rank (Section 5.5).
 
-## 5.25 Candidate Kinase-Substrate Pairs
+## 5.24 Candidate Kinase-Substrate Pairs
 
 **Question.** RQ3, the pair nominations.
 
@@ -956,15 +956,18 @@ not evidence of a change in phosphorylation and are excluded from Table 5.14.
 71 in the up direction and 31 in the down. Table 5.14 gives the up direction.
 
 **Table 5.14.** Candidate kinase and site pairs in the up direction, from the
-102 pairs that pass every condition of this section: not a known association, a
-differential site, a Kinase Library percentile present and at least 90, a
-cancer rank of 10 or better, a direction-specific kinase whose site rises in
-tumor, a rank better in the cancer graph than in the healthy graph, a cancer
-rank better than the motif-only rank and not protein-explained. At most three
-pairs per kinase, ordered by cancer rank and then by motif percentile. Ranks
-are among the 299 kinases. A missing protein value means the protein was not
-measured. FAM20C acts in the secretory pathway, so its substrates are not
-expected to overlap those of the cytosolic kinases beside it.
+71 of the 102 pairs of this section whose site rises in tumor, with the
+matching graph being the cancer one: not a known association, a differential
+site, a Kinase Library percentile present and at least 90, a cancer rank of 10
+or better, a direction-specific kinase, a rank better in the cancer graph than
+in the healthy graph, a cancer rank better than the motif-only rank and not
+protein-explained. At most three pairs per kinase, ordered by cancer rank and
+then by motif percentile. Ranks are among the 299 kinases. A missing protein
+value means the protein was not measured. Four pairs have no protein
+measurement and pass the protein condition untested. FAM20C phosphorylates
+proteins in the secretory pathway, so its nominations at nuclear or cytosolic
+proteins such as DHX57 and URI1 are less plausible than those at membrane or
+secreted proteins such as ACVR1B.
 
 | Kinase | Site | Cancer rank | Healthy rank | Motif-only rank | Motif percentile | Site log2FC | Protein log2FC |
 |---|---|---|---|---|---|---|---|
@@ -1000,7 +1003,7 @@ own contribution is a large shift concentrated in one kinase rather than an
 unstable one, since its seed control is zero along with every other kinase's
 (Section 5.10).
 
-## 5.26 Summary of Results
+## 5.25 Summary of Results
 
 **Question.** RQ1, RQ2 and RQ3 together.
 
@@ -1024,4 +1027,4 @@ unstable one, since its seed control is zero along with every other kinase's
 |---|---|
 | Does adding liver co-phosphorylation change the predicted ranking? | Yes. Between the Experiment 2 healthy and cancer graphs a kinase's rank at a site changes by a median of 12 ranks under the pair-only model, against a seed control of zero. |
 | Does any such change survive the controls? | In Experiment 1, no: the null reproduces 96% of ranks and the ranking is graph degree. In Experiment 2, for a minority of kinases: 23 of 299 beat all 50 degree-preserving nulls and pass a Holm-corrected z test, by margins of 1 to 5 ranks, and the list depends on the feature design. The annotation-count baseline still wins overall in Experiment 2, at a median held-out rank of 13.0 against 25.0, and loses for poorly annotated and average kinases. |
-| Can the pipeline nominate validation candidates? | Yes, at three levels. 23 kinases with small, consistent tumor shifts; 102 kinase and site pairs that are direction-specific and not explained by their protein's abundance, led by TNIK at H1-2 T146 at rank 1 of 299 in tumor against 18 in normal; and 1,854 differential phosphosites computed from the measurements alone. The worked case of CDKL5 at SQSTM1 S272 recovers a known pair, and its site rise is within 0.42 log2 units of its protein's. |
+| Can the pipeline nominate validation candidates? | Yes, at three levels. 23 kinases with small, consistent tumor shifts; 102 kinase and site pairs that are direction-specific and, where their protein was measured, not explained by its abundance, led by TNIK at H1-2 T146 at rank 1 of 299 in tumor against 18 in normal; and 1,854 differential phosphosites computed from the measurements alone. The worked case of CDKL5 at SQSTM1 S272 recovers a known pair, and its site rise is within 0.42 log2 units of its protein's. |

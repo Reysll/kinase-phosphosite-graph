@@ -36,9 +36,10 @@ where annotation is sparse.
 
 To the third, yes at three levels, with the dependence of each on the model
 stated: 1,854 differential phosphosites that use no graph and no model, 102
-candidate kinase and site pairs that are direction-specific and not explained
-by their protein's abundance, and 23 candidate kinases. The contributions are a
-validation framework that exposes degree and fixed-ordering artifacts, a
+candidate kinase and site pairs that are direction-specific and, where their
+protein was measured, not explained by its abundance, and 23 candidate
+kinases. The contributions are a validation framework that exposes degree and
+fixed-ordering artifacts, a
 repaired spectral embedding and a site-specific pair-only model with its
 candidate lists.
 

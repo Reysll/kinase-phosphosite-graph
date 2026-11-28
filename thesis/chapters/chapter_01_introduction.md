@@ -133,9 +133,9 @@ is answered.
 
 | RQ | What it asks | How it is tested | Results in | Answered in |
 |---|---|---|---|---|
-| RQ1 | whether adding tissue co-phosphorylation changes which kinases a site is assigned, and by how much | two ranking regimes, leave-one-out on the four Experiment 1 networks and a paired per-site shift between the two Experiment 2 graphs | 5.2 and 5.11 | 7.1.1 |
-| RQ2 | whether any such change survives controls that separate biological signal from structural artifact | four controls on both experiments, a degree-preserving rewiring, a seed control, an annotation-count baseline and a test of whether the ranking depends on the site, with the mechanism traced where a control fails | 5.3 to 5.10, 5.11, 5.14 and 5.25 | 7.1.2 |
-| RQ3 | whether the pipeline can nominate kinases, substrates or pairs a collaborator can test, with each nomination quantified | a candidate rule over fifty rewirings for kinases, a held-out ranking and a filtered screen for pairs, and a test on the measurements alone for substrates | 5.13, 5.14, 5.17 to 5.26 | 7.1.3 |
+| RQ1 | whether adding tissue co-phosphorylation changes which kinases a site is assigned, and by how much | two ranking regimes, leave-one-out on the four Experiment 1 networks and a paired per-site shift between the two Experiment 2 graphs | 5.1 and 5.10 | 7.1.1 |
+| RQ2 | whether any such change survives controls that separate biological signal from structural artifact | four controls on both experiments, a degree-preserving rewiring, a seed control, an annotation-count baseline and a test of whether the ranking depends on the site, with the mechanism traced where a control fails | 5.2 to 5.9, 5.10, 5.11, 5.13, 5.14 and 5.23 | 7.1.2 |
+| RQ3 | whether the pipeline can nominate kinases, substrates or pairs a collaborator can test, with each nomination quantified | a candidate rule over fifty rewirings for kinases, a held-out ranking and a filtered screen for pairs, and a test on the measurements alone for substrates | 5.12, 5.13, 5.16 to 5.21 and 5.24 | 7.1.3 |
 
 ## 1.5 Contributions
 
@@ -184,10 +184,11 @@ Against fifty degree-preserving nulls, 23 of the 299 kinases detected in the
 cohort shift between the healthy and the cancer graph by more than every null
 and pass a Holm-corrected test, by margins of 1 to 5 ranks, and the comparison
 of three feature designs shows that such a kinase list depends on the design.
-At the pair level a screen of the cancer-graph rankings nominates 102 kinase
+At the pair level a screen of the two graphs' rankings nominates 102 kinase
 and site pairs that are not known associations, carry a motif percentile of at
 least 90, belong to a kinase whose shift is specific to the direction of the
-site and are not explained by the abundance of their protein. Separately, 1,854
+site and, where their protein was measured, are not explained by its
+abundance. Separately, 1,854
 differential phosphosites are computed from the measurements alone, which is
 the deliverable that depends on no modeling choice. The case study of CDKL5 at
 SQSTM1 S272 is a worked example of the pipeline recovering and ranking a known

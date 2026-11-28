@@ -479,7 +479,7 @@ whether it passed or failed.
 All four run on Experiment 1, and all four run again on Experiment 2: the
 degree-preserving null as fifty draws with a selection rule (Section 4.10.3),
 the seed control (Section 4.10.4), the popularity baseline on the held-out pairs
-(Section 5.24) and, in place of the variance decomposition of rank, the
+(Section 5.23) and, in place of the variance decomposition of rank, the
 within-site decomposition of the classifier's logit of Section 4.4.2, which is
 the Experiment 2 form of the site test and the control that selected the final
 model.
@@ -538,7 +538,7 @@ at the site with no other kinase removed, because that is the rule the
 Experiment 2 held-out rank uses, where Experiment 1 used the adjusted rank; and
 the baseline uses no graph, so one ordering serves the healthy and the cancer
 condition alike and a single set of figures answers for both. Results are in
-Section 5.24.
+Section 5.23.
 
 ### 4.7.4 Site Dependence
 

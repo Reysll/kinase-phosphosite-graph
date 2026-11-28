@@ -36,7 +36,7 @@ adjusted rank of 25.0 against the best model's 74.0. The baseline is built at
 parity, counting substrates over the same training edges and ranking the same
 candidate set. The models retain an advantage in one place, the poor
 substrate-count category, which is the part of the problem that motivates
-Chapter I, and Section 5.24 finds the same split in Experiment 2. That narrow
+Chapter I, and Section 5.23 finds the same split in Experiment 2. That narrow
 result is what the pipeline contributes.
 
 **The site-dependence check removed the interpretation.** With kinase identity
@@ -146,7 +146,7 @@ with n members becomes n choose 2 edges. With 90.6% of the Generic
 network's edges and 95.5% of kinase degree coming from that expansion,
 the graph is mostly a re-encoding of pathway annotation. The size caps in
 Chapter III limit the worst cases and do not change the character of the
-representation. Encoding pathway membership as a typed node with one edge per member was tested in Experiment 2 and made the rankings less site-specific, with the same phosphoinositide 3-kinase and MAP kinase hubs at the head of every focus site (Section 5.23 and Appendix H.3). Weighting clique edges by the inverse of the pathway size remains untested.
+representation. Encoding pathway membership as a typed node with one edge per member was tested in Experiment 2 and made the rankings less site-specific, with the same phosphoinositide 3-kinase and MAP kinase hubs at the head of every focus site (Section 5.22 and Appendix H.3). Weighting clique edges by the inverse of the pathway size remains untested.
 
 ## 6.3 From a Fixed Ordering to Site-Specific Rankings
 
@@ -243,7 +243,7 @@ and T269 are two, so the site's rise and the activity call share data. More
 than that, the site's rise is largely accounted for by the protein that carries
 it: SQSTM1 protein rises 1.16 log2 units in this cohort at an adjusted p of
 2.2e-22, so the site's 1.58 sits within 0.42 of it, and by the rule applied to
-the candidate pairs of Section 5.25 the change is protein-explained. The
+the candidate pairs of Section 5.24 the change is protein-explained. The
 RokaiXplorer activity is computed from the same uncorrected site values and
 inherits the same limitation. What the network contributes independently is the
 site-level rank, which uses no abundance at all, and the motif percentile
@@ -257,7 +257,7 @@ dual role in protecting against oxidative stress while promoting liver cancer.
 That makes the protein-level confound substantive rather than pro forma: a rise
 in phosphosite abundance tracking a rise in p62 is the expected observation in
 this disease, and at this site it is what the measurements show. No site change
-in this thesis is expressed relative to its protein, and Section 5.25 reports
+in this thesis is expressed relative to its protein, and Section 5.24 reports
 how far that reaches: of the 278 candidate pairs with a measured protein, 192
 move within 1 log2 unit of their protein's own change.
 

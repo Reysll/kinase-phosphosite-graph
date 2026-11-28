@@ -92,14 +92,15 @@ level the rankings recover known pairs: held out by five-fold cross-validation,
 342 of the 1,407 known pairs (24.3%) rank in the top 10 of the cancer graph at
 a median rank of 25 of 299, and at the eight focus sites CDK2 and CDK1 rank
 first and second at NPM1 S70 and CSNK2A1 second at MCM2 S139. At the pair level
-the screen of Section 5.25 nominates 102 kinase and site pairs that are not
+the screen of Section 5.24 nominates 102 kinase and site pairs that are not
 known associations, carry a Kinase Library percentile of at least 90, rank 10
-or better in the cancer graph, belong to a kinase whose shift is specific to the
-direction of the site and are not explained by their protein's abundance. The
+or better in the graph that matches their direction, belong to a kinase whose
+shift is specific to the direction of the site and, where their protein was
+measured, are not explained by its abundance. The
 lead nomination is TNIK at H1-2 T146, first of 299 in the cancer graph against
 eighteenth in the healthy graph, at a percentile of 99.25 and a site rising 2.52
 log2 units against its protein's 0.38. Two of the five kinases that fill the
-table of Section 5.25, TNIK and GAK, are poorly annotated, and TNIK has the
+table of Section 5.24, TNIK and GAK, are poorly annotated, and TNIK has the
 clearest direction pattern of the seventeen tested, a median shift of -23 ranks
 at up sites against +4 at down sites. For substrates, 1,854 of the 13,051
 measured sites are differential at an adjusted p below 0.05 and an absolute
@@ -220,7 +221,7 @@ a per-site prediction and one global ordering applied everywhere. The repaired,
 pair-only model moves the count of kinases reaching a top 10 somewhere from 27
 to 261 of 299 and improves the median rank of known pairs from 63 to 25. The
 same point is what makes the annotation-count baseline's overall win in Section
-5.24 readable rather than fatal: the baseline attains it by naming ten kinases
+5.23 readable rather than fatal: the baseline attains it by naming ten kinases
 everywhere.
 
 **The outputs a collaborator can act on are separated by how much they depend
@@ -228,8 +229,8 @@ on the model.** Three deliverables are offered with their dependence stated:
 1,854 differential phosphosites that depend on no graph and no model,
 site-level rankings whose held-out accuracy equals their training recovery at a
 median rank of 25 of 299, and candidate lists whose weaknesses are quantified,
-23 kinases at margins of 1 to 5 ranks and 102 pairs of which none is explained
-by its protein's abundance. A collaborator deciding where to spend an
+23 kinases at margins of 1 to 5 ranks and 102 pairs, none of those with a
+protein measurement explained by its protein's abundance. A collaborator deciding where to spend an
 experiment can read that ordering directly, which is the practical form of
 "quantified and not asserted" in RQ3.
 
@@ -320,7 +321,7 @@ it drops are kept.
 ### 7.4.4 Experimental Validation of the Top Pairs
 
 The site-level predictions are the most directly testable output, and the
-protein-abundance filter of Section 5.25 is what makes a shortlist of them
+protein-abundance filter of Section 5.24 is what makes a shortlist of them
 worth an experiment. For CDKL5 at
 SQSTM1 S272, a commercially available phospho-specific antibody against
 T269/S272 makes the first step cheap: immunoblot matched tumor and normal tissue for the phosphosite beside
@@ -339,7 +340,7 @@ whose sites were selected for moving further than their proteins.
 The CoPheeMap protein table makes a protein-corrected differential analysis
 possible, expressing each site's change relative to its protein's abundance,
 and that is the single improvement that would most strengthen the differential
-deliverable. Section 5.25 applies the correction as a filter on 321 candidate
+deliverable. Section 5.24 applies the correction as a filter on 321 candidate
 pairs and finds that 192 of the 278 with a measured protein do not survive it,
 which is the scale of the problem for the 1,854 differential sites as a whole.
 The correspondence between normal and tumor columns, read from the sample

@@ -121,9 +121,9 @@ analyses.
 | kinase expression | 5.19 | `python -m scripts.copheemap.kinase_expression_v3` | `522c3a1` |
 | activity from curated and motif-predicted substrates, kinase report | 5.18 | `python -m scripts.copheemap.kinase_report_v3` | `522c3a1` |
 | pathway-node graph | 4.12.1 | `python -m src.graph.build_copheemap_pathway_nodes` | `2be5b89` |
-| pathway-node comparison, 500 sites | 5.23 | `python -m scripts.copheemap.smoke_v4` | `066b0ca` |
-| Residual2Vec, stochastic gradient | 5.23 | Residual2Vec environment: `scripts/copheemap/r2v_feasibility_v3.py` | `825f3ad` |
-| Residual2Vec, matrix factorization seed control | 5.23 | `python -m src_prediction.runners.run_rank_shift --embedding r2v_mf --seed-control` | `78d3c6d` |
+| pathway-node comparison, 500 sites | 5.22 | `python -m scripts.copheemap.smoke_v4` | `066b0ca` |
+| Residual2Vec, stochastic gradient | 5.22 | Residual2Vec environment: `scripts/copheemap/r2v_feasibility_v3.py` | `825f3ad` |
+| Residual2Vec, matrix factorization seed control | 5.22 | `python -m src_prediction.runners.run_rank_shift --embedding r2v_mf --seed-control` | `78d3c6d` |
 | chunking check, 150 sites | 4.9.1 | `python -m thesis.analysis.chunk_check`, output `thesis/analysis/out/chunk_check/chunk_check.txt` | current |
 | Experiment 2 figures | III to V | `python -m thesis.figures.make_figures_exp2` | `54cc5c8` |
 
@@ -249,7 +249,7 @@ Ranks are among the 299 kinases; a random order gives a median rank of 150.
 
 ## B.5 The Candidate Pair Shortlist
 
-The 321 pairs that pass the direction conditions of Section 5.25, before the
+The 321 pairs that pass the direction conditions of Section 5.24, before the
 direction-specificity and protein-abundance conditions are applied. They cover
 17 kinases at 300 sites on 262 proteins,
 174 in the up direction and
@@ -303,7 +303,7 @@ direction in Table 5.14, because only two of the fourteen candidates that rank
 worse in tumor are direction-specific. Three of the four belong to MAP3K3.
 
 **Table B.5.** Candidate kinase and site pairs in the down direction, passing
-every condition of Section 5.25 with the matching graph being the healthy one:
+every condition of Section 5.24 with the matching graph being the healthy one:
 not a known association, a differential site falling in tumor, a Kinase Library
 percentile present and at least 90, a healthy rank of 10 or better, a
 direction-specific kinase, a rank better in the healthy graph than in the

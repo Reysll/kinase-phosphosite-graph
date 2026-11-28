@@ -28,9 +28,11 @@ PDF = Path("thesis/build/thesis.pdf")
 LEDGER = Path("thesis/audit/CLAIMS.csv")
 ROMAN = re.compile(r"^[ivxlcdm]+$")
 
-# sections the restructure renamed, so an old label still finds its content
+# Sections the restructure renamed, so an old label still finds its content.
+# Every label in the ledger is now current, so none of these keys is reached;
+# they are kept as the record of the renames. The entry for the summary section
+# was dropped when closing the 5.22 gap made its target, 5.26, not exist.
 RENAMED = {
-    "5.24 Summary of Results": "5.26 Summary of Results",
     "7.1.1 What Was Contributed": "7.1.4 What Was Contributed",
     "7.1.2 Claims the Controls Do Not Support": "7.1.5 Claims the Controls Do Not Support",
     "7.2 Methodological Recommendations": "7.3 Methodological Recommendations",
