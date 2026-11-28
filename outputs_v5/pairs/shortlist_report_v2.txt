@@ -1,0 +1,104 @@
+MOTIF-ONLY CHECK AND DIRECTIONAL SHORTLIST, CORRECTED
+==============================================================================
+
+WHAT CHANGED AND WHY
+------------------------------------------------------------------------------
+The first version, committed as 1a92d9c with its report left in
+outputs_v5/pairs/shortlist_report.txt, drew both direction groups from
+candidate_pairs.csv, which is filtered on cancer rank 10 or better. That
+filter favours the up group by construction. A pair picked for ranking well
+in cancer is already likely to rank better in cancer than in healthy, which
+is condition (b) for the up group, and its cancer rank is already likely to
+beat its motif-only rank, which is condition (c). The down group was asked
+the mirror questions about healthy while drawn from that cancer-selected
+pool, so the 84% it lost at (b) was partly an artefact of the pool and not a
+property of the down direction. Each group now has its own pool, cut on the
+rank of the graph that matches it, and condition (c) compares that same
+matching-graph rank against the motif-only rank. The 10 to 60 size gate is
+dropped, so the shortlist is written whatever its size.
+
+kinases ranked : 299 strict kinases, the set the model scores
+candidates     : 9 better in tumor, 14 worse, by v5_paired_median (cancer rank minus healthy rank)
+  better in tumor : AAK1, CDKL5, FAM20C, GAK, MAP3K1, MAP3K11, RIPK2, ROCK1, TNIK
+  worse in tumor  : AXL, CDK16, CSF1R, CSK, DAPK3, EIF2AK2, FGR, FLT1, HCK, MAP3K3, MAP4K5, PDK4, PIK3C2A, PRKACB
+
+PIK3C2A is one of the 14 candidates worse in tumor and is the one candidate
+with no Kinase Library matrix, so no PIK3C2A pair can appear in either pool.
+
+THE TWO POOLS
+------------------------------------------------------------------------------
+cancer pool, from ranks_cancer_healthy_vs_cancer.csv.gz
+  scored pairs                                    : 3,902,249
+  1. not a known association                      : 3,900,842
+  2. at a differential site                       : 554,144
+  3. motif percentile present and >= 90          : 42,854
+  4. cancer rank <= 10                            : 11,876
+
+healthy pool, from ranks_healthy_healthy_vs_cancer.csv.gz
+  scored pairs                                    : 3,902,249
+  1. not a known association                      : 3,900,842
+  2. at a differential site                       : 554,144
+  3. motif percentile present and >= 90          : 42,854
+  4. healthy rank <= 10                            : 11,623
+
+The cancer pool reproduces the 11,876 pairs of candidate_pairs.csv exactly.
+The two pools share 6,603 pairs, which are top 10 in both graphs.
+
+1. MOTIF-ONLY CHECK, EACH POOL
+------------------------------------------------------------------------------
+                   pool  pairs  motif_top10  motif_top10_pct  network_moved_up  network_moved_up_pct  median_motif_only_rank  median_matching_rank  rank_equal
+   up (cancer rank cut)  11876         7863             66.2              6835                  57.6                     7.0                   5.0        1095
+down (healthy rank cut)  11623         7672             66.0              6547                  56.3                     7.0                   5.0         905
+
+A pair is counted as moved up when its matching-graph rank beats its
+motif-only rank, cancer for the up pool and healthy for the down pool.
+
+2. SHORTLIST, COUNT AFTER EACH CONDITION
+------------------------------------------------------------------------------
+group  pool_pairs  candidate_kinases  a_kinase_and_direction  b_also_rank_favours_group  c_also_network_moved_up
+   up       11876                  9                     284                        199                      174
+ down       11623                 14                     372                        216                      147
+
+up: 199 of 284 survive (b), 70%, and 174 survive (c), 61% of (a).
+down: 216 of 372 survive (b), 58%, and 147 survive (c), 40% of (a).
+
+3. THE SHORTLIST
+------------------------------------------------------------------------------
+321 pairs: 17 kinases at 300 sites on 262 proteins.
+matching_rank is the cancer rank for the up group and the healthy rank for
+the down group, and score is the score in that same graph.
+
+up in tumor, 174 pairs, top 15 by matching rank then percentile:
+kinase        site  matching_rank  cancer_rank  healthy_rank  motif_only_rank  motif_percentile  site_log2fc      site_bh
+FAM20C  DHX57-S132              1            1             7                3             99.27     2.060409 2.761178e-37
+  TNIK   H1-2-T146              1            1            18                9             99.25     2.520649 9.128145e-59
+FAM20C   ECM2-S213              1            1            24                3             99.20     1.035108 2.623517e-15
+ CDKL5   BRPF3-S19              1            1           100                3             99.11     1.056514 1.034956e-44
+  TNIK   H1-4-T146              1            1            12                6             99.02     2.567476 8.290707e-60
+ CDKL5   DUSP9-S16              1            1            55                8             98.71     1.460756 1.922197e-15
+ CDKL5  PHLDA2-S42              1            1            45                8             98.65     1.351434 7.571202e-15
+  TNIK    RB1-T356              1            1             7               13             98.64     1.689385 2.099484e-37
+ CDKL5 HNRNPU-S271              1            1            19               15             98.50     1.681468 7.551708e-24
+   GAK   OSBP-S345              1            1             5                2             98.42     1.946961 8.916755e-33
+ CDKL5   REXO4-S15              1            1             7                9             98.41     1.062477 1.350436e-34
+  TNIK FAM76B-T215              1            1            26                4             98.37     1.431437 2.557169e-20
+ CDKL5   TPX2-S293              1            1             4                9             98.27     2.222909 3.589462e-47
+  TNIK  KIF11-T926              1            1            18                6             98.03     1.634120 5.761040e-36
+  TNIK   ING5-T152              1            1            34               14             97.21     1.636089 1.520459e-32
+pairs per kinase: {'CDKL5': 55, 'FAM20C': 33, 'TNIK': 29, 'GAK': 19, 'MAP3K11': 16, 'AAK1': 6, 'RIPK2': 6, 'MAP3K1': 6, 'ROCK1': 4}
+
+down in tumor, 147 pairs, top 10 by matching rank then percentile:
+kinase        site  matching_rank  cancer_rank  healthy_rank  motif_only_rank  motif_percentile  site_log2fc      site_bh
+MAP3K3   PARVA-S28              1           88             1                4             99.28    -1.972365 1.551405e-41
+MAP3K3  KRT18-S127              1           10             1                6             99.13    -1.025620 5.564165e-18
+MAP3K3  HDLBP-S904              1           51             1                5             98.94    -1.110924 1.421687e-20
+MAP3K3   STBD1-S97              1            7             1                2             98.92    -1.226234 2.829618e-21
+MAP3K3   ALDOB-T39              1           24             1               14             98.75    -1.586650 5.129014e-63
+  PDK4  CHST7-S462              1           10             1                2             98.55    -2.443214 6.121146e-71
+MAP4K5 TBXA2R-S331              1           47             1               14             97.89    -1.232700 8.786919e-32
+  PDK4  CD226-S290              1            2             1                2             97.70    -2.101549 3.224759e-35
+MAP4K5 SCARF1-S714              1           71             1               33             96.30    -1.596971 1.607396e-54
+MAP3K3   UGP2-S103              1            4             1                3             95.63    -3.291111 1.836057e-59
+pairs per kinase: {'MAP3K3': 91, 'PRKACB': 16, 'CDK16': 15, 'PDK4': 13, 'MAP4K5': 6, 'DAPK3': 3, 'EIF2AK2': 2, 'FGR': 1}
+
+Files: outputs_v5\pairs\shortlist.csv, outputs_v5\pairs\shortlist_report_v2.txt
