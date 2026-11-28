@@ -79,7 +79,10 @@ def main() -> None:
         cols = rd.fieldnames
         rows = list(rd)
 
-    labels = sorted({r["section"] for r in rows})
+    # a REMOVED row's sentence is no longer in the thesis, so its section may no
+    # longer exist either; it keeps the page it had as part of its record
+    live = [r for r in rows if r["status"] != "REMOVED"]
+    labels = sorted({r["section"] for r in live})
     found: dict[str, tuple[object, int]] = {"ABSTRACT": ("iii", 7)}
     # page_index.json already places every heading the contents lists, and it
     # reads the heading rather than the first mention of its words, so it is
@@ -112,7 +115,7 @@ def main() -> None:
         found[label] = (hit[0], hit[1] + 1)
 
     changed = 0
-    for r in rows:
+    for r in live:
         hit = found.get(r["section"])
         if not hit:
             continue
@@ -123,8 +126,9 @@ def main() -> None:
 
     print(f"{len(labels)} distinct section labels, {len(found)} placed, {len(missing)} not placed")
     for m in missing:
-        print(f"  not placed: {m!r} ({sum(1 for r in rows if r['section'] == m)} rows)")
-    print(f"{changed} of {len(rows)} rows had their page corrected")
+        print(f"  not placed: {m!r} ({sum(1 for r in live if r['section'] == m)} rows)")
+    print(f"{changed} of {len(live)} live rows had their page corrected, "
+          f"{len(rows) - len(live)} REMOVED rows left alone")
 
     if not a.dry_run:
         with open(LEDGER, "w", encoding="utf-8-sig", newline="") as fh:

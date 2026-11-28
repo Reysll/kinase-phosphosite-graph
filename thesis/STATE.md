@@ -77,8 +77,8 @@ within-site score variance in a 500-site sample of the cancer graph.
 ## The document
 
 `thesis/build/thesis.pdf`, rebuilt 2026-11-28 by `thesis/build/rebuild.sh`.
-196 pages with text, 57 tables, 16 figures, 8 appendices, and the abstract
-prints that same 196. All 25 UTRGV format rules pass
+193 pages with text, 56 tables, 16 figures, 8 appendices, and the abstract
+prints that same 193. All 25 UTRGV format rules pass
 (`thesis/build/FORMAT_CHECK.md`) and every cross-reference resolves
 (`thesis/build/xref_check.py`, new). The three algorithm boxes, Figures 4.4 to
 4.6, are rendered pseudocode, so each carries alt text in the .docx that says
@@ -90,8 +90,11 @@ Every page in the ledger was refreshed against the built PDF by
 page verified. `thesis/audit/recheck_claims.py` then re-read every source file
 and, with `--relabel`, wrote the outcome back to the status column, because the
 old MATCH total of 3,084 folded three outcomes into one label. The ledger now
-stands at **2,850 MATCH, 202 UNCONFIRMED, 32 SOURCE NOT TEXT and 24 NO SOURCE
-of 3,108**, and no row is a MISMATCH. No row names a source that is gone: the
+stands at **2,822 MATCH, 197 UNCONFIRMED, 35 REMOVED, 32 SOURCE NOT TEXT and
+24 NO SOURCE of 3,110**, and no row is a MISMATCH. REMOVED is a row whose
+sentence the summary removal deleted: the row is kept as the record of what was
+claimed, is not rechecked and keeps the page it had, and every one of its values
+was confirmed to appear elsewhere in the thesis. No row names a source that is gone: the
 one that did, claim 640, now names the two files whose intersection gives its
 12,907 measured sites with a motif window, counted from both on 2026-11-28 and
 carried in `CONFIRMED_BY_HAND` so `--relabel` does not overwrite a human
@@ -132,7 +135,13 @@ variants of Chapters III, IV and V in the same directory are not built.
    5.22, so the chapter now runs 5.1 to 5.25, Table 1.1's section lists
    corrected, and every description of the 102 candidate pairs made direction
    aware, since the down group was cut on healthy rank and 43 of the 321
-   shortlisted pairs have no protein measurement.
+   shortlisted pairs have no protein measurement. Last, five redundant chapter
+   summaries went: Sections 3.11, 4.14 and 6.7 deleted, Section 2.9 reduced to
+   the gap it names and Section 5.25 to the controls table, with Table 5.16's
+   restatement of the research-question answers dropped because Section 7.1
+   gives them. Section 5.9 was kept and retitled, since it is the Experiment 1
+   verdict and the specification it set rather than a summary, and Section 1.5
+   gained a significance paragraph previewing Section 7.2.
 2. **One amendment was not followed as written, pending review.** It asked the
    new Section 5.24 to state that the Experiment 1 popularity baseline won in
    every group. Section 5.5 and
@@ -143,13 +152,13 @@ variants of Chapters III, IV and V in the same directory are not built.
    the Zenodo record of Z. Shi (2024). Replace when a CoPheeMap paper is known.
 4. **Acknowledgments wording.** The agency of NIH award 2R01LM012980-05A1 is
    not named because it was not verified. Awaiting the advisor.
-5. **Abstract page count convention.** The abstract prints 196 pp., which is
+5. **Abstract page count convention.** The abstract prints 193 pp., which is
    `index_pages`' count of pages carrying text: the three unnumbered front
-   pages, the 16 roman front-matter pages and the 177 arabic body pages,
+   pages, the 16 roman front-matter pages and the 174 arabic body pages,
    excluding the 5 blank separators. It is generated from the build, so it
    moves with the document. The convention is stated in the docstring of
    `_abstract_details` in `thesis/build/build_docx.py`. The two other readings
-   are 201 for every PDF page and 177 for the last arabic page. Confirm with
+   are 198 for every PDF page and 174 for the last arabic page. Confirm with
    the Graduate College which they want.
 6. **Sample correspondence.** The 165 normal and 165 tumor columns are matched
    by their label numbering, which the files do not document. Confirm with the
@@ -166,14 +175,14 @@ variants of Chapters III, IV and V in the same directory are not built.
 ## Last commits
 
 ```
+PENDING Remove the redundant chapter summaries, and the ledger REMOVED status
+b7b01eb Remove the redundant chapter summaries, and add significance to Chapter I
+dfb8d05 STATE.md: record the review-fix commit hash
 a64d1ef Review fixes: close the Chapter V numbering gap, Table 1.1 and the pair wording
+a212a2e Two fixes: Figure 4.5's alt text and the source of claim 640
 872521e Final cleanup: the abstract page count, honest ledger statuses and alt text
 3e9e300 Tasks 14 and 15: cross-reference sweep, page refresh and the full claim recheck
 73c0e30 Chapter VI: trim the repeated figures and the doubled causal chain
-62e96fa Chapter V: three sections to a new Appendix H, and the top-K trim
-ac479a3 The running example, CDKL5 at SQSTM1 S272, through Chapters III to V
-b767357 Chapter IV: three algorithm boxes, captioned as figures
-b96e637 Chapter IV: a formal problem statement and a notation table
 ```
 
 Branch `research/context-model`, pushed to `origin`. The working tree carries

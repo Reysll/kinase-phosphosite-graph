@@ -6,7 +6,7 @@ claimed value, literally or as the same number at the claim's precision.
 
 ## Ledger totals
 
-The ledger holds **3,108** rows. Before this pass 2,850 of them
+The ledger holds **3,110** rows. Before this pass 2,822 of them
 carried the status MATCH, which folded three different outcomes into one
 label: the value was found again, the value was not found again, and the
 source is not a file a text search can read. The status column now names
@@ -14,10 +14,11 @@ which, so the totals are honest about what was checked.
 
 | status | rows | what it means |
 |---|---|---|
-| MATCH | **2,850** | the claimed value was located in its source, or, for 1 of them, confirmed by hand |
-| UNCONFIRMED | **202** | the source was read and the value was not located in it |
+| MATCH | **2,822** | the claimed value was located in its source, or, for 1 of them, confirmed by hand |
+| UNCONFIRMED | **197** | the source was read and the value was not located in it |
 | SOURCE NOT TEXT | **32** | the named source is not a file this script can read |
 | NO SOURCE | **24** | the row names no source, as for a literature value |
+| REMOVED | **35** | the sentence is no longer in the thesis; the row is kept as its record |
 
 0 rows changed status in this pass. No row is a MISMATCH: every claim
 was verified against its source when it was written, by the script named in
@@ -58,11 +59,11 @@ verification with its own weaker result.
 | claim | page | section | value | source | why |
 |---|---|---|---|---|---|
 | 6 | iii | ABSTRACT | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 45 | 6 | 1.5 Contributions | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 48 | 6 | 1.5 Contributions | 85,157,775 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 2712 | 6 | 1.5 Contributions | 74.0 | `thesis/analysis/out/popularity_parity_global.csv; nu` | value not located by search |
-| 2713 | 6 | 1.5 Contributions | 99.97% | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
-| 2714 | 6 | 1.5 Contributions | 3,228 | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
+| 45 | 6 | 1.5 Contributions and Significance | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 48 | 6 | 1.5 Contributions and Significance | 85,157,775 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 2712 | 6 | 1.5 Contributions and Significance | 74.0 | `thesis/analysis/out/popularity_parity_global.csv; nu` | value not located by search |
+| 2713 | 6 | 1.5 Contributions and Significance | 99.97% | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
+| 2714 | 6 | 1.5 Contributions and Significance | 3,228 | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
 | 83 | 11 | 2.2 The Annotation Gap and the Str | 85.2% | `thesis/analysis/out/popularity_baseline.txt` | value not located by search |
 | 107 | 20 | 2.8 Evaluation Practice and Its Pi | 2.11 | `outputs/edges.csv.gz` | value not located by search |
 | 110 | 20 | 2.8 Evaluation Practice and Its Pi | 1.5 | `thesis/analysis/out/seedvar_compare.csv` | value not located by search |
@@ -157,137 +158,132 @@ verification with its own weaker result.
 | 473 | 43 | 3.9 The PhosphoSitePlus Audit | 14,596 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
 | 485 | 44 | 3.10.2 Component Counts | 32,384 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
 | 487 | 44 | 3.10.2 Component Counts | 2,112,309 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
-| 500 | 46 | 3.11 Summary | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 501 | 46 | 3.11 Summary | 2,126,905 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
-| 504 | 46 | 3.11 Summary | 1,703,157 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
-| 506 | 46 | 3.11 Summary | 13.1% | `outputs_v3/edge_rules/edge_rule_table.csv` | value not located by search |
-| 2736 | 46 | 3.11 Summary | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 2746 | 52 | The defect. | 0.0011 | `thesis/analysis/out/relational_only/degree_rank.txt:` | value not located by search |
+| 2746 | 51 | The defect. | 0.0011 | `thesis/analysis/out/relational_only/degree_rank.txt:` | value not located by search |
 | 569 | 17 | The repair. | 12 | `thesis/figures/fig_4_2_seedcorr.csv` | value not located by search |
 | 573 | 17 | The repair. | 12 | `thesis/figures/fig_4_2_seedcorr.csv` | value not located by search |
-| 600 | 56 | 4.4.1 Embedding Features | 128 | `src_prediction/data_prep/pair_features.py` | value not located by search |
-| 602 | 56 | 4.4.1 Embedding Features | 88% | `thesis/analysis/out/relational_only/embedding_geomet` | value not located by search |
-| 604 | 57 | 4.4.2 From Embedding Features to P | 128 | `src_prediction/data_prep/pair_features.py` | value not located by search |
-| 614 | 57 | 4.4.2 From Embedding Features to P | 0.5 | `src_prediction/runners/run_rank_shift_v5.py` | value not located by search |
-| 615 | 57 | 4.4.2 From Embedding Features to P | 0.005 | `thesis/analysis/out/stat_tests.txt:21` | value not located by search |
-| 643 | 59 | 4.4.3 The Kinase Library Motif Per | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 2564 | 60 | 4.5 The Classifier and Its Negativ | 0.060 | `thesis/analysis/out/v5_tables.txt:7` | value not located by search |
-| 2565 | 60 | 4.5 The Classifier and Its Negativ | 0.840 | `thesis/analysis/out/heldout_cv_pairs.csv.gz` | value not located by search |
-| 667 | 60 | 4.5 The Classifier and Its Negativ | 0.16 | `thesis/analysis/out/popularity_baseline.txt:31` | value not located by search |
-| 695 | 65 | 4.7.3 The Popularity Baseline | 2.11 | `outputs/edges.csv.gz` | value not located by search |
-| 710 | 67 | 4.9.1 Chunking the Scoring | 3,902,249 | `outputs_v5/rank_shift/ranks_healthy_seedB_seedcontro` | value not located by search |
-| 711 | 67 | 4.9.1 Chunking the Scoring | 128 | `arithmetic; src_prediction/engine/inference_all.py` | value not located by search |
-| 713 | 67 | 4.9.1 Chunking the Scoring | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
-| 729 | 68 | 4.10.1 The Strict Set and the Kina | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 731 | 68 | 4.10.1 The Strict Set and the Kina | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 733 | 68 | 4.10.2 The Paired Per-Site Shift | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 765 | 74 | 4.11.4 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 766 | 74 | 4.11.4 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 782 | 74 | 4.12.1 Pathway Nodes | 1.99 | `outputs_v4/graph/copheemap_pw_meta.json` | value not located by search |
-| 2571 | 75 | 4.12.2 Residual2Vec | 16 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
-| 805 | 75 | 4.13 Metrics and Statistics | 50 | `arithmetic` | source not a readable text file |
-| 807 | 75 | 4.13 Metrics and Statistics | 59 | `arithmetic` | source not a readable text file |
-| 808 | 75 | 4.13 Metrics and Statistics | 0.10 | `arithmetic` | source not a readable text file |
-| 896 | 84 | 5.4 Site Invariance | 99.97% | `thesis/analysis/out/site_dependence.csv:3` | value not located by search |
-| 910 | 85 | 5.5 The Popularity Baseline | 44.5% | `thesis/figures/fig_5_3_popularity.csv:2` | value not located by search |
-| 913 | 85 | 5.5 The Popularity Baseline | 10.6% | `thesis/figures/fig_5_3_popularity.csv:3` | value not located by search |
-| 916 | 85 | 5.5 The Popularity Baseline | 22.0% | `thesis/figures/fig_5_3_popularity.csv:4` | value not located by search |
-| 923 | 85 | 5.5 The Popularity Baseline | 2.11 | `outputs/edges.csv.gz` | value not located by search |
-| 932 | 86 | 5.6 The Mechanism: The Ranking Is  | 0.96 | `thesis/analysis/out/popularity_baseline.txt:68` | value not located by search |
-| 2764 | 86 | 5.6 The Mechanism: The Ranking Is  | 0.0011 | `thesis/analysis/out/relational_only/degree_rank.txt:` | value not located by search |
-| 952 | 86 | 5.6 The Mechanism: The Ranking Is  | 95.5% | `thesis/analysis/out/relational_only/degree_compositi` | value not located by search |
-| 954 | 86 | 5.6 The Mechanism: The Ranking Is  | 3.9% | `thesis/analysis/out/relational_only/degree_compositi` | value not located by search |
-| 956 | 86 | 5.6 The Mechanism: The Ranking Is  | 0.6% | `thesis/analysis/out/relational_only/degree_compositi` | value not located by search |
-| 967 | 88 | 5.6.1 The Site Embeddings Are Coll | 3,228 | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
-| 970 | 88 | 5.6.1 The Site Embeddings Are Coll | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
-| 972 | 88 | 5.6.1 The Site Embeddings Are Coll | 86.7% | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
-| 2580 | 88 | 5.7 Negative Sampling | 7.06 | `thesis/analysis/out/random_negatives/logs/loo_*.log` | value not located by search |
-| 1014 | 89 | 5.9 Summary of Experiment 1 | 22.0% | `thesis/figures/fig_5_3_popularity.csv:4` | value not located by search |
-| 2675 | 91 | 5.10 The Experiment 2 Graphs and t | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 2676 | 91 | 5.10 The Experiment 2 Graphs and t | 2,126,905 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
-| 2679 | 91 | 5.10 The Experiment 2 Graphs and t | 13.1% | `outputs_v3/edge_rules/edge_rule_table.csv` | value not located by search |
-| 1027 | 91 | 5.10 The Experiment 2 Graphs and t | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 1035 | 92 | 5.11 Site Specificity: From Embedd | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 1038 | 92 | 5.11 Site Specificity: From Embedd | 150 | `arithmetic on 299 kinases` | source not a readable text file |
-| 1039 | 92 | 5.11 Site Specificity: From Embedd | 3.3% | `arithmetic on 299 kinases` | source not a readable text file |
-| 1041 | 92 | 5.11 Site Specificity: From Embedd | 6.7% | `arithmetic on 299 kinases` | source not a readable text file |
-| 1094 | 92 | 5.11 Site Specificity: From Embedd | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 1146 | 95 | 5.12.1 Held-Out Evaluation | 379 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
-| 1148 | 95 | 5.12.1 Held-Out Evaluation | 627 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
-| 1155 | 95 | 5.12.1 Held-Out Evaluation | 627 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
-| 1158 | 95 | 5.12.1 Held-Out Evaluation | 150 | `arithmetic on 299 ranked kinases` | source not a readable text file |
-| 1159 | 95 | 5.12.1 Held-Out Evaluation | 3.3% | `arithmetic on 299 ranked kinases` | source not a readable text file |
-| 1160 | 95 | 5.12.1 Held-Out Evaluation | 6.7% | `arithmetic on 299 ranked kinases` | source not a readable text file |
-| 1161 | 95 | 5.12.1 Held-Out Evaluation | 0.021 | `arithmetic on 299 ranked kinases` | source not a readable text file |
-| 1209 | 96 | 5.13 The Tumor Shift Against Fifty | 0.0005 | `outputs_v3/diffsites/paired_report.txt:16` | value not located by search |
-| 1414 | 100 | 5.15 Top-K Gain | 1,100 | `outputs_v5/after_v5/after_v5.txt` | value not located by search |
-| 1415 | 100 | 5.15 Top-K Gain | 1,000 | `outputs_v5/after_v5/after_v5.txt` | value not located by search |
-| 1487 | 101 | 5.16 Focus Sites | 16 | `thesis/analysis/out/v5_focus_sites.csv` | value not located by search |
-| 1558 | 105 | 5.20 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 1587 | 105 | 5.21 Case Study: CDKL5 at SQSTM1 S | 0.0004 | `outputs_v5/after_v5/after_v5.txt:26` | value not located by search |
-| 1694 | 116 | 6.1 What the Controls Revealed | 2.11 | `outputs/edges.csv.gz` | value not located by search |
-| 1697 | 116 | 6.1 What the Controls Revealed | 99.97% | `thesis/analysis/out/site_dependence.txt:12` | value not located by search |
-| 2811 | 117 | 6.1.1 The One Positive Methodologi | 122 | `thesis/analysis/out/relational_only/spectral_nullspa` | value not located by search |
-| 1713 | 118 | 6.2 Why Context Entered Through De | 1.7 | `outputs_v3/graph/copheemap_meta.json` | value not located by search |
-| 1714 | 119 | 6.2.1 The Site Embeddings Collapse | 91.6% | `thesis/analysis/out/relational_only/embedding_geomet` | value not located by search |
-| 1717 | 119 | 6.2.1 The Site Embeddings Collapse | 12.4 | `thesis/analysis/out/relational_only/embedding_geomet` | value not located by search |
-| 1722 | 119 | 6.2.2 Why a Magnitude Threshold Is | 86.7% | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
-| 1724 | 119 | 6.2.2 Why a Magnitude Threshold Is | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
-| 1728 | 120 | 6.2.3 The Clique Expansion Itself | 90.6% | `outputs/edges.csv.gz` | value not located by search |
-| 2692 | 129 | 7.1 Conclusions Against the Resear | 99.97% | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
-| 1828 | 133 | 7.1.4 What Was Contributed | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 1829 | 133 | 7.1.4 What Was Contributed | 330 | `outputs_v3/graph/copheemap_meta.json` | value not located by search |
-| 1830 | 133 | 7.1.4 What Was Contributed | 85,157,775 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 1847 | 136 | 7.3 Methodological Recommendations | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
-| 1850 | 136 | 7.3 Methodological Recommendations | 90.6% | `outputs/edges.csv.gz` | value not located by search |
-| 1858 | 147 | A.1 Environment | 3.12 | `sys.version read during the audit` | source not a readable text file |
-| 1859 | 147 | A.1 Environment | 64 | `sys.version read during the audit` | source not a readable text file |
-| 1860 | 147 | A.1 Environment | 3.12 | `C:/Users/chavy/kinlib (environment)` | value not located by search |
-| 1862 | 147 | A.1 Environment | 3.12 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
-| 1863 | 147 | A.1 Environment | 0.0 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
-| 1864 | 147 | A.1 Environment | 2.15 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
-| 1865 | 147 | A.1 Environment | 1.15 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
-| 1866 | 147 | A.1 Environment | 0.68 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
-| 1867 | 147 | A.1 Environment | 10 | `platform.platform() and Win32_OperatingSystem, read ` | source not a readable text file |
-| 1868 | 147 | A.1 Environment | 19045 | `platform.platform() and Win32_OperatingSystem, read ` | source not a readable text file |
-| 1869 | 147 | A.1 Environment | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
-| 2217 | 156 | B.4 Held-Out Evaluation by Annotat | 150 | `arithmetic on 299 kinases` | source not a readable text file |
-| 2318 | 165 | E.1 Hardware | 10 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
-| 2319 | 165 | E.1 Hardware | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
-| 2323 | 165 | E.2 Measured Runtimes | 357 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
-| 2324 | 165 | E.2 Measured Runtimes | 378 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
-| 2325 | 165 | E.2 Measured Runtimes | 3.1 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
-| 2326 | 165 | E.2 Measured Runtimes | 3.3 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
-| 2327 | 165 | E.2 Measured Runtimes | 12 | `outputs_prediction/inference_all/` | source not a readable text file |
-| 2613 | 165 | E.2 Measured Runtimes | 104 | `outputs_v4/logs/v4_v3_*.log` | value not located by search |
-| 2342 | 165 | E.3 Memory | 3,902,249 | `outputs_v5/rank_shift/ranks_healthy_seedB_seedcontro` | value not located by search |
-| 2343 | 165 | E.3 Memory | 128 | `arithmetic; src_prediction/engine/inference_all.py` | value not located by search |
-| 2972 | 110 | 5.24 Candidate Kinase-Substrate Pa | 33.8 | `outputs_v5/pairs/candidate_pairs_report.txt` | value not located by search |
-| 3104 | 131 | 7.1.3 RQ3: Can the Pipeline Nomina | 342 | `thesis/analysis/out/heldout_cv_summary.txt` | value not located by search |
-| 3143 | 78 | CHAPTER V: RESULTS, chapter openin | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 3152 | 78 | CHAPTER V: RESULTS, chapter openin | 22.0% | `thesis/figures/fig_5_3_popularity.csv:4` | value not located by search |
-| 3153 | 78 | CHAPTER V: RESULTS, chapter openin | 99.97% | `thesis/analysis/out/site_dependence.csv:3` | value not located by search |
-| 3180 | 78 | CHAPTER V: RESULTS, chapter openin | 1 to 5 | `outputs_v5/kinase_report.csv` | value not located by search |
-| 3213 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3214 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3229 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3230 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3253 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3269 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3270 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3277 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3278 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3285 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3286 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3301 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3302 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3309 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3310 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3317 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
-| 3318 | 156 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 600 | 55 | 4.4.1 Embedding Features | 128 | `src_prediction/data_prep/pair_features.py` | value not located by search |
+| 602 | 55 | 4.4.1 Embedding Features | 88% | `thesis/analysis/out/relational_only/embedding_geomet` | value not located by search |
+| 604 | 56 | 4.4.2 From Embedding Features to P | 128 | `src_prediction/data_prep/pair_features.py` | value not located by search |
+| 614 | 56 | 4.4.2 From Embedding Features to P | 0.5 | `src_prediction/runners/run_rank_shift_v5.py` | value not located by search |
+| 615 | 56 | 4.4.2 From Embedding Features to P | 0.005 | `thesis/analysis/out/stat_tests.txt:21` | value not located by search |
+| 643 | 58 | 4.4.3 The Kinase Library Motif Per | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 2564 | 59 | 4.5 The Classifier and Its Negativ | 0.060 | `thesis/analysis/out/v5_tables.txt:7` | value not located by search |
+| 2565 | 59 | 4.5 The Classifier and Its Negativ | 0.840 | `thesis/analysis/out/heldout_cv_pairs.csv.gz` | value not located by search |
+| 667 | 59 | 4.5 The Classifier and Its Negativ | 0.16 | `thesis/analysis/out/popularity_baseline.txt:31` | value not located by search |
+| 695 | 64 | 4.7.3 The Popularity Baseline | 2.11 | `outputs/edges.csv.gz` | value not located by search |
+| 710 | 66 | 4.9.1 Chunking the Scoring | 3,902,249 | `outputs_v5/rank_shift/ranks_healthy_seedB_seedcontro` | value not located by search |
+| 711 | 66 | 4.9.1 Chunking the Scoring | 128 | `arithmetic; src_prediction/engine/inference_all.py` | value not located by search |
+| 713 | 66 | 4.9.1 Chunking the Scoring | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 729 | 67 | 4.10.1 The Strict Set and the Kina | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 731 | 67 | 4.10.1 The Strict Set and the Kina | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 733 | 67 | 4.10.2 The Paired Per-Site Shift | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 765 | 73 | 4.11.4 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 766 | 73 | 4.11.4 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 782 | 73 | 4.12.1 Pathway Nodes | 1.99 | `outputs_v4/graph/copheemap_pw_meta.json` | value not located by search |
+| 2571 | 74 | 4.12.2 Residual2Vec | 16 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 805 | 74 | 4.13 Metrics and Statistics | 50 | `arithmetic` | source not a readable text file |
+| 807 | 74 | 4.13 Metrics and Statistics | 59 | `arithmetic` | source not a readable text file |
+| 808 | 74 | 4.13 Metrics and Statistics | 0.10 | `arithmetic` | source not a readable text file |
+| 896 | 82 | 5.4 Site Invariance | 99.97% | `thesis/analysis/out/site_dependence.csv:3` | value not located by search |
+| 910 | 83 | 5.5 The Popularity Baseline | 44.5% | `thesis/figures/fig_5_3_popularity.csv:2` | value not located by search |
+| 913 | 83 | 5.5 The Popularity Baseline | 10.6% | `thesis/figures/fig_5_3_popularity.csv:3` | value not located by search |
+| 916 | 83 | 5.5 The Popularity Baseline | 22.0% | `thesis/figures/fig_5_3_popularity.csv:4` | value not located by search |
+| 923 | 83 | 5.5 The Popularity Baseline | 2.11 | `outputs/edges.csv.gz` | value not located by search |
+| 932 | 84 | 5.6 The Mechanism: The Ranking Is  | 0.96 | `thesis/analysis/out/popularity_baseline.txt:68` | value not located by search |
+| 2764 | 84 | 5.6 The Mechanism: The Ranking Is  | 0.0011 | `thesis/analysis/out/relational_only/degree_rank.txt:` | value not located by search |
+| 952 | 84 | 5.6 The Mechanism: The Ranking Is  | 95.5% | `thesis/analysis/out/relational_only/degree_compositi` | value not located by search |
+| 954 | 84 | 5.6 The Mechanism: The Ranking Is  | 3.9% | `thesis/analysis/out/relational_only/degree_compositi` | value not located by search |
+| 956 | 84 | 5.6 The Mechanism: The Ranking Is  | 0.6% | `thesis/analysis/out/relational_only/degree_compositi` | value not located by search |
+| 967 | 86 | 5.6.1 The Site Embeddings Are Coll | 3,228 | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
+| 970 | 86 | 5.6.1 The Site Embeddings Are Coll | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
+| 972 | 86 | 5.6.1 The Site Embeddings Are Coll | 86.7% | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
+| 2580 | 86 | 5.7 Negative Sampling | 7.06 | `thesis/analysis/out/random_negatives/logs/loo_*.log` | value not located by search |
+| 1014 | 87 | 5.9 The Experiment 1 Verdict and W | 22.0% | `thesis/figures/fig_5_3_popularity.csv:4` | value not located by search |
+| 2675 | 89 | 5.10 The Experiment 2 Graphs and t | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 2676 | 89 | 5.10 The Experiment 2 Graphs and t | 2,126,905 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
+| 2679 | 89 | 5.10 The Experiment 2 Graphs and t | 13.1% | `outputs_v3/edge_rules/edge_rule_table.csv` | value not located by search |
+| 1027 | 89 | 5.10 The Experiment 2 Graphs and t | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 1035 | 90 | 5.11 Site Specificity: From Embedd | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 1038 | 90 | 5.11 Site Specificity: From Embedd | 150 | `arithmetic on 299 kinases` | source not a readable text file |
+| 1039 | 90 | 5.11 Site Specificity: From Embedd | 3.3% | `arithmetic on 299 kinases` | source not a readable text file |
+| 1041 | 90 | 5.11 Site Specificity: From Embedd | 6.7% | `arithmetic on 299 kinases` | source not a readable text file |
+| 1094 | 90 | 5.11 Site Specificity: From Embedd | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 1146 | 93 | 5.12.1 Held-Out Evaluation | 379 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
+| 1148 | 93 | 5.12.1 Held-Out Evaluation | 627 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
+| 1155 | 93 | 5.12.1 Held-Out Evaluation | 627 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
+| 1158 | 93 | 5.12.1 Held-Out Evaluation | 150 | `arithmetic on 299 ranked kinases` | source not a readable text file |
+| 1159 | 93 | 5.12.1 Held-Out Evaluation | 3.3% | `arithmetic on 299 ranked kinases` | source not a readable text file |
+| 1160 | 93 | 5.12.1 Held-Out Evaluation | 6.7% | `arithmetic on 299 ranked kinases` | source not a readable text file |
+| 1161 | 93 | 5.12.1 Held-Out Evaluation | 0.021 | `arithmetic on 299 ranked kinases` | source not a readable text file |
+| 1209 | 94 | 5.13 The Tumor Shift Against Fifty | 0.0005 | `outputs_v3/diffsites/paired_report.txt:16` | value not located by search |
+| 1414 | 98 | 5.15 Top-K Gain | 1,100 | `outputs_v5/after_v5/after_v5.txt` | value not located by search |
+| 1415 | 98 | 5.15 Top-K Gain | 1,000 | `outputs_v5/after_v5/after_v5.txt` | value not located by search |
+| 1487 | 99 | 5.16 Focus Sites | 16 | `thesis/analysis/out/v5_focus_sites.csv` | value not located by search |
+| 1558 | 103 | 5.20 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 1587 | 103 | 5.21 Case Study: CDKL5 at SQSTM1 S | 0.0004 | `outputs_v5/after_v5/after_v5.txt:26` | value not located by search |
+| 1694 | 114 | 6.1 What the Controls Revealed | 2.11 | `outputs/edges.csv.gz` | value not located by search |
+| 1697 | 114 | 6.1 What the Controls Revealed | 99.97% | `thesis/analysis/out/site_dependence.txt:12` | value not located by search |
+| 2811 | 115 | 6.1.1 The One Positive Methodologi | 122 | `thesis/analysis/out/relational_only/spectral_nullspa` | value not located by search |
+| 1713 | 116 | 6.2 Why Context Entered Through De | 1.7 | `outputs_v3/graph/copheemap_meta.json` | value not located by search |
+| 1714 | 117 | 6.2.1 The Site Embeddings Collapse | 91.6% | `thesis/analysis/out/relational_only/embedding_geomet` | value not located by search |
+| 1717 | 117 | 6.2.1 The Site Embeddings Collapse | 12.4 | `thesis/analysis/out/relational_only/embedding_geomet` | value not located by search |
+| 1722 | 117 | 6.2.2 Why a Magnitude Threshold Is | 86.7% | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
+| 1724 | 117 | 6.2.2 Why a Magnitude Threshold Is | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
+| 1728 | 118 | 6.2.3 The Clique Expansion Itself | 90.6% | `outputs/edges.csv.gz` | value not located by search |
+| 2692 | 126 | 7.1 Conclusions Against the Resear | 99.97% | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
+| 1828 | 130 | 7.1.4 What Was Contributed | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 1829 | 130 | 7.1.4 What Was Contributed | 330 | `outputs_v3/graph/copheemap_meta.json` | value not located by search |
+| 1830 | 130 | 7.1.4 What Was Contributed | 85,157,775 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 1847 | 133 | 7.3 Methodological Recommendations | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
+| 1850 | 133 | 7.3 Methodological Recommendations | 90.6% | `outputs/edges.csv.gz` | value not located by search |
+| 1858 | 144 | A.1 Environment | 3.12 | `sys.version read during the audit` | source not a readable text file |
+| 1859 | 144 | A.1 Environment | 64 | `sys.version read during the audit` | source not a readable text file |
+| 1860 | 144 | A.1 Environment | 3.12 | `C:/Users/chavy/kinlib (environment)` | value not located by search |
+| 1862 | 144 | A.1 Environment | 3.12 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1863 | 144 | A.1 Environment | 0.0 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1864 | 144 | A.1 Environment | 2.15 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1865 | 144 | A.1 Environment | 1.15 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1866 | 144 | A.1 Environment | 0.68 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1867 | 144 | A.1 Environment | 10 | `platform.platform() and Win32_OperatingSystem, read ` | source not a readable text file |
+| 1868 | 144 | A.1 Environment | 19045 | `platform.platform() and Win32_OperatingSystem, read ` | source not a readable text file |
+| 1869 | 144 | A.1 Environment | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 2217 | 153 | B.4 Held-Out Evaluation by Annotat | 150 | `arithmetic on 299 kinases` | source not a readable text file |
+| 2318 | 162 | E.1 Hardware | 10 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 2319 | 162 | E.1 Hardware | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 2323 | 162 | E.2 Measured Runtimes | 357 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2324 | 162 | E.2 Measured Runtimes | 378 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2325 | 162 | E.2 Measured Runtimes | 3.1 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2326 | 162 | E.2 Measured Runtimes | 3.3 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2327 | 162 | E.2 Measured Runtimes | 12 | `outputs_prediction/inference_all/` | source not a readable text file |
+| 2613 | 162 | E.2 Measured Runtimes | 104 | `outputs_v4/logs/v4_v3_*.log` | value not located by search |
+| 2342 | 162 | E.3 Memory | 3,902,249 | `outputs_v5/rank_shift/ranks_healthy_seedB_seedcontro` | value not located by search |
+| 2343 | 162 | E.3 Memory | 128 | `arithmetic; src_prediction/engine/inference_all.py` | value not located by search |
+| 2972 | 108 | 5.24 Candidate Kinase-Substrate Pa | 33.8 | `outputs_v5/pairs/candidate_pairs_report.txt` | value not located by search |
+| 3104 | 128 | 7.1.3 RQ3: Can the Pipeline Nomina | 342 | `thesis/analysis/out/heldout_cv_summary.txt` | value not located by search |
+| 3143 | 76 | CHAPTER V: RESULTS, chapter openin | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 3152 | 76 | CHAPTER V: RESULTS, chapter openin | 22.0% | `thesis/figures/fig_5_3_popularity.csv:4` | value not located by search |
+| 3153 | 76 | CHAPTER V: RESULTS, chapter openin | 99.97% | `thesis/analysis/out/site_dependence.csv:3` | value not located by search |
+| 3180 | 76 | CHAPTER V: RESULTS, chapter openin | 1 to 5 | `outputs_v5/kinase_report.csv` | value not located by search |
+| 3213 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3214 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3229 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3230 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3253 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3269 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3270 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3277 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3278 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3285 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3286 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3301 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3302 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3309 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3310 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3317 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
+| 3318 | 153 | B.5 The Candidate Pair Shortlist | yes | `outputs_v5/pairs/direction_specificity.csv` | value not located by search |
 | 3370 | 36 | 3.5.1 Co-Phosphorylation Edges | 26 | `outputs_v5/pairs/sqstm1_s272_edges.txt` | value not located by search |
 | 3371 | 33 | 3.3.3 Site Mapping to UniProt Cano | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 3375 | 68 | 4.10.2 The Paired Per-Site Shift | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 3382 | 96 | 5.13 The Tumor Shift Against Fifty | 0.0004 | `outputs_v5/after_v5/after_v5.txt:26` | value not located by search |
-| 3385 | 105 | 5.21 Case Study: CDKL5 at SQSTM1 S | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 3396 | 105 | 5.21 Case Study: CDKL5 at SQSTM1 S | 0.0004 | `outputs_v5/after_v5/after_v5.txt:26` | value not located by search |
+| 3375 | 67 | 4.10.2 The Paired Per-Site Shift | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 3382 | 94 | 5.13 The Tumor Shift Against Fifty | 0.0004 | `outputs_v5/after_v5/after_v5.txt:26` | value not located by search |
+| 3385 | 103 | 5.21 Case Study: CDKL5 at SQSTM1 S | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
+| 3396 | 103 | 5.21 Case Study: CDKL5 at SQSTM1 S | 0.0004 | `outputs_v5/after_v5/after_v5.txt:26` | value not located by search |

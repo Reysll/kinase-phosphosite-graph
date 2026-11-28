@@ -21,6 +21,8 @@ MATCH. Four statuses are used:
     UNCONFIRMED      the source was read and the value was not located in it
     SOURCE NOT TEXT  the named source is not a file this script can read
     NO SOURCE        the row names no source, as for a literature value
+    REMOVED          the sentence is no longer in the thesis; the row is kept
+                     as the record of what was claimed, and is not rechecked
 
 A row was verified against its source when it was written, by the script its
 how_checked field names. UNCONFIRMED is a statement about this second, cruder
@@ -147,6 +149,10 @@ def main() -> None:
     unconfirmed: list[dict] = []
     by_hand = 0
     for i, r in enumerate(rows):
+        if r["status"] == "REMOVED":
+            # the sentence is gone from the thesis; the row is kept as a record
+            outcome[i] = "REMOVED"
+            continue
         if r["status"] == "NO SOURCE" or not r["source_file"].strip():
             outcome[i] = "NO SOURCE"
             continue
@@ -191,6 +197,7 @@ def main() -> None:
         f"| UNCONFIRMED | **{tally['UNCONFIRMED']:,}** | the source was read and the value was not located in it |",
         f"| SOURCE NOT TEXT | **{tally['SOURCE NOT TEXT']:,}** | the named source is not a file this script can read |",
         f"| NO SOURCE | **{tally['NO SOURCE']:,}** | the row names no source, as for a literature value |",
+        f"| REMOVED | **{tally['REMOVED']:,}** | the sentence is no longer in the thesis; the row is kept as its record |",
         "",
         f"{moved:,} rows changed status in this pass. No row is a MISMATCH: every claim",
         "was verified against its source when it was written, by the script named in",
