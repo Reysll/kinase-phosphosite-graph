@@ -1,6 +1,6 @@
 # Thesis state
 
-Last updated 2026-11-27, after the first phase of the restructure in
+Last updated 2026-11-27, after both phases of the restructure in
 `thesis/RESTRUCTURE_PLAN.md`. Project path `L:\Projects\Kinase_Substrate_HGN`.
 Paths are relative to the repository root. Interpreter: `.venv312/Scripts/python`.
 The pre-rebuild recovery point that this file used to hold, the 2026-10-26
@@ -75,14 +75,16 @@ within-site score variance in a 500-site sample of the cancer graph.
 ## The document
 
 `thesis/build/thesis.pdf`, rebuilt 2026-11-27 by `thesis/build/rebuild.sh`.
-186 pages with text, 54 tables, 13 figures. All 25 UTRGV format rules pass
-(`thesis/build/FORMAT_CHECK.md`). The claim ledger stands at 3,040 MATCH, 0
-MISMATCH and 24 NO SOURCE of 3,064 claims; every remaining NO SOURCE is a
-literature figure or the one approximate sweep time in Table E.1. The 478 rows
-added during the restructure were each verified against their source file by a
-reconciliation script before being appended. The page numbers of rows predating
-the restructure are stale, since the body grew, and are corrected in the final
-claim recheck. Chapter
+195 pages with text, 57 tables, 16 figures, 8 appendices. All 25 UTRGV format
+rules pass (`thesis/build/FORMAT_CHECK.md`) and every cross-reference resolves
+(`thesis/build/xref_check.py`, new). The claim ledger stands at 3,084 MATCH, 0
+MISMATCH and 24 NO SOURCE of 3,108 claims; every remaining NO SOURCE is a
+literature figure or the one approximate sweep time in Table E.1. Every page in
+the ledger was refreshed against the built PDF by
+`thesis/audit/refresh_pages.py` and every pairing of printed page to physical
+page verified. `thesis/audit/recheck_claims.py` then re-read every source file:
+2,835 values were located again, and `thesis/audit/RECHECK_RESTRUCTURE.md`
+lists and classifies the rest. Chapter
 sources in the build are `chapter_01_introduction.md`,
 `chapter_02_background.md`, `chapter_03_data_and_graph_v2.md`,
 `chapter_04_methods_v2.md`, `chapter_05_results_v2.md`,
@@ -102,7 +104,12 @@ variants of Chapters III, IV and V in the same directory are not built.
    script-K renaming), task 5 (Algorithms 2, 3 and 5, captioned as figures by
    amendment 8) and task 7 (the running example). The Appendix H moves and the
    Chapter II, III and VI trims are not started and are not to be started
-   without instruction.
+   without instruction. Phase two is done as well: tasks 4, 5, 7, 9, 11, 14
+   and 15. The body is 40,592 words against the 33,826 the plan measured, and
+   the document is 195 pages against 173, because the approved additions are
+   larger than the approved cuts. The Chapter II and Chapter III moves, which
+   the plan budgeted at about 1,170 words, are the remaining lever and are not
+   started.
 2. **One amendment was not followed as written, pending review.** It asked the
    new Section 5.24 to state that the Experiment 1 popularity baseline won in
    every group. Section 5.5 and
