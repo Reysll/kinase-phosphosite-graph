@@ -1,0 +1,82 @@
+DIRECTION SPECIFICITY AND PROTEIN ABUNDANCE
+==============================================================================
+
+shortlist      : outputs_v5\pairs\shortlist.csv, 321 pairs, 17 kinases
+site sets      : 742 up, 1,112 down, 11,197 non-differential, 13,051 measured in all
+shift          : cancer rank minus healthy rank, so negative is better in tumor
+
+outputs_v5/pairs/shortlist.csv is read and left unchanged. The shortlist with
+the new columns is written to shortlist_annotated.csv.
+
+1. DIRECTION SPECIFICITY, PER KINASE
+------------------------------------------------------------------------------
+Mann-Whitney U, two sided, up-site shifts against down-site shifts, Holm
+over the 17 kinases. direction_specific needs Holm p < 0.05 and the
+medians to move the expected way for the kinase's group.
+
+ kinase         group  median_shift_up  median_shift_down  median_shift_nondiff      p_value       p_holm  expected_direction  direction_specific
+  CDK16 down in tumor             14.0                4.0                   8.0 3.382907e-27 5.412652e-26               False               False
+ MAP3K3 down in tumor              6.0               25.0                   8.0 1.989261e-24 2.983892e-23                True                True
+ MAP4K5 down in tumor              7.0                0.0                   6.0 1.191680e-15 1.430016e-14               False               False
+    FGR down in tumor             -2.5                5.0                   6.0 8.012298e-15 8.813528e-14                True                True
+EIF2AK2 down in tumor              0.0               -3.0                   3.0 3.926010e-11 3.140808e-10               False               False
+ PRKACB down in tumor             -3.0               -5.0                   8.0 6.420985e-03 3.210493e-02               False               False
+  DAPK3 down in tumor             -2.0               -1.5                   3.0 2.605380e-01 1.000000e+00                True               False
+   PDK4 down in tumor             -2.0               -3.0                   5.0 3.972014e-01 1.000000e+00               False               False
+   TNIK   up in tumor            -23.0                4.0                 -11.0 4.811421e-35 8.179415e-34                True                True
+    GAK   up in tumor             -2.0               13.5                 -12.0 1.291264e-23 1.807769e-22                True                True
+  ROCK1   up in tumor              0.0                6.0                  -5.0 8.353780e-20 1.085991e-18                True                True
+ MAP3K1   up in tumor             -6.0              -11.0                  -2.0 2.236324e-13 2.236324e-12               False               False
+  CDKL5   up in tumor            -15.0               -7.0                  -4.0 1.023735e-11 9.213613e-11                True                True
+MAP3K11   up in tumor              2.0                9.0                  -9.0 4.448325e-11 3.140808e-10                True                True
+ FAM20C   up in tumor              1.0               11.0                  -7.0 1.225687e-10 7.354122e-10                True                True
+   AAK1   up in tumor             13.0               11.0                  -8.0 9.939944e-01 1.000000e+00               False               False
+  RIPK2   up in tumor              2.0                2.0                  -4.0 4.690596e-01 1.000000e+00               False               False
+
+direction specific: 8 of 17 kinases (MAP3K3, FGR, TNIK, GAK, ROCK1, CDKL5, MAP3K11, FAM20C).
+  up in tumor: 6 of 9, 6 point the expected way and 7 reach Holm p < 0.05.
+  down in tumor: 2 of 8, 3 point the expected way and 6 reach Holm p < 0.05.
+
+2. PROTEIN ABUNDANCE
+------------------------------------------------------------------------------
+protein log2FC from the CoPheeMap protein table by the Welch test of
+kinase_expression_v3.table, the cohort and the test of the site test.
+
+pairs with no protein measurement : 43 of 321 (40 proteins)
+pairs with a protein measurement  : 278
+  protein moves the same way      : 259
+  protein_explained               : 192
+  median |site minus protein|     : 0.79 log2 units
+  up in tumor: 100 of 174 explained, 26 unmeasured.
+  down in tumor: 92 of 147 explained, 17 unmeasured.
+
+3. BODY TABLE
+------------------------------------------------------------------------------
+pairs that are direction specific and not protein explained: 102 of 321.
+  up in tumor: 71 qualify, 15 after at most 3 per kinase, 15 taken of 15 asked.
+  down in tumor: 31 qualify, 4 after at most 3 per kinase, 4 taken of 10 asked.
+    fewer than 10 available, so 4 are written.
+
+19 pairs, 7 kinases:
+ kinase         site direction_group  matching_rank  cancer_rank  healthy_rank  motif_only_rank  motif_percentile  site_log2fc  protein_log2fc  site_minus_protein
+ FAM20C   DHX57-S132     up in tumor              1            1             7                3             99.27     2.060409        0.564809            1.495600
+   TNIK    H1-2-T146     up in tumor              1            1            18                9             99.25     2.520649        0.380460            2.140189
+   TNIK    H1-4-T146     up in tumor              1            1            12                6             99.02     2.567476       -0.227778            2.795254
+  CDKL5   PHLDA2-S42     up in tumor              1            1            45                8             98.65     1.351434             NaN                 NaN
+   TNIK     RB1-T356     up in tumor              1            1             7               13             98.64     1.689385        0.216844            1.472541
+  CDKL5  HNRNPU-S271     up in tumor              1            1            19               15             98.50     1.681468        0.628070            1.053397
+    GAK    OSBP-S345     up in tumor              1            1             5                2             98.42     1.946961        0.002586            1.944375
+  CDKL5    TPX2-S293     up in tumor              1            1             4                9             98.27     2.222909        1.063509            1.159400
+ FAM20C  ACVR1B-S168     up in tumor              1            1             4                2             96.67     1.178327             NaN                 NaN
+    GAK  HSP90B1-T44     up in tumor              1            1             2                3             95.63     1.228381       -0.219460            1.447841
+ FAM20C    URI1-S442     up in tumor              1            1             7                5             95.25     1.437871        0.228898            1.208973
+    GAK    ATF3-T162     up in tumor              1            1             3                4             93.53     1.169041             NaN                 NaN
+MAP3K11 RAPGEF1-S375     up in tumor              1            1             8                4             93.30     1.497565        0.017123            1.480442
+MAP3K11    OSBP-S345     up in tumor              2            2            14                8             92.45     1.946961        0.002586            1.944375
+MAP3K11  SRRM2-S1913     up in tumor              3            3            86               88             94.63     1.041935             NaN                 NaN
+ MAP3K3    PARVA-S28   down in tumor              1           88             1                4             99.28    -1.972365       -0.910874           -1.061491
+ MAP3K3    UGP2-S103   down in tumor              1            4             1                3             95.63    -3.291111       -1.926170           -1.364941
+ MAP3K3    CNBP-S164   down in tumor              1           26             1                5             95.25    -1.169566       -0.161459           -1.008107
+    FGR TMEM192-Y213   down in tumor              3            5             3               16             95.49    -1.666906       -0.635843           -1.031062
+
+Files: outputs_v5\pairs\shortlist_annotated.csv, outputs_v5\pairs\shortlist_body.csv, outputs_v5\pairs\direction_specificity_report.txt
