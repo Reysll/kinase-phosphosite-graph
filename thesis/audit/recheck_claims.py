@@ -24,7 +24,9 @@ MATCH. Four statuses are used:
 
 A row was verified against its source when it was written, by the script its
 how_checked field names. UNCONFIRMED is a statement about this second, cruder
-read, not a retraction of the first.
+read, not a retraction of the first. The rows in CONFIRMED_BY_HAND are the
+exception: a search cannot confirm them, a person has, and --relabel leaves
+their MATCH alone.
 """
 
 from __future__ import annotations
@@ -42,6 +44,17 @@ REPORT = Path("thesis/audit/RECHECK_RESTRUCTURE.md")
 # fields of a CSV into one token, so "15,98.5" was read as 1598.5.
 NUM_RE = re.compile(r"(?<![\w.])-?\d+(?:,\d{3})*(?:\.\d+)?(?:[eE][-+]?\d+)?")
 TEXT_SUFFIX = {".txt", ".csv", ".md", ".json", ".tsv", ".py", ".log", ".sh"}
+# A claim whose value was confirmed by reading its sources by hand, and which a
+# text search cannot confirm because the value is not a string in either file.
+# Listed so --relabel does not overwrite a human verification with its own
+# weaker result. A row belongs here only once the command that produced the
+# value is recorded in its how_checked field.
+CONFIRMED_BY_HAND = {
+    # 12,907 measured sites with a motif window: the measured site nodes of
+    # copheemap_pw_nodes.csv.gz that appear in site_windows.tsv, counted
+    # 2026-11-28, 12,904 with a CoPheeMap window and 3 with a PSP one.
+    "640",
+}
 _cache: dict[str, str | None] = {}
 
 
@@ -132,9 +145,14 @@ def main() -> None:
 
     outcome: dict[int, str] = {}
     unconfirmed: list[dict] = []
+    by_hand = 0
     for i, r in enumerate(rows):
         if r["status"] == "NO SOURCE" or not r["source_file"].strip():
             outcome[i] = "NO SOURCE"
+            continue
+        if r["claim_id"] in CONFIRMED_BY_HAND:
+            outcome[i] = "MATCH"
+            by_hand += 1
             continue
         text = load(r["source_file"])
         if text is None:
@@ -168,7 +186,8 @@ def main() -> None:
         "",
         "| status | rows | what it means |",
         "|---|---|---|",
-        f"| MATCH | **{tally['MATCH']:,}** | the claimed value was located in its source |",
+        f"| MATCH | **{tally['MATCH']:,}** | the claimed value was located in its source, "
+        f"or, for {by_hand} of them, confirmed by hand |",
         f"| UNCONFIRMED | **{tally['UNCONFIRMED']:,}** | the source was read and the value was not located in it |",
         f"| SOURCE NOT TEXT | **{tally['SOURCE NOT TEXT']:,}** | the named source is not a file this script can read |",
         f"| NO SOURCE | **{tally['NO SOURCE']:,}** | the row names no source, as for a literature value |",
@@ -195,10 +214,17 @@ def main() -> None:
         "that describes a derivation rather than naming a file, such as arithmetic on",
         "299 kinases, or one that names a directory whose entries are themselves the",
         "quantity, as the twelve subdirectories of outputs_prediction/inference_all",
-        "are the twelve combinations of Table E.1. And one stale path: claim 640 names",
-        "outputs_v4/motif, which no longer exists, so that row alone of the 3,108 has",
-        "a source that cannot be located at all. Its value, 12,907 measured sites with",
-        "a motif window, was recomputed from that file when the row was written.",
+        "are the twelve combinations of Table E.1. Every one of them names a source",
+        "that exists; no row of the 3,108 now points at a path that is gone.",
+        "",
+        f"{by_hand} row is carried as confirmed by hand, claim 640, the 12,907 measured",
+        "sites with a motif window. Its source was the stale path outputs_v4/motif and",
+        "is now site_windows.tsv with the node table that carries the measured flag. The",
+        "value is the size of an intersection of the two and so is not a string in",
+        "either, which a search cannot confirm; it was counted from both files on",
+        "2026-11-28, and the count is in the row's how_checked field. CONFIRMED_BY_HAND",
+        "in this script lists such rows so --relabel does not overwrite a human",
+        "verification with its own weaker result.",
         "",
         "## Rows the search could not confirm",
         "",
@@ -218,7 +244,7 @@ def main() -> None:
 
     for k, v in tally.most_common():
         print(f"{k:>16}: {v:,}")
-    print(f"{moved:,} of {len(rows):,} rows changed status")
+    print(f"{moved:,} of {len(rows):,} rows changed status; {by_hand} confirmed by hand")
     if a.relabel:
         for i, r in enumerate(rows):
             r["status"] = outcome[i]

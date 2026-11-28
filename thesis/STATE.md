@@ -89,9 +89,14 @@ Every page in the ledger was refreshed against the built PDF by
 page verified. `thesis/audit/recheck_claims.py` then re-read every source file
 and, with `--relabel`, wrote the outcome back to the status column, because the
 old MATCH total of 3,084 folded three outcomes into one label. The ledger now
-stands at **2,849 MATCH, 202 UNCONFIRMED, 33 SOURCE NOT TEXT and 24 NO SOURCE
-of 3,108**, and no row is a MISMATCH. UNCONFIRMED means the source was read and
-a text search did not locate the value, which is a statement about that second,
+stands at **2,850 MATCH, 202 UNCONFIRMED, 32 SOURCE NOT TEXT and 24 NO SOURCE
+of 3,108**, and no row is a MISMATCH. No row names a source that is gone: the
+one that did, claim 640, now names the two files whose intersection gives its
+12,907 measured sites with a motif window, counted from both on 2026-11-28 and
+carried in `CONFIRMED_BY_HAND` so `--relabel` does not overwrite a human
+verification with its own weaker result. UNCONFIRMED means the source was read
+and a text search did not locate the value, which is a statement about that
+second,
 cruder read and not a retraction of the first: every row was verified against
 its source when it was written, by the script its how_checked field names. The
 four kinds that account for those rows, and the four kinds of SOURCE NOT TEXT,
@@ -154,6 +159,7 @@ variants of Chapters III, IV and V in the same directory are not built.
 ## Last commits
 
 ```
+872521e Final cleanup: the abstract page count, honest ledger statuses and alt text
 3e9e300 Tasks 14 and 15: cross-reference sweep, page refresh and the full claim recheck
 73c0e30 Chapter VI: trim the repeated figures and the doubled causal chain
 62e96fa Chapter V: three sections to a new Appendix H, and the top-K trim
@@ -161,7 +167,6 @@ ac479a3 The running example, CDKL5 at SQSTM1 S272, through Chapters III to V
 b767357 Chapter IV: three algorithm boxes, captioned as figures
 b96e637 Chapter IV: a formal problem statement and a notation table
 2f94fdd Approved changes: a 3-row Table 1.1 and the evidence map as Table 5.1
-8bb95b8 Abstract, Chapters III and VI, and Appendix B: the rest of the phase
 ```
 
 Branch `research/context-model`, pushed to `origin`. The working tree carries

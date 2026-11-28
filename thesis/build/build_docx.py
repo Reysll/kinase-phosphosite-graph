@@ -504,9 +504,10 @@ FIGURE_ALT = {
     "4.5": (
         "Pseudocode for the pair features, the classifier and the ranking. It labels the "
         "known kinase-substrate associations as positives, caps the negatives at fifty per "
-        "site, builds each pair's feature vector from the kinase and site embeddings and "
-        "the motif percentile, fits a standardized logistic regression, and scores every "
-        "candidate kinase at every target site to give each one a rank within its site."
+        "site, builds each pair's feature vector from the cosine of the kinase and site "
+        "embeddings, the Kinase Library motif percentile and a missing-motif flag, fits a "
+        "standardized logistic regression, and scores every candidate kinase at every "
+        "target site to give each one a rank within its site."
     ),
     "4.6": (
         "Pseudocode for the null-model shift test and the candidate rule. It takes each "
@@ -516,6 +517,7 @@ FIGURE_ALT = {
         "Holm-corrected p value is below 0.05."
     ),
 }
+
 
 def _insert_figure(doc, num, rest):
     chap, n = num.split(".")

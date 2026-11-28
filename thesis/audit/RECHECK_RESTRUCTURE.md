@@ -6,7 +6,7 @@ claimed value, literally or as the same number at the claim's precision.
 
 ## Ledger totals
 
-The ledger holds **3,108** rows. Before this pass 3,084 of them
+The ledger holds **3,108** rows. Before this pass 2,850 of them
 carried the status MATCH, which folded three different outcomes into one
 label: the value was found again, the value was not found again, and the
 source is not a file a text search can read. The status column now names
@@ -14,12 +14,12 @@ which, so the totals are honest about what was checked.
 
 | status | rows | what it means |
 |---|---|---|
-| MATCH | **2,849** | the claimed value was located in its source |
+| MATCH | **2,850** | the claimed value was located in its source, or, for 1 of them, confirmed by hand |
 | UNCONFIRMED | **202** | the source was read and the value was not located in it |
-| SOURCE NOT TEXT | **33** | the named source is not a file this script can read |
+| SOURCE NOT TEXT | **32** | the named source is not a file this script can read |
 | NO SOURCE | **24** | the row names no source, as for a literature value |
 
-235 rows changed status in this pass. No row is a MISMATCH: every claim
+0 rows changed status in this pass. No row is a MISMATCH: every claim
 was verified against its source when it was written, by the script named in
 its how_checked field. UNCONFIRMED is a statement about this second, cruder
 read, not a retraction of the first, because a source may hold a quantity in
@@ -41,10 +41,17 @@ of a virtual environment. A binary workbook, the two PPase .xls files. A cell
 that describes a derivation rather than naming a file, such as arithmetic on
 299 kinases, or one that names a directory whose entries are themselves the
 quantity, as the twelve subdirectories of outputs_prediction/inference_all
-are the twelve combinations of Table E.1. And one stale path: claim 640 names
-outputs_v4/motif, which no longer exists, so that row alone of the 3,108 has
-a source that cannot be located at all. Its value, 12,907 measured sites with
-a motif window, was recomputed from that file when the row was written.
+are the twelve combinations of Table E.1. Every one of them names a source
+that exists; no row of the 3,108 now points at a path that is gone.
+
+1 row is carried as confirmed by hand, claim 640, the 12,907 measured
+sites with a motif window. Its source was the stale path outputs_v4/motif and
+is now site_windows.tsv with the node table that carries the measured flag. The
+value is the size of an intersection of the two and so is not a string in
+either, which a search cannot confirm; it was counted from both files on
+2026-11-28, and the count is in the row's how_checked field. CONFIRMED_BY_HAND
+in this script lists such rows so --relabel does not overwrite a human
+verification with its own weaker result.
 
 ## Rows the search could not confirm
 
@@ -163,7 +170,6 @@ a motif window, was recomputed from that file when the row was written.
 | 604 | 57 | 4.4.2 From Embedding Features to P | 128 | `src_prediction/data_prep/pair_features.py` | value not located by search |
 | 614 | 57 | 4.4.2 From Embedding Features to P | 0.5 | `src_prediction/runners/run_rank_shift_v5.py` | value not located by search |
 | 615 | 57 | 4.4.2 From Embedding Features to P | 0.005 | `thesis/analysis/out/stat_tests.txt:21` | value not located by search |
-| 640 | 59 | 4.4.3 The Kinase Library Motif Per | 12,907 | `outputs_v4/motif` | source not a readable text file |
 | 643 | 59 | 4.4.3 The Kinase Library Motif Per | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 2564 | 60 | 4.5 The Classifier and Its Negativ | 0.060 | `thesis/analysis/out/v5_tables.txt:7` | value not located by search |
 | 2565 | 60 | 4.5 The Classifier and Its Negativ | 0.840 | `thesis/analysis/out/heldout_cv_pairs.csv.gz` | value not located by search |
