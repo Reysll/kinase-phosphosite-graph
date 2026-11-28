@@ -511,7 +511,7 @@ on substrate count. Reported in Section 5.6.
 
 **Table F.7.** Site-embedding commonality, spectral gap, component count and
 sites retained under six correlation-edge variants. Reported in Section 5.6.1
-and carried forward in Section 7.2.
+and carried forward in Section 7.3.
 
 | Variant | Site commonality | Spectral gap | Components | Sites kept |
 |---|---|---|---|---|

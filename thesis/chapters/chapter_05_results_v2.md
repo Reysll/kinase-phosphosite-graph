@@ -255,7 +255,7 @@ widening the spectral gap from 3.68e-03 to 8.08e-03. A magnitude threshold is
 the right filter: a sample-size floor strands sites detected in few samples,
 dropping 699 at the strictest setting, and a false discovery control removes
 only 13% of edges because 86.7% of the already-thresholded
-pool passes it. Appendix Table F.7 gives the six variants, and Section 7.2
+pool passes it. Appendix Table F.7 gives the six variants, and Section 7.3
 carries this forward as a recommendation.
 
 ## 5.7 Negative Sampling
@@ -309,7 +309,7 @@ returned a result that removes the interpretation instead of supporting it.
 | site dependence | **effect removed.** eta squared 0.9997; median per-kinase rank SD about 1 across 3,228 sites |
 
 Eight conclusions that the Experiment 1 rankings and analyses might appear to
-support do not survive this evidence: a network difference read from single-seed node2vec comparisons, the dominance of a few kinases at the top rank as a property of the method and not of one seed, the necroptosis cluster as a liver-specific result, the statement that the spectral embedding halves the median rank as a per-kinase effect, the KSEA figure of 17 of 64 significant kinases under a one-tailed convention applied to absolute scores, the attribution of a runtime difference to a batching parameter, the claim that the correlation threshold preferentially admits low-sample pairs and TTK as a kinase whose shift the null failed to reproduce. Two general statements about spectral embedding also fail on these data: that the normalized Laplacian penalizes high-degree nodes by construction and that spectral embeddings do not share node2vec's hub bias. Section 7.1.2 lists them.
+support do not survive this evidence: a network difference read from single-seed node2vec comparisons, the dominance of a few kinases at the top rank as a property of the method and not of one seed, the necroptosis cluster as a liver-specific result, the statement that the spectral embedding halves the median rank as a per-kinase effect, the KSEA figure of 17 of 64 significant kinases under a one-tailed convention applied to absolute scores, the attribution of a runtime difference to a batching parameter, the claim that the correlation threshold preferentially admits low-sample pairs and TTK as a kinase whose shift the null failed to reproduce. Two general statements about spectral embedding also fail on these data: that the normalized Laplacian penalizes high-degree nodes by construction and that spectral embeddings do not share node2vec's hub bias. Section 7.1.5 lists them.
 
 Read forward, the four verdicts are a specification. The null failing says
 build two graphs whose only difference is the relation under test. The seed

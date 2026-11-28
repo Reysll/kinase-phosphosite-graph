@@ -174,7 +174,7 @@ differential phosphosites are computed from the measurements alone.
 Every measured result in this thesis is traceable to the output file that
 produced it, apart from the approximate sweep time in Table E.1, and an effect size accompanies every p-value, because several results here are
 significant and negligible at the same time. The claims the controls do not
-support are collected in one place, Section 7.1.2.
+support are collected in one place, Section 7.1.5.
 
 ## 1.7 Thesis Structure
 

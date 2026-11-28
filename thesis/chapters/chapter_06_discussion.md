@@ -135,7 +135,7 @@ collapse to 0.37 and more than doubles the spectral gap while retaining all
 This is the most directly applicable recommendation in this thesis, and it is
 untested on held-out ranks. Only the embeddings were measured. Whether a
 magnitude-thresholded graph predicts better is an open question and is listed
-as such in Section 7.3.
+as such in Section 7.4.
 
 ### 6.2.3 The Clique Expansion Itself
 
@@ -268,7 +268,7 @@ the pair inhibits p62's autophagic receptor activity (Zhang et al., 2022),
 which is a mechanism that could matter in a disease where autophagy is
 dysregulated, but the inference from that to liver cancer is unsupported by
 anything cited here. A claim that CDKL5 acts at S272 in hepatocellular
-carcinoma would be new, and the experiment in Section 7.3.4 is designed to be
+carcinoma would be new, and the experiment in Section 7.4.4 is designed to be
 the first step toward testing it and not the evidence for it.
 
 ## 6.5 Limitations
@@ -350,7 +350,7 @@ If the spectral repair changes the ranking as well as its reproducibility, the
 Experiment 1 conclusions are about a defective embedding and not about spectral
 embeddings. This is likely true and is stated as such: Experiment 1 should be
 read as an evaluation of the unrepaired pipeline, and the rerun that would
-settle it is the first item of Section 7.3.
+settle it is the first item of Section 7.4.
 
 If the selection of a kinase depends on details of the design that are not
 biological, the candidate list does not describe the tumor. Section 5.14 shows
