@@ -1,0 +1,32 @@
+MOTIF-ONLY CHECK AND DIRECTIONAL SHORTLIST
+==============================================================================
+
+input          : outputs_v5\pairs\candidate_pairs.csv, 11,876 pairs
+kinases ranked : 299 strict kinases, the set the model scores
+candidates     : 9 better in tumor, 14 worse, by v5_paired_median (cancer rank minus healthy rank)
+  better in tumor : AAK1, CDKL5, FAM20C, GAK, MAP3K1, MAP3K11, RIPK2, ROCK1, TNIK
+  worse in tumor  : AXL, CDK16, CSF1R, CSK, DAPK3, EIF2AK2, FGR, FLT1, HCK, MAP3K3, MAP4K5, PDK4, PIK3C2A, PRKACB
+
+PIK3C2A is one of the 14 candidates worse in tumor and is the one candidate
+with no Kinase Library matrix, so no PIK3C2A pair can appear in these lists.
+
+1. MOTIF-ONLY CHECK
+------------------------------------------------------------------------------
+of the 11,876 pairs, 7,863 (66.2%) are also rank 10 or better at their site under motif alone.
+the remaining 4,013 (33.8%) reach the pair-only top 10 without being a motif top 10.
+pairs whose pair-only cancer rank beats their motif-only rank, so the network moved them up: 6,835 (57.6%).
+  median motif-only rank 7, median cancer rank 5.
+  ties: 1,095 pairs hold the same rank under both.
+
+2. SHORTLIST, COUNT AFTER EACH CONDITION
+------------------------------------------------------------------------------
+group  kinases  a_kinase_and_direction  b_also_rank_favours_group  c_also_network_moved_up
+   up        9                     284                        199                      174
+ down       14                     333                         53                       17
+
+shortlist: 191 pairs, 174 up and 17 down.
+
+3. OUTCOME
+------------------------------------------------------------------------------
+191 pairs is outside 10 to 60, so nothing is written and no other cutoff is tried. The counts above are the result.
+
