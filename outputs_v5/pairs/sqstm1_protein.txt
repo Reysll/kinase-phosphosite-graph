@@ -1,0 +1,23 @@
+SQSTM1 protein abundance, Tumor against Normal, CoPheeMap
+
+Read for the Section 5.21 case-study caveat. Same test and cohort as the site
+test: scripts/copheemap/kinase_expression_v3.table, Welch on log2 values,
+unpaired, at least 6 values per condition, log2FC = mean Tumor minus mean
+Normal, BH across every gene in the protein table.
+
+Command:
+  .venv312/Scripts/python -c "from scripts.copheemap.kinase_expression_v3 import table; print(table('protein').loc['PROTEIN:SQSTM1'])"
+
+protein_n_normal   : 165
+protein_n_tumor    : 165
+protein_log2fc     : 1.159981
+protein_p          : 6.863350e-23
+protein_bh         : 2.188167e-22
+
+site_log2fc S272   : 1.584031   (outputs_v3/diffsites/diffsites_paired.csv)
+site_bh S272       : 2.858010e-30
+site_minus_protein : 0.424050
+
+By the rule of scripts/copheemap/direction_specificity_v5.py the protein is
+measured, moves the same way as the site and leaves the difference below 1
+log2 unit, so S272 is protein-explained.
