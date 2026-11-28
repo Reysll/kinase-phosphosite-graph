@@ -87,6 +87,16 @@ sufficient for liver tumor induction in mice and its abundance in non-tumor
 liver predicts recurrence (Umemura et al., 2016), and one of its phosphosites is
 the subject of the case study in Chapter V.
 
+The thesis tests that hypothesis twice. The first test built a curated network
+and three liver-context variants of it and evaluated them by leave-one-out. Its
+apparent support did not survive the controls, and the reason was traceable:
+the context edges acted through how many edges each node received and not
+through which sites they connected. That result is what specified the second
+test. Each part of the traced mechanism became a design requirement, one shared
+node set so that coverage and context are not confounded, a repaired embedding
+so that two runs of the same graph agree, and features that carry no per-kinase
+constant so that a ranking can differ from site to site.
+
 ## 1.4 Research Questions
 
 The work is organized around three questions. They are stated in the order they
@@ -99,7 +109,7 @@ kinases the model predicts for a phosphosite, and if so by how much?
 **RQ2.** Does any such change survive controls designed to distinguish
 biological signal from structural artifact, specifically a degree-preserving
 rewiring of the added evidence, a change of random seed, a baseline that uses
-annotation counts alone and a test of whether the predictions depend on the
+annotation counts alone and tests of whether the predictions depend on the
 site at all?
 
 **RQ3.** Can the resulting pipeline nominate kinases, substrates or
@@ -107,16 +117,40 @@ kinase-substrate pairs that an experimental collaborator can test, with the
 strength of each nomination quantified and not asserted?
 
 RQ1 is a question about measurement, RQ2 about validity and RQ3 about output,
-and this thesis addresses all three. Adding the evidence changes the ranking
-measurably. The controls establish that in the original design the change
-acted through node degree and not through which sites the added edges
-connect, and they identify the two mechanisms that made it do so, both of
-which this thesis addresses: a construction that encoded pathway annotation
-breadth as degree, and an embedding defect that promoted degree into a third
-of its dimensions. In Experiment 2, where both graphs share one node set and
-the features carry no per-kinase constant, the change is site-specific, and 23
-of 299 kinases shift by more than every one of fifty degree-preserving
-rewirings, by small margins. The validation framework that answers RQ2 is also a result of this thesis.
+and this thesis addresses all three. The answers are given once, in Sections
+7.1.1 to 7.1.3, where each is stated with the evidence it rests on and the
+caveat that limits it.
+
+### 1.4.1 How Each Question Is Answered
+
+Table 1.1 is the roadmap of the thesis. Each row is one chain: the question,
+the method that measures the quantity the question asks about, the experiment
+that applies the method, the result it returned and the section that reports
+it. Reading one question's rows in order is a path through the thesis that
+skips what that question does not need.
+
+**Table 1.1.** Research question by method by experiment by result. Every row
+is answered explicitly in Section 7.1.1, 7.1.2 or 7.1.3, for RQ1, RQ2 and RQ3
+in turn.
+
+| RQ | Method | Experiment | Key result | Result in |
+|---|---|---|---|---|
+| RQ1 | leave-one-out ranking of 415 kinases by median adjusted rank | Experiment 1, four networks, 6,909 trials over 2,459 sites | 188.0 to 165.0 under node2vec, 79.0 to 74.0 under spectral | 5.1 |
+| RQ1 | paired per-site rank shift of 299 kinases over 13,051 sites | Experiment 2, two graphs on one shared node set | median absolute change of 12 ranks, 90th percentile 57 | 5.10 |
+| RQ2 | degree-preserving rewiring of the added edges | Experiment 1, spectral | 95.8 to 96.2% of trial ranks identical | 5.3 |
+| RQ2 | seed control, the same graph twice | Experiment 1, node2vec | noise 0.373 against an effect of 0.249 | 5.2 |
+| RQ2 | annotation-count baseline at parity | Experiment 1, all models | baseline median 25.0 against 74.0, Hit@20 45.1% against 22.0% | 5.5 |
+| RQ2 | variance decomposition of rank across sites | Experiment 1, spectral on a context network | kinase identity carries 99.97% over 3,228 sites | 5.4 |
+| RQ2 | rank against embedding-graph degree | Experiment 1, both embeddings | Spearman -0.9995, and 95.5% of kinase degree is pathway co-membership | 5.6 |
+| RQ2 | within-site decomposition of the classifier logit | Experiment 2, three feature designs | a kinase-only term carries 99.3% of within-site score variance in a 500-site sample | 5.11 |
+| RQ2 | seed control, the same graph twice | Experiment 2, spectral, all three models | 0 of 299 kinases move | 5.10 |
+| RQ2 | fifty degree-preserving rewirings with a Holm-corrected z test | Experiment 2, pair-only | 32 of 299 beat every null, 23 are candidates, margins 1 to 5 ranks | 5.13 |
+| RQ2 | annotation-count baseline on the held-out pairs | Experiment 2, pair-only | baseline median 13.0 against 25.0 overall, model ahead by 179 and 81 ranks for poor and average kinases | 5.24 |
+| RQ3 | candidate rule over the fifty nulls | Experiment 2, pair-only | 23 kinases, 8 of 108 poor, 10 of 94 average, 5 of 97 rich | 5.13 |
+| RQ3 | held-out recovery of known pairs by five-fold cross-validation | Experiment 2, pair-only | 342 of 1,407 in the cancer top 10 at a median rank of 25 of 299, 261 kinases reach a top 10 | 5.12.1 |
+| RQ3 | screen for pairs that are not known associations | Experiment 2, pair-only | 11,876 screened, 321 shortlisted by direction, 102 direction-specific and not protein-explained | 5.25 |
+| RQ3 | network rank, motif percentile and a known association at one site | Experiment 2, pair-only | CDKL5 at SQSTM1 S272, rank 3 of 299 in tumor; the site rise of 1.58 is within 0.42 of the protein rise of 1.16 | 5.21 |
+| RQ3 | Welch test per site on the measurements alone | Experiment 2, no graph and no model | 1,854 differential sites of 13,051, 742 up and 1,112 down | 5.20 |
 
 ## 1.5 Contributions
 
@@ -160,14 +194,20 @@ embeddings and the Kinase Library motif percentile, removes it: 261 of 299
 kinases reach a top 10 somewhere, against 27, and known kinase-site pairs
 reach a median rank of 25 of 299, against 63.
 
-**Candidates and a deliverable that does not depend on the graph.** Against
-fifty degree-preserving nulls, 23 of the 299 kinases detected in the cohort
-shift between the healthy and the cancer graph by more than every null and
-pass a Holm-corrected test, by margins of 1 to 5 ranks, and the comparison of
-three feature designs shows that such a kinase list depends on the design. At
-the site level the model recovers known pairs at eight focus sites selected for this thesis, among them CDKL5 at SQSTM1 S272, where the network rank, an independent
-activity estimate and the site's own rise in tumor agree. Separately, 1,854
-differential phosphosites are computed from the measurements alone.
+**Three candidate lists, separated by how far each depends on the model.**
+Against fifty degree-preserving nulls, 23 of the 299 kinases detected in the
+cohort shift between the healthy and the cancer graph by more than every null
+and pass a Holm-corrected test, by margins of 1 to 5 ranks, and the comparison
+of three feature designs shows that such a kinase list depends on the design.
+At the pair level a screen of the cancer-graph rankings nominates 102 kinase
+and site pairs that are not known associations, carry a motif percentile of at
+least 90, belong to a kinase whose shift is specific to the direction of the
+site and are not explained by the abundance of their protein. Separately, 1,854
+differential phosphosites are computed from the measurements alone, which is
+the deliverable that depends on no modeling choice. The case study of CDKL5 at
+SQSTM1 S272 is a worked example of the pipeline recovering and ranking a known
+association, and Section 5.21 reports why the rise of the site itself is not
+further evidence for it.
 
 ## 1.6 Conventions
 
