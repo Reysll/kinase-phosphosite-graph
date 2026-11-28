@@ -331,7 +331,7 @@ kinase. If the site does outrun the protein, knock down CDKL5 in a liver line, s
 or Huh7, with phospho-S272 as the readout, beside knockdown of CDK1 and MAPK13,
 the other annotated kinases detected in the cohort, since the literature
 supports all three in different settings. The same design applies to CDK2 and
-CDK1 at NPM1 S70, to CSNK2A1 at MCM2 S139 and to the pairs of Table 5.16,
+CDK1 at NPM1 S70, to CSNK2A1 at MCM2 S139 and to the pairs of Table 5.14,
 whose sites were selected for moving further than their proteins.
 
 ### 7.4.5 Protein-Corrected Differential Sites and the Sample Correspondence

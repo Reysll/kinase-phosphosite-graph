@@ -256,8 +256,8 @@ direction-specificity and protein-abundance conditions are applied. They cover
 147 in the down, and by annotation stratum
 88 poor, 169 average and 64 rich.
 Of the 278 with a measured protein,
-192 are protein-explained and excluded from Table 5.16.
-The full table, one row per pair with every column of Table 5.16 plus the
+192 are protein-explained and excluded from Table 5.14.
+The full table, one row per pair with every column of Table 5.14 plus the
 protein value and both flags, is
 `outputs_v5/pairs/shortlist_annotated.csv`.
 
@@ -299,7 +299,7 @@ p-value.
 ## B.6 Candidate Pairs in the Down Direction
 
 The down direction yields four pairs, against fifteen reported for the up
-direction in Table 5.16, because only two of the fourteen candidates that rank
+direction in Table 5.14, because only two of the fourteen candidates that rank
 worse in tumor are direction-specific. Three of the four belong to MAP3K3.
 
 **Table B.5.** Candidate kinase and site pairs in the down direction, passing
@@ -324,6 +324,18 @@ unstable one: the Experiment 2 seed control moves no kinase at all, including
 MAP3K3 (Section 5.10). The asymmetry between the two directions is reported as
 a result in its own right. On these two graphs the tumor condition yields
 direction-specific gains more readily than direction-specific losses.
+
+## B.7 The Largest Top-K Gains
+
+From Section 5.15, under the pair-only model at K = 20. A gain is a site at
+which the kinase enters the top 20 in the cancer graph and did not hold it in
+the healthy graph, and a loss is the reverse. Source:
+`outputs_v5/kinase_report.csv`.
+
+| Direction | Kinases | Sites each |
+|---|---|---|
+| largest gains in tumor | MAP3K20, LATS1, OXSR1, GAK, TAOK2 | more than 1,100 additional sites |
+| largest losses in tumor | CDK12, CDK16, PKN1, PKN2 | more than 1,000 sites lost |
 
 # APPENDIX C: THE DIFFERENTIAL PHOSPHOSITE DELIVERABLE
 
@@ -689,3 +701,83 @@ The file behind each row of Table 3.3, as the file was received.
 
 The curated sources sit in `data/raw/`, the workbook in `data/liver/` and the
 CoPheeMap and UniProt files in `data/processed/copheemap/`.
+
+# APPENDIX H: SUPPORTING DETAIL MOVED FROM CHAPTER V
+
+Three sections of Chapter V are given here in full. The body keeps the finding
+of each and points here for the counts behind it. Nothing in this appendix is
+a new measurement.
+
+## H.1 Kinase Expression
+
+Of the 299 ranked kinases, 262 are identified in the coverage-filtered protein
+table, and 219 of them differ between tumor and normal at a
+Benjamini-Hochberg adjusted p below 0.05, 113 up and 106 down. In the RNA-seq
+table 294 are identified and 235 differ, 127 up and 108 down. Protein and RNA
+fold changes agree, at a Spearman correlation of 0.753 over the 257 kinases
+measured in both. Of the kinases with measured phosphosites of their own, 206
+kinases with 597 sites, 188 have at least one site that differs. With about
+155 samples per group most measured genes differ, so expression separates
+little.
+
+Among the 23 candidates, protein is measured for 19, of which 18 differ, and
+RNA for all 23, of which 19 differ. Expression is a condition for a kinase's
+activity to change and does not show that it did, so these figures say that
+the candidates are expressed and regulated in this cohort and nothing more.
+
+## H.2 Non-Catalytic Kinases
+
+Twenty-eight of the 435 candidate kinases are flagged non-catalytic (Section
+4.10.6). Among the pair-only candidates only FAM20C is flagged, and FAM20C is a
+genuine protein kinase that the rule marks only for a missing domain
+annotation. The ablations are more exposed: 7 of the 60 embedding-feature
+candidates are flagged, BCR, BLVRA, KHK, PCK1, PIK3R1, PRKAG2 and STK19, and
+both motif-augmented candidates that gain relevance in tumor, TGM2 and PHKA1,
+are. The pair-only model's motif-missing feature contributes here: 56 of the
+299 ranked kinases have no Kinase Library matrix, 30 of them flagged catalytic and 26 not, and the negative weight on the missing indicator demotes all of them at every site.
+
+## H.3 Alternatives Not Adopted
+
+**Pathway nodes.** Replacing the pathway cliques by pathway nodes (Section
+4.12.1) was tested on 500 measured sites of the cancer graph, of which 56 known
+pairs fall among the 299 ranked kinases.
+
+**Table H.1.** Pathway nodes against pathway cliques on 500 measured sites of
+the cancer graph.
+
+| Features | Pathway encoding | Distinct kinases in any top 10 | Median rank of known pairs | Known pairs in top 10 | Known pairs in top 20 |
+|---|---|---|---|---|---|
+| embedding features | cliques | 18 | 55.0 | 4 | 15 |
+| embedding features | pathway nodes | 11 | 59.5 | 6 | 9 |
+| embedding and motif features | cliques | 63 | 23.0 | 13 | 25 |
+| embedding and motif features | pathway nodes | 38 | 26.0 | 2 | 20 |
+
+Pathway nodes made the ranking less site-specific under both feature sets, and
+with the motif feature they also worsened the recovery of known pairs. Under
+pathway nodes alone the same phosphoinositide 3-kinase and MAP kinase hubs,
+PIK3CA, PIK3R1, MAPK3, MAPK1 and SRC among them, fill the top 10 of the focus
+sites. Pathway cliques were therefore kept.
+
+**Residual2Vec.** Both forms of Residual2Vec (Section 4.12.2) failed the seed
+control, so neither could be used for the comparison.
+
+**Table H.2.** The seed control for the spectral embedding and for Residual2Vec: the healthy graph embedded twice under seeds 42 and 7. Shifts here are unpaired: the difference between a kinase's two median ranks. This is why the spectral row, which is the embedding-feature model, shows 15 where the paired measure of Table 5.9 shows 12.
+
+| Embedding | Kinases | Seed control: kinases flagged | Seed control: median absolute shift | Healthy against cancer: median absolute shift |
+|---|---|---|---|---|
+| spectral | 299 | 0 | 0 | 15 |
+| Residual2Vec, stochastic gradient | 299 | 299 | 65 | 80 |
+| Residual2Vec, stochastic gradient | 432 | 432 | 102 | 110 |
+| Residual2Vec, matrix factorization | 432 | 432 | 42 | not run |
+
+Rerunning the stochastic-gradient form on the same graph moves a kinase's
+median rank by 65 ranks against 80 between the healthy and the cancer graph, so
+a tumor shift cannot be told apart from rerunning the same graph; under the
+candidate rule with twenty nulls it gives 14 kinases that beat every null and
+no candidate. The matrix-factorization form is more stable, at a median seed
+shift of 42, but its ranks under the two seeds correlate at a Spearman
+coefficient of only 0.716 and agree exactly for 1.4% of pairs. The remaining
+seed dependence comes from the block approximation, whose blocks are refitted
+for every graph, so fixing its seed would not remove it from a comparison
+between two graphs. The healthy-versus-cancer comparison and its nulls were
+therefore not run with it.

@@ -145,7 +145,7 @@ with n members becomes n choose 2 edges. With 90.6% of the Generic
 network's edges and 95.5% of kinase degree coming from that expansion,
 the graph is mostly a re-encoding of pathway annotation. The size caps in
 Chapter III limit the worst cases and do not change the character of the
-representation. Encoding pathway membership as a typed node with one edge per member was tested in Experiment 2 and made the rankings less site-specific, with the same phosphoinositide 3-kinase and MAP kinase hubs at the head of every focus site (Section 5.23). Weighting clique edges by the inverse of the pathway size remains untested.
+representation. Encoding pathway membership as a typed node with one edge per member was tested in Experiment 2 and made the rankings less site-specific, with the same phosphoinositide 3-kinase and MAP kinase hubs at the head of every focus site (Section 5.23 and Appendix H.3). Weighting clique edges by the inverse of the pathway size remains untested.
 
 ## 6.3 From a Fixed Ordering to Site-Specific Rankings
 

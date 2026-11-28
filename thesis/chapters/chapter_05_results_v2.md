@@ -614,16 +614,13 @@ absolute gain.
 | 20 | 61 / 5 | 205 / 13 | 286 / 38 | 9 |
 
 Under the pair-only model almost every kinase reaches a top K somewhere, and 38
-to 39 kinases pass the rule at each K. The largest gains in tumor at K = 20
-belong to MAP3K20, LATS1, OXSR1, GAK and TAOK2, each entering the top 20 at
-more than 1,100 additional sites, and the largest losses to CDK12, CDK16, PKN1
-and PKN2, each leaving it at more than 1,000. Only 3, 6 and 9 of these are also
-shift candidates. The two measures answer different questions: the median
-shift summarizes a kinase's position over all 13,051 sites, while top-K gain
-counts only the sites where it crosses a cutoff, so a shift of one or two ranks
-near the cutoff at many sites produces a large gain. Top-K gain is therefore
-informative under the pair-only model, where the head of the ranking varies by
-site, and it is read beside the median shift and not in place of it.
+to 39 kinases pass the rule at each K, of which only 3, 6 and 9 are also shift
+candidates. The two measures answer different questions: the median shift
+summarizes a kinase's position over all 13,051 sites, while top-K gain counts
+only the sites where it crosses a cutoff, so a shift of one or two ranks near
+the cutoff at many sites produces a large gain. Top-K gain is read beside the
+median shift and not in place of it. Appendix B.7 lists the largest gains and
+losses.
 
 ## 5.16 Focus Sites
 
@@ -720,19 +717,12 @@ Of the 20 kinases whose curated-substrate z is at least 1.96 in absolute value,
 **Question.** RQ3, whether a candidate's own abundance explains its shift.
 
 Of the 299 ranked kinases, 262 are identified in the coverage-filtered protein
-table, and 219 of them differ between tumor and normal at a
-Benjamini-Hochberg adjusted p below 0.05, 113 up and 106 down. In the RNA-seq
-table 294 are identified and 235 differ, 127 up and 108 down. Protein and RNA
-fold changes agree, at a Spearman correlation of 0.753 over the 257 kinases
-measured in both. Of the kinases with measured phosphosites of their own, 206
-kinases with 597 sites, 188 have at least one site that differs. With about
-155 samples per group most measured genes differ, so expression separates
-little.
-
-Among the 23 candidates, protein is measured for 19, of which 18 differ, and
-RNA for all 23, of which 19 differ. Expression is a condition for a kinase's
-activity to change and does not show that it did, so these figures say that
-the candidates are expressed and regulated in this cohort and nothing more.
+table and 219 of them differ between tumor and normal at an adjusted p below
+0.05, so with about 155 samples per group most measured genes differ and
+expression separates little. Expression is a condition for a kinase's activity
+to change and does not show that it did, so the figures say that the candidates
+are expressed and regulated in this cohort and nothing more. Appendix H.1 gives
+the protein, RNA and phosphosite counts.
 
 ## 5.20 Differential Phosphosites
 
@@ -816,66 +806,19 @@ this section and are part of the example, not footnotes to it.
 | qualification | SQSTM1 protein change | up 1.16, so the site is within 0.42 and is protein-explained |
 | qualification | shared data | the activity score and the site's rise share two of the five substrate sites |
 
-## 5.22 Non-Catalytic Kinases
-
-**Question.** RQ3, a filter on the candidate list.
-
-Twenty-eight of the 435 candidate kinases are flagged non-catalytic (Section
-4.10.6). Among the pair-only candidates only FAM20C is flagged, and FAM20C is a
-genuine protein kinase that the rule marks only for a missing domain
-annotation. The ablations are more exposed: 7 of the 60 embedding-feature
-candidates are flagged, BCR, BLVRA, KHK, PCK1, PIK3R1, PRKAG2 and STK19, and
-both motif-augmented candidates that gain relevance in tumor, TGM2 and PHKA1,
-are. The pair-only model's motif-missing feature contributes here: 56 of the
-299 ranked kinases have no Kinase Library matrix, 30 of them flagged catalytic and 26 not, and the negative weight on the missing indicator demotes all of them at every site.
-
 ## 5.23 Alternatives Not Adopted
 
 **Question.** RQ2, constructions tested and not adopted.
 
-**Pathway nodes.** Replacing the pathway cliques by pathway nodes (Section
-4.12.1) was tested on 500 measured sites of the cancer graph, of which 56 known
-pairs fall among the 299 ranked kinases.
-
-**Table 5.13.** Pathway nodes against pathway cliques on 500 measured sites of
-the cancer graph.
-
-| Features | Pathway encoding | Distinct kinases in any top 10 | Median rank of known pairs | Known pairs in top 10 | Known pairs in top 20 |
-|---|---|---|---|---|---|
-| embedding features | cliques | 18 | 55.0 | 4 | 15 |
-| embedding features | pathway nodes | 11 | 59.5 | 6 | 9 |
-| embedding and motif features | cliques | 63 | 23.0 | 13 | 25 |
-| embedding and motif features | pathway nodes | 38 | 26.0 | 2 | 20 |
-
-Pathway nodes made the ranking less site-specific under both feature sets, and
-with the motif feature they also worsened the recovery of known pairs. Under
-pathway nodes alone the same phosphoinositide 3-kinase and MAP kinase hubs,
-PIK3CA, PIK3R1, MAPK3, MAPK1 and SRC among them, fill the top 10 of the focus
-sites. Pathway cliques were therefore kept.
-
-**Residual2Vec.** Both forms of Residual2Vec (Section 4.12.2) failed the seed
-control, so neither could be used for the comparison.
-
-**Table 5.14.** The seed control for the spectral embedding and for Residual2Vec: the healthy graph embedded twice under seeds 42 and 7. Shifts here are unpaired: the difference between a kinase's two median ranks. This is why the spectral row, which is the embedding-feature model, shows 15 where the paired measure of Table 5.9 shows 12.
-
-| Embedding | Kinases | Seed control: kinases flagged | Seed control: median absolute shift | Healthy against cancer: median absolute shift |
-|---|---|---|---|---|
-| spectral | 299 | 0 | 0 | 15 |
-| Residual2Vec, stochastic gradient | 299 | 299 | 65 | 80 |
-| Residual2Vec, stochastic gradient | 432 | 432 | 102 | 110 |
-| Residual2Vec, matrix factorization | 432 | 432 | 42 | not run |
-
-Rerunning the stochastic-gradient form on the same graph moves a kinase's
-median rank by 65 ranks against 80 between the healthy and the cancer graph, so
-a tumor shift cannot be told apart from rerunning the same graph; under the
-candidate rule with twenty nulls it gives 14 kinases that beat every null and
-no candidate. The matrix-factorization form is more stable, at a median seed
-shift of 42, but its ranks under the two seeds correlate at a Spearman
-coefficient of only 0.716 and agree exactly for 1.4% of pairs. The remaining
-seed dependence comes from the block approximation, whose blocks are refitted
-for every graph, so fixing its seed would not remove it from a comparison
-between two graphs. The healthy-versus-cancer comparison and its nulls were
-therefore not run with it.
+Two alternatives were tested and neither was adopted. Replacing the pathway
+cliques by pathway nodes made the ranking less site-specific under both feature
+sets, and with the motif feature it also worsened the recovery of known pairs,
+so the cliques were kept. Both forms of Residual2Vec failed the seed control,
+the stochastic-gradient form flagging 299 of 299 kinases at a median seed shift
+of 65 ranks against 80 between the healthy and the cancer graph, so a tumor
+shift could not be told apart from rerunning the same graph. One embedding
+therefore carries every Experiment 2 result. Appendix H.3 gives both
+comparisons with their tables.
 
 ## 5.24 The Popularity Baseline in Experiment 2
 
@@ -893,7 +836,7 @@ pairs and the same five folds as Table 5.7, and its rank is the rank among all
 pair-only held-out rank of Section 5.12.1 uses. Because the baseline uses no
 graph, one ordering serves the healthy and the cancer condition alike.
 
-**Table 5.15.** The popularity baseline against the pair-only model over the
+**Table 5.13.** The popularity baseline against the pair-only model over the
 same 1,407 held-out pairs, overall and by annotation stratum. Ranks are among
 the 299 kinases and MRR is the mean reciprocal rank, quoted as the source
 file reports it. The baseline uses no
@@ -1007,12 +950,12 @@ protein-explained, meaning the protein moves the same way as the site and the
 difference between them is below 1 log2 unit. The median absolute difference
 between a site and its protein is 0.79 log2 units. The two direction groups are
 affected alike, 100 of 174 up and 92 of 147 down. Protein-explained pairs are
-not evidence of a change in phosphorylation and are excluded from Table 5.16.
+not evidence of a change in phosphorylation and are excluded from Table 5.14.
 
 **102** of the 321 pairs are both direction-specific and not protein-explained,
-71 in the up direction and 31 in the down. Table 5.16 gives the up direction.
+71 in the up direction and 31 in the down. Table 5.14 gives the up direction.
 
-**Table 5.16.** Candidate kinase and site pairs in the up direction, from the
+**Table 5.14.** Candidate kinase and site pairs in the up direction, from the
 102 pairs that pass every condition of this section: not a known association, a
 differential site, a Kinase Library percentile present and at least 90, a
 cancer rank of 10 or better, a direction-specific kinase whose site rises in
@@ -1061,7 +1004,7 @@ unstable one, since its seed control is zero along with every other kinase's
 
 **Question.** RQ1, RQ2 and RQ3 together.
 
-**Table 5.17.** The controls of both experiments and the outcome of each.
+**Table 5.15.** The controls of both experiments and the outcome of each.
 
 | Control | Pipeline | Outcome |
 |---|---|---|
@@ -1075,7 +1018,7 @@ unstable one, since its seed control is zero along with every other kinase's
 | popularity baseline | Experiment 2, pair-only | **model loses overall**, 13.0 against 25.0; model wins for poor and average kinases, 69.0 against 238.0 and 52.0 against 144.0 |
 | seed control | Experiment 2, Residual2Vec | failed, 299 of 299 flagged |
 
-**Table 5.18.** What each research question returned.
+**Table 5.16.** What each research question returned.
 
 | Question | Answer |
 |---|---|
