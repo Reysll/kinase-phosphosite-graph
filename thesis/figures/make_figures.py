@@ -725,6 +725,119 @@ def fig_5_6_sqstm1() -> None:
 # the functions above for 3_2, 3_3 and 4_2 drew the replaced shared-node build.
 from thesis.figures import make_figures_exp2 as exp2  # noqa: E402
 
+# ------------------------------------------------- algorithm boxes, Chapter IV
+#
+# Captioned as figures because the format check requires every captioned block
+# to be a table or a figure, so an "Algorithm N" caption would need the checker
+# changed. Rendered rather than set as body text so the indentation survives
+# Word's paragraph handling, in the document's own serif face.
+
+ALG_SPECTRAL = """Algorithm. Spectral embedding with the null-space repair.
+
+Input   embedding graph G minus Y, dimensions d, seed
+Output  d coordinates per node
+
+ 1  A  <- adjacency of G minus Y, symmetrized and binarized
+ 2  D  <- diag(row sums of A)
+ 3  L  <- I - D^(-1/2) A D^(-1/2)
+ 4  C  <- connected components of the undirected G minus Y
+ 5  W, lambda <- the C + d + 1 smallest eigenpairs of L, seeded
+ 6  sort W by ascending lambda
+ 7  z  <- count of numerically zero lambda
+ 8  if z < C then report the shortfall and drop C anyway
+ 9  return columns C to C + d - 1 of W
+
+Dropping one vector is correct only when C = 1."""
+
+ALG_FEATURES = """Algorithm. Pair features and logistic regression.
+
+Input   embeddings u and v, associations Y, candidates script K,
+        target sites S*, feature design, negative cap c = 50
+Output  a rank for every candidate at every target site
+
+ 1  T <- {(k, s, 1) : (k, s) in Y}
+ 2  for each site s carrying a known association
+ 3      known <- {k : (k, s) in Y}
+ 4      N(s)  <- the first c members of script K not in known
+ 5      T     <- T union {(k, s, 0) : k in N(s)}
+ 6  for each (k, s, y) in T
+ 7      x(k, s) <- design(u(k), v(s), m(k, s), miss(k, s))
+ 8  scaler <- standardize on the matrix of x over T
+ 9  model  <- logistic regression on (scaler(x), y)
+10  for each site s in S*
+11      for each k in script K
+12          f(k, s) <- model(scaler(x(k, s)))
+13      order script K by descending f, ties by node identifier
+14      rank(k | s) <- the position of k in that order
+15  return rank
+
+The design chooses which blocks of x are kept; see Table 4.3."""
+
+ALG_NULL = """Algorithm. The null-model shift test and the candidate rule.
+
+Input   two graphs H and C differing in one relation r, draws N = 50
+Output  the candidate kinases
+
+ 1  rank_H, rank_C <- the previous algorithm on H and on C
+ 2  D(k, s) <- rank_C(k, s) - rank_H(k, s)
+ 3  T(k)    <- median of D(k, s) over the sites s
+ 4  for i = 1 to N
+ 5      C_i    <- C with relation r rewired, every degree preserved
+ 6      rank_i <- the previous algorithm on C_i
+ 7      T_i(k) <- median of rank_i(k, s) - rank_H(k, s) over s
+ 8  for each kinase k
+ 9      mu, sd <- mean and sd of |T_i(k)| over the N draws
+10      if sd = 0 then hold k out as a degenerate null
+11      z(k)   <- (|T(k)| - mu) / sd
+12  p <- the one-sided normal tail of z, Holm corrected over the kinases
+13  select k when |T(k)| > max_i |T_i(k)| and p(k) < 0.05
+14  return the selected kinases
+
+The margin, |T(k)| minus max_i |T_i(k)|, is an effect size and selects nothing."""
+
+
+def _algorithm_box(text: str, name: str) -> None:
+    lines = text.splitlines()
+    fig = plt.figure(figsize=(6.0, 0.148 * len(lines) + 0.18))
+    fig.text(
+        0.012,
+        0.985,
+        text,
+        va="top",
+        ha="left",
+        family="serif",
+        size=8.2,
+        linespacing=1.42,
+    )
+    fig.patches.append(
+        plt.Rectangle(
+            (0.002, 0.004),
+            0.996,
+            0.992,
+            transform=fig.transFigure,
+            fill=False,
+            edgecolor="#444444",
+            linewidth=0.8,
+        )
+    )
+    save(fig, name)
+
+
+def fig_4_4_algorithm_spectral() -> None:
+    """Algorithm box: spectral embedding with the null-space repair."""
+    _algorithm_box(ALG_SPECTRAL, "fig_4_4_alg_spectral")
+
+
+def fig_4_5_algorithm_features() -> None:
+    """Algorithm box: pair features and logistic regression."""
+    _algorithm_box(ALG_FEATURES, "fig_4_5_alg_features")
+
+
+def fig_4_6_algorithm_null() -> None:
+    """Algorithm box: the null-model shift test and the candidate rule."""
+    _algorithm_box(ALG_NULL, "fig_4_6_alg_null")
+
+
 FIGURES = {
     "3_1": fig_3_1_schema,
     "3_2": exp2.fig_3_2_cophos,
@@ -732,6 +845,9 @@ FIGURES = {
     "4_1": fig_4_1_pipeline,
     "4_2": fig_4_3_seedcorr,
     "4_3": exp2.fig_4_3_spectrum,
+    "4_4": fig_4_4_algorithm_spectral,
+    "4_5": fig_4_5_algorithm_features,
+    "4_6": fig_4_6_algorithm_null,
     "5_1": fig_5_1_null_vs_real,
     "5_2": fig_5_2_rank_sd,
     "5_3": fig_5_3_popularity,

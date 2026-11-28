@@ -234,6 +234,13 @@ space, which is one reason discarding the null space matters. The spectral embed
 ranking correlating with graph degree at Spearman -0.9995, against node2vec's
 -0.4362.
 
+**Figure 4.4.** The spectral embedding with the null-space repair, as run. The
+component count is taken on the undirected embedding graph, the solver is asked
+for C + d + 1 vectors rather than d + 1, and the first C are dropped rather
+than the first one. Line 8 is the remaining limitation of Section 4.2.3: on the
+Experiment 2 graphs the solver returns seven numerically zero eigenvalues where
+C is 15, and the implementation drops C regardless.
+
 ### 4.2.4 Dimensions
 
 All embeddings in this thesis use 32 dimensions, and the feature counts that
@@ -328,6 +335,13 @@ standardized features at 0.35, 0.67 and -1.41 on the healthy graph and 0.32,
 0.67 and -1.41 on the cancer graph, so a higher cosine and a higher motif
 percentile both raise a kinase's score, and a kinase without a motif score is
 demoted.
+
+**Figure 4.5.** Pair features, the classifier and the ranking, as run for all
+three feature designs. Only line 7 differs between them: the design selects
+which blocks of the feature vector are assembled, and Table 4.3 gives the
+three. Lines 2 to 5 are the negative sampler of Section 4.5, capped at 50 per
+site. Line 13 is the tie-break that makes the ranking deterministic, and it is
+the rule the popularity baseline of Section 4.7.3 matches.
 
 ### 4.4.3 The Kinase Library Motif Percentile
 
@@ -664,6 +678,13 @@ a candidate, even when its real shift exceeds the null. Holding it out is
 accepted because a null with no spread gives no basis for a significance
 statement, while the first condition alone would admit every kinase that beats
 a constant, however slightly. The number held out is reported with each result.
+
+**Figure 4.6.** The null-model shift test and the candidate rule, as run. Lines
+1 to 3 are the real comparison and lines 4 to 7 repeat it against each of the
+50 rewirings, so the whole pipeline is rerun per draw, not only the ranking.
+Line 10 is the degenerate-null rule, line 13 is the conjunction of the two
+conditions above, and the margin is reported beside the result without entering
+the selection.
 
 Kinases are stratified by their annotation as in Section 4.6.4: of the 299
 ranked kinases, 108 are poor, 94 average and 97 rich, counted over their
