@@ -81,7 +81,7 @@ and `outputs/` and writes only into `thesis/analysis/out/`.
 | degree against rank | 5.6 | `python -m thesis.analysis.degree_rank` |
 | eigenvalue spectrum | 5.6.1 | `python -m thesis.analysis.spectral_spectrum` |
 | null-space composition | 5.6.1 | `python -m thesis.analysis.spectral_nullspace` |
-| the repair measured, Table 4.1, build A | 4.2.3 | `python -m thesis.analysis.spectral_repair_build_a` |
+| the repair measured, Table 4.2, build A | 4.2.3 | `python -m thesis.analysis.spectral_repair_build_a` |
 | embedding geometry | 5.6.1 | `python -m thesis.analysis.embedding_geometry` |
 | correlation threshold variants | 5.6.1 | `python -m thesis.analysis.corr_edge_variants --k 96` |
 | negative sampling audit | 5.7 | `python -m thesis.analysis.negative_sampling_audit` |

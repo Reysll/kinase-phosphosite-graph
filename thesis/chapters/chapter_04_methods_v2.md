@@ -29,6 +29,76 @@ those defects are among the results.
 
 **Figure 4.1.** The final pipeline. Two graphs are built from 165 normal and 165 tumor samples on one shared node set. Spectral embedding, pair-only features and logistic regression run on each graph, and the rankings go to held-out evaluation and to the tumor shift against 50 degree-preserving nulls.
 
+### 4.1.1 The Problem, Stated Formally
+
+Let the graph be a heterogeneous graph whose node set is the disjoint union of
+a protein set and a phosphosite set, whose relations are named and whose edges
+are triples of two nodes and a relation.
+
+$$G = (V, E, R), \quad V = P \cup S, \quad E \subseteq V \times V \times R$$
+
+The candidate kinases are a distinguished subset of the proteins, written as a
+script K below and in Table 4.1. The known kinase-substrate associations are
+the edges of the relation `phosphorylates`, written Y, and the embedding graph
+is the graph with every such edge removed.
+
+$$Y = \{(k, s) \in \mathcal{K} \times S : (k, s, \mathrm{phosphorylates}) \in E\}, \quad G \setminus Y$$
+
+A model is a pair of maps. An embedding assigns to each node of the embedding
+graph a vector of d real coordinates, and a scorer assigns to each kinase and
+site pair a value in the unit interval, computed from the two vectors and from
+features of the pair. At a site the scorer orders the candidate kinases by
+descending score, and the rank of a kinase is its position in that order.
+
+$$\mathrm{rank}(k \mid s) = |\{k' \in \mathcal{K} : f(k', s) > f(k, s)\}| + 1$$
+
+The prediction task is to produce that order at every site, given the embedding
+graph and Y. Two instances of it are used. The leave-one-out instance removes
+one element of Y, refits the scorer and reports the rank of the removed kinase,
+which is Experiment 1. The predict-all instance fits one scorer per graph and
+reports the whole matrix of ranks, which is Experiment 2.
+
+The context question is a comparison of two such instances. Given two graphs on
+one shared node set that differ in exactly one relation, the shift of a kinase
+at a site is its rank in the second graph minus its rank in the first. The
+question RQ1 asks is how large that shift is, and the question RQ2 asks is
+whether its distribution over sites, summarized per kinase, exceeds what a
+degree-preserving rewiring of the differing relation produces.
+
+### 4.1.2 Notation
+
+Table 4.1 lists every symbol used in this chapter and in Chapter V, with the
+section where each is defined. Two symbols share the letter K and are not the
+same object. The candidate kinase set is written as a script K in the display
+equations above. The plain K of Section 4.4.1 is the matrix whose rows are the
+kinase embedding vectors of a batch of pairs, which is how the feature
+expression is written in the code and in the figures, and it is left in that
+form here.
+
+**Table 4.1.** Notation. Sections are where the symbol is first defined.
+
+| Symbol | Meaning | Defined in |
+|---|---|---|
+| G, V, E, R | the graph, its nodes, its edges and its relations | 4.1.1 |
+| P, S | protein nodes and phosphosite nodes | 3.4 |
+| script K | the candidate kinases, a subset of P. 435 in Experiment 2, of which 299 are ranked | 4.10.1 |
+| Y | the known kinase-substrate associations, 14,596 in Experiment 2 | 4.1.1 |
+| G minus Y | the embedding graph, every `phosphorylates` edge removed | 4.3 |
+| C | connected components of the embedding graph | 4.2.3 |
+| A, D, L | adjacency, degree and the symmetric normalized Laplacian | 4.2.3 |
+| d | embedding dimensions, 32 throughout | 4.2.1 |
+| K, S in a feature expression | the matrices of kinase and site embedding vectors for a batch of pairs | 4.4.1 |
+| x(k, s) | the feature vector of one kinase and site pair | 4.4.1 |
+| m(k, s) | the Kinase Library percentile of the pair, divided by 100 | 4.4.3 |
+| miss(k, s) | 1 when the pair has no percentile, 0 otherwise | 4.4.3 |
+| f(k, s) | the scorer, a probability in the unit interval | 4.1.1 |
+| rank(k given s) | the position of kinase k among the candidates at site s | 4.1.1 |
+| r_H, r_C | rank in the healthy graph and in the cancer graph, 1 to 299 | 4.10.2 |
+| D(k, s) | the shift, r_C minus r_H. Negative is a better rank in tumor | 4.10.2 |
+| N | degree-preserving rewirings drawn, 50 in Experiment 2 | 4.10.3 |
+| eta squared | the share of rank variance carried by kinase identity | 4.7.4 |
+| rho | the Spearman rank correlation | 4.13 |
+
 ## 4.2 Node Embeddings
 
 ### 4.2.1 The Strategy Interface
@@ -101,7 +171,7 @@ exactly one. C is taken from the graph by counting connected components and
 not from an eigenvalue threshold, because the solver does not resolve the
 degenerate eigenvalues to better than about 1e-6 even with the buffer.
 
-**Table 4.1.** The repair measured on two builds of a shared-node graph
+**Table 4.2.** The repair measured on two builds of a shared-node graph
 assembled from the Experiment 1 workbook, which differ in their number of
 components. The statistic is the per-dimension absolute correlation between
 the embeddings produced under seeds 42 and 7, so 1.0 means the dimension is
@@ -136,7 +206,7 @@ Dropping the whole null space also removes the degree channel. Keeping only
 eigenvectors whose eigenvalue exceeds 1e-6 leaves **0 of 32** dimensions
 correlated with the square root of degree.
 
-**Figure 4.2.** Per-dimension correlation between seeds 42 and 7 under the five configurations of Table 4.1, one row of 32 cells per configuration.
+**Figure 4.2.** Per-dimension correlation between seeds 42 and 7 under the five configurations of Table 4.2, one row of 32 cells per configuration.
 
 The repair is optional and off by default, so every result produced before it
 reproduces unchanged. Every Experiment 2 run has it on, and Section 4.10.4
@@ -210,7 +280,7 @@ Experiment 2 fitted three models in sequence on the same graphs, the same
 embedding, the same training pairs and the same sites, and they differ only in
 their features.
 
-**Table 4.2.** The three Experiment 2 models. The pair-only model is the final
+**Table 4.3.** The three Experiment 2 models. The pair-only model is the final
 model; the other two are ablations.
 
 | Model | Features | Count |
@@ -394,7 +464,7 @@ within-site decomposition of the classifier's logit of Section 4.4.2, which is
 the Experiment 2 form of the site test and the control that selected the final
 model.
 
-**Table 4.3.** The controls and what each one rules out.
+**Table 4.4.** The controls and what each one rules out.
 
 | Control | Construction | Rules out |
 |---|---|---|
