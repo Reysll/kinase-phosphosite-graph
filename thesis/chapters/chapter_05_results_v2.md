@@ -26,7 +26,34 @@ was addressed.
 
 Each section opens with the research question it serves, so that a reader can
 follow one question through the chapter. Chapter VII is the only place that
-states an answer.
+states an answer. Table 5.1 is the evidence map: every method
+this chapter applies, the experiment that applied it, the result it returned
+and the section that reports it. Table 1.1 is the same material compressed to
+one row per question.
+
+**Table 5.1.** The evidence map. Each row is one method applied to one
+experiment, with the result it returned and the section reporting it. Every row
+is answered explicitly in Section 7.1.1, 7.1.2 or 7.1.3, for RQ1, RQ2 and RQ3
+in turn.
+
+| RQ | Method | Experiment | Key result | Result in |
+|---|---|---|---|---|
+| RQ1 | leave-one-out ranking of 415 kinases by median adjusted rank | Experiment 1, four networks, 6,909 trials over 2,459 sites | 188.0 to 165.0 under node2vec, 79.0 to 74.0 under spectral | 5.1 |
+| RQ1 | paired per-site rank shift of 299 kinases over 13,051 sites | Experiment 2, two graphs on one shared node set | median absolute change of 12 ranks, 90th percentile 57 | 5.10 |
+| RQ2 | degree-preserving rewiring of the added edges | Experiment 1, spectral | 95.8 to 96.2% of trial ranks identical | 5.3 |
+| RQ2 | seed control, the same graph twice | Experiment 1, node2vec | noise 0.373 against an effect of 0.249 | 5.2 |
+| RQ2 | annotation-count baseline at parity | Experiment 1, all models | baseline median 25.0 against 74.0, Hit@20 45.1% against 22.0% | 5.5 |
+| RQ2 | variance decomposition of rank across sites | Experiment 1, spectral on a context network | kinase identity carries 99.97% over 3,228 sites | 5.4 |
+| RQ2 | rank against embedding-graph degree | Experiment 1, both embeddings | Spearman -0.9995, and 95.5% of kinase degree is pathway co-membership | 5.6 |
+| RQ2 | within-site decomposition of the classifier logit | Experiment 2, three feature designs | a kinase-only term carries 99.3% of within-site score variance in a 500-site sample | 5.11 |
+| RQ2 | seed control, the same graph twice | Experiment 2, spectral, all three models | 0 of 299 kinases move | 5.10 |
+| RQ2 | fifty degree-preserving rewirings with a Holm-corrected z test | Experiment 2, pair-only | 32 of 299 beat every null, 23 are candidates, margins 1 to 5 ranks | 5.13 |
+| RQ2 | annotation-count baseline on the held-out pairs | Experiment 2, pair-only | baseline median 13.0 against 25.0 overall, model ahead by 179 and 81 ranks for poor and average kinases | 5.24 |
+| RQ3 | candidate rule over the fifty nulls | Experiment 2, pair-only | 23 kinases, 8 of 108 poor, 10 of 94 average, 5 of 97 rich | 5.13 |
+| RQ3 | held-out recovery of known pairs by five-fold cross-validation | Experiment 2, pair-only | 342 of 1,407 in the cancer top 10 at a median rank of 25 of 299, 261 kinases reach a top 10 | 5.12.1 |
+| RQ3 | screen for pairs that are not known associations | Experiment 2, pair-only | 11,876 screened, 321 shortlisted by direction, 102 direction-specific and not protein-explained | 5.25 |
+| RQ3 | network rank, motif percentile and a known association at one site | Experiment 2, pair-only | CDKL5 at SQSTM1 S272, rank 3 of 299 in tumor; the site rise of 1.58 is within 0.42 of the protein rise of 1.16 | 5.21 |
+| RQ3 | Welch test per site on the measurements alone | Experiment 2, no graph and no model | 1,854 differential sites of 13,051, 742 up and 1,112 down | 5.20 |
 
 ## 5.1 The Four-Network Comparison
 
@@ -84,7 +111,7 @@ The null replaces the liver correlation edges with random edges of identical
 degree sequence, which destroys about 99.9% of the original pairings.
 The comparison was run at two rewiring seeds.
 
-**Table 5.1.** Generic against Liver FC and against the degree-preserving null,
+**Table 5.2.** Generic against Liver FC and against the degree-preserving null,
 spectral embedding, over the 6,894 rankable trials.
 
 | Contrast | Median A | Median B | Paired diff | Rank-biserial | Ties | p (Holm) |
@@ -161,7 +188,7 @@ The baseline ranks kinases by substrate count with no embedding, no features
 and no classifier, at parity with the models on training information and
 candidate set.
 
-**Table 5.2.** The popularity baseline and the models over the 6,894 rankable
+**Table 5.3.** The popularity baseline and the models over the 6,894 rankable
 trials.
 
 | Method | n | Median adjusted rank | Hit@20 |
@@ -219,9 +246,9 @@ null dimensions placed in the embedding regress on it at **R squared = 1.0000**,
 eigenvalue above 1e-6 leaves **0 of 32** dimensions correlated with degree.
 
 Degree itself largely reflects pathway annotation. Of the edges touching a candidate kinase,
-excluding the prediction target, 95.5% are pathway edges (Table 5.3).
+excluding the prediction target, 95.5% are pathway edges (Table 5.4).
 
-**Table 5.3.** Edges touching a candidate kinase, by relation, excluding the
+**Table 5.4.** Edges touching a candidate kinase, by relation, excluding the
 prediction target.
 
 | Relation | Edges | Share |
@@ -299,7 +326,7 @@ from a large pool.
 Of the four controls defined in Section 4.7, two failed outright and one
 returned a result that removes the interpretation instead of supporting it.
 
-**Table 5.4.** The Experiment 1 controls and the outcome of each.
+**Table 5.5.** The Experiment 1 controls and the outcome of each.
 
 | Control | Outcome |
 |---|---|
@@ -358,9 +385,9 @@ the healthy and the cancer rankings come from the graphs.
 **Question.** RQ2, whether the predictions depend on the site.
 
 The three Experiment 2 models differ only in their features (Section 4.4.2),
-and Table 5.5 shows what that difference does to the ranking.
+and Table 5.6 shows what that difference does to the ranking.
 
-**Table 5.5.** Site specificity and recovery of known pairs for the three
+**Table 5.6.** Site specificity and recovery of known pairs for the three
 Experiment 2 models, over all 13,051 measured sites and the 1,407 known pairs.
 Ranks are among the 299 kinases; a random order gives a median rank of 150
 and places 3.3% of known pairs in the top 10 and 6.7% in the top 20.
@@ -410,17 +437,17 @@ predict-all regime scores every pair with one model trained on all known
 pairs (Section 4.9), so the figures measure how well the model recovers the
 biology it was given and not held-out accuracy. They are comparable across
 the three models, which share the same training pairs, and they place the
-pair-only model ahead of both ablations on every measure in Table 5.5.
+pair-only model ahead of both ablations on every measure in Table 5.6.
 Section 5.12.1 measures held-out accuracy directly.
 
 ### 5.12.1 Held-Out Evaluation
 
 Five-fold cross-validation over the same 1,407 known pairs (Section 4.9)
 gives the held-out accuracy of each model. Each pair is ranked by a model that
-never saw it as a positive label, and Table 5.6 sets the held-out figures next
-to the training-recovery figures of Table 5.5.
+never saw it as a positive label, and Table 5.7 sets the held-out figures next
+to the training-recovery figures of Table 5.6.
 
-**Table 5.6.** Held-out accuracy of the three Experiment 2 models by five-fold
+**Table 5.7.** Held-out accuracy of the three Experiment 2 models by five-fold
 cross-validation over the 1,407 known pairs, with the training-recovery median
 rank for comparison. Ranks are among the 299 kinases. MRR is the mean
 reciprocal rank.
@@ -475,10 +502,10 @@ Of the 23 candidates, 9 gain predicted relevance in tumor and 14 lose it, and
 22 are catalytic. The exception, FAM20C, is flagged only because UniProt
 annotates no domain for it (Section 4.10.6). By annotation stratum, 8 of 108 poor kinases are candidates (7.4%), 10 of 94 average kinases (10.6%) and 5 of 97 rich kinases (5.2%), so poorly annotated kinases are not under-represented.
 Eleven of the 23 are detected in the cohort both as protein and as
-phosphosite, eight as protein only and four as phosphosite only. Table 5.7
+phosphosite, eight as protein only and four as phosphosite only. Table 5.8
 lists them.
 
-**Table 5.7.** The 23 pair-only candidates, ordered by margin and then by
+**Table 5.8.** The 23 pair-only candidates, ordered by margin and then by
 absolute median shift. A negative shift means a better rank in tumor. Margin
 is the absolute median shift minus the largest absolute null shift over 50
 nulls. Holm is the Holm-adjusted p of the z test; 0.000 is below 0.0005.
@@ -522,9 +549,9 @@ one rank larger.
 **Question.** RQ3, how far the candidate list depends on the feature design.
 
 The same rule over the same fifty nulls was applied to each of the three
-models, and the candidate lists barely overlap (Table 5.8).
+models, and the candidate lists barely overlap (Table 5.9).
 
-**Table 5.8.** The tumor shift under the three Experiment 2 models, each against its own fifty nulls. Shifts are paired: a kinase's rank difference is taken site by site and summarized by its median over sites.
+**Table 5.9.** The tumor shift under the three Experiment 2 models, each against its own fifty nulls. Shifts are paired: a kinase's rank difference is taken site by site and summarized by its median over sites.
 
 | Measure | Embedding-feature | Motif-augmented | Pair-only |
 |---|---|---|---|
@@ -566,7 +593,7 @@ produced it.
 Top-K gain counts, for each kinase, the sites at which it enters or leaves the
 top K between the healthy and the cancer graph (Section 4.10.5). Under the ablations it has little to count, because few kinases ever reach a top K: under the embedding-feature model 297, 279 and 254 of the 299 kinases have a degenerate null at K = 5, 10 and 20.
 
-**Table 5.9.** Top-K gain under the three models: kinases reaching the top K at
+**Table 5.10.** Top-K gain under the three models: kinases reaching the top K at
 any site in either graph, and candidates by the null rule applied to the
 absolute gain.
 
@@ -594,10 +621,10 @@ site, and it is read beside the median shift and not in place of it.
 
 Eight focus sites selected for this thesis were examined individually: NPM1
 S254, T199 and S70, SQSTM1 T269 and S272, TOP2A S1106, TPX2 S738 and MCM2 S139.
-Table 5.10 gives the rank of every known PhosphoSitePlus kinase of these sites
+Table 5.11 gives the rank of every known PhosphoSitePlus kinase of these sites
 that is among the 299 ranked kinases. NPM1 S254 and TOP2A S1106 have none.
 
-**Table 5.10.** Ranks of the known kinases at the focus sites, out of 299, with
+**Table 5.11.** Ranks of the known kinases at the focus sites, out of 299, with
 1 the best. The pair-only ranks are given for both graphs; the ablations are
 given for the cancer graph.
 
@@ -777,7 +804,7 @@ are. The pair-only model's motif-missing feature contributes here: 56 of the
 4.12.1) was tested on 500 measured sites of the cancer graph, of which 56 known
 pairs fall among the 299 ranked kinases.
 
-**Table 5.11.** Pathway nodes against pathway cliques on 500 measured sites of
+**Table 5.12.** Pathway nodes against pathway cliques on 500 measured sites of
 the cancer graph.
 
 | Features | Pathway encoding | Distinct kinases in any top 10 | Median rank of known pairs | Known pairs in top 10 | Known pairs in top 20 |
@@ -796,7 +823,7 @@ sites. Pathway cliques were therefore kept.
 **Residual2Vec.** Both forms of Residual2Vec (Section 4.12.2) failed the seed
 control, so neither could be used for the comparison.
 
-**Table 5.12.** The seed control for the spectral embedding and for Residual2Vec: the healthy graph embedded twice under seeds 42 and 7. Shifts here are unpaired: the difference between a kinase's two median ranks. This is why the spectral row, which is the embedding-feature model, shows 15 where the paired measure of Table 5.8 shows 12.
+**Table 5.13.** The seed control for the spectral embedding and for Residual2Vec: the healthy graph embedded twice under seeds 42 and 7. Shifts here are unpaired: the difference between a kinase's two median ranks. This is why the spectral row, which is the embedding-feature model, shows 15 where the paired measure of Table 5.9 shows 12.
 
 | Embedding | Kinases | Seed control: kinases flagged | Seed control: median absolute shift | Healthy against cancer: median absolute shift |
 |---|---|---|---|---|
@@ -828,12 +855,12 @@ Experiment 1. The baseline ranks the 299 kinases by substrate count with no
 graph, no embedding and no classifier, counting substrates on each fold's
 training positives and breaking ties by node identifier, which is the rule the
 scoring code uses (Section 4.7.3). It is evaluated on the same 1,407 known
-pairs and the same five folds as Table 5.6, and its rank is the rank among all
+pairs and the same five folds as Table 5.7, and its rank is the rank among all
 299 kinases at a site with no other kinase removed, which is the rule the
 pair-only held-out rank of Section 5.12.1 uses. Because the baseline uses no
 graph, one ordering serves the healthy and the cancer condition alike.
 
-**Table 5.13.** The popularity baseline against the pair-only model over the
+**Table 5.14.** The popularity baseline against the pair-only model over the
 same 1,407 held-out pairs, overall and by annotation stratum. Ranks are among
 the 299 kinases and MRR is the mean reciprocal rank, quoted as the source
 file reports it. The baseline uses no
@@ -947,12 +974,12 @@ protein-explained, meaning the protein moves the same way as the site and the
 difference between them is below 1 log2 unit. The median absolute difference
 between a site and its protein is 0.79 log2 units. The two direction groups are
 affected alike, 100 of 174 up and 92 of 147 down. Protein-explained pairs are
-not evidence of a change in phosphorylation and are excluded from Table 5.14.
+not evidence of a change in phosphorylation and are excluded from Table 5.15.
 
 **102** of the 321 pairs are both direction-specific and not protein-explained,
-71 in the up direction and 31 in the down. Table 5.14 gives the up direction.
+71 in the up direction and 31 in the down. Table 5.15 gives the up direction.
 
-**Table 5.14.** Candidate kinase and site pairs in the up direction, from the
+**Table 5.15.** Candidate kinase and site pairs in the up direction, from the
 102 pairs that pass every condition of this section: not a known association, a
 differential site, a Kinase Library percentile present and at least 90, a
 cancer rank of 10 or better, a direction-specific kinase whose site rises in
@@ -1001,7 +1028,7 @@ unstable one, since its seed control is zero along with every other kinase's
 
 **Question.** RQ1, RQ2 and RQ3 together.
 
-**Table 5.15.** The controls of both experiments and the outcome of each.
+**Table 5.16.** The controls of both experiments and the outcome of each.
 
 | Control | Pipeline | Outcome |
 |---|---|---|
@@ -1015,7 +1042,7 @@ unstable one, since its seed control is zero along with every other kinase's
 | popularity baseline | Experiment 2, pair-only | **model loses overall**, 13.0 against 25.0; model wins for poor and average kinases, 69.0 against 238.0 and 52.0 against 144.0 |
 | seed control | Experiment 2, Residual2Vec | failed, 299 of 299 flagged |
 
-**Table 5.16.** What each research question returned.
+**Table 5.17.** What each research question returned.
 
 | Question | Answer |
 |---|---|

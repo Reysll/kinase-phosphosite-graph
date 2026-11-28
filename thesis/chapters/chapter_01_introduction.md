@@ -123,34 +123,19 @@ caveat that limits it.
 
 ### 1.4.1 How Each Question Is Answered
 
-Table 1.1 is the roadmap of the thesis. Each row is one chain: the question,
-the method that measures the quantity the question asks about, the experiment
-that applies the method, the result it returned and the section that reports
-it. Reading one question's rows in order is a path through the thesis that
-skips what that question does not need.
+Table 1.1 is the roadmap of the thesis. One row per question: what it asks,
+how it is tested, where the results are reported and where it is answered. The
+evidence behind each row, method by method with the result each returned, is
+Table 5.1 at the opening of Chapter V.
 
-**Table 1.1.** Research question by method by experiment by result. Every row
-is answered explicitly in Section 7.1.1, 7.1.2 or 7.1.3, for RQ1, RQ2 and RQ3
-in turn.
+**Table 1.1.** The three research questions, how each is tested and where each
+is answered.
 
-| RQ | Method | Experiment | Key result | Result in |
+| RQ | What it asks | How it is tested | Results in | Answered in |
 |---|---|---|---|---|
-| RQ1 | leave-one-out ranking of 415 kinases by median adjusted rank | Experiment 1, four networks, 6,909 trials over 2,459 sites | 188.0 to 165.0 under node2vec, 79.0 to 74.0 under spectral | 5.1 |
-| RQ1 | paired per-site rank shift of 299 kinases over 13,051 sites | Experiment 2, two graphs on one shared node set | median absolute change of 12 ranks, 90th percentile 57 | 5.10 |
-| RQ2 | degree-preserving rewiring of the added edges | Experiment 1, spectral | 95.8 to 96.2% of trial ranks identical | 5.3 |
-| RQ2 | seed control, the same graph twice | Experiment 1, node2vec | noise 0.373 against an effect of 0.249 | 5.2 |
-| RQ2 | annotation-count baseline at parity | Experiment 1, all models | baseline median 25.0 against 74.0, Hit@20 45.1% against 22.0% | 5.5 |
-| RQ2 | variance decomposition of rank across sites | Experiment 1, spectral on a context network | kinase identity carries 99.97% over 3,228 sites | 5.4 |
-| RQ2 | rank against embedding-graph degree | Experiment 1, both embeddings | Spearman -0.9995, and 95.5% of kinase degree is pathway co-membership | 5.6 |
-| RQ2 | within-site decomposition of the classifier logit | Experiment 2, three feature designs | a kinase-only term carries 99.3% of within-site score variance in a 500-site sample | 5.11 |
-| RQ2 | seed control, the same graph twice | Experiment 2, spectral, all three models | 0 of 299 kinases move | 5.10 |
-| RQ2 | fifty degree-preserving rewirings with a Holm-corrected z test | Experiment 2, pair-only | 32 of 299 beat every null, 23 are candidates, margins 1 to 5 ranks | 5.13 |
-| RQ2 | annotation-count baseline on the held-out pairs | Experiment 2, pair-only | baseline median 13.0 against 25.0 overall, model ahead by 179 and 81 ranks for poor and average kinases | 5.24 |
-| RQ3 | candidate rule over the fifty nulls | Experiment 2, pair-only | 23 kinases, 8 of 108 poor, 10 of 94 average, 5 of 97 rich | 5.13 |
-| RQ3 | held-out recovery of known pairs by five-fold cross-validation | Experiment 2, pair-only | 342 of 1,407 in the cancer top 10 at a median rank of 25 of 299, 261 kinases reach a top 10 | 5.12.1 |
-| RQ3 | screen for pairs that are not known associations | Experiment 2, pair-only | 11,876 screened, 321 shortlisted by direction, 102 direction-specific and not protein-explained | 5.25 |
-| RQ3 | network rank, motif percentile and a known association at one site | Experiment 2, pair-only | CDKL5 at SQSTM1 S272, rank 3 of 299 in tumor; the site rise of 1.58 is within 0.42 of the protein rise of 1.16 | 5.21 |
-| RQ3 | Welch test per site on the measurements alone | Experiment 2, no graph and no model | 1,854 differential sites of 13,051, 742 up and 1,112 down | 5.20 |
+| RQ1 | whether adding tissue co-phosphorylation changes which kinases a site is assigned, and by how much | two ranking regimes, leave-one-out on the four Experiment 1 networks and a paired per-site shift between the two Experiment 2 graphs | 5.2 and 5.11 | 7.1.1 |
+| RQ2 | whether any such change survives controls that separate biological signal from structural artifact | four controls on both experiments, a degree-preserving rewiring, a seed control, an annotation-count baseline and a test of whether the ranking depends on the site, with the mechanism traced where a control fails | 5.3 to 5.10, 5.11, 5.14 and 5.25 | 7.1.2 |
+| RQ3 | whether the pipeline can nominate kinases, substrates or pairs a collaborator can test, with each nomination quantified | a candidate rule over fifty rewirings for kinases, a held-out ranking and a filtered screen for pairs, and a test on the measurements alone for substrates | 5.13, 5.14, 5.17 to 5.26 | 7.1.3 |
 
 ## 1.5 Contributions
 

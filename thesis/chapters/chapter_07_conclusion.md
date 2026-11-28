@@ -87,7 +87,7 @@ an analysis that uses no graph and no model.
 **Evidence.** At the kinase level the pipeline nominates 23 candidates drawn
 from all three annotation strata, 8 of 108 poor, 10 of 94 average and 5 of 97
 rich, each with its median shift, its share of sites improved, its null
-maximum, its margin and its Holm-adjusted p reported in Table 5.7. At the site
+maximum, its margin and its Holm-adjusted p reported in Table 5.8. At the site
 level the rankings recover known pairs: held out by five-fold cross-validation,
 342 of the 1,407 known pairs (24.3%) rank in the top 10 of the cancer graph at
 a median rank of 25 of 299, and at the eight focus sites CDK2 and CDK1 rank
@@ -178,8 +178,13 @@ do not survive its controls: that the candidate lists of
 the embedding-feature or motif-augmented models describe tumor-specific
 kinases, since their rankings are a fixed ordering; that Residual2Vec
 replicates the spectral result, since its seed control is not zero; and that
-the rise of SQSTM1 S272 is evidence of increased phosphorylation at that site,
-since it lies within 0.42 log2 units of the rise of the protein that carries it.
+the rise of SQSTM1 S272 is independent evidence of increased phosphorylation at
+that site, since it lies within 0.42 log2 units of the rise of the protein that
+carries it. The last of these narrows one claim rather than withdrawing the
+case. CDKL5 is still ranked third of 299 at S272 in the cancer graph, its
+Kinase Library percentile there is still 91.4 against 73.6 at the neighboring
+T269, and the association is still independently reported. What does not stand
+is counting the site's own rise as a fourth line of evidence beside them.
 
 ## 7.2 Why This Work Matters
 
@@ -326,7 +331,7 @@ kinase. If the site does outrun the protein, knock down CDKL5 in a liver line, s
 or Huh7, with phospho-S272 as the readout, beside knockdown of CDK1 and MAPK13,
 the other annotated kinases detected in the cohort, since the literature
 supports all three in different settings. The same design applies to CDK2 and
-CDK1 at NPM1 S70, to CSNK2A1 at MCM2 S139 and to the pairs of Table 5.14,
+CDK1 at NPM1 S70, to CSNK2A1 at MCM2 S139 and to the pairs of Table 5.15,
 whose sites were selected for moving further than their proteins.
 
 ### 7.4.5 Protein-Corrected Differential Sites and the Sample Correspondence
