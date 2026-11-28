@@ -490,6 +490,33 @@ def _flush_paragraph(doc, buf, *, size=BODY_PT, indent=True, runin=None):
     _add_inline(p, text, size=size)
 
 
+# Alternative text for the figures that are rendered pseudocode. Word reads
+# wp:docPr/@descr as an image's alt text, and without it the three algorithm
+# boxes are unreachable to a screen reader, since their lines are pixels and
+# not text. The data figures carry their reading in the caption instead.
+FIGURE_ALT = {
+    "4.4": (
+        "Pseudocode for the spectral embedding with the null-space repair. It forms the "
+        "symmetric normalized Laplacian of the embedding graph, takes the smallest "
+        "eigenpairs, then drops the vectors that span the connected-component null space, "
+        "so the returned coordinates carry graph structure and not component membership."
+    ),
+    "4.5": (
+        "Pseudocode for the pair features, the classifier and the ranking. It labels the "
+        "known kinase-substrate associations as positives, caps the negatives at fifty per "
+        "site, builds each pair's feature vector from the kinase and site embeddings and "
+        "the motif percentile, fits a standardized logistic regression, and scores every "
+        "candidate kinase at every target site to give each one a rank within its site."
+    ),
+    "4.6": (
+        "Pseudocode for the null-model shift test and the candidate rule. It takes each "
+        "kinase's median rank shift between the healthy and the cancer graph, repeats the "
+        "comparison against fifty rewired graphs that preserve every node's degree, and "
+        "keeps a kinase only when its observed shift beats every null draw and its "
+        "Holm-corrected p value is below 0.05."
+    ),
+}
+
 def _insert_figure(doc, num, rest):
     chap, n = num.split(".")
     key = f"fig_{chap}_{n}"
@@ -498,7 +525,9 @@ def _insert_figure(doc, num, rest):
     _take_break(p)
     p.paragraph_format.keep_with_next = True
     if matches:
-        p.add_run().add_picture(str(matches[0]), width=Inches(6.0))
+        shape = p.add_run().add_picture(str(matches[0]), width=Inches(6.0))
+        if num in FIGURE_ALT:
+            shape._inline.docPr.set("descr", FIGURE_ALT[num])
     else:
         _run(p, f"[FIGURE TODO: {key}.png not found]", size=SMALL_PT, italic=True)
     cap = _caption(doc, "Figure", num, rest, space_after=12)
@@ -1053,7 +1082,13 @@ def _committee_page(doc, lines):
 
 
 def _abstract_details(pages, tables, figures, refs):
-    """The UTRGV first paragraph of the abstract."""
+    """The UTRGV first paragraph of the abstract.
+
+    `pages` is index_pages' count of pages carrying text, which is every page
+    of the document except the blank separators: the three unnumbered front
+    pages, the roman front matter and the arabic body. It is not the last
+    arabic page number, which counts the body alone.
+    """
     return (
         "Leon Lopez, Salvador, *Context-Aware Kinase-Substrate Association Prediction in a "
         "Heterogeneous Graph of Liver Cancer Phosphoproteomics*. Master of Science (MS), "

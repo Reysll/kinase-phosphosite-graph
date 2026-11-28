@@ -12,10 +12,24 @@ crude text search cannot confirm a value that a source states in another form,
 for example a percentage the thesis computes from two counts, and calling that
 a mismatch would be wrong. Unconfirmed rows are listed so they can be read by
 hand.
+
+With --relabel the outcome is written back to the ledger's status column, so
+the totals name what was checked rather than folding three outcomes into
+MATCH. Four statuses are used:
+
+    MATCH            the claimed value was located in its source
+    UNCONFIRMED      the source was read and the value was not located in it
+    SOURCE NOT TEXT  the named source is not a file this script can read
+    NO SOURCE        the row names no source, as for a literature value
+
+A row was verified against its source when it was written, by the script its
+how_checked field names. UNCONFIRMED is a statement about this second, cruder
+read, not a retraction of the first.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import gzip
 import re
@@ -36,10 +50,11 @@ def candidates(spec: str) -> list[Path]:
 
     The column uses several conventions: a bare path, a path with a line number
     after a colon, a path with a row or column selector in square brackets,
-    several paths joined by a semicolon, and occasionally a directory.
+    several paths joined by a semicolon, a plus sign or the word and, a glob
+    over a set of log files, and occasionally a directory.
     """
     out: list[Path] = []
-    for part in spec.split(";"):
+    for part in re.split(r"[;+]|\s+and\s+", spec):
         part = part.strip()
         if not part:
             continue
@@ -47,6 +62,9 @@ def candidates(spec: str) -> list[Path]:
         part = re.sub(r"\s*\(.*?\)\s*$", "", part)
         if re.search(r":\d+$", part):
             part = part.rsplit(":", 1)[0]
+        if "*" in part:
+            out.extend(sorted(Path().glob(part))[:40])
+            continue
         p = Path(part)
         if p.is_dir():
             out.extend(sorted(q for q in p.iterdir() if q.is_file())[:40])
@@ -99,25 +117,39 @@ def holds(text: str, value: str) -> bool:
 
 
 def main() -> None:
-    with open(LEDGER, encoding="utf-8-sig", newline="") as fh:
-        rows = list(csv.DictReader(fh))
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "--relabel",
+        action="store_true",
+        help="write the outcome back to the ledger's status column",
+    )
+    a = ap.parse_args()
 
-    tally: Counter[str] = Counter()
+    with open(LEDGER, encoding="utf-8-sig", newline="") as fh:
+        rd = csv.DictReader(fh)
+        cols = rd.fieldnames
+        rows = list(rd)
+
+    outcome: dict[int, str] = {}
     unconfirmed: list[dict] = []
-    for r in rows:
+    for i, r in enumerate(rows):
         if r["status"] == "NO SOURCE" or not r["source_file"].strip():
-            tally["no source, literature or external"] += 1
+            outcome[i] = "NO SOURCE"
             continue
         text = load(r["source_file"])
         if text is None:
-            tally["source not readable as text"] += 1
-            unconfirmed.append({**r, "why": "source file absent or binary"})
+            outcome[i] = "SOURCE NOT TEXT"
+            unconfirmed.append({**r, "why": "source not a readable text file"})
             continue
         if holds(text, r["value"]):
-            tally["re-read and confirmed"] += 1
+            outcome[i] = "MATCH"
         else:
-            tally["unconfirmed by search"] += 1
+            outcome[i] = "UNCONFIRMED"
             unconfirmed.append({**r, "why": "value not located by search"})
+
+    tally = Counter(outcome.values())
+    was = Counter(r["status"] for r in rows)
+    moved = sum(1 for i, r in enumerate(rows) if r["status"] != outcome[i])
 
     L = [
         "# Claim recheck after the restructure",
@@ -126,16 +158,27 @@ def main() -> None:
         "`thesis/audit/recheck_claims.py`, which searches the named file for the",
         "claimed value, literally or as the same number at the claim's precision.",
         "",
-        f"- rows in the ledger: **{len(rows):,}**",
-    ]
-    for k, v in tally.most_common():
-        L.append(f"- {k}: **{v:,}**")
-    L += [
+        "## Ledger totals",
         "",
-        "Status counts are unchanged by this pass: a value a text search cannot",
-        "locate is reported as unconfirmed rather than as a mismatch, because a",
-        "source may state a quantity in a form the search cannot match. The four",
-        "kinds that account for the unconfirmed rows are:",
+        f"The ledger holds **{len(rows):,}** rows. Before this pass {was['MATCH']:,} of them",
+        "carried the status MATCH, which folded three different outcomes into one",
+        "label: the value was found again, the value was not found again, and the",
+        "source is not a file a text search can read. The status column now names",
+        "which, so the totals are honest about what was checked.",
+        "",
+        "| status | rows | what it means |",
+        "|---|---|---|",
+        f"| MATCH | **{tally['MATCH']:,}** | the claimed value was located in its source |",
+        f"| UNCONFIRMED | **{tally['UNCONFIRMED']:,}** | the source was read and the value was not located in it |",
+        f"| SOURCE NOT TEXT | **{tally['SOURCE NOT TEXT']:,}** | the named source is not a file this script can read |",
+        f"| NO SOURCE | **{tally['NO SOURCE']:,}** | the row names no source, as for a literature value |",
+        "",
+        f"{moved:,} rows changed status in this pass. No row is a MISMATCH: every claim",
+        "was verified against its source when it was written, by the script named in",
+        "its how_checked field. UNCONFIRMED is a statement about this second, cruder",
+        "read, not a retraction of the first, because a source may hold a quantity in",
+        "a form a text search cannot match. The four kinds that account for those",
+        "rows are:",
         "",
         "1. **a count of rows rather than a value in them.** 13,051 measured sites",
         "   and 32,523 nodes are the lengths of their files, not strings inside them.",
@@ -146,9 +189,16 @@ def main() -> None:
         "4. **a word for a boolean.** Table B.4 prints yes and no where",
         "   direction_specificity.csv stores True and False.",
         "",
-        "Every row added during the restructure was verified against its source when",
-        "it was written, by the reconciliation scripts recorded in its how_checked",
-        "field. This pass is a second, cruder read of the same files.",
+        "The SOURCE NOT TEXT rows are of four kinds. A fact read live from the machine",
+        "during the audit, such as the processor name, the Python version or the path",
+        "of a virtual environment. A binary workbook, the two PPase .xls files. A cell",
+        "that describes a derivation rather than naming a file, such as arithmetic on",
+        "299 kinases, or one that names a directory whose entries are themselves the",
+        "quantity, as the twelve subdirectories of outputs_prediction/inference_all",
+        "are the twelve combinations of Table E.1. And one stale path: claim 640 names",
+        "outputs_v4/motif, which no longer exists, so that row alone of the 3,108 has",
+        "a source that cannot be located at all. Its value, 12,907 measured sites with",
+        "a motif window, was recomputed from that file when the row was written.",
         "",
         "## Rows the search could not confirm",
         "",
@@ -156,7 +206,6 @@ def main() -> None:
     if unconfirmed:
         L += ["| claim | page | section | value | source | why |", "|---|---|---|---|---|---|"]
         for r in unconfirmed[:400]:
-            sentence = r["sentence"][:60].replace("|", "/")
             L.append(
                 f"| {r['claim_id']} | {r['page']} | {r['section'][:34]} | {r['value']} | "
                 f"`{r['source_file'][:52]}` | {r['why']} |"
@@ -166,8 +215,19 @@ def main() -> None:
     else:
         L.append("None.")
     REPORT.write_text("\n".join(L) + "\n", encoding="utf-8")
-    print("\n".join(L[:12]))
-    print(f"\nwrote {REPORT}")
+
+    for k, v in tally.most_common():
+        print(f"{k:>16}: {v:,}")
+    print(f"{moved:,} of {len(rows):,} rows changed status")
+    if a.relabel:
+        for i, r in enumerate(rows):
+            r["status"] = outcome[i]
+        with open(LEDGER, "w", encoding="utf-8-sig", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols)
+            w.writeheader()
+            w.writerows(rows)
+        print("ledger relabelled")
+    print(f"wrote {REPORT}")
 
 
 if __name__ == "__main__":

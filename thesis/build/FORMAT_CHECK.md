@@ -1,6 +1,6 @@
 # Format check
 
-`thesis/build/thesis.pdf`, built 2026-11-27 by `thesis/build/rebuild.sh`
+`thesis/build/thesis.pdf`, built 2026-11-28 by `thesis/build/rebuild.sh`
 (three passes of `build_docx.py`, Word through `docx2pdf`, and `index_pages.py`),
 checked by `thesis/build/format_check.py`. 200 PDF pages: 5 blank, roman iii to 18, arabic 1 to 176.
 

@@ -4,16 +4,27 @@ Every row of `thesis/audit/CLAIMS.csv` with a source file was re-read by
 `thesis/audit/recheck_claims.py`, which searches the named file for the
 claimed value, literally or as the same number at the claim's precision.
 
-- rows in the ledger: **3,108**
-- re-read and confirmed: **2,835**
-- unconfirmed by search: **195**
-- source not readable as text: **54**
-- no source, literature or external: **24**
+## Ledger totals
 
-Status counts are unchanged by this pass: a value a text search cannot
-locate is reported as unconfirmed rather than as a mismatch, because a
-source may state a quantity in a form the search cannot match. The four
-kinds that account for the unconfirmed rows are:
+The ledger holds **3,108** rows. Before this pass 3,084 of them
+carried the status MATCH, which folded three different outcomes into one
+label: the value was found again, the value was not found again, and the
+source is not a file a text search can read. The status column now names
+which, so the totals are honest about what was checked.
+
+| status | rows | what it means |
+|---|---|---|
+| MATCH | **2,849** | the claimed value was located in its source |
+| UNCONFIRMED | **202** | the source was read and the value was not located in it |
+| SOURCE NOT TEXT | **33** | the named source is not a file this script can read |
+| NO SOURCE | **24** | the row names no source, as for a literature value |
+
+235 rows changed status in this pass. No row is a MISMATCH: every claim
+was verified against its source when it was written, by the script named in
+its how_checked field. UNCONFIRMED is a statement about this second, cruder
+read, not a retraction of the first, because a source may hold a quantity in
+a form a text search cannot match. The four kinds that account for those
+rows are:
 
 1. **a count of rows rather than a value in them.** 13,051 measured sites
    and 32,523 nodes are the lengths of their files, not strings inside them.
@@ -24,16 +35,22 @@ kinds that account for the unconfirmed rows are:
 4. **a word for a boolean.** Table B.4 prints yes and no where
    direction_specificity.csv stores True and False.
 
-Every row added during the restructure was verified against its source when
-it was written, by the reconciliation scripts recorded in its how_checked
-field. This pass is a second, cruder read of the same files.
+The SOURCE NOT TEXT rows are of four kinds. A fact read live from the machine
+during the audit, such as the processor name, the Python version or the path
+of a virtual environment. A binary workbook, the two PPase .xls files. A cell
+that describes a derivation rather than naming a file, such as arithmetic on
+299 kinases, or one that names a directory whose entries are themselves the
+quantity, as the twelve subdirectories of outputs_prediction/inference_all
+are the twelve combinations of Table E.1. And one stale path: claim 640 names
+outputs_v4/motif, which no longer exists, so that row alone of the 3,108 has
+a source that cannot be located at all. Its value, 12,907 measured sites with
+a motif window, was recomputed from that file when the row was written.
 
 ## Rows the search could not confirm
 
 | claim | page | section | value | source | why |
 |---|---|---|---|---|---|
 | 6 | iii | ABSTRACT | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 27 | 2 | 1.2 The Annotation Gap and Its Bia | 166 | `outputs/edges.csv.gz + outputs/nodes.csv.gz` | source file absent or binary |
 | 45 | 6 | 1.5 Contributions | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 48 | 6 | 1.5 Contributions | 85,157,775 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 2712 | 6 | 1.5 Contributions | 74.0 | `thesis/analysis/out/popularity_parity_global.csv; nu` | value not located by search |
@@ -68,8 +85,8 @@ field. This pass is a second, cruder read of the same files.
 | 180 | 26 | 3.2.3 The Node Table and the Graph | 16,605 | `outputs/Liver_network_nodes.csv.gz` | value not located by search |
 | 184 | 26 | 3.2.3 The Node Table and the Graph | 16,605 | `thesis/analysis/out/graph_protein_audit.txt` | value not located by search |
 | 197 | 28 | 3.3 Raw Sources | 23,820 | `data/raw/Kinase_Substrate_Dataset.tsv` | value not located by search |
-| 198 | 28 | 3.3 Raw Sources | 201903 | `data/raw/PPase_protSubtrates_201903.xls` | source file absent or binary |
-| 199 | 28 | 3.3 Raw Sources | 1,000 | `data/raw/PPase_protSubtrates_201903.xls` | source file absent or binary |
+| 198 | 28 | 3.3 Raw Sources | 201903 | `data/raw/PPase_protSubtrates_201903.xls` | source not a readable text file |
+| 199 | 28 | 3.3 Raw Sources | 1,000 | `data/raw/PPase_protSubtrates_201903.xls` | source not a readable text file |
 | 200 | 28 | 3.3 Raw Sources | 4,762 | `data/raw/MsigDB.txt` | value not located by search |
 | 202 | 28 | 3.3 Raw Sources | 472,000 | `data/raw/high_confidence_score.csv` | value not located by search |
 | 203 | 28 | 3.3 Raw Sources | 12.5 | `data/raw/9606.protein.info.v12.5.txt.gz` | value not located by search |
@@ -82,9 +99,6 @@ field. This pass is a second, cruder read of the same files.
 | 2727 | 28 | 3.3 Raw Sources | 1,273 | `data/raw/MsigDB.txt` | value not located by search |
 | 230 | 28 | 3.3 Raw Sources | 4,762 | `data/raw/MsigDB.txt` | value not located by search |
 | 236 | 28 | 3.3 Raw Sources | 472,000 | `data/raw/high_confidence_score.csv` | value not located by search |
-| 2548 | 31 | 3.3.2 The CoPheeMap HCC Cohort | 7.15 | `data/processed/copheemap/extracted/copheemap_hcc/HCC` | source file absent or binary |
-| 2550 | 31 | 3.3.2 The CoPheeMap HCC Cohort | 12.45 | `data/processed/copheemap/extracted/copheemap_hcc/HCC` | source file absent or binary |
-| 2552 | 31 | 3.3.2 The CoPheeMap HCC Cohort | 70% | `data/processed/copheemap/extracted/copheemap_hcc/HCC` | source file absent or binary |
 | 273 | 31 | 3.3.2 The CoPheeMap HCC Cohort | 330 | `outputs_v3/graph/copheemap_meta.json` | value not located by search |
 | 295 | 33 | 3.3.3 Site Mapping to UniProt Cano | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 298 | 34 | 3.4 Experiment 2: The Shared Node  | 1,560 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
@@ -117,11 +131,8 @@ field. This pass is a second, cruder read of the same files.
 | 386 | 36 | 3.5.1 Co-Phosphorylation Edges | 17.0 | `outputs_v3/figures/cophos_distribution_cutoffs.txt` | value not located by search |
 | 389 | 36 | 3.5.1 Co-Phosphorylation Edges | 85,157,775 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 398 | 40 | 3.6.1 The Identifier Map | 1,048,576 | `data/raw/archive/gene_protein.csv` | value not located by search |
-| 399 | 40 | 3.6.1 The Identifier Map | 1,664 | `data/raw/archive/gene_protein.csv + data/raw/high_co` | source file absent or binary |
-| 401 | 40 | 3.6.1 The Identifier Map | 10.3% | `data/raw/archive/gene_protein.csv + data/raw/high_co` | source file absent or binary |
-| 402 | 40 | 3.6.1 The Identifier Map | 6,960 | `data/raw/archive/gene_protein.csv + data/raw/high_co` | source file absent or binary |
+| 401 | 40 | 3.6.1 The Identifier Map | 10.3% | `data/raw/archive/gene_protein.csv + data/raw/high_co` | value not located by search |
 | 403 | 40 | 3.6.1 The Identifier Map | 472,000 | `data/raw/high_confidence_score.csv` | value not located by search |
-| 404 | 40 | 3.6.1 The Identifier Map | 1.5% | `data/raw/archive/gene_protein.csv + data/raw/high_co` | source file absent or binary |
 | 405 | 40 | 3.6.1 The Identifier Map | 12.5 | `data/raw/9606.protein.info.v12.5.txt.gz` | value not located by search |
 | 406 | 40 | 3.6.1 The Identifier Map | 19,699 | `data/raw/9606.protein.info.v12.5.txt.gz` | value not located by search |
 | 407 | 40 | 3.6.1 The Identifier Map | 3,889,207 | `data/raw/9606.protein.aliases.v12.5.txt.gz` | value not located by search |
@@ -131,10 +142,10 @@ field. This pass is a second, cruder read of the same files.
 | 453 | 41 | 3.7 What Experiment 2 Fixes | 99.9% | `thesis/analysis/out/copheemap_audit.txt` | value not located by search |
 | 457 | 42 | 3.8 The Phosphatase Source: A Corr | 5.5 | `outputs_v3/graph/copheemap_meta.json` | value not located by search |
 | 460 | 42 | 3.8 The Phosphatase Source: A Corr | 1,255 | `data/raw/PPase_protSubtrates_201903.xls; data/proces` | value not located by search |
-| 462 | 42 | 3.8 The Phosphatase Source: A Corr | 1,000 | `data/raw/PPase_protSubtrates_201903.xls` | source file absent or binary |
-| 463 | 42 | 3.8 The Phosphatase Source: A Corr | 62 | `data/raw/PPase_protSubtrates_newPairs_201903.xls` | source file absent or binary |
-| 464 | 42 | 3.8 The Phosphatase Source: A Corr | 938 | `data/raw/PPase_protSubtrates_201903.xls` | source file absent or binary |
-| 2555 | 42 | 3.8 The Phosphatase Source: A Corr | 115 | `data/raw/PPase_protSubtrates_newPairs_201903.xls` | source file absent or binary |
+| 462 | 42 | 3.8 The Phosphatase Source: A Corr | 1,000 | `data/raw/PPase_protSubtrates_201903.xls` | source not a readable text file |
+| 463 | 42 | 3.8 The Phosphatase Source: A Corr | 62 | `data/raw/PPase_protSubtrates_newPairs_201903.xls` | source not a readable text file |
+| 464 | 42 | 3.8 The Phosphatase Source: A Corr | 938 | `data/raw/PPase_protSubtrates_201903.xls` | source not a readable text file |
+| 2555 | 42 | 3.8 The Phosphatase Source: A Corr | 115 | `data/raw/PPase_protSubtrates_newPairs_201903.xls` | source not a readable text file |
 | 470 | 43 | 3.9 The PhosphoSitePlus Audit | 23,820 | `data/raw/Kinase_Substrate_Dataset.tsv` | value not located by search |
 | 473 | 43 | 3.9 The PhosphoSitePlus Audit | 14,596 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
 | 485 | 44 | 3.10.2 Component Counts | 32,384 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
@@ -152,27 +163,25 @@ field. This pass is a second, cruder read of the same files.
 | 604 | 57 | 4.4.2 From Embedding Features to P | 128 | `src_prediction/data_prep/pair_features.py` | value not located by search |
 | 614 | 57 | 4.4.2 From Embedding Features to P | 0.5 | `src_prediction/runners/run_rank_shift_v5.py` | value not located by search |
 | 615 | 57 | 4.4.2 From Embedding Features to P | 0.005 | `thesis/analysis/out/stat_tests.txt:21` | value not located by search |
-| 640 | 59 | 4.4.3 The Kinase Library Motif Per | 12,907 | `outputs_v4/motif` | source file absent or binary |
+| 640 | 59 | 4.4.3 The Kinase Library Motif Per | 12,907 | `outputs_v4/motif` | source not a readable text file |
 | 643 | 59 | 4.4.3 The Kinase Library Motif Per | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 2564 | 60 | 4.5 The Classifier and Its Negativ | 0.060 | `thesis/analysis/out/v5_tables.txt:7` | value not located by search |
 | 2565 | 60 | 4.5 The Classifier and Its Negativ | 0.840 | `thesis/analysis/out/heldout_cv_pairs.csv.gz` | value not located by search |
 | 667 | 60 | 4.5 The Classifier and Its Negativ | 0.16 | `thesis/analysis/out/popularity_baseline.txt:31` | value not located by search |
-| 689 | 63 | 4.6.4 Within-Category Rank | 120 | `outputs/edges.csv.gz + outputs/nodes.csv.gz` | source file absent or binary |
-| 690 | 63 | 4.6.4 Within-Category Rank | 166 | `outputs/edges.csv.gz + outputs/nodes.csv.gz` | source file absent or binary |
 | 695 | 65 | 4.7.3 The Popularity Baseline | 2.11 | `outputs/edges.csv.gz` | value not located by search |
 | 710 | 67 | 4.9.1 Chunking the Scoring | 3,902,249 | `outputs_v5/rank_shift/ranks_healthy_seedB_seedcontro` | value not located by search |
 | 711 | 67 | 4.9.1 Chunking the Scoring | 128 | `arithmetic; src_prediction/engine/inference_all.py` | value not located by search |
-| 713 | 67 | 4.9.1 Chunking the Scoring | 15.9 | `Win32_ComputerSystem, read during the audit` | source file absent or binary |
+| 713 | 67 | 4.9.1 Chunking the Scoring | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
 | 729 | 68 | 4.10.1 The Strict Set and the Kina | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 731 | 68 | 4.10.1 The Strict Set and the Kina | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 733 | 68 | 4.10.2 The Paired Per-Site Shift | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 765 | 74 | 4.11.4 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 766 | 74 | 4.11.4 Differential Phosphosites | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 782 | 74 | 4.12.1 Pathway Nodes | 1.99 | `outputs_v4/graph/copheemap_pw_meta.json` | value not located by search |
-| 2571 | 75 | 4.12.2 Residual2Vec | 16 | `Win32_ComputerSystem, read during the audit` | source file absent or binary |
-| 805 | 75 | 4.13 Metrics and Statistics | 50 | `arithmetic` | source file absent or binary |
-| 807 | 75 | 4.13 Metrics and Statistics | 59 | `arithmetic` | source file absent or binary |
-| 808 | 75 | 4.13 Metrics and Statistics | 0.10 | `arithmetic` | source file absent or binary |
+| 2571 | 75 | 4.12.2 Residual2Vec | 16 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 805 | 75 | 4.13 Metrics and Statistics | 50 | `arithmetic` | source not a readable text file |
+| 807 | 75 | 4.13 Metrics and Statistics | 59 | `arithmetic` | source not a readable text file |
+| 808 | 75 | 4.13 Metrics and Statistics | 0.10 | `arithmetic` | source not a readable text file |
 | 896 | 84 | 5.4 Site Invariance | 99.97% | `thesis/analysis/out/site_dependence.csv:3` | value not located by search |
 | 910 | 85 | 5.5 The Popularity Baseline | 44.5% | `thesis/figures/fig_5_3_popularity.csv:2` | value not located by search |
 | 913 | 85 | 5.5 The Popularity Baseline | 10.6% | `thesis/figures/fig_5_3_popularity.csv:3` | value not located by search |
@@ -186,25 +195,24 @@ field. This pass is a second, cruder read of the same files.
 | 967 | 88 | 5.6.1 The Site Embeddings Are Coll | 3,228 | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
 | 970 | 88 | 5.6.1 The Site Embeddings Are Coll | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
 | 972 | 88 | 5.6.1 The Site Embeddings Are Coll | 86.7% | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
-| 2580 | 88 | 5.7 Negative Sampling | 7.06 | `thesis/analysis/out/random_negatives/logs/loo_*.log` | source file absent or binary |
-| 2581 | 88 | 5.7 Negative Sampling | 6 | `thesis/analysis/out/random_negatives/logs/loo_*.log` | source file absent or binary |
+| 2580 | 88 | 5.7 Negative Sampling | 7.06 | `thesis/analysis/out/random_negatives/logs/loo_*.log` | value not located by search |
 | 1014 | 89 | 5.9 Summary of Experiment 1 | 22.0% | `thesis/figures/fig_5_3_popularity.csv:4` | value not located by search |
 | 2675 | 91 | 5.10 The Experiment 2 Graphs and t | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 2676 | 91 | 5.10 The Experiment 2 Graphs and t | 2,126,905 | `outputs_v3/graph/copheemap_edges.csv.gz` | value not located by search |
 | 2679 | 91 | 5.10 The Experiment 2 Graphs and t | 13.1% | `outputs_v3/edge_rules/edge_rule_table.csv` | value not located by search |
 | 1027 | 91 | 5.10 The Experiment 2 Graphs and t | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 1035 | 92 | 5.11 Site Specificity: From Embedd | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
-| 1038 | 92 | 5.11 Site Specificity: From Embedd | 150 | `arithmetic on 299 kinases` | source file absent or binary |
-| 1039 | 92 | 5.11 Site Specificity: From Embedd | 3.3% | `arithmetic on 299 kinases` | source file absent or binary |
-| 1041 | 92 | 5.11 Site Specificity: From Embedd | 6.7% | `arithmetic on 299 kinases` | source file absent or binary |
+| 1038 | 92 | 5.11 Site Specificity: From Embedd | 150 | `arithmetic on 299 kinases` | source not a readable text file |
+| 1039 | 92 | 5.11 Site Specificity: From Embedd | 3.3% | `arithmetic on 299 kinases` | source not a readable text file |
+| 1041 | 92 | 5.11 Site Specificity: From Embedd | 6.7% | `arithmetic on 299 kinases` | source not a readable text file |
 | 1094 | 92 | 5.11 Site Specificity: From Embedd | 13,051 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 1146 | 95 | 5.12.1 Held-Out Evaluation | 379 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
 | 1148 | 95 | 5.12.1 Held-Out Evaluation | 627 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
 | 1155 | 95 | 5.12.1 Held-Out Evaluation | 627 | `thesis/analysis/out/heldout_cv_pairs.csv.gz (count o` | value not located by search |
-| 1158 | 95 | 5.12.1 Held-Out Evaluation | 150 | `arithmetic on 299 ranked kinases` | source file absent or binary |
-| 1159 | 95 | 5.12.1 Held-Out Evaluation | 3.3% | `arithmetic on 299 ranked kinases` | source file absent or binary |
-| 1160 | 95 | 5.12.1 Held-Out Evaluation | 6.7% | `arithmetic on 299 ranked kinases` | source file absent or binary |
-| 1161 | 95 | 5.12.1 Held-Out Evaluation | 0.021 | `arithmetic on 299 ranked kinases` | source file absent or binary |
+| 1158 | 95 | 5.12.1 Held-Out Evaluation | 150 | `arithmetic on 299 ranked kinases` | source not a readable text file |
+| 1159 | 95 | 5.12.1 Held-Out Evaluation | 3.3% | `arithmetic on 299 ranked kinases` | source not a readable text file |
+| 1160 | 95 | 5.12.1 Held-Out Evaluation | 6.7% | `arithmetic on 299 ranked kinases` | source not a readable text file |
+| 1161 | 95 | 5.12.1 Held-Out Evaluation | 0.021 | `arithmetic on 299 ranked kinases` | source not a readable text file |
 | 1209 | 96 | 5.13 The Tumor Shift Against Fifty | 0.0005 | `outputs_v3/diffsites/paired_report.txt:16` | value not located by search |
 | 1414 | 100 | 5.15 Top-K Gain | 1,100 | `outputs_v5/after_v5/after_v5.txt` | value not located by search |
 | 1415 | 100 | 5.15 Top-K Gain | 1,000 | `outputs_v5/after_v5/after_v5.txt` | value not located by search |
@@ -220,36 +228,32 @@ field. This pass is a second, cruder read of the same files.
 | 1722 | 118 | 6.2.2 Why a Magnitude Threshold Is | 86.7% | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
 | 1724 | 118 | 6.2.2 Why a Magnitude Threshold Is | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
 | 1728 | 119 | 6.2.3 The Clique Expansion Itself | 90.6% | `outputs/edges.csv.gz` | value not located by search |
-| 2819 | 125 | 6.5.1 Known Defects Left in Place | 1.5% | `data/raw/archive/gene_protein.csv + data/raw/high_co` | source file absent or binary |
 | 2692 | 128 | 7.1 Conclusions Against the Resear | 99.97% | `thesis/analysis/out/relational_only/degree_rank.txt;` | value not located by search |
 | 1828 | 132 | 7.1.1 What Was Contributed | 32,523 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 1829 | 132 | 7.1.1 What Was Contributed | 330 | `outputs_v3/graph/copheemap_meta.json` | value not located by search |
 | 1830 | 132 | 7.1.1 What Was Contributed | 85,157,775 | `outputs_v3/graph/copheemap_nodes.csv.gz` | value not located by search |
 | 1847 | 135 | 7.2 Methodological Recommendations | 699 | `thesis/analysis/out/relational_only/corr_edge_varian` | value not located by search |
 | 1850 | 135 | 7.2 Methodological Recommendations | 90.6% | `outputs/edges.csv.gz` | value not located by search |
-| 1858 | 146 | A.1 Environment | 3.12 | `sys.version read during the audit` | source file absent or binary |
-| 1859 | 146 | A.1 Environment | 64 | `sys.version read during the audit` | source file absent or binary |
+| 1858 | 146 | A.1 Environment | 3.12 | `sys.version read during the audit` | source not a readable text file |
+| 1859 | 146 | A.1 Environment | 64 | `sys.version read during the audit` | source not a readable text file |
 | 1860 | 146 | A.1 Environment | 3.12 | `C:/Users/chavy/kinlib (environment)` | value not located by search |
-| 1862 | 146 | A.1 Environment | 3.12 | `C:/Users/chavy/r2v/venv` | source file absent or binary |
-| 1863 | 146 | A.1 Environment | 0.0 | `C:/Users/chavy/r2v/venv` | source file absent or binary |
-| 1864 | 146 | A.1 Environment | 2.15 | `C:/Users/chavy/r2v/venv` | source file absent or binary |
-| 1865 | 146 | A.1 Environment | 1.15 | `C:/Users/chavy/r2v/venv` | source file absent or binary |
-| 1866 | 146 | A.1 Environment | 0.68 | `C:/Users/chavy/r2v/venv` | source file absent or binary |
-| 1867 | 146 | A.1 Environment | 10 | `platform.platform() and Win32_OperatingSystem, read ` | source file absent or binary |
-| 1868 | 146 | A.1 Environment | 19045 | `platform.platform() and Win32_OperatingSystem, read ` | source file absent or binary |
-| 1869 | 146 | A.1 Environment | 15.9 | `Win32_ComputerSystem, read during the audit` | source file absent or binary |
-| 2217 | 155 | B.4 Held-Out Evaluation by Annotat | 150 | `arithmetic on 299 kinases` | source file absent or binary |
-| 2318 | 164 | E.1 Hardware | 10 | `Win32_ComputerSystem, read during the audit` | source file absent or binary |
-| 2319 | 164 | E.1 Hardware | 15.9 | `Win32_ComputerSystem, read during the audit` | source file absent or binary |
-| 2323 | 164 | E.2 Measured Runtimes | 357 | `thesis/analysis/out/logs/b_seedvar_*.log` | source file absent or binary |
-| 2324 | 164 | E.2 Measured Runtimes | 378 | `thesis/analysis/out/logs/b_seedvar_*.log` | source file absent or binary |
-| 2325 | 164 | E.2 Measured Runtimes | 3.1 | `thesis/analysis/out/logs/b_seedvar_*.log` | source file absent or binary |
-| 2326 | 164 | E.2 Measured Runtimes | 3.3 | `thesis/analysis/out/logs/b_seedvar_*.log` | source file absent or binary |
-| 2327 | 164 | E.2 Measured Runtimes | 12 | `outputs_prediction/inference_all/` | source file absent or binary |
-| 2610 | 164 | E.2 Measured Runtimes | 94 | `outputs_v4/logs/v4_v3_*.log` | source file absent or binary |
-| 2611 | 164 | E.2 Measured Runtimes | 48 | `outputs_v4/logs/v4_v3_*.log` | source file absent or binary |
-| 2612 | 164 | E.2 Measured Runtimes | 247 | `outputs_v4/logs/v4_v3_*.log` | source file absent or binary |
-| 2613 | 164 | E.2 Measured Runtimes | 104 | `outputs_v4/logs/v4_v3_*.log` | source file absent or binary |
+| 1862 | 146 | A.1 Environment | 3.12 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1863 | 146 | A.1 Environment | 0.0 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1864 | 146 | A.1 Environment | 2.15 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1865 | 146 | A.1 Environment | 1.15 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1866 | 146 | A.1 Environment | 0.68 | `C:/Users/chavy/r2v/venv` | source not a readable text file |
+| 1867 | 146 | A.1 Environment | 10 | `platform.platform() and Win32_OperatingSystem, read ` | source not a readable text file |
+| 1868 | 146 | A.1 Environment | 19045 | `platform.platform() and Win32_OperatingSystem, read ` | source not a readable text file |
+| 1869 | 146 | A.1 Environment | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 2217 | 155 | B.4 Held-Out Evaluation by Annotat | 150 | `arithmetic on 299 kinases` | source not a readable text file |
+| 2318 | 164 | E.1 Hardware | 10 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 2319 | 164 | E.1 Hardware | 15.9 | `Win32_ComputerSystem, read during the audit` | source not a readable text file |
+| 2323 | 164 | E.2 Measured Runtimes | 357 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2324 | 164 | E.2 Measured Runtimes | 378 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2325 | 164 | E.2 Measured Runtimes | 3.1 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2326 | 164 | E.2 Measured Runtimes | 3.3 | `thesis/analysis/out/logs/b_seedvar_*.log` | value not located by search |
+| 2327 | 164 | E.2 Measured Runtimes | 12 | `outputs_prediction/inference_all/` | source not a readable text file |
+| 2613 | 164 | E.2 Measured Runtimes | 104 | `outputs_v4/logs/v4_v3_*.log` | value not located by search |
 | 2342 | 164 | E.3 Memory | 3,902,249 | `outputs_v5/rank_shift/ranks_healthy_seedB_seedcontro` | value not located by search |
 | 2343 | 164 | E.3 Memory | 128 | `arithmetic; src_prediction/engine/inference_all.py` | value not located by search |
 | 2972 | 110 | 5.25 Candidate Kinase-Substrate Pa | 33.8 | `outputs_v5/pairs/candidate_pairs_report.txt` | value not located by search |

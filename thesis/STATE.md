@@ -1,7 +1,8 @@
 # Thesis state
 
-Last updated 2026-11-27, after both phases of the restructure in
-`thesis/RESTRUCTURE_PLAN.md`. Project path `L:\Projects\Kinase_Substrate_HGN`.
+Last updated 2026-11-28, after both phases of the restructure in
+`thesis/RESTRUCTURE_PLAN.md` and the final cleanup that closed it.
+Project path `L:\Projects\Kinase_Substrate_HGN`.
 Paths are relative to the repository root. Interpreter: `.venv312/Scripts/python`.
 The pre-rebuild recovery point that this file used to hold, the 2026-10-26
 findings table for Experiment 1, is in git history and is superseded by
@@ -74,17 +75,27 @@ within-site score variance in a 500-site sample of the cancer graph.
 
 ## The document
 
-`thesis/build/thesis.pdf`, rebuilt 2026-11-27 by `thesis/build/rebuild.sh`.
-195 pages with text, 57 tables, 16 figures, 8 appendices. All 25 UTRGV format
-rules pass (`thesis/build/FORMAT_CHECK.md`) and every cross-reference resolves
-(`thesis/build/xref_check.py`, new). The claim ledger stands at 3,084 MATCH, 0
-MISMATCH and 24 NO SOURCE of 3,108 claims; every remaining NO SOURCE is a
-literature figure or the one approximate sweep time in Table E.1. Every page in
-the ledger was refreshed against the built PDF by
+`thesis/build/thesis.pdf`, rebuilt 2026-11-28 by `thesis/build/rebuild.sh`.
+195 pages with text, 57 tables, 16 figures, 8 appendices, and the abstract
+prints that same 195. All 25 UTRGV format rules pass
+(`thesis/build/FORMAT_CHECK.md`) and every cross-reference resolves
+(`thesis/build/xref_check.py`, new). The three algorithm boxes, Figures 4.4 to
+4.6, are rendered pseudocode, so each carries alt text in the .docx that says
+what its algorithm does; the data figures carry their reading in the caption
+instead.
+
+Every page in the ledger was refreshed against the built PDF by
 `thesis/audit/refresh_pages.py` and every pairing of printed page to physical
-page verified. `thesis/audit/recheck_claims.py` then re-read every source file:
-2,835 values were located again, and `thesis/audit/RECHECK_RESTRUCTURE.md`
-lists and classifies the rest. Chapter
+page verified. `thesis/audit/recheck_claims.py` then re-read every source file
+and, with `--relabel`, wrote the outcome back to the status column, because the
+old MATCH total of 3,084 folded three outcomes into one label. The ledger now
+stands at **2,849 MATCH, 202 UNCONFIRMED, 33 SOURCE NOT TEXT and 24 NO SOURCE
+of 3,108**, and no row is a MISMATCH. UNCONFIRMED means the source was read and
+a text search did not locate the value, which is a statement about that second,
+cruder read and not a retraction of the first: every row was verified against
+its source when it was written, by the script its how_checked field names. The
+four kinds that account for those rows, and the four kinds of SOURCE NOT TEXT,
+are set out in `thesis/audit/RECHECK_RESTRUCTURE.md`. Chapter
 sources in the build are `chapter_01_introduction.md`,
 `chapter_02_background.md`, `chapter_03_data_and_graph_v2.md`,
 `chapter_04_methods_v2.md`, `chapter_05_results_v2.md`,
@@ -107,9 +118,10 @@ variants of Chapters III, IV and V in the same directory are not built.
    without instruction. Phase two is done as well: tasks 4, 5, 7, 9, 11, 14
    and 15. The body is 40,592 words against the 33,826 the plan measured, and
    the document is 195 pages against 173, because the approved additions are
-   larger than the approved cuts. The Chapter II and Chapter III moves, which
-   the plan budgeted at about 1,170 words, are the remaining lever and are not
-   started.
+   larger than the approved cuts. The length was then accepted as it stands:
+   the Chapter II and Chapter III moves and the remaining Chapter IV moves are
+   closed and are not to be done. What followed was cleanup only, the abstract
+   page count, the ledger statuses and the algorithm alt text.
 2. **One amendment was not followed as written, pending review.** It asked the
    new Section 5.24 to state that the Experiment 1 popularity baseline won in
    every group. Section 5.5 and
@@ -120,8 +132,13 @@ variants of Chapters III, IV and V in the same directory are not built.
    the Zenodo record of Z. Shi (2024). Replace when a CoPheeMap paper is known.
 4. **Acknowledgments wording.** The agency of NIH award 2R01LM012980-05A1 is
    not named because it was not verified. Awaiting the advisor.
-5. **Abstract page count convention.** Confirm with the Graduate College
-   whether "pp." should include blank or unnumbered pages.
+5. **Abstract page count convention.** The abstract prints 195 pp., which is
+   `index_pages`' count of pages carrying text: the three unnumbered front
+   pages, the 16 roman front-matter pages and the 176 arabic body pages,
+   excluding the 5 blank separators. The convention is stated in the docstring
+   of `_abstract_details` in `thesis/build/build_docx.py`. The two other
+   readings are 200 for every PDF page and 176 for the last arabic page.
+   Confirm with the Graduate College which they want.
 6. **Sample correspondence.** The 165 normal and 165 tumor columns are matched
    by their label numbering, which the files do not document. Confirm with the
    data provider before any paired analysis is reported as paired.
@@ -137,17 +154,17 @@ variants of Chapters III, IV and V in the same directory are not built.
 ## Last commits
 
 ```
-2df2cb5 Overnight scripts: update launch examples to the new L:\Projects path
-6ecfd35 Defense deck: label all 23 kinases on slide 19, name the RokaiXplorer measure on slide 20, scope the 12-rank change on slide 17
-0f71fe2 Defense deck: rebuild, layout fixes, 30-minute timing and the recheck against the thesis
-0815eee Defense deck: CoPheeMap and CoPheeKSA backup slide and the committee Q&A
-5e85ced Defense deck: align slide text and speaker notes with the final thesis
-abd9ecc Defense deck: consistency check of every number and named result against the thesis
-050f1a5 Section 4.8: the count of 17 of 64 comes from a one-tailed test
-b2214a4 Rebuild the thesis and recheck the claims after the remaining decisions
+3e9e300 Tasks 14 and 15: cross-reference sweep, page refresh and the full claim recheck
+73c0e30 Chapter VI: trim the repeated figures and the doubled causal chain
+62e96fa Chapter V: three sections to a new Appendix H, and the top-K trim
+ac479a3 The running example, CDKL5 at SQSTM1 S272, through Chapters III to V
+b767357 Chapter IV: three algorithm boxes, captioned as figures
+b96e637 Chapter IV: a formal problem statement and a notation table
+2f94fdd Approved changes: a 3-row Table 1.1 and the evidence map as Table 5.1
+8bb95b8 Abstract, Chapters III and VI, and Appendix B: the rest of the phase
 ```
 
-Branch `research/context-model`. The working tree carries untracked output
-directories under `outputs_v3/`, `outputs_v4/`, `outputs_v5/` and
-`outputs_prediction/` and the rendered defense deck. No tracked file is
+Branch `research/context-model`, pushed to `origin`. The working tree carries
+untracked output directories under `outputs_v3/`, `outputs_v4/`, `outputs_v5/`
+and `outputs_prediction/` and the rendered defense deck. No tracked file is
 modified.
