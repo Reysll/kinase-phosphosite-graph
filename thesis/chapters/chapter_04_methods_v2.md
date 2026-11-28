@@ -883,25 +883,3 @@ n over q kinases to sit at the floor together. At N = 50 and n = 299 that is
 59 kinases for q = 0.10. This limit follows from the number of draws and is not evidence, which is why
 the candidate rule of Section 4.10.3 combines beating every null with a z test
 and does not rest on an empirical p.
-
-## 4.14 Summary
-
-The pipeline is a logistic regression over pair features built from node
-embeddings of a graph that has had the prediction target removed. Two
-evaluation regimes serve two purposes, recovery of known biology by
-leave-one-out in Experiment 1 and a complete rank matrix by predict-all in
-Experiment 2. Chapter V depends on three implementation facts. The
-spectral embedding placed the Laplacian null space as between a third and a
-half of its dimensions until it was repaired, and the repair is what makes a
-reproducible comparison between two graphs possible; on the Experiment 2
-graphs it also drops eight informative vectors, equally in every model. The
-negative sampler is a head slice over 55 of 420 kinases, whose global effect is
-real and measured. A feature that depends only on the kinase gives every
-site the same ranking: in Experiment 2 such a term carried 99.3% of the within-site score variance in a 500-site sample of the cancer graph, which is why the final model keeps only the
-cosine, motif and motif-missing pair features.
-
-Experiment 2 measures context as the paired per-site rank shift of each of 299
-kinases between the healthy and the cancer graph, and selects a kinase only
-when its shift beats all fifty degree-preserving nulls and passes a Holm
-corrected z test against them, after a seed control that must be zero.
-Pathway nodes and Residual2Vec were tested as alternatives and not adopted.

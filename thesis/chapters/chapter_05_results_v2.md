@@ -319,7 +319,7 @@ the six comparisons tested. The two methods nominate few kinases in common,
 but no more rarely than chance, which follows from both nominating small sets
 from a large pool.
 
-## 5.9 Summary of Experiment 1
+## 5.9 The Experiment 1 Verdict and What It Required
 
 **Question.** RQ2, the Experiment 1 verdict and the specification it set.
 
@@ -1003,9 +1003,9 @@ own contribution is a large shift concentrated in one kinase rather than an
 unstable one, since its seed control is zero along with every other kinase's
 (Section 5.10).
 
-## 5.25 Summary of Results
+## 5.25 The Controls in Both Experiments
 
-**Question.** RQ1, RQ2 and RQ3 together.
+**Question.** RQ2, the controls of both experiments side by side.
 
 **Table 5.15.** The controls of both experiments and the outcome of each.
 
@@ -1021,10 +1021,5 @@ unstable one, since its seed control is zero along with every other kinase's
 | popularity baseline | Experiment 2, pair-only | **model loses overall**, 13.0 against 25.0; model wins for poor and average kinases, 69.0 against 238.0 and 52.0 against 144.0 |
 | seed control | Experiment 2, Residual2Vec | failed, 299 of 299 flagged |
 
-**Table 5.16.** What each research question returned.
-
-| Question | Answer |
-|---|---|
-| Does adding liver co-phosphorylation change the predicted ranking? | Yes. Between the Experiment 2 healthy and cancer graphs a kinase's rank at a site changes by a median of 12 ranks under the pair-only model, against a seed control of zero. |
-| Does any such change survive the controls? | In Experiment 1, no: the null reproduces 96% of ranks and the ranking is graph degree. In Experiment 2, for a minority of kinases: 23 of 299 beat all 50 degree-preserving nulls and pass a Holm-corrected z test, by margins of 1 to 5 ranks, and the list depends on the feature design. The annotation-count baseline still wins overall in Experiment 2, at a median held-out rank of 13.0 against 25.0, and loses for poorly annotated and average kinases. |
-| Can the pipeline nominate validation candidates? | Yes, at three levels. 23 kinases with small, consistent tumor shifts; 102 kinase and site pairs that are direction-specific and, where their protein was measured, not explained by its abundance, led by TNIK at H1-2 T146 at rank 1 of 299 in tumor against 18 in normal; and 1,854 differential phosphosites computed from the measurements alone. The worked case of CDKL5 at SQSTM1 S272 recovers a known pair, and its site rise is within 0.42 log2 units of its protein's. |
+The three questions are answered in Sections 7.1.1 to 7.1.3, each with the
+evidence it rests on and the caveat that limits it.

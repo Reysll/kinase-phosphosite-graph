@@ -673,18 +673,3 @@ The build records its own provenance in a metadata file: the node set
 selected, the settings in force, every relation count and the revision of the
 code that produced it. The build is a function of the raw sources of Table 3.3
 alone, and Appendix A lists the commands that regenerate it.
-
-## 3.11 Summary
-
-The Experiment 2 graphs share 32,523 nodes and 2,126,905 edges and differ only
-in which samples their co-phosphorylation edges are computed from, 1,703,156
-edges from 165 normal samples for the healthy graph and 1,703,157 from 165
-tumor samples for the cancer graph, selected at the 98th percentile per sign
-and per condition and overlapping in 13.1% of their site pairs. The 13,051
-measured sites are placed on UniProt canonical positions by their sequence
-windows, all 14,596 known kinase-site labels are retained and the structural defects found in Experiment 1 are absent from the build. Each graph has 15
-components with a giant component of 32,348 of 32,384 nodes.
-
-Two points in this chapter remain open. The correspondence
-between the normal and tumor columns of CoPheeMap is not documented in its files, and the correlation threshold is a percentile with no significance control, which Chapter VI
-returns to.

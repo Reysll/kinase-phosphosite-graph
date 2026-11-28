@@ -137,7 +137,7 @@ is answered.
 | RQ2 | whether any such change survives controls that separate biological signal from structural artifact | four controls on both experiments, a degree-preserving rewiring, a seed control, an annotation-count baseline and a test of whether the ranking depends on the site, with the mechanism traced where a control fails | 5.2 to 5.9, 5.10, 5.11, 5.13, 5.14 and 5.23 | 7.1.2 |
 | RQ3 | whether the pipeline can nominate kinases, substrates or pairs a collaborator can test, with each nomination quantified | a candidate rule over fifty rewirings for kinases, a held-out ranking and a filtered screen for pairs, and a test on the measurements alone for substrates | 5.12, 5.13, 5.16 to 5.21 and 5.24 | 7.1.3 |
 
-## 1.5 Contributions
+## 1.5 Contributions and Significance
 
 **A two-graph construction on one shared node set, at cohort scale.** For
 Experiment 2 the healthy and the cancer graph are built in one pass over 32,523
@@ -194,6 +194,25 @@ the deliverable that depends on no modeling choice. The case study of CDKL5 at
 SQSTM1 S272 is a worked example of the pipeline recovering and ranking a known
 association, and Section 5.21 reports why the rise of the site itself is not
 further evidence for it.
+
+Why this matters reaches past this dataset. Experiment 1 produced significant,
+internally consistent and biologically readable findings through a mechanism
+that had nothing to do with the hypothesis, and the two controls that caught
+it, one rewiring and one rerun, cost about what the result they test costs, so
+any study that adds context edges to a biological graph and reports an
+improvement can afford the same check. The embedding defect is a property of a
+construction in common use, and graphs assembled from heterogeneous sources are
+routinely disconnected, so both the diagnosis and the repair transfer to other
+pipelines rather than ending with this one. A ranking metric can look
+reasonable while the model answers a different question, and splitting a score
+into its kinase-only and its pair parts exposes that in minutes: a kinase-only
+term carried 99.3% of the within-site score variance here, which is one global
+ordering applied at every site and not a prediction about any site. The outputs
+are delivered with their dependence on the model stated, from 1,854
+differential phosphosites that need no graph and no model to candidate lists
+whose margins are reported as small, which is what an experimentalist needs in
+order to choose what to test. Section 7.2 states each of these points against
+the measurements that support it.
 
 ## 1.6 Conventions
 

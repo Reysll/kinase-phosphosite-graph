@@ -366,22 +366,3 @@ that this is a real risk, since three feature designs gave lists of 60, 5 and
 23 kinases with almost no overlap. The defense of the pair-only list is that
 it is the only one of the three whose rankings vary by site, whose seed control is zero and whose shifts are not a uniform move of a fixed ordering,
 but a second embedding or a second cohort is what would settle it.
-
-## 6.7 Summary
-
-The hypothesis that tissue-specific co-phosphorylation improves
-kinase-substrate prediction was tested under controls twice. In Experiment 1
-the apparent support is explained by node degree, and the mechanism is traced
-in full, from pathway clique expansion to graph degree to the Laplacian null
-space to a degree-ordered, site-invariant ranking. In Experiment 2 both ends of
-that chain were acted on: the embedding was repaired, the two graphs share one node set and a decomposition of the classifier's score located the last part
-of the problem in features that depend only on the kinase. Without them the
-rankings become site-specific, known pairs are recovered better and a small set of kinases shifts between the healthy and the cancer graph by more than
-fifty degree-preserving rewirings, by margins of a few ranks.
-
-The work has three outputs. The first is a control suite that any
-context-aware network comparison can be run through, including the within-site
-variance decomposition that exposes a fixed ordering. The second is a set of 23
-candidate kinases and a site-level case, CDKL5 at SQSTM1 S272, with their
-weaknesses quantified. The third is 1,854 differential phosphosites computed
-from the measurements alone, independent of the graph and the model.

@@ -342,35 +342,17 @@ the only measurement that establishes a noise floor, and a reported effect
 smaller than that floor is not a finding. Section 5.2 reports a case where the
 noise floor was roughly 1.5 times the effect.
 
-## 2.9 Summary and the Gap Addressed
+## 2.9 The Gap This Thesis Addresses
 
-Existing kinase-substrate prediction methods are predominantly context-free
-and are biased toward well-annotated kinases. Network-based methods offer a
-route to incorporating disease context by modifying graph structure. Spectral
-embeddings are widely described as reducing the degree sensitivity of
-random-walk methods, and Section 2.5.2 states the condition under which that
-description holds.
-
-Two questions have been less thoroughly examined than the methods themselves,
-and they are the gap this thesis addresses: whether the apparent benefit of
-adding context to a biological graph reflects the biological content of the
-added edges or merely their effect on connectivity and whether a model built
-this way outperforms the annotation prior it inherits from its own training
-labels.
-
-Both are addressed here. A heterogeneous
-protein-phosphosite network is built from six curated resources and extended
-with liver cancer phosphoproteomic co-phosphorylation, in two graphs that share
-one node set and differ only in which samples their correlation edges come
-from. Kinase-substrate prediction is evaluated under two embedding families and
-two evaluation regimes, and the resulting claims are then tested against a
-degree-preserving null, a seed control, an annotation-count baseline and a
-variance decomposition over sites. In Experiment 1 the context effect does not
-survive the null and the models do not beat the baseline, and the mechanism
-connecting those two outcomes is traced to pathway clique expansion by way of a
-defect in the spectral embedding. In Experiment 2, with the defect repaired,
-one shared node set and features that carry no per-kinase constant, the
-rankings become site-specific and a small set of kinases shifts between the
-healthy and the cancer graph by more than fifty degree-preserving rewirings.
+Two questions have been examined less thoroughly than the methods themselves,
+and together they are the gap this thesis addresses. The first is a question
+about measurement, which Section 1.4 states as RQ1: whether adding
+tissue-specific co-phosphorylation evidence to a curated graph changes which
+kinases a model predicts for a phosphosite, and by how much. The second is a
+question about validity, stated there as RQ2: whether any such change reflects
+the biological content of the added edges or merely their effect on
+connectivity, and whether a model built this way outperforms the annotation
+prior it inherits from its own training labels. The second question is the
+harder of the two, because an answer to the first is often taken for it.
 
 Chapter III describes the data and graph construction.
