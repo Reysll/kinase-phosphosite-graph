@@ -23,9 +23,12 @@ margin, because a Word margin is a property of a section and not of a page, so
 setting it per section would apply it to every page of a chapter rather than
 only the first.
 
-The table of contents and the two lists are inserted as Word field codes with
-updateFields set, so Word populates them with real page numbers when the file
-is opened or converted. They are empty until then.
+The table of contents and the two lists are written as literal text, with the
+page number of every entry taken from the previous pass's PDF through
+`page_index.json`. They were Word field codes once, which left them empty
+until Word recalculated them and made the file prompt its reader to update
+fields on opening. The document now carries no field but the page number in
+each footer.
 
 A blank page carries no page number, and in Word a footer belongs to a section,
 so every blank page in the numbered front matter is its own section with
@@ -397,14 +400,26 @@ def _page_numbering(section, fmt=None, start=None, show=True, rotated=False):
         _field(p, "PAGE")
 
 
-def _update_fields_on_open(doc):
-    settings = doc.settings.element
-    el = OxmlElement("w:updateFields")
-    el.set(qn("w:val"), "true")
-    settings.append(el)
-
-
 # ------------------------------------------------------------------- equations
+
+
+def _document_properties(doc) -> None:
+    """Name the author and the work in the file's properties.
+
+    The python-docx template leaves its own placeholders there, so without
+    this the properties pane of a thesis sent to a committee reads author
+    "python-docx", created 2013. The page and word counters are left alone;
+    Word recomputes them when it opens the file, and a hand-written count
+    would only go stale.
+    """
+    core = doc.core_properties
+    core.author = "Salvador Leon Lopez"
+    core.title = (
+        "Context-Aware Kinase-Substrate Association Prediction in a Heterogeneous "
+        "Graph of Liver Cancer Phosphoproteomics"
+    )
+    core.comments = ""
+    core.last_modified_by = "Salvador Leon Lopez"
 
 
 def _render_equation(latex: str, name: str) -> Path:
@@ -1215,7 +1230,7 @@ def build(out_path: Path) -> None:
     _heading(doc, "VITA", 1, centered=True, bold=False)
     _prose_block(doc, _front_section(fbm, "VITA"))
 
-    _update_fields_on_open(doc)
+    _document_properties(doc)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
     print(f"wrote {out_path}")

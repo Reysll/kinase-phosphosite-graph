@@ -85,6 +85,15 @@ prints that same 193. All 25 UTRGV format rules pass
 what its algorithm does; the data figures carry their reading in the caption
 instead.
 
+`thesis/build/thesis.docx` is the file the PDF is converted from and the file
+the committee receives. It opens without the "fields that may refer to other
+files" prompt: `w:updateFields` was a leftover from when the table of contents
+was a Word field, and the contents and the two lists are now literal text from
+`page_index.json`. The document carries no field but the page number in each
+footer, every one of its 26 images is embedded, and no relationship points
+outside the package. Word lays it out as 198 pages, matching the PDF exactly,
+193 of them with text.
+
 Every page in the ledger was refreshed against the built PDF by
 `thesis/audit/refresh_pages.py` and every pairing of printed page to physical
 page verified. `thesis/audit/recheck_claims.py` then re-read every source file
